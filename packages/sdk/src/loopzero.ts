@@ -1,4 +1,5 @@
 import { ConfigurationError } from "./errors.js";
+import type { SDKProvider } from "./types/providers.js";
 import type { SDKModel, SDKRepository, SDKUser } from "./types/loopzero.js";
 
 const NOT_IMPLEMENTED = "Not implemented yet — see CHANGELOG.md and docs.md";
@@ -55,5 +56,18 @@ export class LoopZero {
   } = {
     list: (_options) =>
       Promise.reject(new ConfigurationError(`LoopZero.repositories.list: ${NOT_IMPLEMENTED}`)),
+  };
+
+  /**
+   * Provider catalog. Lists every provider known to the platform, including
+   * plugin-registered ones, with capability and availability metadata.
+   *
+   * @public
+   */
+  static readonly providers: {
+    list: (options?: LoopZeroRequestOptions) => Promise<SDKProvider[]>;
+  } = {
+    list: (_options) =>
+      Promise.reject(new ConfigurationError(`LoopZero.providers.list: ${NOT_IMPLEMENTED}`)),
   };
 }

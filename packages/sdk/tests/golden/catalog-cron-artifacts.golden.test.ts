@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { Agent, Cron, LoopZero } from "../../src/index.js";
+import { assertGoldenHasContractSignal, normalizeForGolden } from "../helpers/normalize.js";
+import { createTempWorkspace, type TempWorkspace } from "../helpers/temp-workspace.js";
 import localDownloadUnsupportedErrorGolden from "./artifacts/local-download-unsupported-error.json";
 import localListEmptyGolden from "./artifacts/local-list-empty.json";
 import cloudJobGolden from "./cron/cloud-job.json";
@@ -8,8 +10,6 @@ import localJobGolden from "./cron/local-job.json";
 import meGolden from "./loopzero/me.json";
 import modelsGolden from "./loopzero/models.json";
 import repositoriesGolden from "./loopzero/repositories.json";
-import { assertGoldenHasContractSignal, normalizeForGolden } from "../helpers/normalize.js";
-import { createTempWorkspace, type TempWorkspace } from "../helpers/temp-workspace.js";
 
 describe("catalog, cron, and artifacts golden contracts", () => {
   let workspace: TempWorkspace | undefined;
