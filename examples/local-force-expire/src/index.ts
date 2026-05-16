@@ -12,7 +12,7 @@ import { Agent } from "@getloopscale/sdk";
 async function main(): Promise<void> {
   const agent = await Agent.create({
     apiKey: process.env.LOOPZERO_API_KEY ?? "loopzero_test_local_force",
-    model: { id: "google/gemini-2.0-flash-exp:free" },
+    model: { id: "google/gemini-2.0-flash-001" },
     local: { cwd: process.cwd() },
   });
 

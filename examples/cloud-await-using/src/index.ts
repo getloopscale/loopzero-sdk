@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   {
     await using agent = await Agent.create({
       apiKey: process.env.LOOPZERO_API_KEY ?? "loopzero_test_cloud_await_using",
-      model: { id: "google/gemini-2.0-flash-exp:free" },
+      model: { id: "google/gemini-2.0-flash-001" },
       cloud: { repos: [{ url: "https://github.com/getloopscale/example" }] },
     });
     console.log(`  cloud agent ${agent.agentId} alive inside the using block`);
@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   console.log("Pattern B: explicit dispose() — same idempotent behavior.\n");
   const agent = await Agent.create({
     apiKey: "loopzero_test_cloud_await_using_b",
-    model: { id: "google/gemini-2.0-flash-exp:free" },
+    model: { id: "google/gemini-2.0-flash-001" },
     cloud: { repos: [{ url: "https://github.com/getloopscale/example" }] },
   });
   console.log(`  cloud agent ${agent.agentId} created`);
