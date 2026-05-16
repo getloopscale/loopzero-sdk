@@ -18,7 +18,7 @@ import { Agent } from "@getloopscale/sdk";
 async function main(): Promise<void> {
   const agent = await Agent.create({
     apiKey: process.env.LOOPZERO_API_KEY ?? "loopzero_test_cloud_demo",
-    model: { id: "composer-2" },
+    model: { id: "google/gemini-2.0-flash-exp:free" },
     cloud: {
       repos: [{ url: "https://github.com/getloopscale/example", startingRef: "main" }],
       autoCreatePR: true,

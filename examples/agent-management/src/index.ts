@@ -21,13 +21,13 @@ async function main(): Promise<void> {
   const a = await Agent.create({
     apiKey: process.env.LOOPZERO_API_KEY ?? "loopzero_test_mgmt_demo",
     name: "alpha",
-    model: { id: "composer-2" },
+    model: { id: "google/gemini-2.0-flash-exp:free" },
     local: { cwd: process.cwd() },
   });
   const b = await Agent.create({
     apiKey: process.env.LOOPZERO_API_KEY ?? "loopzero_test_mgmt_demo",
     name: "beta",
-    model: { id: "composer-2" },
+    model: { id: "google/gemini-2.0-flash-exp:free" },
     cloud: { repos: [{ url: "https://github.com/getloopscale/example" }] },
   });
   console.log(`Seeded local=${a.agentId} cloud=${b.agentId}`);
