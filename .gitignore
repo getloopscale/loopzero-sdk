@@ -13,6 +13,8 @@ yarn-error.log*
 # OS
 .DS_Store
 Thumbs.db
+.loopzero/
+dist-runtime/
 
 # Env
 .env
