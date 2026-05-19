@@ -1,7 +1,7 @@
 # cloud-with-skills
 
 Demonstrates that `AgentOptions.skills.enabled` is serialized into the cloud
-agent payload that LoopZeroPaaS receives at `POST /v1/agents/{id}/runs`.
+agent payload that LoopScaleCloud receives at `POST /v1/agents/{id}/runs`.
 
 ## Run
 
