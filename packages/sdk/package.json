@@ -58,6 +58,7 @@
     "LICENSE"
   ],
   "bin": {
+    "loopzero-migrate-config": "./bin/loopzero-migrate-config.mjs",
     "loopzero-migrate-memory": "./bin/loopzero-migrate-memory.mjs"
   },
   "sideEffects": false,
