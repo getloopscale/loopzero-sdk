@@ -62,6 +62,8 @@ export {
 } from "./stream-object.js";
 // LoopZero namespace
 export { LoopZero, type LoopZeroRequestOptions } from "./loopzero.js";
+// Trajectory export (ADR D139) — opt-in ShareGPT converter
+export { toShareGptTrajectory } from "./trajectory-helpers.js";
 
 // Type contract
 export type * from "./types/index.js";
