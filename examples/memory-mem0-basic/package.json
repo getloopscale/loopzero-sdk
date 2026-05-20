@@ -1,0 +1,19 @@
+{
+  "name": "@getloopscale/example-memory-mem0-basic",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx --env-file=.env src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@getloopscale/memory-mem0": "file:../../packages/memory-mem0",
+    "@getloopscale/sdk": "file:../../packages/sdk",
+    "mem0ai": "^3.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6",
+    "typescript": "^5.8.0"
+  }
+}

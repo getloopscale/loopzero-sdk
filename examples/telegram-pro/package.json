@@ -8,8 +8,14 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
+    "@honcho-ai/sdk": "^2.1.0",
+    "@getloopscale/memory-honcho": "file:../../packages/memory-honcho",
+    "@getloopscale/memory-mem0": "file:../../packages/memory-mem0",
+    "@getloopscale/memory-supermemory": "file:../../packages/memory-supermemory",
     "@getloopscale/sdk": "file:../../packages/sdk",
     "grammy": "^1.30.0",
+    "mem0ai": "^3.0.0",
+    "supermemory": "^4.21.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
