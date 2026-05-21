@@ -11,6 +11,8 @@
     "@honcho-ai/sdk": "^2.1.0",
     "@getloopscale/memory-honcho": "file:../../packages/memory-honcho",
     "@getloopscale/memory-mem0": "file:../../packages/memory-mem0",
+    "@getloopscale/gateway": "file:../../packages/gateway",
+    "@getloopscale/gateway-telegram": "file:../../packages/gateway-telegram",
     "@getloopscale/memory-supermemory": "file:../../packages/memory-supermemory",
     "@getloopscale/sdk": "file:../../packages/sdk",
     "grammy": "^1.30.0",
