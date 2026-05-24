@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/gateway",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Multi-platform messaging gateway core for @getloopscale/sdk — transport-agnostic primitives (BasePlatformAdapter, MessageEvent, SessionRouter, DeliveryRouter, GatewayRunner, hooks). Inspired by peer-agent/gateway. ADRs D170-D181.",
   "license": "Apache-2.0",
   "type": "module",
