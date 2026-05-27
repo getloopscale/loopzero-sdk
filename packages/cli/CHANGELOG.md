@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+### Added (`loopzero tasks` — observable async work registry, ADRs D361-D374)
+
+- New top-level subcommand `loopzero tasks {list|inspect|cancel}` reads the
+  `JsonFileTaskStore` at `$LOOPZERO_HOME/tasks/` (fallback: `cwd/.loopzero/tasks`).
+  Reports CLI exit codes: 0 success, 2 permission/IO, 3 invalid id grammar,
+  4 task not found.
+- `loopzero tasks list [--state S] [--kind K] [--json]` — table or JSON view.
+- `loopzero tasks inspect <id> [--json]` — full handle dump.
+- `loopzero tasks cancel <id> [--reason R]` — cross-process best-effort cancel via
+  the `cancelRequested` flag on the JSON-backed handle. The owning Node process
+  (the one that submitted the task) honors the flag at the next checkpoint
+  (EC-7). Queued tasks transition directly to `cancelled`. Terminal tasks
+  print `task already terminal` and exit 0.
+- 12 unit tests under `tests/commands/tasks.test.ts` covering fresh-install
+  ENOENT (EC-6), invalid id grammar, not-found, and the 3 cancel paths.
+
 ### Added (`loopzero acp` — ACP server adapter, ADRs D349-D360)
 
 - New top-level subcommand `loopzero acp` launches a stdio ACP server pointing at
