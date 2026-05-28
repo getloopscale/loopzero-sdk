@@ -1,0 +1,20 @@
+{
+  "name": "example-matrix-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "run": "tsx --env-file=.env run.ts",
+    "smoke": "tsx --env-file=.env smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@getloopscale/gateway": "file:../../packages/gateway",
+    "@getloopscale/gateway-matrix": "file:../../packages/gateway-matrix",
+    "@getloopscale/sdk": "file:../../packages/sdk",
+    "matrix-js-sdk": "^32.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.22.0",
+    "typescript": "^5.8.0"
+  }
+}
