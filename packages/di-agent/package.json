@@ -57,7 +57,6 @@
     "@swc/core": "^1.15.40",
     "@getloopscale/di": "workspace:*",
     "@getloopscale/sdk": "workspace:*",
-    "@vitest/coverage-v8": "^3.0.0",
     "reflect-metadata": "^0.2.0",
     "tsup": "^8.5.0",
     "typescript": "^5.8.0",
