@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/sdk@1.3.0
+  - @getloopscale/acp@2.0.0
+
+## 1.0.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/sdk@1.2.0
+  - @getloopscale/acp@1.0.0
+
 ## [Unreleased]
 
 ### Added (`loopzero tasks` — observable async work registry, ADRs D361-D374)

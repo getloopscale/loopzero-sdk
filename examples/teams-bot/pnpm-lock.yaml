@@ -19,7 +19,7 @@ importers:
         version: file:../../packages/gateway(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3))
       '@getloopscale/gateway-teams':
         specifier: file:../../packages/gateway-teams
-        version: file:../../packages/gateway-teams(@microsoft/teams.api@2.0.11)(@microsoft/teams.apps@2.0.11)(@getloopscale/gateway@file:../../packages/gateway(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3)))(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3))
+        version: file:../../packages/gateway-teams(@microsoft/teams.apps@2.0.11)(@getloopscale/gateway@file:../../packages/gateway(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3)))(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3))
       '@getloopscale/sdk':
         specifier: file:../../packages/sdk
         version: file:../../packages/sdk(zod@4.4.3)
@@ -272,7 +272,6 @@ packages:
     resolution: {directory: ../../packages/gateway-teams, type: directory}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      '@microsoft/teams.api': ^2.0.0
       '@microsoft/teams.apps': ^2.0.0
       '@getloopscale/gateway': workspace:^
       '@getloopscale/sdk': workspace:^
@@ -1013,9 +1012,8 @@ snapshots:
       '@types/node': 25.9.1
       '@types/send': 0.17.6
 
-  '@getloopscale/gateway-teams@file:../../packages/gateway-teams(@microsoft/teams.api@2.0.11)(@microsoft/teams.apps@2.0.11)(@getloopscale/gateway@file:../../packages/gateway(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3)))(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3))':
+  '@getloopscale/gateway-teams@file:../../packages/gateway-teams(@microsoft/teams.apps@2.0.11)(@getloopscale/gateway@file:../../packages/gateway(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3)))(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3))':
     dependencies:
-      '@microsoft/teams.api': 2.0.11
       '@microsoft/teams.apps': 2.0.11
       '@getloopscale/gateway': file:../../packages/gateway(@getloopscale/sdk@file:../../packages/sdk(zod@4.4.3))
       '@getloopscale/sdk': file:../../packages/sdk(zod@4.4.3)
