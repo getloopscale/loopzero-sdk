@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/react",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "React hooks + Next.js helpers for @getloopscale/sdk — useLoopZeroChat (SSE streaming) and streamLoopZeroChat (server-side route handler).",
   "type": "module",
   "main": "./dist/index.cjs",
