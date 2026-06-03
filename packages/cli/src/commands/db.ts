@@ -108,8 +108,8 @@ interface SchemaExportModule {
 
 async function loadSchemaExporter(cwd: string): Promise<SchemaExportModule> {
   const candidates = [
-    join(cwd, "node_modules", "@getloopscale", "orm", "dist", "schema-export.js"),
-    join(cwd, "node_modules", "@getloopscale", "orm", "schema-export.js"),
+    join(cwd, "node_modules", "@getloopscale", "loopzero-orm", "dist", "schema-export.js"),
+    join(cwd, "node_modules", "@getloopscale", "loopzero-orm", "schema-export.js"),
   ];
   for (const c of candidates) {
     if (existsSync(c)) {
