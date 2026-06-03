@@ -1,6 +1,6 @@
 # example: bedrock-bot
 
-One-shot Claude prompt via AWS Bedrock (`@getloopscale/sdk` Adoption Roadmap #8; ADRs D286-D302).
+One-shot Claude prompt via AWS Bedrock (`@getloopscale/loopzero-sdk` Adoption Roadmap #8; ADRs D286-D302).
 
 ## Setup
 

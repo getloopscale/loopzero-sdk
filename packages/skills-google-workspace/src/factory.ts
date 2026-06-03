@@ -5,7 +5,7 @@
  * @internal
  */
 
-import type { McpStdioServerConfig } from "@getloopscale/sdk";
+import type { McpStdioServerConfig } from "@getloopscale/loopzero-sdk";
 
 import type { GoogleWorkspaceOptions } from "./types.js";
 

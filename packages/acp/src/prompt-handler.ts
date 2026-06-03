@@ -6,7 +6,7 @@
  */
 
 import type * as acp from "@agentclientprotocol/sdk";
-import type { Run } from "@getloopscale/sdk";
+import type { Run } from "@getloopscale/loopzero-sdk";
 import { ACP_ERR, type AcpError } from "./lifecycle.js";
 import { installPermissionPlugin } from "./permission-plugin.js";
 import { extractPrompt } from "./prompt-extract.js";

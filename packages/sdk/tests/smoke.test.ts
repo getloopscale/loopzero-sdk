@@ -14,7 +14,7 @@ import {
   UnsupportedRunOperationError,
 } from "../src/index.js";
 
-describe("@getloopscale/sdk public surface", () => {
+describe("@getloopscale/loopzero-sdk public surface", () => {
   it("exports Agent, Cron, and LoopZero façades", () => {
     expect(typeof Agent.create).toBe("function");
     expect(typeof Agent.prompt).toBe("function");

@@ -4,7 +4,7 @@
  *
  * Usage:
  *
- *   import { Agent, Handoff } from "@getloopscale/sdk";
+ *   import { Agent, Handoff } from "@getloopscale/loopzero-sdk";
  *
  *   const billing = await Agent.create({
  *     name: "billing",

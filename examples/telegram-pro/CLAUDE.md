@@ -1,7 +1,7 @@
 # CLAUDE.md — LoopScale Pro Telegram Bot
 
 Claude-specific extension on top of AGENTS.md. LoopScale Pro uses
-`@getloopscale/sdk` agents that can run against any OpenRouter-compatible
+`@getloopscale/loopzero-sdk` agents that can run against any OpenRouter-compatible
 provider including Claude.
 
 ## Claude-flavored conventions

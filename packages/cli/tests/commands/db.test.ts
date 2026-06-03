@@ -74,7 +74,7 @@ describe("loopzero db export-schema", () => {
     expect(code).toBe(2);
   });
 
-  it("returns exit code 2 when @getloopscale/orm is not installed", async () => {
+  it("returns exit code 2 when @getloopscale/loopzero-orm is not installed", async () => {
     writeConfig(sandbox, ["users"]);
     const code = await runDbExportSchema({
       cwd: sandbox,

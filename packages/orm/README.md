@@ -1,13 +1,13 @@
-# @getloopscale/orm
+# @getloopscale/loopzero-orm
 
-Repository pattern + `@InjectRepository` decorator + agent-aware columns + `@Transactional` + schema export polyglot over `drizzle-orm`, consuming `@getloopscale/di` for inversion of control.
+Repository pattern + `@InjectRepository` decorator + agent-aware columns + `@Transactional` + schema export polyglot over `drizzle-orm`, consuming `@getloopscale/loopzero-di` for inversion of control.
 
 NestJS TypeORM-equivalent DX for the loopzero ecosystem, but built on Drizzle (Apache-2.0, edge-runtime ready, zero codegen).
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/orm @getloopscale/di reflect-metadata drizzle-orm
+pnpm add @getloopscale/loopzero-orm @getloopscale/loopzero-di reflect-metadata drizzle-orm
 pnpm add -D drizzle-kit
 ```
 
@@ -29,8 +29,8 @@ import "reflect-metadata";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
-import { Container, Injectable } from "@getloopscale/di";
-import { OrmModule, Repository, InjectRepository } from "@getloopscale/orm";
+import { Container, Injectable } from "@getloopscale/loopzero-di";
+import { OrmModule, Repository, InjectRepository } from "@getloopscale/loopzero-orm";
 
 const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -67,7 +67,7 @@ class UserService {
 Wrap a flow with `withAgentContext({...})` and any column matching `agentId`, `runId`, or `conversationId` will be auto-filled on `insert`/`update`:
 
 ```typescript
-import { withAgentContext } from "@getloopscale/orm";
+import { withAgentContext } from "@getloopscale/loopzero-orm";
 
 await withAgentContext({ agentId: "agent-123", runId: "run-456" }, async () => {
   await repo.insert({ id: "u1", name: "Ada" });
@@ -78,7 +78,7 @@ await withAgentContext({ agentId: "agent-123", runId: "run-456" }, async () => {
 ## Transactions
 
 ```typescript
-import { Transactional } from "@getloopscale/orm";
+import { Transactional } from "@getloopscale/loopzero-orm";
 
 @Injectable()
 class TransferService {
@@ -96,7 +96,7 @@ class TransferService {
 ## Schema export (polyglot)
 
 ```typescript
-import { exportSchemas } from "@getloopscale/orm/schema-export";
+import { exportSchemas } from "@getloopscale/loopzero-orm/schema-export";
 
 const schemas = exportSchemas({ users });
 // schemas.users is JSON Schema 7 — consumable by SQLAlchemy, Tortoise, Pydantic, etc.

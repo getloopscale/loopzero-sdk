@@ -1,22 +1,22 @@
-# @getloopscale/di-agent
+# @getloopscale/loopzero-di-agent
 
-> Agent-first DI integration for `@getloopscale/di`.
+> Agent-first DI integration for `@getloopscale/loopzero-di`.
 
-Ships a single `@InjectAgent()` decorator and a `createAgentProvider()` factory helper that produces a **REQUEST-scoped** `Agent` instance — so every HTTP request gets an isolated `@getloopscale/sdk` Agent automatically.
+Ships a single `@InjectAgent()` decorator and a `createAgentProvider()` factory helper that produces a **REQUEST-scoped** `Agent` instance — so every HTTP request gets an isolated `@getloopscale/loopzero-sdk` Agent automatically.
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/di @getloopscale/sdk @getloopscale/di-agent reflect-metadata
+pnpm add @getloopscale/loopzero-di @getloopscale/loopzero-sdk @getloopscale/loopzero-di-agent reflect-metadata
 ```
 
 ## Quick start
 
 ```typescript
 import "reflect-metadata";
-import { Agent } from "@getloopscale/sdk";
-import { Container, Injectable, Module } from "@getloopscale/di";
-import { InjectAgent, createAgentProvider } from "@getloopscale/di-agent";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { Container, Injectable, Module } from "@getloopscale/loopzero-di";
+import { InjectAgent, createAgentProvider } from "@getloopscale/loopzero-di-agent";
 
 @Injectable()
 class ChatService {

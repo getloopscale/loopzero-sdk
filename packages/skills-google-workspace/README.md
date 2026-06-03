@@ -1,19 +1,19 @@
-# @getloopscale/skills-google-workspace
+# @getloopscale/loopzero-skills-google-workspace
 
-Google Workspace skill bundle for `@getloopscale/sdk` — Calendar, Drive, Sheets, Docs, Gmail, Slides, and Forms via the community-maintained `google-workspace-mcp` server.
+Google Workspace skill bundle for `@getloopscale/loopzero-sdk` — Calendar, Drive, Sheets, Docs, Gmail, Slides, and Forms via the community-maintained `google-workspace-mcp` server.
 
 > **NÃO reinventa MCP.** This package is a thin Node factory that emits a single `McpServerConfig` running `npx google-workspace-mcp serve [--read-only] [--account <name>]`. All 95+ tools, OAuth flow, multi-account support, and credential storage come from the upstream server. Our value-add: SDK-branded ergonomics, secure defaults, a CLI wrapper (`loopzero setup gworkspace`) that pre-validates credentials, and a cookbook of six recipes.
 
 ## Quick start
 
 ```bash
-pnpm add @getloopscale/skills-google-workspace
+pnpm add @getloopscale/loopzero-skills-google-workspace
 npx loopzero setup gworkspace          # walkthrough — pre-validates OAuth client + delegates to upstream
 ```
 
 ```ts
-import { Agent } from "@getloopscale/sdk";
-import { googleWorkspace } from "@getloopscale/skills-google-workspace";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { googleWorkspace } from "@getloopscale/loopzero-skills-google-workspace";
 
 const agent = await Agent.create({
   apiKey: process.env.OPENROUTER_API_KEY!,

@@ -10,7 +10,7 @@
  *   pnpm run run
  */
 
-import { Agent } from "@getloopscale/sdk";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 const token = process.env.AWS_BEARER_TOKEN_BEDROCK;
 const modelId =

@@ -1,4 +1,4 @@
-import { Inject } from "@getloopscale/di";
+import { Inject } from "@getloopscale/loopzero-di";
 import { getRepositoryToken } from "./tokens.js";
 
 export function InjectRepository(entity: unknown, dataSourceName?: string): ParameterDecorator {

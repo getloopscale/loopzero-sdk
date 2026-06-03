@@ -20,7 +20,7 @@ informed: loopzero-maintainers
 
 Decisão tomada antes do plano `cross-repo-integration-coesao`. Edição local no SDK reflete imediatamente em `loopzero/` via Vite HMR.
 
-O plano introduz workspace-link OPT-IN para `@getloopscale/ui` (ADR 0020 do loopzero). Surge a questão: SDK deveria seguir o mesmo modelo (opt-in)?
+O plano introduz workspace-link OPT-IN para `@getloopscale/loopzero-ui` (ADR 0020 do loopzero). Surge a questão: SDK deveria seguir o mesmo modelo (opt-in)?
 
 ## Decision Drivers
 

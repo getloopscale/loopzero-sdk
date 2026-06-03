@@ -1,4 +1,4 @@
-# `@getloopscale/sdk` Error Codes Reference
+# `@getloopscale/loopzero-sdk` Error Codes Reference
 
 Canonical reference for `AgentRunError.code` values + provider-to-code mapping (Production-Readiness #3, ADRs D311-D314).
 
@@ -26,7 +26,7 @@ Canonical reference for `AgentRunError.code` values + provider-to-code mapping (
 ## Exhaustive `switch` pattern
 
 ```ts
-import { AgentRunError } from "@getloopscale/sdk";
+import { AgentRunError } from "@getloopscale/loopzero-sdk";
 
 try {
   await agent.send(message);

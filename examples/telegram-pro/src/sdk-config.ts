@@ -1,4 +1,4 @@
-import type { McpServerConfig, ProviderRoutingSettings } from "@getloopscale/sdk";
+import type { McpServerConfig, ProviderRoutingSettings } from "@getloopscale/loopzero-sdk";
 
 /**
  * Centralized SDK feature configuration.

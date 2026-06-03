@@ -1,4 +1,4 @@
-import { AuthenticationError, ConfigurationError, type SDKAgent } from "@getloopscale/sdk";
+import { AuthenticationError, ConfigurationError, type SDKAgent } from "@getloopscale/loopzero-sdk";
 import { describe, expect, it } from "vitest";
 import { streamLoopZeroChat } from "../src/stream-loopzero-chat.js";
 

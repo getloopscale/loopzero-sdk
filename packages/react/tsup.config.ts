@@ -2,8 +2,8 @@ import { defineConfig } from "tsup";
 
 export default defineConfig({
   // Two architectural entry points (mirrors Next.js `next/server` split):
-  //   - `@getloopscale/react`         → client hooks only (no SDK imports)
-  //   - `@getloopscale/react/server`  → server route handlers (Agent runtime)
+  //   - `@getloopscale/loopzero-react`         → client hooks only (no SDK imports)
+  //   - `@getloopscale/loopzero-react/server`  → server route handlers (Agent runtime)
   // The split prevents node:fs / node:path from leaking into client bundles
   // when the consumer imports a client hook.
   entry: {
@@ -14,5 +14,5 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
-  external: ["react", "@getloopscale/sdk"],
+  external: ["react", "@getloopscale/loopzero-sdk"],
 });

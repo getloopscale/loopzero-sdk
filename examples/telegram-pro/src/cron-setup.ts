@@ -1,4 +1,4 @@
-import { Cron, Memory, type CronJob } from "@getloopscale/sdk";
+import { Cron, Memory, type CronJob } from "@getloopscale/loopzero-sdk";
 
 /**
  * Cron wiring: nightly dreaming sweep + reminder support.

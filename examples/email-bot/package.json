@@ -7,9 +7,9 @@
     "smoke": "tsx --env-file=.env smoke.ts"
   },
   "dependencies": {
-    "@getloopscale/gateway": "file:../../packages/gateway",
-    "@getloopscale/gateway-email": "file:../../packages/gateway-email",
-    "@getloopscale/sdk": "file:../../packages/sdk",
+    "@getloopscale/loopzero-gateway": "file:../../packages/gateway",
+    "@getloopscale/loopzero-gateway-email": "file:../../packages/gateway-email",
+    "@getloopscale/loopzero-sdk": "file:../../packages/sdk",
     "imapflow": "^1.0.165",
     "mailparser": "^3.7.0",
     "nodemailer": "^8.0.0",

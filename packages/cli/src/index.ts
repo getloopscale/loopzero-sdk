@@ -1,5 +1,5 @@
 /**
- * @getloopscale/cli — developer CLI for @getloopscale/sdk (Adoption Roadmap #1).
+ * @getloopscale/loopzero-cli — developer CLI for @getloopscale/loopzero-sdk (Adoption Roadmap #1).
  *
  * Subcommands at v1: `init`, `dev`, `inspect`, `eval`.
  *

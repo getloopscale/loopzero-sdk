@@ -8,7 +8,7 @@
  * @internal
  */
 
-import { MemoryAdapterError } from "@getloopscale/sdk";
+import { MemoryAdapterError } from "@getloopscale/loopzero-sdk";
 
 const ADAPTER_ID = "mem0";
 

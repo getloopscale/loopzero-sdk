@@ -230,7 +230,7 @@ export async function runGworkspaceSetup(opts: GworkspaceSetupOptions): Promise<
 
   process.stdout.write(
     `\n${pc.green("✓")} gworkspace setup complete.\n` +
-      `${pc.dim('  Next: import { googleWorkspace } from "@getloopscale/skills-google-workspace".')}\n`,
+      `${pc.dim('  Next: import { googleWorkspace } from "@getloopscale/loopzero-skills-google-workspace".')}\n`,
   );
   return 0;
 }

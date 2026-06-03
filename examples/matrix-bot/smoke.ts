@@ -5,7 +5,7 @@
  * Without it, dry mode only (constructor validation).
  */
 
-import { MatrixAdapter } from "@getloopscale/gateway-matrix";
+import { MatrixAdapter } from "@getloopscale/loopzero-gateway-matrix";
 
 const live = process.env.MATRIX_LIVE_SMOKE === "1";
 

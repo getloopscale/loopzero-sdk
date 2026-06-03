@@ -11,8 +11,8 @@
  *   # then DM your bot in Slack OR /invite + @mention in a channel
  */
 
-import { Agent } from "@getloopscale/sdk";
-import { SlackAdapter } from "@getloopscale/gateway-slack";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { SlackAdapter } from "@getloopscale/loopzero-gateway-slack";
 
 const botToken = process.env.SLACK_BOT_TOKEN;
 const appToken = process.env.SLACK_APP_TOKEN;

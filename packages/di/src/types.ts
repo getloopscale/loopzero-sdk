@@ -1,5 +1,5 @@
 /**
- * Public type contract for `@getloopscale/di`. All consumer-facing types live
+ * Public type contract for `@getloopscale/loopzero-di`. All consumer-facing types live
  * here; internal types live in `src/internal/`.
  */
 

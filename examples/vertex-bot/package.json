@@ -6,7 +6,7 @@
     "run": "tsx --env-file=.env run.ts"
   },
   "dependencies": {
-    "@getloopscale/sdk": "file:../../packages/sdk",
+    "@getloopscale/loopzero-sdk": "file:../../packages/sdk",
     "google-auth-library": "^10.0.0",
     "zod": "^4.0.0"
   },

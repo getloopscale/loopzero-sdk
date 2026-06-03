@@ -3,7 +3,7 @@
  *
  * Usage:
  *
- *   import { Eval, Scorers } from "@getloopscale/sdk/eval";
+ *   import { Eval, Scorers } from "@getloopscale/loopzero-sdk/eval";
  *   const run = await Eval.create({
  *     name: "qa-smoke",
  *     dataset: [{ input: "Say ok", expected: "ok" }],

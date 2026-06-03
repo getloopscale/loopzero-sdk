@@ -25,7 +25,7 @@
 
 import { resolve } from "node:path";
 
-// Import from the local SDK dist (built by `pnpm --filter @getloopscale/sdk build`).
+// Import from the local SDK dist (built by `pnpm --filter @getloopscale/loopzero-sdk build`).
 const SDK_DIST = resolve(import.meta.dirname, "..", "packages", "sdk", "dist", "index.js");
 const { Agent, Task } = await import(SDK_DIST);
 

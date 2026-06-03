@@ -1,4 +1,4 @@
-// Type contract for @getloopscale/sdk.
+// Type contract for @getloopscale/loopzero-sdk.
 // Single source of truth: docs.md at the repository root.
 
 export type * from "./agent.js";

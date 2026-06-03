@@ -1,6 +1,6 @@
 # sms-bot example
 
-End-to-end Twilio SMS echo bot using [`@getloopscale/gateway-sms`](../../packages/gateway-sms).
+End-to-end Twilio SMS echo bot using [`@getloopscale/loopzero-gateway-sms`](../../packages/gateway-sms).
 
 ## Setup
 

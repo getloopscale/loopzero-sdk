@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/acp` — Agent Client Protocol (ACP) server adapter for `@getloopscale/sdk`.
+ * `@getloopscale/loopzero-acp` — Agent Client Protocol (ACP) server adapter for `@getloopscale/loopzero-sdk`.
  *
  * Public API:
  *   - `serveAcp({ agent })` — blocks on stdio JSON-RPC until disconnect (D356).

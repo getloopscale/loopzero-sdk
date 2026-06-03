@@ -6,8 +6,8 @@
     "serve": "loopzero-acp --entry ./src/index.ts"
   },
   "dependencies": {
-    "@getloopscale/acp": "file:../../packages/acp",
-    "@getloopscale/sdk": "file:../../packages/sdk"
+    "@getloopscale/loopzero-acp": "file:../../packages/acp",
+    "@getloopscale/loopzero-sdk": "file:../../packages/sdk"
   },
   "devDependencies": {
     "tsx": "^4.19.0"

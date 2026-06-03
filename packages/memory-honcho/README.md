@@ -1,6 +1,6 @@
-# @getloopscale/memory-honcho
+# @getloopscale/loopzero-memory-honcho
 
-Honcho memory adapter for [`@getloopscale/sdk`](../sdk).
+Honcho memory adapter for [`@getloopscale/loopzero-sdk`](../sdk).
 
 Wraps [`@honcho-ai/sdk@^2`](https://www.npmjs.com/package/@honcho-ai/sdk) (zod
 peer-dep) with the `MemoryAdapter` contract from ADR D141. Honcho's
@@ -10,14 +10,14 @@ answer about the user, not a list of raw facts.
 ## Install
 
 ```bash
-pnpm add @getloopscale/memory-honcho @honcho-ai/sdk
+pnpm add @getloopscale/loopzero-memory-honcho @honcho-ai/sdk
 ```
 
 ## Usage
 
 ```ts
-import { Agent } from "@getloopscale/sdk";
-import { honchoMemory } from "@getloopscale/memory-honcho";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { honchoMemory } from "@getloopscale/loopzero-memory-honcho";
 
 const agent = await Agent.create({
   apiKey: process.env.OPENROUTER_API_KEY,

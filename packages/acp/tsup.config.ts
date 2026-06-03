@@ -11,5 +11,5 @@ export default defineConfig({
   outDir: "dist",
   target: "node22",
   platform: "node",
-  external: ["@getloopscale/sdk", "@agentclientprotocol/sdk"],
+  external: ["@getloopscale/loopzero-sdk", "@agentclientprotocol/sdk"],
 });

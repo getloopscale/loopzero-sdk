@@ -1,5 +1,5 @@
 /**
- * Built-in tools for `@getloopscale/sdk` agents (`@getloopscale/sdk/tools`).
+ * Built-in tools for `@getloopscale/loopzero-sdk` agents (`@getloopscale/loopzero-sdk/tools`).
  *
  * Each factory returns a `CustomTool` ready to drop into `Agent.create`
  * or `createAgentFactory({ tools: [...] })`. All five share three
@@ -20,7 +20,7 @@
  *
  * Consumers: LoopZero Studio (the embedded coding agent), `cli-bot`
  * (the SDK's reference example), and any future coding-agent built on
- * `@getloopscale/sdk`.
+ * `@getloopscale/loopzero-sdk`.
  */
 
 export { type CreateGitDiffToolOptions, createGitDiffTool } from "./git-diff.js";

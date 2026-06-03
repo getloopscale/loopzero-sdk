@@ -4,7 +4,7 @@
  *
  * Usage:
  *
- *   import { Agent, Cache, definePlugin } from "@getloopscale/sdk";
+ *   import { Agent, Cache, definePlugin } from "@getloopscale/loopzero-sdk";
  *
  *   const cache = Cache.semantic({
  *     embedder: myEmbedderRuntime,    // EmbeddingRuntime (D11)

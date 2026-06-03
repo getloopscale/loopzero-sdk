@@ -1,5 +1,5 @@
 /**
- * Email bot example — built on `@getloopscale/gateway-email`.
+ * Email bot example — built on `@getloopscale/loopzero-gateway-email`.
  *
  * Listens on IMAP IDLE (or polls when IDLE is unavailable), forwards inbound
  * messages to an SDK agent, and replies via SMTP with RFC 5322 threading
@@ -13,8 +13,8 @@
 import {
   EmailAdapter,
   type EmailMessageEvent,
-} from "@getloopscale/gateway-email";
-import { Agent } from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-gateway-email";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 function required(name: string): string {
   const v = process.env[name];

@@ -7,7 +7,7 @@
  * @internal
  */
 
-import type { MemoryContext } from "@getloopscale/sdk";
+import type { MemoryContext } from "@getloopscale/loopzero-sdk";
 
 interface Mem0Options {
   user_id?: string;

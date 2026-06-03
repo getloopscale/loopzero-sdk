@@ -1,7 +1,7 @@
 {
-  "name": "@getloopscale/skills-google-workspace",
+  "name": "@getloopscale/loopzero-skills-google-workspace",
   "version": "2.0.0",
-  "description": "Google Workspace skill bundle for @getloopscale/sdk — single factory that wires the combined `google-workspace-mcp` server (Calendar + Drive + Sheets + Docs + Gmail + Slides + Forms) into Agent.create({ mcpServers }) with read-only-by-default. ADRs D340-D348.",
+  "description": "Google Workspace skill bundle for @getloopscale/loopzero-sdk — single factory that wires the combined `google-workspace-mcp` server (Calendar + Drive + Sheets + Docs + Gmail + Slides + Forms) into Agent.create({ mcpServers }) with read-only-by-default. ADRs D340-D348.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -35,10 +35,10 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@getloopscale/sdk": "workspace:^"
+    "@getloopscale/loopzero-sdk": "workspace:^"
   },
   "devDependencies": {
-    "@getloopscale/sdk": "workspace:*",
+    "@getloopscale/loopzero-sdk": "workspace:*",
     "tsup": "^8.5.0",
     "typescript": "^5.8.0",
     "vitest": "^3.0.0"

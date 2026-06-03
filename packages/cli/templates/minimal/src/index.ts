@@ -1,10 +1,10 @@
 /**
- * {{projectName}} — a minimal @getloopscale/sdk agent.
+ * {{projectName}} — a minimal @getloopscale/loopzero-sdk agent.
  *
  * Sends one prompt, streams the reply, exits.
  */
 
-import { Agent } from "@getloopscale/sdk";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 const API_KEY = process.env.LOOPZERO_API_KEY ?? "local";
 const MODEL = process.env.AGENT_MODEL ?? "anthropic/claude-3-5-sonnet-latest";

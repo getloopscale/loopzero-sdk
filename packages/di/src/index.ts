@@ -1,4 +1,4 @@
-// Public surface of `@getloopscale/di`. See README.md for usage examples and
+// Public surface of `@getloopscale/loopzero-di`. See README.md for usage examples and
 // `.claude/knowledge-base/plans/getloopscale-di-v1-implementation-plan.md` for
 // the ADRs behind each design choice.
 

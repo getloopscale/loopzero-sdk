@@ -1,13 +1,13 @@
 # Architecture
 
-`loopzero-sdk` is a TypeScript monorepo with one publishable package (`@getloopscale/sdk`) at `packages/sdk/`. Everything else is configuration, documentation, or read-only reference material.
+`loopzero-sdk` is a TypeScript monorepo with one publishable package (`@getloopscale/loopzero-sdk`) at `packages/sdk/`. Everything else is configuration, documentation, or read-only reference material.
 
 ## Monorepo layout
 
 ```
 loopzero-sdk/
 ├── packages/
-│   └── sdk/                    # @getloopscale/sdk — the publishable package
+│   └── sdk/                    # @getloopscale/loopzero-sdk — the publishable package
 ├── docs/                       # this folder — human-friendly documentation
 ├── docs.md                     # canonical machine-readable API contract
 ├── referencia/                 # read-only reference projects (pi, a peer SDK, ...)
@@ -27,7 +27,7 @@ loopzero-sdk/
 
 ```
 packages/sdk/
-├── package.json                # @getloopscale/sdk
+├── package.json                # @getloopscale/loopzero-sdk
 ├── tsconfig.json               # extends ../../tsconfig.base.json
 ├── tsup.config.ts              # dual ESM + CJS build config
 ├── vitest.config.ts            # test runner config
@@ -103,9 +103,9 @@ Three publishable subpaths today:
 
 | Subpath | Source | What it exports |
 | --- | --- | --- |
-| `@getloopscale/sdk` | `src/index.ts` | Everything — main barrel |
-| `@getloopscale/sdk/cron` | `src/cron.ts` | `Cron` only (tree-shaking) |
-| `@getloopscale/sdk/errors` | `src/errors.ts` | Error classes only (tree-shaking) |
+| `@getloopscale/loopzero-sdk` | `src/index.ts` | Everything — main barrel |
+| `@getloopscale/loopzero-sdk/cron` | `src/cron.ts` | `Cron` only (tree-shaking) |
+| `@getloopscale/loopzero-sdk/errors` | `src/errors.ts` | Error classes only (tree-shaking) |
 
 To add a subpath:
 

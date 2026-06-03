@@ -5,7 +5,7 @@ import {
   type LocalOptions,
   type ModelSelection,
   StreamObjectError,
-} from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-sdk";
 import type { ZodType } from "zod";
 
 /**

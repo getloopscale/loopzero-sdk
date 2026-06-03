@@ -1,4 +1,4 @@
-import { AuthenticationError, ConfigurationError, type SDKAgent } from "@getloopscale/sdk";
+import { AuthenticationError, ConfigurationError, type SDKAgent } from "@getloopscale/loopzero-sdk";
 
 /**
  * Options for {@link streamCompletion}. Server-side handler.

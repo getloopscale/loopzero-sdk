@@ -10,7 +10,7 @@
  */
 
 import type * as acp from "@agentclientprotocol/sdk";
-import type { SDKMessage } from "@getloopscale/sdk";
+import type { SDKMessage } from "@getloopscale/loopzero-sdk";
 
 const MAX_CONSECUTIVE_SEND_FAILURES = 10;
 

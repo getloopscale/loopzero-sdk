@@ -1,6 +1,6 @@
-// Server-only entry: handlers that consume @getloopscale/sdk (Agent runtime).
+// Server-only entry: handlers that consume @getloopscale/loopzero-sdk (Agent runtime).
 // Importing this from a client module is a bug — node:fs / node:path will
-// leak into the browser bundle. Use the default `@getloopscale/react` entry for
+// leak into the browser bundle. Use the default `@getloopscale/loopzero-react` entry for
 // client hooks.
 //
 // Pattern: mirrors Next.js `next/server` and Remix loader split.

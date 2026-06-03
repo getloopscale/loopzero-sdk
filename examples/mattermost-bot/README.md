@@ -1,6 +1,6 @@
 # mattermost-bot example
 
-End-to-end Mattermost echo agent using [`@getloopscale/gateway-mattermost`](../../packages/gateway-mattermost).
+End-to-end Mattermost echo agent using [`@getloopscale/loopzero-gateway-mattermost`](../../packages/gateway-mattermost).
 
 ## Setup
 

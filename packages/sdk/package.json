@@ -1,5 +1,5 @@
 {
-  "name": "@getloopscale/sdk",
+  "name": "@getloopscale/loopzero-sdk",
   "version": "1.5.0",
   "description": "TypeScript SDK for the LoopScale agent harness — same surface, local or cloud.",
   "license": "Apache-2.0",

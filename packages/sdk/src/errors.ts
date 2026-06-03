@@ -72,7 +72,7 @@ export interface ErrorMetadata {
 }
 
 /**
- * Base class for all errors thrown by `@getloopscale/sdk`.
+ * Base class for all errors thrown by `@getloopscale/loopzero-sdk`.
  *
  * Use `isRetryable` to drive retry/backoff logic. `code` and `protoErrorCode`
  * are populated for server-originated errors when available. `metadata`

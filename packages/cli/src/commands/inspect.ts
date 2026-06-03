@@ -9,7 +9,7 @@
  * @internal
  */
 
-import { LoopZero } from "@getloopscale/sdk";
+import { LoopZero } from "@getloopscale/loopzero-sdk";
 import pc from "picocolors";
 
 import { listGatewayAdapters } from "../inspect/gateway.js";

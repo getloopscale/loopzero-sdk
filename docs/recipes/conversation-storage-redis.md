@@ -27,7 +27,7 @@ import Redis from "ioredis";
 import type {
   ConversationStorageAdapter,
   StoredMessage,
-} from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-sdk";
 
 export class RedisConversationStorage implements ConversationStorageAdapter {
   constructor(
@@ -87,7 +87,7 @@ import { Redis } from "@upstash/redis";
 import type {
   ConversationStorageAdapter,
   StoredMessage,
-} from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-sdk";
 
 export class UpstashConversationStorage implements ConversationStorageAdapter {
   constructor(
@@ -122,7 +122,7 @@ export class UpstashConversationStorage implements ConversationStorageAdapter {
 ## Usage with `Agent.create`
 
 ```ts
-import { Agent } from "@getloopscale/sdk";
+import { Agent } from "@getloopscale/loopzero-sdk";
 import Redis from "ioredis";
 import { RedisConversationStorage } from "./redis-conversation-storage.js";
 

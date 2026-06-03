@@ -7,7 +7,7 @@
  * Without LINE_LIVE_SMOKE=1, dry-mode only (constructor validation).
  */
 
-import { LineAdapter } from "@getloopscale/gateway-line";
+import { LineAdapter } from "@getloopscale/loopzero-gateway-line";
 
 const live = process.env.LINE_LIVE_SMOKE === "1";
 

@@ -1,4 +1,4 @@
-import { type CustomTool, defineTool } from "@getloopscale/sdk";
+import { type CustomTool, defineTool } from "@getloopscale/loopzero-sdk";
 import { z } from "zod";
 
 /**

@@ -10,9 +10,9 @@
  * 6. Add the bot as a friend (via Official Account Manager) and DM it.
  */
 
-import { Agent } from "@getloopscale/sdk";
-import { GatewayRunner } from "@getloopscale/gateway";
-import { LineAdapter, createWebhookServer } from "@getloopscale/gateway-line";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { GatewayRunner } from "@getloopscale/loopzero-gateway";
+import { LineAdapter, createWebhookServer } from "@getloopscale/loopzero-gateway-line";
 
 const requiredEnv = ["LINE_CHANNEL_SECRET", "LINE_CHANNEL_ACCESS_TOKEN", "PUBLIC_URL"];
 for (const k of requiredEnv) {

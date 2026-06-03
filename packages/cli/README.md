@@ -1,16 +1,16 @@
-# @getloopscale/cli — `loopzero`
+# @getloopscale/loopzero-cli — `loopzero`
 
-Developer CLI for `@getloopscale/sdk`. Four subcommands at v1: `init`, `dev`,
+Developer CLI for `@getloopscale/loopzero-sdk`. Four subcommands at v1: `init`, `dev`,
 `inspect`, `eval`. Adoption Roadmap #1.
 
 ## Install
 
 ```bash
 # One-shot scaffold via npx (recommended for first use):
-npx @getloopscale/cli init my-bot
+npx @getloopscale/loopzero-cli init my-bot
 
 # Or install globally:
-pnpm add -g @getloopscale/cli
+pnpm add -g @getloopscale/loopzero-cli
 loopzero --help
 ```
 
@@ -28,7 +28,7 @@ loopzero init my-bot-tg --template telegram-bot
 
 - `minimal` — smallest possible Agent.create + send + stream.
 - `ollama-local` — 100% local via Ollama (no remote API key).
-- `telegram-bot` — Telegram bot via `@getloopscale/gateway` + grammy.
+- `telegram-bot` — Telegram bot via `@getloopscale/loopzero-gateway` + grammy.
 
 **Flags:**
 
@@ -70,7 +70,7 @@ loopzero eval --config my-eval.ts --output reports/run1.md
 **Example `eval.config.ts`:**
 
 ```ts
-import type { EvalConfig } from "@getloopscale/cli";
+import type { EvalConfig } from "@getloopscale/loopzero-cli";
 
 export default {
   dataset: [

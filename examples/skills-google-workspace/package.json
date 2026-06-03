@@ -11,8 +11,8 @@
     "recipe-06": "tsx --env-file=.env recipe-06-combined-meeting-doc.ts"
   },
   "dependencies": {
-    "@getloopscale/sdk": "file:../../packages/sdk",
-    "@getloopscale/skills-google-workspace": "file:../../packages/skills-google-workspace",
+    "@getloopscale/loopzero-sdk": "file:../../packages/sdk",
+    "@getloopscale/loopzero-skills-google-workspace": "file:../../packages/skills-google-workspace",
     "zod": "^4.0.0"
   },
   "devDependencies": {

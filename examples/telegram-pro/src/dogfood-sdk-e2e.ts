@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { createAgentFactory, type SDKAgent } from "@getloopscale/sdk";
+import { createAgentFactory, type SDKAgent } from "@getloopscale/loopzero-sdk";
 
 // Capture stderr to verify path-guard fires inside fire-and-forget catches.
 const stderrLines: string[] = [];

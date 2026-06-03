@@ -118,7 +118,7 @@ export class LoopZero {
    * Local introspection of bundled SDK assets (ADR D201). Unlike the
    * cloud-catalog `providers.list()` (which hits the LoopScaleCloud HTTP API),
    * `inspect.*` reads the SDK's own bundled registries — useful for
-   * tooling (e.g. `@getloopscale/cli`'s `loopzero inspect`) that needs to know
+   * tooling (e.g. `@getloopscale/loopzero-cli`'s `loopzero inspect`) that needs to know
    * what's available WITHOUT a network round-trip.
    *
    * @public

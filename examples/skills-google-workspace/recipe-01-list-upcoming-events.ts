@@ -4,8 +4,8 @@
  * Read-only mode. Requires a real Google account; without creds, skips.
  */
 
-import { Agent } from "@getloopscale/sdk";
-import { googleWorkspace } from "@getloopscale/skills-google-workspace";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { googleWorkspace } from "@getloopscale/loopzero-skills-google-workspace";
 
 import { requireCreds } from "./lib/scope-gate.js";
 

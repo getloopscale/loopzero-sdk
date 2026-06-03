@@ -49,8 +49,8 @@ describe("findRebuildCwd (v1.1 EC-1 MUST FIX — workspace-link routing)", () =>
     linkedRepo = join(sandbox, "consumer-repo");
     mkdirSync(join(linkedRepo, "node_modules/@getloopscale"), { recursive: true });
     // Symlink that mimics how pnpm workspace link puts the sibling under
-    // node_modules/@getloopscale/sdk in the consumer.
-    symlinkSync(realRepo, join(linkedRepo, "node_modules/@getloopscale/sdk"));
+    // node_modules/@getloopscale/loopzero-sdk in the consumer.
+    symlinkSync(realRepo, join(linkedRepo, "node_modules/@getloopscale/loopzero-sdk"));
   });
 
   afterEach(() => {
@@ -58,10 +58,10 @@ describe("findRebuildCwd (v1.1 EC-1 MUST FIX — workspace-link routing)", () =>
   });
 
   it("resolves symlink to sibling repo (EC-1)", () => {
-    // Given: a binding path under the symlinked @getloopscale/sdk in the consumer
+    // Given: a binding path under the symlinked @getloopscale/loopzero-sdk in the consumer
     const failingBindingPath = join(
       linkedRepo,
-      "node_modules/@getloopscale/sdk/node_modules/.pnpm/better-sqlite3@12.10.0/node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+      "node_modules/@getloopscale/loopzero-sdk/node_modules/.pnpm/better-sqlite3@12.10.0/node_modules/better-sqlite3/build/Release/better_sqlite3.node",
     );
 
     // When: findRebuildCwd is called with a default cwd of the consumer repo

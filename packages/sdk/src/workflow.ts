@@ -5,8 +5,8 @@
  *
  * Usage:
  *
- *   import { Agent } from "@getloopscale/sdk";
- *   import { Workflow, fn, agentStep } from "@getloopscale/sdk/workflow";
+ *   import { Agent } from "@getloopscale/loopzero-sdk";
+ *   import { Workflow, fn, agentStep } from "@getloopscale/loopzero-sdk/workflow";
  *
  *   const classifier = await Agent.create({ ... });
  *   const wf = Workflow.create({ name: "demo" })
@@ -336,7 +336,7 @@ export function agentStep(
 export { __resetSnapshotStoresForTests } from "./internal/workflow/snapshot-store.js";
 
 /* ─── Re-exports for ergonomics (errors + all public types). After the
-       sub-path extraction `@getloopscale/sdk/workflow` is the single import site,
+       sub-path extraction `@getloopscale/loopzero-sdk/workflow` is the single import site,
        so type aliases must surface here (previously they reached consumers
        via `types/index.ts:25 export type * from "./workflow.js"`, which the
        extraction removes). ─── */

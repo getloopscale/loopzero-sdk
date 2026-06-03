@@ -16,13 +16,13 @@ LoopZero just shipped `system-100-percent-functional` (v0.2.0 candidate). The we
 
 Per `CLAUDE.md` memory `feedback-sdk-is-evolvable`: when LoopZero work needs an SDK change, write the SDK task in the SDK repo — don't workaround in LoopZero. This document is that task, structured.
 
-Per `CLAUDE.md` memory `project-stack-deps`: LoopZero's stack assumption is **always** `@getloopscale/sdk` + `@getloopscale/ui`. The SDK is not "evaluated against alternatives" — it IS the runtime. Therefore the SDK is the only place these gaps can be fixed without violating the locked premise.
+Per `CLAUDE.md` memory `project-stack-deps`: LoopZero's stack assumption is **always** `@getloopscale/loopzero-sdk` + `@getloopscale/loopzero-ui`. The SDK is not "evaluated against alternatives" — it IS the runtime. Therefore the SDK is the only place these gaps can be fixed without violating the locked premise.
 
 The cross-repo workflow (per `CLAUDE.md` "Macro Roadmap" section, "SDK plan (cross-repo)" table):
 
 ```
 1. SDK team implements + tests + docs.md + CHANGELOG in loopzero-sdk/
-2. SDK publishes @getloopscale/sdk@^X.Y.Z-next.N
+2. SDK publishes @getloopscale/loopzero-sdk@^X.Y.Z-next.N
 3. LoopZero consumes via bump + writes the wrapper that uses the new API
 4. LoopZero ships fixture proof in tests/fixtures/
 ```
@@ -59,7 +59,7 @@ Recommended ship order: **1 → 2 → 3 → 5 → 4 → 6**. Reason: 1+2 are inf
 
 ### Evidence
 
-`@getloopscale/sdk`'s `Agent.getOrCreate(id)` persists conversation turns to:
+`@getloopscale/loopzero-sdk`'s `Agent.getOrCreate(id)` persists conversation turns to:
 
 ```
 .loopzero/agents/<conversationId>/messages.jsonl
@@ -138,7 +138,7 @@ export interface ConversationStorageAdapter {
 
 ### Recipes in `loopzero-sdk/docs/recipes/`
 
-(Not in core — to keep `@getloopscale/sdk` dep-light; document the pattern, ship as user code.)
+(Not in core — to keep `@getloopscale/loopzero-sdk` dep-light; document the pattern, ship as user code.)
 
 3. **`PostgresConversationStorage`** — uses `pg` + a table `agent_conversations(id text, messages jsonb, updated_at timestamptz)`.
 4. **`RedisConversationStorage`** — uses `ioredis`; key = `agent:conversation:<id>`; messages stored as a Redis list (`RPUSH`/`LRANGE`).
@@ -222,7 +222,7 @@ describe('ConversationStorageAdapter contract', () => {
 
 ### Acceptance criteria
 
-- [ ] `ConversationStorageAdapter` interface exported from `@getloopscale/sdk`
+- [ ] `ConversationStorageAdapter` interface exported from `@getloopscale/loopzero-sdk`
 - [ ] `FileSystemConversationStorage` is the default (no breaking change to existing apps)
 - [ ] `InMemoryConversationStorage` exported
 - [ ] Postgres + Redis recipes in `docs/recipes/`
@@ -235,7 +235,7 @@ describe('ConversationStorageAdapter contract', () => {
 ### LoopZero-side follow-up (post-SDK publish)
 
 LoopZero will:
-1. Bump `@getloopscale/sdk` to the version that ships this
+1. Bump `@getloopscale/loopzero-sdk` to the version that ships this
 2. Update `createConversationHistory` in `packages/loopzero/src/server/agent/create-conversation-history.ts` to accept and pass through `conversationStorage`
 3. Add a fixture project `tests/fixtures/conversation-redis/` proving the Redis recipe works end-to-end
 4. Document in `docs/concepts/conversation-history.md` the per-deploy-target choice (FileSystem for self-hosted Node, Postgres/Redis for serverless + multi-host)
@@ -248,7 +248,7 @@ LoopZero will:
 
 LoopZero currently has a dev-mode-only GC at `packages/loopzero/src/cli/cleanup/cleanup.ts` (`gcAgentRegistry`). It only runs during `loopzero dev`. In production (`loopzero start`), nothing evicts agents from memory.
 
-Each `Agent.getOrCreate(conversationId)` adds an entry to an internal registry (current implementation in `@getloopscale/sdk`). Reasonable assumption based on the API shape: there's a `Map<id, Agent>` or equivalent.
+Each `Agent.getOrCreate(conversationId)` adds an entry to an internal registry (current implementation in `@getloopscale/loopzero-sdk`). Reasonable assumption based on the API shape: there's a `Map<id, Agent>` or equivalent.
 
 ### Impact
 
@@ -485,7 +485,7 @@ yield {
 }
 ```
 
-The `AgentEvent` Zod schema in `@getloopscale/ui` will need a corresponding bump (cross-repo dance with the UI team — out of scope here, but coordinate timing).
+The `AgentEvent` Zod schema in `@getloopscale/loopzero-ui` will need a corresponding bump (cross-repo dance with the UI team — out of scope here, but coordinate timing).
 
 ### Tests
 
@@ -567,7 +567,7 @@ describe('AgentRunError discrimination', () => {
 
 ### Evidence
 
-`@getloopscale/sdk`'s `CustomTool` runtime executes tools opaquely. LoopZero's `trackAgentRun` (server/cost/track-agent-run.ts) wants to accumulate:
+`@getloopscale/loopzero-sdk`'s `CustomTool` runtime executes tools opaquely. LoopZero's `trackAgentRun` (server/cost/track-agent-run.ts) wants to accumulate:
 - Per-tool execution count
 - Per-tool latency (p50/p99)
 - Per-tool error rate
@@ -883,10 +883,10 @@ For observability — the hooks should NEVER:
 
 This handoff is **complete** when:
 
-- [ ] All 6 gaps have shipped in `@getloopscale/sdk` (some minor version on `next` tag)
+- [ ] All 6 gaps have shipped in `@getloopscale/loopzero-sdk` (some minor version on `next` tag)
 - [ ] Each ships with: tests, CHANGELOG, `docs.md` section
 - [ ] Cross-repo smoke test against LoopZero's openrouter-demo passes
-- [ ] LoopZero core bumps `@getloopscale/sdk` to the latest version that includes all 6
+- [ ] LoopZero core bumps `@getloopscale/loopzero-sdk` to the latest version that includes all 6
 - [ ] LoopZero's `examples/openrouter-demo/server/routes/chat.ts` updated to:
   - Use `conversationStorage` (Postgres or Redis adapter in production builds)
   - Thread `signal` from request to `agent.send`

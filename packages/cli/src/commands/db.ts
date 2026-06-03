@@ -7,7 +7,7 @@
  *   - `loopzero db migrate`        → drizzle-kit migrate
  *   - `loopzero db studio`         → drizzle-kit studio
  *   - `loopzero db push`           → drizzle-kit push (dangerous, gated)
- *   - `loopzero db export-schema`  → run @getloopscale/orm schema-export → .loopzero/schema/{entity}.schema.json
+ *   - `loopzero db export-schema`  → run @getloopscale/loopzero-orm schema-export → .loopzero/schema/{entity}.schema.json
  *   - `loopzero db check-schema-drift`
  *                                 → re-emit and diff against committed schemas; exit 1 on drift
  *
@@ -116,7 +116,7 @@ async function loadSchemaExporter(cwd: string): Promise<SchemaExportModule> {
       return (await import(pathToFileURL(c).href)) as SchemaExportModule;
     }
   }
-  throw new Error("loopzero db: @getloopscale/orm is not installed. Install it: pnpm add @getloopscale/orm");
+  throw new Error("loopzero db: @getloopscale/loopzero-orm is not installed. Install it: pnpm add @getloopscale/loopzero-orm");
 }
 
 function atomicWrite(filePath: string, content: string): void {
