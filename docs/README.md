@@ -47,7 +47,7 @@ Official documentation for `@getloopscale/loopzero-sdk` — the TypeScript SDK f
 
 ## Where this fits
 
-`@getloopscale/loopzero-sdk` is the **Harness** pillar of the [getloopscale stack](../../README.md). The full stack:
+`@getloopscale/loopzero-sdk` is the **Harness** pillar of the [LoopScale stack](../../README.md). The full stack:
 
 | Pillar | Project | What it does |
 | --- | --- | --- |

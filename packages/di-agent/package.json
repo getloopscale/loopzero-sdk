@@ -46,7 +46,7 @@
     "di",
     "agent",
     "loopzero",
-    "getloopscale"
+    "LoopScale"
   ],
   "peerDependencies": {
     "@getloopscale/loopzero-di": "^0.1.0-next.0",

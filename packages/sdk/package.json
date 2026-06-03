@@ -165,7 +165,7 @@
     "sdk",
     "loopscale",
     "loopzero",
-    "getloopscale"
+    "LoopScale"
   ],
   "dependencies": {
     "croner": "^9.0.0"
