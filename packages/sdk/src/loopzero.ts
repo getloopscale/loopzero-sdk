@@ -156,6 +156,16 @@ export class LoopZero {
         defaultModel: adapter.defaultModel,
       })),
   };
+
+  // NOTE: `LoopZero.subscribe` is exported from `@getloopscale/loopzero-sdk/subscription`
+  // sub-path entry instead of the main `LoopZero` static class to avoid
+  // pulling the subscription module into the main `index.ts` DTS bundle
+  // (which trips on the pre-existing `types/agent.ts ↔ fork-agent.ts` cycle
+  // — same pattern as `path-safety` per ADR D425/D429 + see tsup.config.ts
+  // header comment). Consumers import via:
+  //   `import { subscribe } from "@getloopscale/loopzero-sdk/subscription"`
+  // The function shape mirrors a hypothetical `LoopZero.subscribe(name, input, opts)`
+  // and may be promoted onto LoopZero once the agent.ts cycle is broken.
 }
 
 /**
