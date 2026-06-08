@@ -60,6 +60,8 @@
     "typescript": "^5.7.2",
     "vitest": "^4.1.8",
     "@getloopscale/loopzero-sdk": "workspace:*",
+    "@getloopscale/loopzero-sdk-cache": "workspace:*",
+    "@getloopscale/loopzero-sdk-handoff": "workspace:*",
     "zod": "^4.0.0"
   },
   "publishConfig": {
