@@ -27,5 +27,21 @@
   "CreateRunVitestToolOptions": "@getloopscale/loopzero-sdk-tools",
   "VitestSummary": "@getloopscale/loopzero-sdk-tools",
 
-  "$comment-pending": "Memory/Budget/Handoff entries land when Phases 1/2/4 complete (sdk-memory, sdk-budget, sdk-handoff). For now those symbols stay in @getloopscale/loopzero-sdk and the codemod preserves them."
+  "$comment-handoff": "Handoff subsystem extracted to @getloopscale/loopzero-sdk-handoff (Phase 4 / T4.1).",
+  "Handoff": "@getloopscale/loopzero-sdk-handoff",
+  "handoffTo": "@getloopscale/loopzero-sdk-handoff",
+  "RECOMMENDED_HANDOFF_PROMPT_PREFIX": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffLoopError": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffPairLoopError": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffNameCollisionError": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffReceiverDisposedError": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffSelfReferenceError": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffContext": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffDescriptor": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffHistory": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffOptions": "@getloopscale/loopzero-sdk-handoff",
+  "HandoffResult": "@getloopscale/loopzero-sdk-handoff",
+  "AsPluginOptions": "@getloopscale/loopzero-sdk-handoff",
+
+  "$comment-pending": "Memory/Budget entries land when Phases 1/2 complete. For now those symbols stay in @getloopscale/loopzero-sdk and the codemod preserves them."
 }

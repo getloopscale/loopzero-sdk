@@ -1,0 +1,96 @@
+# @getloopscale/loopzero-sdk-handoff
+
+Inter-agent dispatch for `@getloopscale/loopzero-sdk`. Typed `Handoff` descriptors with loop protection (self-reference, A↔B pair, multi-hop, receiver-disposed).
+
+Extracted from `@getloopscale/loopzero-sdk@1.7.0` as part of the SDK 2.0 package split (ADRs D214-D229).
+
+## Install
+
+```bash
+pnpm add @getloopscale/loopzero-sdk @getloopscale/loopzero-sdk-handoff
+```
+
+## Quick start
+
+```typescript
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { Handoff } from "@getloopscale/loopzero-sdk-handoff";
+
+const billing = await Agent.create({
+  name: "billing",
+  model: { id: "openai/gpt-4o-mini" },
+});
+
+const support = await Agent.create({
+  name: "support",
+  model: { id: "openai/gpt-4o-mini" },
+  // Preferred (new in 2.x): handoffs wire via Plugin protocol.
+  plugins: [Handoff.asPlugin({ targets: [billing] })],
+});
+
+await support.send("I need help with my invoice");   // → support delegates to billing
+```
+
+The previous `Agent.create({ handoffs: [...] })` option is **deprecated** in 2.x. It still works while `@getloopscale/loopzero-sdk-handoff` is installed (the framework lazy-imports the tool-injector at runtime), but the codemod marks every call site with a `CODEMOD` comment recommending the `plugins: [Handoff.asPlugin({...})]` pattern. Plan removes the option entirely in 2.0.0 cohort.
+
+## API
+
+### `Handoff.asPlugin({ targets, maxHandoffDepth? }): Plugin`
+
+Returns a `Plugin` consumed by `Agent.create({ plugins: [...] })`. The plugin runs at agent initialization and appends one `CustomTool` per target agent into the host's tool registry. Each invocation of the tool dispatches the conversation to the target agent (loop-protected).
+
+| Option | Type | Default | Notes |
+|---|---|---|---|
+| `targets` | `Array<SDKAgent \| HandoffDescriptor>` | (required) | Agents the host can hand off to. |
+| `maxHandoffDepth` | `number` | `5` | Hop count cap. `0` disables handoff entirely. |
+
+### Errors
+
+All errors extend `Error` and live in `@getloopscale/loopzero-sdk-handoff`:
+
+- `HandoffLoopError` — multi-hop loop detected at runtime (A→B→C→A).
+- `HandoffPairLoopError` — A→B and B→A registered simultaneously.
+- `HandoffSelfReferenceError` — agent handoffs to itself.
+- `HandoffReceiverDisposedError` — target was disposed before dispatch.
+- `HandoffNameCollisionError` — two targets share the same agent name.
+
+### `handoffTo(agent, opts?): HandoffDescriptor`
+
+Helper for one-off descriptor construction without going through `Handoff.create`.
+
+## How it fits with `@getloopscale/loopzero-sdk`
+
+- **Foundation:** `definePlugin`, `Plugin`, `CustomTool`, and `SDKAgent` types come from `@getloopscale/loopzero-sdk`.
+- **Optional peer model:** `@getloopscale/loopzero-sdk@1.7.0` lazy-imports `@getloopscale/loopzero-sdk-handoff/internal/tool-injector` only when `Agent.create({ handoffs: [...] })` is called. Without the package installed, the option throws an actionable error.
+- **No kernel coupling beyond types:** sdk-handoff never imports from `@getloopscale/loopzero-sdk/internal/runtime` or the agent loop.
+
+## Migration from `@getloopscale/loopzero-sdk@1.x`
+
+Before (1.x):
+
+```typescript
+import { Agent, Handoff, handoffTo } from "@getloopscale/loopzero-sdk";
+
+const support = await Agent.create({
+  name: "support",
+  handoffs: [billing],
+});
+```
+
+After (2.x):
+
+```typescript
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { Handoff } from "@getloopscale/loopzero-sdk-handoff";
+
+const support = await Agent.create({
+  name: "support",
+  plugins: [Handoff.asPlugin({ targets: [billing] })],
+});
+```
+
+See `docs/migration/1-x-to-2-0.md` in the monorepo root.
+
+## License
+
+Apache-2.0.
