@@ -155,6 +155,32 @@ pnpm install
 This reverses every change the codemod made, leaving your working
 tree exactly as it was pre-migration.
 
+### Import shapes the codemod handles
+
+Every realistic import shape is covered. The codemod uses a regex
+specifier rewrite — sub-package names (`@getloopscale/loopzero-sdk-memory`,
+`-budget`, `-cache`, `-handoff`, `-tools`) are NEVER touched.
+
+| Shape | Before | After |
+|---|---|---|
+| Bare specifier | `from "@getloopscale/loopzero-sdk"` | `from "@getloopscale/loopzero-sdk-core"` |
+| Sub-path | `from "@getloopscale/loopzero-sdk/agent"` | `from "@getloopscale/loopzero-sdk-core/agent"` |
+| Single-quoted | `from '@getloopscale/loopzero-sdk'` | `from '@getloopscale/loopzero-sdk-core'` |
+| Type-only | `import type { X } from "@getloopscale/loopzero-sdk"` | `import type { X } from "@getloopscale/loopzero-sdk-core"` |
+| Namespace | `import * as LoopScale from "@getloopscale/loopzero-sdk"` | `import * as LoopScale from "@getloopscale/loopzero-sdk-core"` |
+| Re-export | `export { X } from "@getloopscale/loopzero-sdk"` | `export { X } from "@getloopscale/loopzero-sdk-core"` |
+| Dynamic | `await import("@getloopscale/loopzero-sdk")` | `await import("@getloopscale/loopzero-sdk-core")` |
+
+In `package.json`: `dependencies`, `devDependencies`,
+`peerDependencies`, `optionalDependencies`, AND `peerDependenciesMeta`
+keys are all rewritten. The version constraint value is preserved
+verbatim (see Step 4 above for when to bump it manually).
+
+The canonical contract is pinned by
+`packages/codemod-sdk-2-0/tests/codemod.test.mjs` scenario
+`testEdgeCaseImportShapes` — every row in the table above appears as
+an assertion there.
+
 ### Known edge cases
 
 - **Templating placeholders**: if your project uses templates like
