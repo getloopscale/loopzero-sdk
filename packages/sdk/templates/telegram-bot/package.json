@@ -1,0 +1,21 @@
+{
+  "name": "loopzero-telegram-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@getloopscale/loopzero-sdk": "workspace:*",
+    "@getloopscale/loopzero-gateway": "^0.4.0",
+    "@getloopscale/loopzero-gateway-telegram": "^0.1.0",
+    "grammy": "^1.30.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  }
+}
