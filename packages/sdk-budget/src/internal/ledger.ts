@@ -13,7 +13,7 @@
  * @internal
  */
 
-import { withCwdMutex, type BudgetWindow } from "@getloopscale/loopzero-sdk";
+import { type BudgetWindow, withCwdMutex } from "@getloopscale/loopzero-sdk";
 import { windowStartMs } from "./calendar-window.js";
 
 interface ChargeLog {

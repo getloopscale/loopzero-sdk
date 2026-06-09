@@ -13,8 +13,8 @@
  * @internal
  */
 
-import { z } from "zod";
 import type { SDKAgent } from "@getloopscale/loopzero-sdk";
+import { z } from "zod";
 import type {
   HandoffContext,
   HandoffDescriptor,
