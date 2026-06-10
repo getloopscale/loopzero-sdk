@@ -23,6 +23,14 @@ export const METADATA_KEYS = {
   POST_CONSTRUCT: "getloopscale:di:post-construct",
   /** string | symbol from `@PreDestroy` method decorator. */
   PRE_DESTROY: "getloopscale:di:pre-destroy",
+  /** Map<string|symbol, SandboxOptions> from `@UseSandbox()` property decorator. */
+  SANDBOX: "getloopscale:di:sandbox",
+  /** Map<string|symbol, SubAgentSpec> from `@SubAgent()` property decorator. */
+  SUBAGENT: "getloopscale:di:subagent",
+  /** HitlOptions from `@Hitl()` method decorator. */
+  HITL: "getloopscale:di:hitl",
+  /** AutoSummarizeConfig from `@AutoSummarize()` class decorator. */
+  AUTO_SUMMARIZE: "getloopscale:di:auto-summarize",
 } as const;
 
 export interface InjectableMetadata {
