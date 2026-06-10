@@ -31,6 +31,24 @@ export const METADATA_KEYS = {
   HITL: "getloopscale:di:hitl",
   /** AutoSummarizeConfig from `@AutoSummarize()` class decorator. */
   AUTO_SUMMARIZE: "getloopscale:di:auto-summarize",
+  /** Map<string|symbol, ToolOptions> from `@Tool()` property decorator. */
+  TOOL: "getloopscale:di:tool",
+  /** WorkflowOptions from `@Workflow()` class decorator. */
+  WORKFLOW: "getloopscale:di:workflow",
+  /** EvalOptions from `@Eval()` class decorator. */
+  EVAL: "getloopscale:di:eval",
+  /** CronMetadata from `@Cron()` method decorator. */
+  CRON: "getloopscale:di:cron",
+  /** Map<string|symbol, SubscriptionOptions> from `@Subscription()` property decorator. */
+  SUBSCRIPTION: "getloopscale:di:subscription",
+  /** AuthOptions from `@Auth()` class decorator. */
+  AUTH: "getloopscale:di:auth",
+  /** Map<string|symbol, RetrieverOptions> from `@Retriever()` property decorator. */
+  RETRIEVER: "getloopscale:di:retriever",
+  /** Map<string|symbol, RerankerOptions> from `@Reranker()` property decorator. */
+  RERANKER: "getloopscale:di:reranker",
+  /** Map<string|symbol, TextSplitterOptions> from `@TextSplitter()` property decorator. */
+  TEXT_SPLITTER: "getloopscale:di:text-splitter",
 } as const;
 
 export interface InjectableMetadata {
