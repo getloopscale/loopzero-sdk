@@ -9,9 +9,9 @@
  * 5. `pnpm run`.
  */
 
-import { Agent } from "@getloopscale/sdk";
-import { GatewayRunner } from "@getloopscale/gateway";
-import { MatrixAdapter } from "@getloopscale/gateway-matrix";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { GatewayRunner } from "@getloopscale/loopzero-gateway";
+import { MatrixAdapter } from "@getloopscale/loopzero-gateway-matrix";
 
 const required = ["MATRIX_HOMESERVER_URL", "MATRIX_ACCESS_TOKEN", "MATRIX_USER_ID"];
 for (const k of required) {

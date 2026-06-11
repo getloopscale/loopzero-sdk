@@ -9,7 +9,7 @@
  * @internal
  */
 
-import type { MemoryContext } from "@getloopscale/sdk";
+import type { MemoryContext } from "@getloopscale/loopzero-sdk";
 
 export function honchoSessionKey(ctx: MemoryContext): string {
   const session = ctx.sessionId ?? "default";

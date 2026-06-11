@@ -1,6 +1,6 @@
 # matrix-bot example
 
-End-to-end Matrix echo bot using [`@getloopscale/gateway-matrix`](../../packages/gateway-matrix).
+End-to-end Matrix echo bot using [`@getloopscale/loopzero-gateway-matrix`](../../packages/gateway-matrix).
 
 ## Setup
 

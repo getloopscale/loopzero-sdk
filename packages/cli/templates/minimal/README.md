@@ -1,6 +1,6 @@
 # {{projectName}}
 
-A minimal `@getloopscale/sdk` agent scaffolded by `loopzero init`.
+A minimal `@getloopscale/loopzero-sdk` agent scaffolded by `loopzero init`.
 
 ## Setup
 
@@ -24,6 +24,6 @@ pnpm dev
 
 ## Next steps
 
-- Add custom tools via `defineTool` (see `@getloopscale/sdk` docs).
+- Add custom tools via `defineTool` (see `@getloopscale/loopzero-sdk` docs).
 - Switch to a local Ollama model by setting `AGENT_MODEL=ollama/llama3.2:3b`.
-- Wire to a chat platform via `@getloopscale/gateway`.
+- Wire to a chat platform via `@getloopscale/loopzero-gateway`.

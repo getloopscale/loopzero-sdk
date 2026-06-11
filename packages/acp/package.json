@@ -1,7 +1,7 @@
 {
-  "name": "@getloopscale/acp",
+  "name": "@getloopscale/loopzero-acp",
   "version": "0.1.0",
-  "description": "Agent Client Protocol (ACP) server adapter for @getloopscale/sdk. Exposes an SDKAgent over stdio JSON-RPC so Zed/Cursor/Claude Desktop can drive it. ADRs D349-D360.",
+  "description": "Agent Client Protocol (ACP) server adapter for @getloopscale/loopzero-sdk. Exposes an SDKAgent over stdio JSON-RPC so Zed/Cursor/Claude Desktop can drive it. ADRs D349-D360.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -39,18 +39,18 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@getloopscale/sdk": "workspace:^",
-    "@agentclientprotocol/sdk": "^0.22.1"
+    "@agentclientprotocol/sdk": "^0.22.1",
+    "@getloopscale/loopzero-sdk": "workspace:^"
   },
   "devDependencies": {
-    "@getloopscale/sdk": "workspace:*",
     "@agentclientprotocol/sdk": "~0.22.1",
+    "@getloopscale/loopzero-sdk": "workspace:*",
     "tsup": "^8.5.0",
     "typescript": "^5.8.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.8"
   },
   "publishConfig": {
     "access": "public",
-    "provenance": false
+    "provenance": true
   }
 }

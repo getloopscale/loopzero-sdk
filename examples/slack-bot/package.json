@@ -6,9 +6,9 @@
     "run": "tsx --env-file=.env run.ts"
   },
   "dependencies": {
-    "@getloopscale/gateway": "file:../../packages/gateway",
-    "@getloopscale/gateway-slack": "file:../../packages/gateway-slack",
-    "@getloopscale/sdk": "file:../../packages/sdk",
+    "@getloopscale/loopzero-gateway": "file:../../packages/gateway",
+    "@getloopscale/loopzero-gateway-slack": "file:../../packages/gateway-slack",
+    "@getloopscale/loopzero-sdk": "file:../../packages/sdk",
     "@slack/bolt": "^3.20.0",
     "@slack/web-api": "^6.12.0",
     "zod": "^4.0.0"

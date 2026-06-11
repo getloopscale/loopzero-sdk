@@ -14,11 +14,11 @@ import { AgentRunError, LoopZeroAgentError } from "../src/index.js";
  *   - extends `LoopZeroAgentError` (no new hierarchy — ADR D65 of the SDK)
  *   - exposes `provider` + `raw` as public readonly fields
  *   - `code` is the standard SDK code (surface in catch via `.code`)
- *   - exported from the package barrel (consumers `import { AgentRunError } from '@getloopscale/sdk'`)
+ *   - exported from the package barrel (consumers `import { AgentRunError } from '@getloopscale/loopzero-sdk'`)
  */
 
 describe("AgentRunError — class shape", () => {
-  it("is exported from the @getloopscale/sdk barrel", () => {
+  it("is exported from the @getloopscale/loopzero-sdk barrel", () => {
     expect(typeof AgentRunError).toBe("function");
   });
 

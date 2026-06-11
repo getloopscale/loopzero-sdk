@@ -1,6 +1,6 @@
-# `@getloopscale/sdk` documentation
+# `@getloopscale/loopzero-sdk` documentation
 
-Official documentation for `@getloopscale/sdk` — the TypeScript SDK for the LoopScale agent harness.
+Official documentation for `@getloopscale/loopzero-sdk` — the TypeScript SDK for the LoopScale agent harness.
 
 > **Public beta.** APIs may change before general availability. The canonical machine-readable contract lives at [`../docs.md`](../docs.md); this folder is the human-friendly version.
 
@@ -47,12 +47,12 @@ Official documentation for `@getloopscale/sdk` — the TypeScript SDK for the Lo
 
 ## Where this fits
 
-`@getloopscale/sdk` is the **Harness** pillar of the [getloopscale stack](../../README.md). The full stack:
+`@getloopscale/loopzero-sdk` is the **Harness** pillar of the [LoopScale stack](../../README.md). The full stack:
 
 | Pillar | Project | What it does |
 | --- | --- | --- |
-| UI | `@getloopscale/ui` | Component primitives for AI surfaces |
-| **Harness** | **`@getloopscale/sdk`** | Agent runtime, local or cloud |
+| UI | `@getloopscale/loopzero-ui` | Component primitives for AI surfaces |
+| **Harness** | **`@getloopscale/loopzero-sdk`** | Agent runtime, local or cloud |
 | Skills | `loopzero` | Full-stack TypeScript framework |
 | Runtime | LoopScale PaaS | Managed deploy target *(pre-release)* |
 

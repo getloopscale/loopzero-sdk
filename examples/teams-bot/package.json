@@ -7,9 +7,9 @@
     "smoke": "tsx --env-file=.env smoke.ts"
   },
   "dependencies": {
-    "@getloopscale/gateway": "file:../../packages/gateway",
-    "@getloopscale/gateway-teams": "file:../../packages/gateway-teams",
-    "@getloopscale/sdk": "file:../../packages/sdk",
+    "@getloopscale/loopzero-gateway": "file:../../packages/gateway",
+    "@getloopscale/loopzero-gateway-teams": "file:../../packages/gateway-teams",
+    "@getloopscale/loopzero-sdk": "file:../../packages/sdk",
     "@microsoft/teams.apps": "^2.0.0",
     "@microsoft/teams.api": "^2.0.0",
     "express": "^4.19.0",

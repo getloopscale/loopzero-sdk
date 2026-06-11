@@ -6,7 +6,7 @@
  * @internal
  */
 
-import type { SDKAgent } from "@getloopscale/sdk";
+import type { SDKAgent } from "@getloopscale/loopzero-sdk";
 
 export interface AcpSession {
   readonly sessionId: string;

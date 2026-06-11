@@ -11,7 +11,7 @@
  *   pnpm run run
  */
 
-import { Agent } from "@getloopscale/sdk";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 if (process.env.GOOGLE_CLOUD_PROJECT === undefined) {
   console.error(

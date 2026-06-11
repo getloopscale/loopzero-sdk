@@ -1,6 +1,6 @@
 # `examples/whatsapp-bot`
 
-Reference WhatsApp bot using `@getloopscale/gateway-whatsapp` (Meta WhatsApp Business Cloud API backend).
+Reference WhatsApp bot using `@getloopscale/loopzero-gateway-whatsapp` (Meta WhatsApp Business Cloud API backend).
 
 ## What you'll need
 

@@ -5,7 +5,7 @@ The fastest way to get a LoopScale agent running: a local agent against your cur
 ## Hello, agent
 
 ```typescript
-import { Agent } from "@getloopscale/sdk";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 const agent = await Agent.create({
   apiKey: process.env.LOOPZERO_API_KEY!,

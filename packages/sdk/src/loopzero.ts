@@ -10,6 +10,10 @@ import { resolveApiKey } from "./internal/env.js";
 import { isFixtureApiKey, shouldUseFixtureMode } from "./internal/fixture-mode.js";
 import { httpRequest } from "./internal/http.js";
 import { MEMORY_EMBEDDING_ADAPTERS } from "./internal/memory/adapters/catalog.js";
+import {
+  getCatalogCapabilities,
+  type ProviderCapabilities,
+} from "./internal/providers/catalog-loader.js";
 import { getProviderProfile, listProviders, registerBuiltins } from "./internal/providers/index.js";
 import type { SDKProvider } from "./types/providers.js";
 import type { SDKModel, SDKRepository, SDKUser } from "./types/loopzero.js";
@@ -64,6 +68,7 @@ export class LoopZero {
    */
   static readonly models: {
     list: (options?: LoopZeroRequestOptions) => Promise<SDKModel[]>;
+    capabilities: (providerOrModelId: string) => ProviderCapabilities | undefined;
   } = {
     list: async (options = {}) => {
       // ADR D184: when `provider` targets an `authType: "none"` provider,
@@ -78,6 +83,14 @@ export class LoopZero {
         fixture: FIXTURE_MODELS,
         path: "/v1/models",
       });
+    },
+    capabilities: (providerOrModelId: string) => {
+      registerBuiltins();
+      // Extract provider name from "provider/model" format
+      const providerId = providerOrModelId.includes("/")
+        ? (providerOrModelId.split("/")[0] ?? providerOrModelId)
+        : providerOrModelId;
+      return getCatalogCapabilities(providerId);
     },
   };
 
@@ -118,7 +131,7 @@ export class LoopZero {
    * Local introspection of bundled SDK assets (ADR D201). Unlike the
    * cloud-catalog `providers.list()` (which hits the LoopScaleCloud HTTP API),
    * `inspect.*` reads the SDK's own bundled registries — useful for
-   * tooling (e.g. `@getloopscale/cli`'s `loopzero inspect`) that needs to know
+   * tooling (e.g. `@getloopscale/loopzero-cli`'s `loopzero inspect`) that needs to know
    * what's available WITHOUT a network round-trip.
    *
    * @public
@@ -156,6 +169,16 @@ export class LoopZero {
         defaultModel: adapter.defaultModel,
       })),
   };
+
+  // NOTE: `LoopZero.subscribe` is exported from `@getloopscale/loopzero-sdk/subscription`
+  // sub-path entry instead of the main `LoopZero` static class to avoid
+  // pulling the subscription module into the main `index.ts` DTS bundle
+  // (which trips on the pre-existing `types/agent.ts ↔ fork-agent.ts` cycle
+  // — same pattern as `path-safety` per ADR D425/D429 + see tsup.config.ts
+  // header comment). Consumers import via:
+  //   `import { subscribe } from "@getloopscale/loopzero-sdk/subscription"`
+  // The function shape mirrors a hypothetical `LoopZero.subscribe(name, input, opts)`
+  // and may be promoted onto LoopZero once the agent.ts cycle is broken.
 }
 
 /**

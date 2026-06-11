@@ -1,5 +1,5 @@
 /**
- * Public option types for `@getloopscale/skills-google-workspace` (ADRs D340-D348).
+ * Public option types for `@getloopscale/loopzero-skills-google-workspace` (ADRs D340-D348).
  *
  * @public
  */

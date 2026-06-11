@@ -1,6 +1,6 @@
 # `examples/teams-bot`
 
-Reference Microsoft Teams bot using `@getloopscale/gateway-teams`. Built on the modern `@microsoft/teams.apps` v2 SDK.
+Reference Microsoft Teams bot using `@getloopscale/loopzero-gateway-teams`. Built on the modern `@microsoft/teams.apps` v2 SDK.
 
 ## What you'll need
 

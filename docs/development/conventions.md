@@ -1,6 +1,6 @@
 # Conventions
 
-Code style and discipline for `@getloopscale/sdk`. The TL;DR: match what's already in `src/` and the inviolable rules from [`CLAUDE.md`](../../CLAUDE.md).
+Code style and discipline for `@getloopscale/loopzero-sdk`. The TL;DR: match what's already in `src/` and the inviolable rules from [`CLAUDE.md`](../../CLAUDE.md).
 
 ## TypeScript strictness
 

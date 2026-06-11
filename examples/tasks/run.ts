@@ -14,7 +14,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { Task } from "@getloopscale/sdk";
+import { Task } from "@getloopscale/loopzero-sdk";
 
 async function main(): Promise<void> {
   // Persist tasks to a temp dir so we can also exercise the CLI verb.

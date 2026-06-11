@@ -1,11 +1,11 @@
 /**
- * `@getloopscale/memory-supermemory` — Supermemory memory adapter for @getloopscale/sdk.
+ * `@getloopscale/loopzero-memory-supermemory` — Supermemory memory adapter for @getloopscale/loopzero-sdk.
  *
  * Usage:
  *
  * ```ts
- * import { Agent } from "@getloopscale/sdk";
- * import { supermemoryMemory } from "@getloopscale/memory-supermemory";
+ * import { Agent } from "@getloopscale/loopzero-sdk";
+ * import { supermemoryMemory } from "@getloopscale/loopzero-memory-supermemory";
  *
  * const agent = await Agent.create({
  *   apiKey: process.env.OPENROUTER_API_KEY,
@@ -22,8 +22,8 @@
  * @public
  */
 
-import type { Plugin } from "@getloopscale/sdk";
-import { definePlugin } from "@getloopscale/sdk";
+import type { Plugin } from "@getloopscale/loopzero-sdk";
+import { definePlugin } from "@getloopscale/loopzero-sdk";
 
 import { SupermemoryAdapter, type SupermemoryAdapterOptions } from "./adapter.js";
 
@@ -37,7 +37,7 @@ export type { SupermemoryAdapterOptions } from "./adapter.js";
  */
 export function supermemoryMemory(options: SupermemoryAdapterOptions): Plugin {
   return definePlugin({
-    name: "@getloopscale/memory-supermemory",
+    name: "@getloopscale/loopzero-memory-supermemory",
     version: "0.1.0",
     kind: "memory",
     createProvider: () => new SupermemoryAdapter(options),

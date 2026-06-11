@@ -14,8 +14,8 @@ import {
   WhatsAppAdapter,
   WhatsAppWebBackend,
   type WhatsAppMessageEvent,
-} from "@getloopscale/gateway-whatsapp";
-import { Agent } from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-gateway-whatsapp";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 const PROVIDER_KEY = required("OPENROUTER_API_KEY");
 const SESSION_ID = process.env.WHATSAPP_SESSION_ID ?? "my-bot";

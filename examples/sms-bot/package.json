@@ -8,9 +8,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@getloopscale/gateway": "file:../../packages/gateway",
-    "@getloopscale/gateway-sms": "file:../../packages/gateway-sms",
-    "@getloopscale/sdk": "file:../../packages/sdk",
+    "@getloopscale/loopzero-gateway": "file:../../packages/gateway",
+    "@getloopscale/loopzero-gateway-sms": "file:../../packages/gateway-sms",
+    "@getloopscale/loopzero-sdk": "file:../../packages/sdk",
     "express": "^4.19.0",
     "libphonenumber-js": "^1.10.0",
     "twilio": "^5.0.0"

@@ -17,7 +17,7 @@ import {
   AgentRunError,
   ConfigurationError,
   InMemoryConversationStorage,
-} from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-sdk";
 
 const apiKey = process.env.OPENROUTER_API_KEY ?? "loopzero_test_conversation_storage_example";
 const realLlm = apiKey.startsWith("sk-or-");

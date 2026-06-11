@@ -1,11 +1,11 @@
 /**
- * `@getloopscale/memory-honcho` — Honcho memory adapter for @getloopscale/sdk.
+ * `@getloopscale/loopzero-memory-honcho` — Honcho memory adapter for @getloopscale/loopzero-sdk.
  *
  * @public
  */
 
-import type { Plugin } from "@getloopscale/sdk";
-import { definePlugin } from "@getloopscale/sdk";
+import type { Plugin } from "@getloopscale/loopzero-sdk";
+import { definePlugin } from "@getloopscale/loopzero-sdk";
 
 import { HonchoAdapter, type HonchoAdapterOptions } from "./adapter.js";
 
@@ -19,7 +19,7 @@ export type { HonchoAdapterOptions } from "./adapter.js";
  */
 export function honchoMemory(options: HonchoAdapterOptions): Plugin {
   return definePlugin({
-    name: "@getloopscale/memory-honcho",
+    name: "@getloopscale/loopzero-memory-honcho",
     version: "0.1.0",
     kind: "memory",
     createProvider: () => new HonchoAdapter(options),

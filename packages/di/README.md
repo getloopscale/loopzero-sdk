@@ -1,15 +1,15 @@
-# @getloopscale/di
+# @getloopscale/loopzero-di
 
 > Lightweight TypeScript dependency injection container for the loopzero ecosystem.
 
-NestJS-compatible API (`@Injectable`, `@Inject`, `@Module`, `providers: []`) with three lifecycle scopes (SINGLETON, TRANSIENT, REQUEST via AsyncLocalStorage). Foundation for [`@getloopscale/orm`](../orm) and [`@getloopscale/http-decorators`](../http-decorators). Agent-aware integration via the companion [`@getloopscale/di-agent`](../di-agent) package.
+NestJS-compatible API (`@Injectable`, `@Inject`, `@Module`, `providers: []`) with three lifecycle scopes (SINGLETON, TRANSIENT, REQUEST via AsyncLocalStorage). Foundation for [`@getloopscale/loopzero-orm`](../orm) and [`@getloopscale/loopzero-http-decorators`](../http-decorators). Agent-aware integration via the companion [`@getloopscale/loopzero-di-agent`](../di-agent) package.
 
 **Status:** initial release (`0.1.0-next.0` on npm `next` tag — promote to `latest` after 1-2 weeks dogfood).
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/di reflect-metadata
+pnpm add @getloopscale/loopzero-di reflect-metadata
 ```
 
 Then import `reflect-metadata` ONCE at your app entry point:
@@ -35,7 +35,7 @@ Without these flags, decorator metadata is not emitted and the container cannot 
 
 ```typescript
 import "reflect-metadata";
-import { Container, Injectable, Module } from "@getloopscale/di";
+import { Container, Injectable, Module } from "@getloopscale/loopzero-di";
 
 @Injectable()
 class GreeterService {
@@ -58,7 +58,7 @@ console.log(greeter.greet("world")); // Hello, world!
 
 ## Polyglot strategy
 
-`@getloopscale/di` is **intentionally TS-only**. DI containers are language-specific runtime constructs — Python uses `inspect`/`typing.get_type_hints`, Go uses `reflect`, etc. The cross-language story for the loopzero ecosystem lives in the **contract layer** (OpenAPI from `@getloopscale/http-decorators`, SQL migrations + JSON schemas from `@getloopscale/orm`), not in the container. See ADR D11 of the implementation plan.
+`@getloopscale/loopzero-di` is **intentionally TS-only**. DI containers are language-specific runtime constructs — Python uses `inspect`/`typing.get_type_hints`, Go uses `reflect`, etc. The cross-language story for the loopzero ecosystem lives in the **contract layer** (OpenAPI from `@getloopscale/loopzero-http-decorators`, SQL migrations + JSON schemas from `@getloopscale/loopzero-orm`), not in the container. See ADR D11 of the implementation plan.
 
 ## License
 

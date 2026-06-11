@@ -25,7 +25,7 @@ import {
   Agent,
   Cron,
   LoopZero,
-  // Errors (also at @getloopscale/sdk/errors)
+  // Errors (also at @getloopscale/loopzero-sdk/errors)
   AuthenticationError,
   ConfigurationError,
   IntegrationNotConnectedError,
@@ -50,10 +50,10 @@ import {
   type SDKUserMessage,
   type SettingSource,
   type LoopZeroRequestOptions,
-} from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-sdk";
 ```
 
-The full type contract is exported as named types from `@getloopscale/sdk` — see `docs.md` for every interface.
+The full type contract is exported as named types from `@getloopscale/loopzero-sdk` — see `docs.md` for every interface.
 
 ## Static namespaces
 

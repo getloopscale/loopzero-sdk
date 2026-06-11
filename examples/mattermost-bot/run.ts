@@ -10,9 +10,9 @@
  * 6. @-mention the bot in a channel (or DM it).
  */
 
-import { Agent } from "@getloopscale/sdk";
-import { GatewayRunner } from "@getloopscale/gateway";
-import { MattermostAdapter } from "@getloopscale/gateway-mattermost";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { GatewayRunner } from "@getloopscale/loopzero-gateway";
+import { MattermostAdapter } from "@getloopscale/loopzero-gateway-mattermost";
 
 const requiredEnv = ["MM_BASE_URL", "MM_BOT_TOKEN"];
 for (const k of requiredEnv) {

@@ -1,15 +1,15 @@
 /**
  * Recipe 06 — COMBINED: find next meeting in Calendar → draft agenda in Drive.
  *
- * The cross-product value-add of `@getloopscale/skills-google-workspace` over
+ * The cross-product value-add of `@getloopscale/loopzero-skills-google-workspace` over
  * three independent servers. Read-only Calendar + writable Drive (via
  * the agent's single MCP server in writable mode).
  *
  * EC-4: catches and surfaces Drive 403 with a clear scope hint.
  */
 
-import { Agent } from "@getloopscale/sdk";
-import { googleWorkspace } from "@getloopscale/skills-google-workspace";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { googleWorkspace } from "@getloopscale/loopzero-skills-google-workspace";
 
 import { requireCreds } from "./lib/scope-gate.js";
 

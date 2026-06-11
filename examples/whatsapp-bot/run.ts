@@ -15,8 +15,8 @@ import {
   WhatsAppAdapter,
   WhatsAppCloudBackend,
   type WhatsAppMessageEvent,
-} from "@getloopscale/gateway-whatsapp";
-import { Agent } from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-gateway-whatsapp";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 const PHONE_NUMBER_ID = required("WHATSAPP_PHONE_NUMBER_ID");
 const ACCESS_TOKEN = required("WHATSAPP_ACCESS_TOKEN");

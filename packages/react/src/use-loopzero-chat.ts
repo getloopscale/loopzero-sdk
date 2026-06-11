@@ -44,7 +44,7 @@ export interface UseLoopZeroChatResult {
 }
 
 /**
- * Chat hook that streams responses from a `@getloopscale/sdk`-backed agent over
+ * Chat hook that streams responses from a `@getloopscale/loopzero-sdk`-backed agent over
  * an SSE endpoint speaking a peer vendor Data Stream v1 (see wire-format.md).
  *
  * Pair with {@link streamLoopZeroChat} on the server side.

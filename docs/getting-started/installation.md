@@ -1,11 +1,11 @@
 # Installation
 
 ```bash
-npm install @getloopscale/sdk
+npm install @getloopscale/loopzero-sdk
 # or
-pnpm add @getloopscale/sdk
+pnpm add @getloopscale/loopzero-sdk
 # or
-yarn add @getloopscale/sdk
+yarn add @getloopscale/loopzero-sdk
 ```
 
 ## Requirements
@@ -25,7 +25,7 @@ yarn add @getloopscale/sdk
 ## Verifying the install
 
 ```typescript
-import { Agent, Cron, LoopZero } from "@getloopscale/sdk";
+import { Agent, Cron, LoopZero } from "@getloopscale/loopzero-sdk";
 
 console.log({ Agent, Cron, LoopZero });
 ```
@@ -34,13 +34,13 @@ If the imports resolve and your editor surfaces full type information on hover, 
 
 ## Package format
 
-`@getloopscale/sdk` ships dual ESM + CJS with subpath exports:
+`@getloopscale/loopzero-sdk` ships dual ESM + CJS with subpath exports:
 
 | Entry | Import path |
 | --- | --- |
-| Main API | `@getloopscale/sdk` |
-| Cron-only | `@getloopscale/sdk/cron` |
-| Errors-only | `@getloopscale/sdk/errors` |
+| Main API | `@getloopscale/loopzero-sdk` |
+| Cron-only | `@getloopscale/loopzero-sdk/cron` |
+| Errors-only | `@getloopscale/loopzero-sdk/errors` |
 
 Use the subpath imports when you want minimal bundles or to make dependencies explicit.
 

@@ -5,7 +5,7 @@ The SDK can route each model capability (`chat`, `web_search`, `image`, `embeddi
 ## Declaring routes
 
 ```typescript
-import { Agent } from "@getloopscale/sdk";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 const agent = await Agent.create({
   apiKey: process.env.LOOPZERO_API_KEY!,
@@ -57,7 +57,7 @@ The output is **public and secret-free** by design — API keys, headers, and to
 ## Listing the catalog
 
 ```typescript
-import { LoopZero } from "@getloopscale/sdk";
+import { LoopZero } from "@getloopscale/loopzero-sdk";
 
 const providers = await LoopZero.providers.list({ apiKey: process.env.LOOPZERO_API_KEY });
 

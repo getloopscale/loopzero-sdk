@@ -8,7 +8,7 @@
  * adapter constructed + validation only, no real API call.
  */
 
-import { MattermostAdapter } from "@getloopscale/gateway-mattermost";
+import { MattermostAdapter } from "@getloopscale/loopzero-gateway-mattermost";
 
 const live = process.env.MATTERMOST_LIVE_SMOKE === "1";
 

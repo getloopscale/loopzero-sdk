@@ -8,9 +8,9 @@
     "start": "tsx --env-file=.env src/index.ts"
   },
   "dependencies": {
-    "@getloopscale/sdk": "^{{sdkVersion}}",
-    "@getloopscale/gateway": "^{{sdkVersion}}",
-    "@getloopscale/gateway-telegram": "^{{sdkVersion}}",
+    "@getloopscale/loopzero-sdk": "^{{sdkVersion}}",
+    "@getloopscale/loopzero-gateway": "^{{sdkVersion}}",
+    "@getloopscale/loopzero-gateway-telegram": "^{{sdkVersion}}",
     "grammy": "^1.30.0",
     "zod": "^3.25.0"
   },

@@ -4,7 +4,7 @@
 
 ## Install in Zed
 
-1. Install the package (or use `npx`): `npm i -g @getloopscale/acp` (optional — `npx` works too).
+1. Install the package (or use `npx`): `npm i -g @getloopscale/loopzero-acp` (optional — `npx` works too).
 2. Copy this directory to `~/.config/zed/external_agents/loopzero-sdk/`:
 
 ```bash
@@ -19,6 +19,6 @@ cp packages/acp/registry/* ~/.config/zed/external_agents/loopzero-sdk/
 
 - `distribution.type: "command"` — the host spawns `npx loopzero-acp ...` per session.
 - `${ZED_PROJECT_ROOT}` is interpolated by Zed before spawn.
-- Per ADR D358, the standalone `npx loopzero-acp` is shipped from `@getloopscale/acp/bin/loopzero-acp.mjs` so users don't have to install `@getloopscale/cli`.
+- Per ADR D358, the standalone `npx loopzero-acp` is shipped from `@getloopscale/loopzero-acp/bin/loopzero-acp.mjs` so users don't have to install `@getloopscale/loopzero-cli`.
 
 See `concepts/acp-server.mdx` for the full integration guide.

@@ -14,9 +14,9 @@
  * 5. Send an SMS to your Twilio number from your phone.
  */
 
-import { Agent } from "@getloopscale/sdk";
-import { GatewayRunner } from "@getloopscale/gateway";
-import { createWebhookServer, SMSAdapter } from "@getloopscale/gateway-sms";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { GatewayRunner } from "@getloopscale/loopzero-gateway";
+import { createWebhookServer, SMSAdapter } from "@getloopscale/loopzero-gateway-sms";
 
 const requiredEnv = ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM", "PUBLIC_URL"];
 for (const k of requiredEnv) {

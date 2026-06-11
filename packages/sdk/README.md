@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <h1 align="center">@getloopscale/sdk</h1>
+  <h1 align="center">@getloopscale/loopzero-sdk</h1>
   <p align="center">
     <strong>TypeScript SDK for the LoopScale agent harness</strong>
   </p>
@@ -29,13 +29,13 @@ For the full reference, see the [root README](../../README.md) and [`docs.md`](.
 ## Install
 
 ```bash
-npm install @getloopscale/sdk
+npm install @getloopscale/loopzero-sdk
 ```
 
 ## Quick start
 
 ```typescript
-import { Agent } from "@getloopscale/sdk";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 const agent = await Agent.create({
   apiKey: process.env.LOOPZERO_API_KEY!,
@@ -53,7 +53,7 @@ for await (const event of run.stream()) {
 ## Schedule with cron
 
 ```typescript
-import { Cron } from "@getloopscale/sdk";
+import { Cron } from "@getloopscale/loopzero-sdk";
 
 await Cron.create({
   cron: "0 9 * * *",

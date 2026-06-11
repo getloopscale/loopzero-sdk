@@ -115,16 +115,16 @@ function parseFlags(opts: AcpOptions): ParseFlagsResult {
 }
 
 async function importServeAcp(): Promise<
-  { ok: true; serveAcp: typeof import("@getloopscale/acp").serveAcp } | { ok: false; exitCode: number }
+  { ok: true; serveAcp: typeof import("@getloopscale/loopzero-acp").serveAcp } | { ok: false; exitCode: number }
 > {
   try {
-    const mod = await import("@getloopscale/acp");
+    const mod = await import("@getloopscale/loopzero-acp");
     return { ok: true, serveAcp: mod.serveAcp };
   } catch (err) {
     return {
       ok: false,
       exitCode: fail(
-        `@getloopscale/acp not installed. Run: npm i @getloopscale/acp. (${err instanceof Error ? err.message : err})`,
+        `@getloopscale/loopzero-acp not installed. Run: npm i @getloopscale/loopzero-acp. (${err instanceof Error ? err.message : err})`,
         1,
       ),
     };

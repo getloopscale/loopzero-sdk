@@ -8,7 +8,7 @@
  * @public
  */
 
-import type { Agent } from "@getloopscale/sdk";
+import type { Agent } from "@getloopscale/loopzero-sdk";
 
 /** Outcome of a single scoring decision. */
 interface Score {

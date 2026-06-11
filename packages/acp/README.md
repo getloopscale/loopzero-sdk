@@ -1,18 +1,18 @@
-# @getloopscale/acp
+# @getloopscale/loopzero-acp
 
-Agent Client Protocol (ACP) server adapter for [`@getloopscale/sdk`](https://www.npmjs.com/package/@getloopscale/sdk).
+Agent Client Protocol (ACP) server adapter for [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk).
 
 Exposes a `SDKAgent` over stdio JSON-RPC so [Zed](https://zed.dev), Cursor, Claude Desktop, and any [ACP-compatible host](https://agentclientprotocol.com) can drive it as a coding agent — without writing any glue code.
 
 ```bash
-npm i @getloopscale/acp @getloopscale/sdk @agentclientprotocol/sdk
+npm i @getloopscale/loopzero-acp @getloopscale/loopzero-sdk @agentclientprotocol/sdk
 ```
 
 ## Quick start
 
 ```ts
 // my-agent.ts (the file your ACP host will spawn)
-import { Agent } from "@getloopscale/sdk";
+import { Agent } from "@getloopscale/loopzero-sdk";
 
 export default async (sessionId: string) => {
   return Agent.create({
@@ -40,8 +40,8 @@ npx loopzero-acp --entry ./my-agent.ts
 ## Use in code
 
 ```ts
-import { Agent } from "@getloopscale/sdk";
-import { serveAcp } from "@getloopscale/acp";
+import { Agent } from "@getloopscale/loopzero-sdk";
+import { serveAcp } from "@getloopscale/loopzero-acp";
 
 await serveAcp({
   agent: async (sessionId) => Agent.create({ /* ... */ }),

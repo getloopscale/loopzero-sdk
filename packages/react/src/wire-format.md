@@ -1,4 +1,4 @@
-# `@getloopscale/react` SSE wire format — a peer vendor AI Data Stream v1
+# `@getloopscale/loopzero-react` SSE wire format — a peer vendor AI Data Stream v1
 
 This document is the **source of truth** at the release version of this
 package for the SSE protocol emitted by `streamLoopZeroChat` and consumed by

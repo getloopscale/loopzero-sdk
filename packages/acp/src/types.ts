@@ -1,10 +1,10 @@
 /**
- * Public types for `@getloopscale/acp` (ADRs D349-D360).
+ * Public types for `@getloopscale/loopzero-acp` (ADRs D349-D360).
  *
  * @public
  */
 
-import type { SDKAgent } from "@getloopscale/sdk";
+import type { SDKAgent } from "@getloopscale/loopzero-sdk";
 
 /**
  * Factory function shape: receives the ACP session id (UUID) and returns

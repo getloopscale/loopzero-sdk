@@ -1,7 +1,7 @@
 /**
- * Build-time version constants for @getloopscale/cli.
+ * Build-time version constants for @getloopscale/loopzero-cli.
  *
- * `__SDK_VERSION__` is the sibling `@getloopscale/sdk` semver (NEVER
+ * `__SDK_VERSION__` is the sibling `@getloopscale/loopzero-sdk` semver (NEVER
  * `workspace:*` — resolved at build time via tsup `define`). Used by
  * `init` templates to pin the SDK dep in scaffolded projects (EC-L
  * fix from edge-case review).

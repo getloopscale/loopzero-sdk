@@ -15,6 +15,42 @@ export const METADATA_KEYS = {
   OPTIONAL_FLAGS: "getloopscale:di:optional",
   /** TS-emitted constructor parameter types (requires `emitDecoratorMetadata`). */
   DESIGN_PARAMTYPES: "design:paramtypes",
+  /** Map<number, string> from `@Qualifier(name)` parameter decorators. */
+  QUALIFIER_NAMES: "getloopscale:di:qualifier-names",
+  /** boolean from `@Primary` class decorator. */
+  PRIMARY: "getloopscale:di:primary",
+  /** string | symbol from `@PostConstruct` method decorator. */
+  POST_CONSTRUCT: "getloopscale:di:post-construct",
+  /** string | symbol from `@PreDestroy` method decorator. */
+  PRE_DESTROY: "getloopscale:di:pre-destroy",
+  /** Map<string|symbol, SandboxOptions> from `@UseSandbox()` property decorator. */
+  SANDBOX: "getloopscale:di:sandbox",
+  /** Map<string|symbol, SubAgentSpec> from `@SubAgent()` property decorator. */
+  SUBAGENT: "getloopscale:di:subagent",
+  /** HitlOptions from `@Hitl()` method decorator. */
+  HITL: "getloopscale:di:hitl",
+  /** AutoSummarizeConfig from `@AutoSummarize()` class decorator. */
+  AUTO_SUMMARIZE: "getloopscale:di:auto-summarize",
+  /** Map<string|symbol, ToolOptions> from `@Tool()` property decorator. */
+  TOOL: "getloopscale:di:tool",
+  /** WorkflowOptions from `@Workflow()` class decorator. */
+  WORKFLOW: "getloopscale:di:workflow",
+  /** EvalOptions from `@Eval()` class decorator. */
+  EVAL: "getloopscale:di:eval",
+  /** CronMetadata from `@Cron()` method decorator. */
+  CRON: "getloopscale:di:cron",
+  /** Map<string|symbol, SubscriptionOptions> from `@Subscription()` property decorator. */
+  SUBSCRIPTION: "getloopscale:di:subscription",
+  /** AuthOptions from `@Auth()` class decorator. */
+  AUTH: "getloopscale:di:auth",
+  /** Map<string|symbol, RetrieverOptions> from `@Retriever()` property decorator. */
+  RETRIEVER: "getloopscale:di:retriever",
+  /** Map<string|symbol, RerankerOptions> from `@Reranker()` property decorator. */
+  RERANKER: "getloopscale:di:reranker",
+  /** Map<string|symbol, TextSplitterOptions> from `@TextSplitter()` property decorator. */
+  TEXT_SPLITTER: "getloopscale:di:text-splitter",
+  /** Map<string|symbol, MemoryScopeOptions> from `@MemoryScopeDecorator()` property decorator. */
+  MEMORY_SCOPE: "getloopscale:di:memory-scope",
 } as const;
 
 export interface InjectableMetadata {

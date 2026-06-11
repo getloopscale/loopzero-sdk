@@ -3,7 +3,7 @@
  */
 
 import type * as acp from "@agentclientprotocol/sdk";
-import type { SDKMessage } from "@getloopscale/sdk";
+import type { SDKMessage } from "@getloopscale/loopzero-sdk";
 import { describe, expect, it, vi } from "vitest";
 import { toolKind, translateStream } from "../src/translator.js";
 

@@ -1,5 +1,5 @@
 /**
- * HonchoAdapter — `@getloopscale/memory-honcho` core (T4.1, ADR D141).
+ * HonchoAdapter — `@getloopscale/loopzero-memory-honcho` core (T4.1, ADR D141).
  *
  * Wraps `@honcho-ai/sdk@^2`. Implements `MemoryAdapter` over Honcho's
  * peer + session model with a dialectic-reasoning flavor of recall
@@ -20,7 +20,7 @@ import {
   type MemoryToolSchema,
   type MemoryTurnMessage,
   mkMemoryId,
-} from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-sdk";
 
 import { honchoPeerKey, honchoSessionKey } from "./translate.js";
 

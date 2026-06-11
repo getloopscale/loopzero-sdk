@@ -1,7 +1,7 @@
-import type { SDKAgent } from "@getloopscale/sdk";
+import type { SDKAgent } from "@getloopscale/loopzero-sdk";
 import type { Context } from "grammy";
 
-import { splitForTelegram } from "@getloopscale/gateway-telegram";
+import { splitForTelegram } from "@getloopscale/loopzero-gateway-telegram";
 
 /**
  * Incremental streaming primitive for Telegram (ADR D52, D58).

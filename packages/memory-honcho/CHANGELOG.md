@@ -5,14 +5,14 @@
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/sdk@1.3.0
+  - @getloopscale/loopzero-sdk@1.3.0
 
 ## 1.0.0
 
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/sdk@1.2.0
+  - @getloopscale/loopzero-sdk@1.2.0
 
 ## 0.1.0
 

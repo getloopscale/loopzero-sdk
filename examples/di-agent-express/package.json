@@ -1,5 +1,5 @@
 {
-  "name": "@getloopscale/example-di-agent-express",
+  "name": "@getloopscale/loopzero-example-di-agent-express",
   "version": "0.0.0",
   "description": "Dogfood example — minimal HTTP server demonstrating @InjectAgent + REQUEST-scoped Agent isolation per request.",
   "private": true,
@@ -10,9 +10,9 @@
     "start": "tsc && node dist/index.js"
   },
   "dependencies": {
-    "@getloopscale/di": "workspace:*",
-    "@getloopscale/di-agent": "workspace:*",
-    "@getloopscale/sdk": "workspace:*",
+    "@getloopscale/loopzero-di": "workspace:*",
+    "@getloopscale/loopzero-di-agent": "workspace:*",
+    "@getloopscale/loopzero-sdk": "workspace:*",
     "reflect-metadata": "^0.2.0",
     "tsx": "^4.21.0"
   }

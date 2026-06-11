@@ -31,7 +31,7 @@ Error
 ## Retry pattern
 
 ```typescript
-import { LoopZeroAgentError, type Run } from "@getloopscale/sdk";
+import { LoopZeroAgentError, type Run } from "@getloopscale/loopzero-sdk";
 
 async function withRetry(send: () => Promise<Run>, attempts = 3): Promise<Run> {
   let lastError: unknown;
@@ -69,7 +69,7 @@ class LoopZeroAgentError extends Error {
 ## `IntegrationNotConnectedError`
 
 ```typescript
-import { IntegrationNotConnectedError } from "@getloopscale/sdk/errors";
+import { IntegrationNotConnectedError } from "@getloopscale/loopzero-sdk/errors";
 
 try {
   await Agent.create({ /* cloud with disconnected repo */ });
@@ -107,7 +107,7 @@ import {
   LoopZeroAgentError,
   RateLimitError,
   AuthenticationError,
-} from "@getloopscale/sdk/errors";
+} from "@getloopscale/loopzero-sdk/errors";
 ```
 
 ## Next

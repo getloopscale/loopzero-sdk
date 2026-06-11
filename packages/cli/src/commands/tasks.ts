@@ -16,8 +16,8 @@
 
 import { join } from "node:path";
 
-import type { TaskFilter, TaskHandle, TaskState } from "@getloopscale/sdk";
-import { JsonFileTaskStore, type TaskStore } from "@getloopscale/sdk/task-store";
+import type { TaskFilter, TaskHandle, TaskState } from "@getloopscale/loopzero-sdk";
+import { JsonFileTaskStore, type TaskStore } from "@getloopscale/loopzero-sdk/task-store";
 
 // Local copy of the id grammar — keeps the CLI dependency surface minimal
 // and matches D368 (`^[a-z0-9][a-z0-9_-]*$`). Adapters use reserved

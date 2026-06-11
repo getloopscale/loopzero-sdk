@@ -14,7 +14,7 @@ import {
   Agent,
   Handoff,
   RECOMMENDED_HANDOFF_PROMPT_PREFIX,
-} from "@getloopscale/sdk";
+} from "@getloopscale/loopzero-sdk";
 
 const useCloud = typeof process.env.OPENROUTER_API_KEY === "string";
 

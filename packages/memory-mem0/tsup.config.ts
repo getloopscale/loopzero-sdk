@@ -11,5 +11,5 @@ export default defineConfig({
   outDir: "dist",
   target: "node22",
   platform: "node",
-  external: ["@getloopscale/sdk", "mem0ai"],
+  external: ["@getloopscale/loopzero-sdk", "mem0ai"],
 });

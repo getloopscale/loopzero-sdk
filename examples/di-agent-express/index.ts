@@ -23,9 +23,9 @@
 import "reflect-metadata";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
-import { Container, Injectable, Module, Scope } from "@getloopscale/di";
-import { InjectAgent, createAgentProvider } from "@getloopscale/di-agent";
-import { Agent, type SDKAgent } from "@getloopscale/sdk";
+import { Container, Injectable, Module, Scope } from "@getloopscale/loopzero-di";
+import { InjectAgent, createAgentProvider } from "@getloopscale/loopzero-di-agent";
+import { Agent, type SDKAgent } from "@getloopscale/loopzero-sdk";
 
 const KEY = process.env.OPENROUTER_API_KEY;
 if (KEY === undefined || KEY.length === 0) {

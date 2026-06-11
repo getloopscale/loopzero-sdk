@@ -1,4 +1,4 @@
-import type { AgentDefinition } from "@getloopscale/sdk";
+import type { AgentDefinition } from "@getloopscale/loopzero-sdk";
 
 /**
  * Inline subagent definitions passed to `Agent.create({ agents })`.

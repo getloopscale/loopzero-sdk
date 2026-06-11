@@ -44,8 +44,8 @@ jobs:
         working-directory: loopzero-sdk
         run: |
           pnpm install --frozen-lockfile
-          pnpm --filter @getloopscale/sdk run build
-          pnpm --filter @getloopscale/sdk run docs:json
+          pnpm --filter @getloopscale/loopzero-sdk run build
+          pnpm --filter @getloopscale/loopzero-sdk run docs:json
 
       - name: Run drift check
         id: drift

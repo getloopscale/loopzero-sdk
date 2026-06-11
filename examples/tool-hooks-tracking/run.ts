@@ -9,7 +9,7 @@
  *   OPENROUTER_API_KEY=sk-or-... pnpm run
  */
 
-import { Agent, defineTool } from "@getloopscale/sdk";
+import { Agent, defineTool } from "@getloopscale/loopzero-sdk";
 import { z } from "zod";
 
 const apiKey = process.env.OPENROUTER_API_KEY ?? "loopzero_test_tool_hooks_example";
