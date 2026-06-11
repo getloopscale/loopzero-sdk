@@ -15,7 +15,7 @@ export interface AgentConfig {
   [key: string]: unknown;
 }
 
-export interface LoopZeroContainerOptions {
+interface LoopZeroContainerOptions {
   agents?: Record<string, AgentConfig>;
   tools?: Record<string, unknown>;
   workflows?: Record<string, unknown>;
