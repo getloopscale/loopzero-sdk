@@ -203,11 +203,13 @@
   "files": [
     "dist",
     "bin",
+    "claude-template",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
   ],
   "bin": {
+    "loopzero-init-claude": "./bin/init-claude.mjs",
     "loopzero-migrate-config": "./bin/loopzero-migrate-config.mjs",
     "loopzero-migrate-memory": "./bin/loopzero-migrate-memory.mjs"
   },
