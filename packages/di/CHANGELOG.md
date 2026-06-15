@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `METADATA_KEYS.CREW` (`"getloopscale:di:crew"`) — metadata key backing the `@Crew()` decorator in `@getloopscale/loopzero-di-agent`.
+- `METADATA_KEYS.SQUAD` (`"getloopscale:di:squad"`) — metadata key backing the `@Squad()` decorator in `@getloopscale/loopzero-di-agent`.
 
 ### Changed
 
