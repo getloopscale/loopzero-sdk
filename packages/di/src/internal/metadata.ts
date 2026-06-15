@@ -27,6 +27,8 @@ export const METADATA_KEYS = {
   SANDBOX: "getloopscale:di:sandbox",
   /** Map<string|symbol, SubAgentSpec> from `@SubAgent()` property decorator. */
   SUBAGENT: "getloopscale:di:subagent",
+  /** Map<string|symbol, CrewMetadata> from `@Crew()` property decorator. */
+  CREW: "getloopscale:di:crew",
   /** HitlOptions from `@Hitl()` method decorator. */
   HITL: "getloopscale:di:hitl",
   /** AutoSummarizeConfig from `@AutoSummarize()` class decorator. */
