@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- CI release build (`release.yml`): corrected the turbo task graph so `@getloopscale/loopzero-sdk-memory#build` runs after `@getloopscale/loopzero-sdk#build`. The override `@getloopscale/loopzero-sdk-memory#build.dependsOn` was `[]`, which removed the (one-way, legitimate) build-ordering edge `sdk-memory → sdk`; on a clean checkout (CI) `sdk-memory` compiled before `@getloopscale/loopzero-sdk/dist` existed → `TS2307: Cannot find module '@getloopscale/loopzero-sdk'`, aborting the release before `changeset publish`. Set it to `["@getloopscale/loopzero-sdk#build"]`. Build is GREEN on a clean tree; the cosmetic pnpm/turbo "Circular package dependency detected" warning (from the `sdk ↔ sdk-memory/sdk-handoff` devDependency cycle) is non-fatal and unchanged — turbo executes the acyclic task graph. This is why npm was stuck at `@getloopscale/loopzero-sdk@1.8.1` / `@getloopscale/loopzero-di@0.1.0` / `@getloopscale/loopzero-di-agent@0.1.0`.
+
 ## [1.8.0] - 2026-06-15
 
 ### Added
