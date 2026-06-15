@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `METADATA_KEYS.SQUAD` (`"getloopscale:di:squad"`) — metadata key backing the `@Squad()` decorator in `@getloopscale/loopzero-di-agent`.
+- `METADATA_KEYS.STEP` (`"getloopscale:di:step"`) — metadata key backing the `@Step()` decorator in `@getloopscale/loopzero-di-agent`.
 
 ### Changed
 

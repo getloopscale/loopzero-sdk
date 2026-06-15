@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `@getloopscale/loopzero-sdk`: `createSquad` sequential agent-team convenience (composes Workflow+agentStep) + `@getloopscale/loopzero-di-agent` `@Squad` decorator + `@getloopscale/loopzero-di` `METADATA_KEYS.SQUAD`. See per-package CHANGELOGs.
+- `@getloopscale/loopzero-di-agent`: decorator-driven workflow authoring — `@Step` method decorator + `buildWorkflow(instance)` that compiles a decorated class into a `@getloopscale/loopzero-sdk` `Workflow` (composition, no new engine). Backed by `@getloopscale/loopzero-di` `METADATA_KEYS.STEP`. See per-package CHANGELOGs.
 
 ### Fixed
 

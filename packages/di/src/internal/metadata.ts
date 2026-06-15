@@ -29,6 +29,8 @@ export const METADATA_KEYS = {
   SUBAGENT: "getloopscale:di:subagent",
   /** Map<string|symbol, SquadMetadata> from `@Squad()` property decorator. */
   SQUAD: "getloopscale:di:squad",
+  /** Map<string|symbol, StepMetadata> from `@Step()` method decorator. */
+  STEP: "getloopscale:di:step",
   /** HitlOptions from `@Hitl()` method decorator. */
   HITL: "getloopscale:di:hitl",
   /** AutoSummarizeConfig from `@AutoSummarize()` class decorator. */
