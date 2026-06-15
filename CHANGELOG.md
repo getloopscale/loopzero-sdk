@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-06-15
+
 ### Added
 
 - `@getloopscale/loopzero-sdk`: `createSquad` sequential agent-team convenience (composes Workflow+agentStep) + `@getloopscale/loopzero-di-agent` `@Squad` decorator + `@getloopscale/loopzero-di` `METADATA_KEYS.SQUAD`. See per-package CHANGELOGs.
