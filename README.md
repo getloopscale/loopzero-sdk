@@ -76,6 +76,95 @@ Below this line, full technical vocabulary is in play. Installation, authenticat
 npm install @getloopscale/loopzero-sdk
 ```
 
+## AI coding assistant setup
+
+Get a LoopZero-specialized AI coding assistant in your project. Works with Claude Code, Cursor, Copilot, Windsurf, Codex, and any tool that reads `AGENTS.md`.
+
+**1. Scaffold the configuration**
+
+```bash
+npx loopzero-init-claude
+```
+
+This creates three things in your project root:
+
+| Created | What it does |
+| --- | --- |
+| `AGENTS.md` | Cross-agent instruction file — read by Claude Code, Cursor, Copilot, Windsurf, Codex, Gemini CLI, Aider, Zed. Contains the SDK API reference, import map, common patterns, and anti-patterns. |
+| `CLAUDE.md` | Claude Code-specific extensions — imports `AGENTS.md` and adds the skill directory + settings reference. |
+| `.claude/` | 15 domain-specific skills + convention rules + safe-default permissions. |
+
+**2. Open your AI coding tool**
+
+```bash
+claude          # Claude Code
+cursor .        # Cursor
+code .          # VS Code with Copilot
+```
+
+The tool automatically loads LoopZero knowledge. No internet needed — everything is bundled.
+
+**3. Start building**
+
+Ask your AI assistant anything about LoopZero:
+
+```
+Create an agent that monitors GitHub PRs and posts review comments
+```
+
+```
+Add a cron job that summarizes incidents every morning at 9 AM
+```
+
+```
+Set up a Slack gateway for my support agent
+```
+
+The assistant knows: `Agent.create`, `defineTool`, `Memory`, `@Injectable`, all 15 decorators, 10 gateways, RAG pipeline, workflows, subscriptions, error handling, configuration, and budget tracking.
+
+**4. Customize (optional)**
+
+Edit `CLAUDE.md` to add your project-specific instructions:
+
+```markdown
+## My Project
+
+Build: `npm run build`
+Test: `npm test`
+
+## Architecture
+- `src/agents/` — agent definitions
+- `src/tools/` — tool implementations
+```
+
+**What's inside `.claude/skills/`**
+
+15 passive skills auto-load when you edit files matching each domain:
+
+| Skill | Activates on |
+| --- | --- |
+| `loopzero-agent-core` | Files with `agent` or `Agent` in the name |
+| `loopzero-tools` | Files with `tool` or `Tool` |
+| `loopzero-memory` | Files with `memory`, `Memory`, or `embed` |
+| `loopzero-di` | Files with `container`, `inject`, `provider`, `module` |
+| `loopzero-di-agent` | Files with `decorator` or `di-agent` |
+| `loopzero-gateways` | Files with `gateway`, `telegram`, `slack`, `discord` |
+| `loopzero-rag` | Files with `retriev`, `rerank`, `splitter`, `rag` |
+| `loopzero-workflows` | Files with `workflow` or `step` |
+| `loopzero-eval` | Files with `eval` or `scorer` |
+| `loopzero-cron` | Files with `cron`, `job`, or `schedule` |
+| `loopzero-subscriptions` | Files with `subscri`, `sse`, or `websocket` |
+| `loopzero-errors` | Files with `error` or `exception` |
+| `loopzero-config` | `.loopzero/` files, `config.*`, `loopzero.config.*` |
+| `loopzero-streaming` | Files with `stream` or `SDKMessage` |
+| `loopzero-budget` | Files with `budget`, `cost`, or `token` |
+
+Already have a `.claude/` directory? Use `--force` to overwrite:
+
+```bash
+npx loopzero-init-claude --force
+```
+
 ## Authentication
 
 Set `LOOPZERO_API_KEY` (or pass `apiKey` explicitly) before creating an agent.

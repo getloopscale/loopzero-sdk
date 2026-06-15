@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/loopzero-sdk",
-  "version": "1.7.0",
+  "version": "1.8.1",
   "description": "TypeScript SDK for the LoopScale agent harness — same surface, local or cloud.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -203,11 +203,13 @@
   "files": [
     "dist",
     "bin",
+    "claude-template",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
   ],
   "bin": {
+    "loopzero-init-claude": "./bin/init-claude.mjs",
     "loopzero-migrate-config": "./bin/loopzero-migrate-config.mjs",
     "loopzero-migrate-memory": "./bin/loopzero-migrate-memory.mjs"
   },
