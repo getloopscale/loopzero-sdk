@@ -15,7 +15,7 @@
       "outputLogs": "errors-only"
     },
     "@getloopscale/loopzero-sdk-memory#build": {
-      "dependsOn": [],
+      "dependsOn": ["@getloopscale/loopzero-sdk#build"],
       "inputs": [
         "src/**",
         "tsup.config.ts",
