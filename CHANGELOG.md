@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Repo cohesion split (`monorepo-cohesion-split`):** `loopzero-sdk` is being refocused as the pure Agent-AI Harness. Non-Harness clusters are extracted into history-preserving sibling repos (`loopzero-backend-dx` = `di`/`di-agent`/`orm`; `loopzero-gateways` = `gateway` core + 10 platform adapters; `loopzero-react`; `loopzero-rag`; `loopzero-voice`; `skills-google-workspace` → `loopzero` Skills pillar). See ADR D431 + plan `monorepo-cohesion-split`.
+- **Decorators no longer mandatory (ADR D431):** revoked the 2026-06-10 inviolable rule "every agentic feature MUST ship a `@Decorator` surface via `@getloopscale/loopzero-di`". Factory functions are now the single canonical API; decorators are an optional convenience via the externally-published `@getloopscale/loopzero-di`. The Harness no longer depends on `@getloopscale/loopzero-di`. Rationale: the rule drove Backend-DX scope creep (di → di-agent → orm → http-decorators), violating "don't reinvent the wheel" + KISS + YAGNI.
+
+### Removed
+
+- **(Breaking, no retrocompat)** `@getloopscale/loopzero-sdk/rag` sub-path export and the embedded `voice` module — carved out of the Harness core into standalone `loopzero-rag` / `loopzero-voice` repos. Consumers import `@getloopscale/loopzero-rag` / `@getloopscale/loopzero-voice` instead.
+
 ### Fixed
 
 - CI release build (`release.yml`): corrected the turbo task graph so `@getloopscale/loopzero-sdk-memory#build` runs after `@getloopscale/loopzero-sdk#build`. The override `@getloopscale/loopzero-sdk-memory#build.dependsOn` was `[]`, which removed the (one-way, legitimate) build-ordering edge `sdk-memory → sdk`; on a clean checkout (CI) `sdk-memory` compiled before `@getloopscale/loopzero-sdk/dist` existed → `TS2307: Cannot find module '@getloopscale/loopzero-sdk'`, aborting the release before `changeset publish`. Set it to `["@getloopscale/loopzero-sdk#build"]`. Build is GREEN on a clean tree; the cosmetic pnpm/turbo "Circular package dependency detected" warning (from the `sdk ↔ sdk-memory/sdk-handoff` devDependency cycle) is non-fatal and unchanged — turbo executes the acyclic task graph. This is why npm was stuck at `@getloopscale/loopzero-sdk@1.8.1` / `@getloopscale/loopzero-di@0.1.0` / `@getloopscale/loopzero-di-agent@0.1.0`.
