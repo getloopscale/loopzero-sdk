@@ -2152,10 +2152,10 @@ console.log(run.steps);   // StepResult[] — one per agent
   there.
 - Invalid input fails fast: empty `agents` → `ConfigurationError(code: "invalid_squad")`.
 
-## Decorator-driven workflows — moved to `@getloopscale/loopzero-di-agent` (repo `loopzero-backend-dx`)
+## Decorator-driven workflows — moved to `@getloopscale/loopzero-di-agent` (repo `loopzero-di`)
 
 The decorator authoring style (`@Workflow` + `@Step` + `buildWorkflow`, and `@Squad`) was
-extracted to `@getloopscale/loopzero-di-agent` in the `loopzero-backend-dx` repo (plan monorepo-cohesion-split;
+extracted to `@getloopscale/loopzero-di-agent` in the `loopzero-di` repo (plan monorepo-cohesion-split;
 ADR D431 made decorators an optional layer, not a Harness requirement). It compiles a decorated
 class into a `@getloopscale/loopzero-sdk` `Workflow` — the SDK ships the `Workflow` + `agentStep` + `createSquad`
 primitives below; the decorator sugar is opt-in via that package.
