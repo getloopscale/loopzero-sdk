@@ -16,7 +16,10 @@ const FORBIDDEN = [
   "@getloopscale/loopzero-rag",
   "@getloopscale/loopzero-voice",
   "@getloopscale/loopzero-skills-google-workspace",
-  /^@getloopscale\/loopzero-gateway(-[a-z]+)?$/,
+  // gateway core + any gateway-<platform> adapter, including sub-path imports
+  // (e.g. "@getloopscale/loopzero-gateway-telegram/dist") — F-arch-1: the previous $-anchored
+  // form let sub-path re-coupling slip through.
+  /^@getloopscale\/loopzero-gateway(-[a-z]+)?(\/.*)?$/,
 ];
 
 // Static import / re-export anchored at line start (so import-like text inside
