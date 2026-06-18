@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+### Patch Changes
+
+- Updated dependencies [b9f30a6]
+  - @getloopscale/loopzero-sdk@2.0.0
+  - @getloopscale/loopzero-acp@1.0.0
+
 ## [Unreleased]
 
 ### Added
