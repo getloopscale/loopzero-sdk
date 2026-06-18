@@ -1,7 +1,7 @@
 {
   "name": "@getloopscale/loopzero-sdk-cache",
   "version": "0.1.0",
-  "description": "Semantic LLM response cache for @getloopscale/loopzero-sdk — vector + FTS hybrid lookup, in-memory + JSON file stores, plugin integration.",
+  "description": "Semantic LLM response cache for @getloopscale/loopzero-sdk \u2014 vector + FTS hybrid lookup, in-memory + JSON file stores, plugin integration.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
   "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",
@@ -43,7 +43,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@getloopscale/loopzero-sdk": ">=1.7.0",
+    "@getloopscale/loopzero-sdk": "workspace:^",
     "zod": "^4.0.0"
   },
   "devDependencies": {

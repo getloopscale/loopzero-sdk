@@ -1,7 +1,7 @@
 {
   "name": "@getloopscale/loopzero-sdk-handoff",
   "version": "0.1.0",
-  "description": "Inter-agent dispatch for @getloopscale/loopzero-sdk — typed Handoff descriptors, loop protection, plugin-based wiring.",
+  "description": "Inter-agent dispatch for @getloopscale/loopzero-sdk \u2014 typed Handoff descriptors, loop protection, plugin-based wiring.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
   "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",
@@ -60,7 +60,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@getloopscale/loopzero-sdk": ">=1.7.0",
+    "@getloopscale/loopzero-sdk": "workspace:^",
     "zod": "^4.0.0"
   },
   "devDependencies": {
