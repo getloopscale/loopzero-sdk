@@ -39,7 +39,7 @@ These clusters left the Harness monorepo (history-preserving `git filter-repo`).
 
 | Cluster | New repo | Packages |
 |---|---|---|
-| Backend-DX | `loopzero-backend-dx` | `@getloopscale/loopzero-di`, `@getloopscale/loopzero-di-agent`, `@getloopscale/loopzero-orm` |
+| Backend-DX | `loopzero-di` | `@getloopscale/loopzero-di`, `@getloopscale/loopzero-di-agent`, `@getloopscale/loopzero-orm` |
 | Gateways | `loopzero-gateways` | `@getloopscale/loopzero-gateway` + `gateway-{telegram,discord,slack,whatsapp,teams,email,sms,line,matrix,mattermost}` |
 | React | `loopzero-react` | `@getloopscale/loopzero-react` |
 | RAG | `loopzero-rag` | `@getloopscale/loopzero-rag` (was `@getloopscale/loopzero-sdk/rag`) |
