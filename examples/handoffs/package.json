@@ -6,7 +6,7 @@
     "run": "tsx --env-file=.env run.ts"
   },
   "dependencies": {
-    "@getloopscale/loopzero-sdk": "file:../../packages/sdk",
+    "@getloopscale/loopzero-sdk": "workspace:*",
     "zod": "^4.0.0"
   },
   "devDependencies": {

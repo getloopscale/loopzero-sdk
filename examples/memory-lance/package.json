@@ -7,7 +7,7 @@
     "run:real": "tsx --env-file=.env run.ts"
   },
   "dependencies": {
-    "@getloopscale/loopzero-sdk": "file:../../packages/sdk"
+    "@getloopscale/loopzero-sdk": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.19.0"
