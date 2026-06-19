@@ -6,3 +6,4 @@ M0 Foundation — expose already-existing internal primitives as public surfaces
 
 - `isTransientError(err)` — public retryability predicate delegating to `LoopZeroAgentError.isRetryable` (T1.1).
 - `safeFilenameForId(id, { maxLen })` — total id→filename helper via `@getloopscale/loopzero-sdk/path-safety` (passthrough when safe, deterministic sha256 token otherwise); `sanitizeRunId` migrated to it (T2.1).
+- `@getloopscale/loopzero-sdk/concurrency` — public `createSemaphore` + new ordered, fail-fast `mapWithConcurrency`; two internal pooling clones deduplicated onto it (T3.1).
