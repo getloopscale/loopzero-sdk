@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **`isTransientError(err)` public predicate (`@getloopscale/loopzero-sdk`, plan `m0-foundation-expose-primitives` T1.1):** exposes the SDK's own retryability verdict so consumers building agents/code-assistants can drive retry/backoff without re-deriving it (the gap the audit found loopcode hand-rolling via a brittle `err.message` regex). Returns `LoopZeroAgentError.isRetryable` for SDK errors and `false` for foreign errors. Importable from `@getloopscale/loopzero-sdk`.
+- **`safeFilenameForId(id, { maxLen })` total id→filename helper (`@getloopscale/loopzero-sdk/path-safety`, plan `m0-foundation-expose-primitives` T2.1):** turns any opaque id (run id, email, namespace) into a safe path segment — passthrough (lowercased) when it already matches the safe grammar, deterministic `h-<16 hex>` sha256 token otherwise. Never throws on a non-empty string. The internal `sanitizeRunId` was migrated to it (UUID run ids pass through to the identical filename; non-conforming ids now hash deterministically instead of lossy replace-collapse).
 
 ### Changed
 
