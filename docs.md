@@ -1178,6 +1178,8 @@ Skills are named capability packs. They are loaded from `.loopzero/skills/*/SKIL
 Hooks
 Hooks are file-based only. There is no programmatic hook callback. Hooks are a project policy boundary, not a per-run knob.
 
+The `stop` hook fires once when a local agent finishes a turn cleanly (it does NOT fire on an errored run or when the iteration ceiling truncates the turn). A `stop` hook that returns `{"decision":"feedback","feedback":"…"}` re-prompts the agent with that text and the loop continues — a bounded reflection ladder (at most a small number of rounds, so a hook cannot loop forever). `{"decision":"allow"}` (or no `stop` hook) finishes normally; `deny` at `stop` also finishes (the answer already exists — there is nothing to block).
+
 Local: Add `.loopzero/hooks/<name>.md` to the repo passed as local.cwd (one file per hook; legacy `.loopzero/hooks.json` deprecated since v1.5), or add `~/.loopzero/hooks/` for user-level hooks.
 Cloud: Commit `.loopzero/hooks/` and its scripts to the repo passed in cloud.repos. SDK-created cloud agents load project hooks automatically. On Enterprise plans, they also run team hooks and enterprise-managed hooks.
 See Hooks for the configuration format and Cloud Agents hooks support for cloud behavior.
