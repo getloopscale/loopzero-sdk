@@ -157,12 +157,12 @@ M2 Contexto  M6 Eval harness    M4 Skills/memória/projeto
 
 **Valor entregue:** a ponte faltante entre `loopzero/client` (eventos crus) e `@getloopscale/loopzero-ui` (componentes). Sinal de urgência: o próprio showcase do `@getloopscale/loopzero-ui` e o template do `create-loopzero` reinventam isto à mão.
 
-> **Status: EM ANDAMENTO (1/8).** M5 cruza 3 repos: `@getloopscale/loopzero-sdk` (M5-8), `loopzero/client` (M5-1/M5-2), `@getloopscale/loopzero-ui` (M5-3..M5-7). M5-8 ✅ READY_TO_MERGE 2026-06-21 (`@getloopscale/loopzero-sdk/models` — parseModelId público + humanizeModelName + toModelOption; release pendente). M5-1..M5-7 pendentes.
+> **Status: EM ANDAMENTO (3/8).** M5 cruza 3 repos: `@getloopscale/loopzero-sdk` (M5-8), `loopzero/client` (M5-1/M5-2), `@getloopscale/loopzero-ui` (M5-3..M5-7). M5-8 ✅ READY_TO_MERGE 2026-06-21 (`@getloopscale/loopzero-sdk/models` — parseModelId público + humanizeModelName + toModelOption; release pendente). M5-1 + M5-2 ✅ READY_TO_MERGE 2026-06-21 (`loopzero/client` — `liveText`/`error` derivados em `useAgentStream` + `foldAgentToolCards`/`useAgentToolCards` correlator com resolver de envelope injetável; commits f0f8270 → 07d7e17, release pendente). M5-3..M5-7 pendentes (`@getloopscale/loopzero-ui`).
 
 | ID | Gap | Repo · Package | Sev | Esf | Depende de | Ação |
 |---|---|---|---|---|---|---|
-| M5-1 | `liveText` + `error` derivados no hook | fw · loopzero/client | med | S | M1-5 | Adicionar a `UseAgentStreamReturn` (template default hand-rolla `switch(event.type)`). |
-| M5-2 | Fold de AgentEvent → tool cards | fw · loopzero/client | high | M | M1-5 | `foldAgentToolCards(events)` + `useAgentToolCards()` correlacionando call→result por id; resolver de envelope injetável. |
+| M5-1 ✅ (READY_TO_MERGE 2026-06-21) | `liveText` + `error` derivados no hook | fw · loopzero/client | med | S | M1-5 | `deriveLiveText`/`deriveError` + campos em `UseAgentStreamReturn`. |
+| M5-2 ✅ (READY_TO_MERGE 2026-06-21) | Fold de AgentEvent → tool cards | fw · loopzero/client | high | M | M1-5 | `foldAgentToolCards(events)` + `useAgentToolCards()` correlacionando call→result por id (FIFO-by-name fallback); resolver de envelope injetável. |
 | M5-3 | `AgentToolRenderer` (despacho tool→componente rico) | ui · @getloopscale/loopzero-ui | high | L | M3 (shapes) | Registry overridable Diff/Terminal/Code/CreatedFiles/DataTable + fallback ToolCallPart. |
 | M5-4 | Adapters tool-result→props UI | ui · @getloopscale/loopzero-ui | high | M | M3 (shapes) | Subpath `@getloopscale/loopzero-ui/sdk-tools-adapters` co-versionado + contract test importando as factories reais. |
 | M5-5 | Auto-scroll stick-to-bottom | ui · @getloopscale/loopzero-ui | high | M | — | `useStickToBottom` (ResizeObserver + threshold + guard); encapsula o seletor Radix vazado. |
