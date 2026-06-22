@@ -194,6 +194,8 @@ M2 Contexto  M6 Eval harness    M4 Skills/memória/projeto
 
 ## M7 — HTTP, persistência e consolidação dual-surface (Tema F)
 
+> **Status: READY_TO_MERGE (3/3 slices) — pending release cut (2026-06-22).** cycle discover→plan→implement→review completo nos 3 repos: **loopzero** M7-1/2/3 (typed errors/404 no defineRoute + defineHealthRoute/Ready + loopzero/boot; review READY_TO_MERGE, commits de77073…717bc06); **loopzero-sdk** M7-4/5/6 (PermissionEngine defaultAction + createPermissionPlugin + formatCostUsd honest-null; review READY_TO_MERGE, 32180fe/dd0a334); **@getloopscale/loopzero-orm** M7-7 (createRepository non-DI factory; review READY_TO_MERGE, c957088/e2a7d49). Zero deps novas; nenhum pacote depende do principal loopzero. Follow-ups documentados: variante sync better-sqlite3 do orm + instalar @getloopscale/loopzero-orm no loopcode. Releases per-repo pendentes.
+
 **Valor entregue:** resolve a tensão das duas superfícies HTTP paralelas (convention dev-server vs imperative LoopZeroApp) que não compartilham primitivos. Quase independente — pode ir na onda 1.
 
 | ID | Gap | Repo · Package | Sev | Esf | Depende de | Ação |
