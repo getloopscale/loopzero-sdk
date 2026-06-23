@@ -4,6 +4,8 @@ Built-in tools for `@getloopscale/loopzero-sdk` agents. File system, git, subpro
 
 Extracted from `@getloopscale/loopzero-sdk@1.7.0` as part of the SDK 2.0 package split.
 
+See the [**LoopScale Harness Capability Map**](../../docs/harness-capability-map.md) for every tool + guard primitive (`buildRepoMap`, `isBlockedIp`, `screenedFetch`, `catastrophicShellReason`, ...) with import paths and examples.
+
 ## Install
 
 ```bash
