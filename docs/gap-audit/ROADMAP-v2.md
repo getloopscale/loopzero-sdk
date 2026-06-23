@@ -53,6 +53,8 @@ Fazer V2-3 (inventário) ou V2-4 (estratégia) **antes** da adoção repetiria o
 
 **Esforço:** S · **Depende de:** — · **Bloqueia:** V2-2
 
+> **Status: READY_TO_MERGE (2026-06-23)** — cycle discover→plan→implement→review completo no `loopcode` (commits `83c921d`/`77087b8`/`70c70ee` em `develop` local; loopcode não tem remote git → sem PR). Bump `@getloopscale/loopzero-sdk` ^1.9.0→^2.5.0 + `@getloopscale/loopzero-sdk-tools` ^0.1.0→^0.2.0; **aditivo p/ a surface do loopcode** (barrel/eval/path-safety) → zero adaptação de código. Removidas as deps mortas `@getloopscale/loopzero-di`+`@getloopscale/loopzero-di-agent` (não-importadas; seu peer stale `sdk@^1.3.0` era a única causa do ERESOLVE) → install limpo. `@getloopscale/loopzero-orm`/`@getloopscale/loopzero-agents` **diferidos** (não importados; entram nos slices de adoção que os usam — refino de escopo vs a redação original abaixo). Gates: plan-confidence SHIPPABLE 100; deps-audit PASS_WITH_CAVEATS (3 HIGH `valibot` pré-existentes via `@getloopscale/loopzero-ui`, fora de escopo → V2-2D); code-quality PASS_WITH_CAVEATS (symbol-fab unverifiable em subpaths scoped, falsos-positivos); review READY_TO_MERGE (2 agentes, 0 BLOCKER/0 HIGH). Verde: tsc 0 · suíte 527 (probe novo) · build 0 · ERESOLVE 0.
+
 Bumpar o `loopcode` para `@getloopscale/loopzero-sdk@^2.5.0`, `@getloopscale/loopzero-sdk-tools@^0.2.0`, `@getloopscale/loopzero-agents@^0.5.0` e instalar `@getloopscale/loopzero-orm@^0.1.0`. Sem isso nada pode ser adotado — o loopcode hoje nem tem as versões com os primitivos.
 
 **Concluído quando:** `loopcode` instala as novas versões; build + suíte verdes no baseline (antes de qualquer deleção).
