@@ -65,7 +65,7 @@ Dois atritos operacionais que o V2 expôs:
 
 ---
 
-## V3-2 — Widen do peer `@getloopscale/loopzero-ui` + patch do `valibot` (acoplados) — [ ]
+## V3-2 — Widen do peer `@getloopscale/loopzero-ui` + patch do `valibot` (acoplados) — [x] (loopzero peer ^0.14.0 || ^0.18.0 + loopzero-ui valibot ^1.4.1)
 
 **Esforço:** M · **Repo:** `loopzero` (peer) + `loopzero-ui` (valibot) · **Depende de:** — · **Valor:** Médio (desbloqueio + CVE)
 
