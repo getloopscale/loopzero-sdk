@@ -37,7 +37,7 @@
         "src/stream-object.ts",
         "src/server/adapter/index.ts"
       ],
-      "ignoreDependencies": ["@getloopscale/loopzero-sdk-handoff"]
+      "ignoreDependencies": ["@getloopscale/loopzero-sdk-handoff", "jsonrepair"]
     },
     "packages/cli": {
       "entry": ["tests/**/*.test.ts"],
