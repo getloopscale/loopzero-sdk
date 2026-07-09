@@ -31,7 +31,7 @@ This monorepo ships **12 packages** — the Agent-AI **Harness** — organized i
 |---|---|
 | `@getloopscale/loopzero-acp` | Agent Client Protocol (ACP) server adapter. |
 | `@getloopscale/loopzero-cli` | `loopzero` CLI binary (init, dev, inspect, eval, acp). |
-| `@getloopscale/loopzero-codemod-sdk-2-0` | jscodeshift codemod for `@getloopscale/loopzero-sdk` 1.x → 2.0 import rewriting. |
+| `@getloopscale/loopzero-codemod-sdk-2-0` | **DEPRECATED (archived 2026-07-09)** — codemod for an abandoned `@getloopscale/loopzero-sdk` → `@getloopscale/loopzero-sdk-core` rename; `@getloopscale/loopzero-sdk-core` never shipped (npm 404). Do not use. |
 
 ## Extracted to sibling repos (2026-06-18)
 

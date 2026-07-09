@@ -51,7 +51,7 @@ Official documentation for `@getloopscale/loopzero-sdk` — the TypeScript SDK f
 
 | Pillar | Project | What it does |
 | --- | --- | --- |
-| UI | `@getloopscale/loopzero-ui` | Component primitives for AI surfaces |
+| UI | `@getloopscale/loopzero-ui` | AI-native primitives for agent surfaces (coding-agent + chat) |
 | **Harness** | **`@getloopscale/loopzero-sdk`** | Agent runtime, local or cloud |
 | Skills | `loopzero` | Full-stack TypeScript framework |
 | Runtime | LoopScale PaaS | Managed deploy target *(pre-release)* |
