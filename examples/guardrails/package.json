@@ -1,0 +1,13 @@
+{
+  "name": "@getloopscale/loopzero-example-guardrails",
+  "private": true,
+  "version": "0.0.2",
+  "type": "module",
+  "scripts": {
+    "start": "tsx run.ts"
+  },
+  "dependencies": {
+    "@getloopscale/loopzero-sdk": "workspace:*",
+    "tsx": "^4.19.0"
+  }
+}
