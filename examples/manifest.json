@@ -25,6 +25,20 @@
       "page": "/loopzero/agents/structured-output",
       "title": "Structured output",
       "description": "Typed object from agent.generate() + Zod"
+    },
+    {
+      "slug": "tool-basics",
+      "domain": "tools",
+      "page": "/loopzero/tools",
+      "title": "Give an agent a tool",
+      "description": "defineTool — a typed function the model can call"
+    },
+    {
+      "slug": "providers-models",
+      "domain": "providers-models",
+      "page": "/loopzero/providers-models",
+      "title": "Providers and models",
+      "description": "Pick a model by id; inspect capabilities offline"
     }
   ]
 }
