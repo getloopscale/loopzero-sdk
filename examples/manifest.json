@@ -324,6 +324,13 @@
       "page": "/loopzero/skills/give-an-agent-a-skill",
       "title": "Give an agent a skill",
       "description": "Skill.create + agent.skills inspector (deterministic, no LLM)"
+    },
+    {
+      "slug": "personality-switch",
+      "domain": "personalities",
+      "page": "/loopzero/personalities/switch-personality",
+      "title": "Switch personality",
+      "description": "usePersonality resolves a .loopzero/personalities preset (deterministic)"
     }
   ]
 }
