@@ -1,5 +1,12 @@
 # @getloopscale/loopzero-example-loopcode-e2e
 
+## 0.0.41
+
+### Patch Changes
+
+- Updated dependencies [c71e539]
+  - @getloopscale/loopzero-sdk@3.1.0
+
 ## 0.0.40
 
 ### Patch Changes
