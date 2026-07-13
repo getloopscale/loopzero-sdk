@@ -331,6 +331,13 @@
       "page": "/loopzero/personalities/switch-personality",
       "title": "Switch personality",
       "description": "usePersonality resolves a .loopzero/personalities preset (deterministic)"
+    },
+    {
+      "slug": "goals-objective",
+      "domain": "goals",
+      "page": "/loopzero/goals/set-a-durable-objective",
+      "title": "Set a durable objective",
+      "description": "setObjective/getObjective persist a thread-scoped goal (deterministic)"
     }
   ]
 }
