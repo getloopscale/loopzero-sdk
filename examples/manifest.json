@@ -377,7 +377,7 @@
     {
       "slug": "rules-path-scoped",
       "domain": "context",
-      "page": "/loopzero/rules/scope-rules-by-path",
+      "page": "/loopzero/context/scope-rules-by-path",
       "title": "Scope rules by path",
       "description": ".loopzero/rules/*.md activates by contextPaths glob match (deterministic)"
     }
