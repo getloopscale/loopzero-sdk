@@ -18,6 +18,13 @@
       "description": "The smallest end-to-end @getloopscale/loopzero-sdk agent"
     },
     {
+      "slug": "file-based",
+      "domain": "agents",
+      "page": "/loopzero/file-based",
+      "title": "File-based config",
+      "description": ".loopzero/ skill discovered + file-based context reaches a real LLM"
+    },
+    {
       "slug": "agent-streaming",
       "domain": "agents",
       "page": "/loopzero/agents/streaming",
