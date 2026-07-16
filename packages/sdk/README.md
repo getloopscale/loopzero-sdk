@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://getloopscale.com">
-    <img src="https://getloopscale.com/logo.png" alt="LoopScale" height="80" />
+    <img src="https://getloopscale.com/logo-128.png" alt="LoopScale" height="80" />
   </a>
 </p>
 
