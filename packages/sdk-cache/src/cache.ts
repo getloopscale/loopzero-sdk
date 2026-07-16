@@ -33,7 +33,7 @@ import {
   type PreUserSendContext,
   type PreUserSendResult,
 } from "@getloopscale/loopzero-sdk";
-import { PersistenceSchema } from "@getloopscale/loopzero-sdk/internal/persistence";
+import { PersistenceSchema } from "@getloopscale/loopzero-sdk/persistence";
 import { z } from "zod";
 import { type LookupableStore, performLookup } from "./internal/lookup.js";
 import { InMemoryCacheStore } from "./internal/store.js";
