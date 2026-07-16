@@ -1,6 +1,6 @@
 // Public API surface for @getloopscale/loopzero-sdk.
 //
-// Single source of truth for the contract: docs.md at the repository root.
+// Single source of truth for the contract: the exported types below.
 // Locked names: see CLAUDE.md.
 
 // Agent façade
