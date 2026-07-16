@@ -1,5 +1,193 @@
 # @getloopscale/loopzero-example-guardrails
 
+## 0.0.27
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/loopzero-sdk@4.2.2
+
+## 0.0.26
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/loopzero-sdk@4.2.1
+
+## 0.0.25
+
+### Patch Changes
+
+- Updated dependencies [453ad2d]
+  - @getloopscale/loopzero-sdk@4.2.0
+
+## 0.0.24
+
+### Patch Changes
+
+- Updated dependencies [c4d410c]
+  - @getloopscale/loopzero-sdk@4.1.0
+
+## 0.0.23
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/loopzero-sdk@4.0.2
+
+## 0.0.22
+
+### Patch Changes
+
+- Updated dependencies [2e8295e]
+  - @getloopscale/loopzero-sdk@4.0.1
+
+## 0.0.21
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/loopzero-sdk@4.0.0
+
+## 0.0.20
+
+### Patch Changes
+
+- Updated dependencies [4a5ec72]
+  - @getloopscale/loopzero-sdk@3.8.0
+
+## 0.0.19
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/loopzero-sdk@3.7.0
+
+## 0.0.18
+
+### Patch Changes
+
+- Updated dependencies [2606c98]
+  - @getloopscale/loopzero-sdk@3.6.0
+
+## 0.0.17
+
+### Patch Changes
+
+- Updated dependencies [cc095cd]
+  - @getloopscale/loopzero-sdk@3.5.0
+
+## 0.0.16
+
+### Patch Changes
+
+- Updated dependencies [2dc6a1c]
+- Updated dependencies [2891678]
+  - @getloopscale/loopzero-sdk@3.4.1
+
+## 0.0.15
+
+### Patch Changes
+
+- Updated dependencies [84b4de5]
+  - @getloopscale/loopzero-sdk@3.4.0
+
+## 0.0.14
+
+### Patch Changes
+
+- Updated dependencies [e81e994]
+  - @getloopscale/loopzero-sdk@3.3.0
+
+## 0.0.13
+
+### Patch Changes
+
+- Updated dependencies [1770aec]
+- Updated dependencies [cda0542]
+- Updated dependencies [510041b]
+- Updated dependencies [f7d39c8]
+  - @getloopscale/loopzero-sdk@3.2.3
+
+## 0.0.12
+
+### Patch Changes
+
+- Updated dependencies [7f57c5a]
+- Updated dependencies [f81ac79]
+- Updated dependencies [57cfcc8]
+- Updated dependencies [bd06140]
+  - @getloopscale/loopzero-sdk@3.2.2
+
+## 0.0.11
+
+### Patch Changes
+
+- Updated dependencies [a283dd4]
+- Updated dependencies [826bca0]
+- Updated dependencies [7bcc872]
+  - @getloopscale/loopzero-sdk@3.2.1
+
+## 0.0.10
+
+### Patch Changes
+
+- Updated dependencies [bf66122]
+  - @getloopscale/loopzero-sdk@3.2.0
+
+## 0.0.9
+
+### Patch Changes
+
+- Updated dependencies [5f0507c]
+  - @getloopscale/loopzero-sdk@3.1.1
+
+## 0.0.8
+
+### Patch Changes
+
+- Updated dependencies [c71e539]
+  - @getloopscale/loopzero-sdk@3.1.0
+
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/loopzero-sdk@3.0.0
+
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependencies [ea3cd14]
+  - @getloopscale/loopzero-sdk@2.30.0
+
+## 0.0.5
+
+### Patch Changes
+
+- Updated dependencies [99046ab]
+- Updated dependencies [a8bed75]
+  - @getloopscale/loopzero-sdk@2.29.0
+
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [3af329f]
+  - @getloopscale/loopzero-sdk@2.28.0
+
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [c2bdd87]
+- Updated dependencies [09b89ea]
+- Updated dependencies [f13d499]
+- Updated dependencies [8ce8441]
+  - @getloopscale/loopzero-sdk@2.27.0
+
 ## 0.0.2
 
 ### Patch Changes

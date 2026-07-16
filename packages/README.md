@@ -1,6 +1,8 @@
 # `loopzero-sdk` packages
 
-This monorepo ships **12 packages** — the Agent-AI **Harness** — organized in **3 families**. The family lets you find a package by what it does, not by alphabetical position.
+This monorepo ships **14 packages** — the Agent-AI **Harness** — organized in **3 families**. The family lets you find a package by what it does, not by alphabetical position.
+
+> Versions below are indicative of the current published line; the authoritative value is each package's `package.json` / npm. `@getloopscale/loopzero-sdk` is the only 4.x line — the satellites version independently.
 
 > **Monorepo cohesion split (2026-06-18, plan `monorepo-cohesion-split`).** The non-Harness clusters were extracted to sibling repos so the SDK is a coherent harness ("LEGO pieces to build any agent"). See the "Extracted to sibling repos" section below.
 
@@ -10,12 +12,12 @@ This monorepo ships **12 packages** — the Agent-AI **Harness** — organized i
 
 | Package | Status | Purpose |
 |---|---|---|
-| `@getloopscale/loopzero-sdk` | **1.9.0** | Agent kernel: `Agent`, `AgentBuilder`, `AgentFactory`, `defineTool`, runtime loop, plugin foundation, persistence primitives, MCP, hooks, providers, subscription/a2a/sandbox/client/server sub-paths. |
-| `@getloopscale/loopzero-sdk-cache` | **0.1.0** | Semantic LLM response cache. Integrates via Plugin protocol. |
-| `@getloopscale/loopzero-sdk-tools` | **0.1.0** | Built-in tools (read-file, list-dir, search-text, git-diff, subprocess, run-vitest). |
-| `@getloopscale/loopzero-sdk-memory` | **0.1.0** | `MemoryProvider` port consumer — markdown store with disk-backed session-summary write/recall + `memory_remember` / `memory_search` tools + agent-scope privacy filter. |
-| `@getloopscale/loopzero-sdk-budget` | **0.1.0** | `BudgetTracker` port consumer + USD pricing tracker. |
-| `@getloopscale/loopzero-sdk-handoff` | **0.1.0** | Inter-agent dispatch via plugin protocol. `Handoff.asPlugin()` + lazy-loaded `internal/tool-injector`. |
+| `@getloopscale/loopzero-sdk` | **4.2.1** | Agent kernel: `Agent.create`, `AgentBuilder`, `AgentFactory.create`, `Tool.create`, runtime loop, plugin foundation, persistence primitives, MCP, hooks, providers, subscription/a2a/sandbox/client/server sub-paths. (SE36 v3.0 collapsed the `define*`/`create*` factories to the uniform `X.create` surface.) |
+| `@getloopscale/loopzero-sdk-cache` | **0.3.1** | Semantic LLM response cache. Integrates via Plugin protocol. |
+| `@getloopscale/loopzero-sdk-tools` | **0.11.1** | Built-in tools (read-file, list-dir, search-text, git-diff, subprocess, run-vitest). |
+| `@getloopscale/loopzero-sdk-memory` | **0.2.2** | `MemoryProvider` port consumer — markdown store with disk-backed session-summary write/recall + `memory_remember` / `memory_search` tools + agent-scope privacy filter. |
+| `@getloopscale/loopzero-sdk-budget` | **0.3.1** | `BudgetTracker` port consumer + USD pricing tracker. |
+| `@getloopscale/loopzero-sdk-handoff` | **0.1.1** | Inter-agent dispatch via plugin protocol. `Handoff.asPlugin()` + lazy-loaded `internal/tool-injector`. |
 
 ### Memory adapters — external memory backends
 
@@ -32,6 +34,8 @@ This monorepo ships **12 packages** — the Agent-AI **Harness** — organized i
 | `@getloopscale/loopzero-acp` | Agent Client Protocol (ACP) server adapter. |
 | `@getloopscale/loopzero-cli` | `loopzero` CLI binary (init, dev, inspect, eval, acp). |
 | `@getloopscale/loopzero-codemod-sdk-2-0` | **DEPRECATED (archived 2026-07-09)** — codemod for an abandoned `@getloopscale/loopzero-sdk` → `@getloopscale/loopzero-sdk-core` rename; `@getloopscale/loopzero-sdk-core` never shipped (npm 404). Do not use. |
+| `@getloopscale/loopzero-codemod-sdk-3-0` | Consumer migration codemod for the SDK 2.x → 3.0 SE36 rename (`defineTool`/`createSquad`/… → `X.create`). jscodeshift-based. |
+| `@getloopscale/loopzero-sdk-peer-integration-tests` | **Private, test-only (not published).** Integration tests for `@getloopscale/loopzero-sdk` ↔ `@getloopscale/loopzero-sdk-memory` peer routing. Lives outside `@getloopscale/loopzero-sdk` so the core does not devDepend on its own satellite (breaks the turbo build-ordering cycle; SE43 DoD#3). |
 
 ## Extracted to sibling repos (2026-06-18)
 

@@ -7,7 +7,7 @@ import {
   type LoopZeroAgentError,
   UnknownAgentError,
 } from "../errors.js";
-import { getConfiguredBaseUrl } from "./fixture-mode.js";
+import { getConfiguredBaseUrl } from "./runtime/fixtures/fixture-mode.js";
 
 /**
  * Default base URL used when neither `LOOPZERO_API_BASE_URL` nor an explicit

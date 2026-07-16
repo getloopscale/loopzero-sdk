@@ -1,8 +1,8 @@
 import { mkdir, readFile } from "node:fs/promises";
 
 import { ConfigurationError } from "@getloopscale/loopzero-sdk/errors";
-import { replaceFileAtomic, withCwdMutex } from "@getloopscale/loopzero-sdk/internal/persistence";
 import { safePathJoin, sanitizeIdentifier } from "@getloopscale/loopzero-sdk/path-safety";
+import { replaceFileAtomic, withCwdMutex } from "@getloopscale/loopzero-sdk/persistence";
 
 import { type MemoryFact, redactSecrets } from "./memory-types.js";
 
