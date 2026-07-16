@@ -33,6 +33,7 @@ This monorepo ships **12 packages** — the Agent-AI **Harness** — organized i
 | `@getloopscale/loopzero-cli` | `loopzero` CLI binary (init, dev, inspect, eval, acp). |
 | `@getloopscale/loopzero-codemod-sdk-2-0` | **DEPRECATED (archived 2026-07-09)** — codemod for an abandoned `@getloopscale/loopzero-sdk` → `@getloopscale/loopzero-sdk-core` rename; `@getloopscale/loopzero-sdk-core` never shipped (npm 404). Do not use. |
 | `@getloopscale/loopzero-codemod-sdk-3-0` | Consumer migration codemod for the SDK 2.x → 3.0 SE36 rename (`defineTool`/`createSquad`/… → `X.create`). jscodeshift-based. |
+| `@getloopscale/loopzero-sdk-peer-integration-tests` | **Private, test-only (not published).** Integration tests for `@getloopscale/loopzero-sdk` ↔ `@getloopscale/loopzero-sdk-memory` peer routing. Lives outside `@getloopscale/loopzero-sdk` so the core does not devDepend on its own satellite (breaks the turbo build-ordering cycle; SE43 DoD#3). |
 
 ## Extracted to sibling repos (2026-06-18)
 
