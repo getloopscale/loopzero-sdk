@@ -6,10 +6,9 @@
 - Use `Agent.prompt()` for one-shot operations (auto-disposes)
 
 ## Imports
-- Use `@getloopscale/loopzero-sdk` for core (Agent, defineTool, Memory)
+- Use `@getloopscale/loopzero-sdk` for core (Agent, Tool, Cron, Memory)
 - Use `@getloopscale/loopzero-sdk/errors` for error types
 - Use `@getloopscale/loopzero-sdk/subscription` for SSE/WebSocket
-- Use `@getloopscale/loopzero-sdk/rag` for retrievers, rerankers, splitters
 - Use `@getloopscale/loopzero-sdk/cron` for scheduled jobs
 - Use `@getloopscale/loopzero-sdk/eval` for evaluation
 - Use `@getloopscale/loopzero-sdk/workflow` for workflows
@@ -18,7 +17,7 @@
 
 ## Tools
 - Tool `inputSchema` MUST use Zod schemas — NEVER `any` or untyped objects
-- Tool `execute` MUST return a serializable value
+- Tool `handler` MUST return a string (or a value matching `outputSchema` when set)
 
 ## DI
 - Use `@Injectable()` + `@Inject()` from `@getloopscale/loopzero-di`

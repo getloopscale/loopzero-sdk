@@ -1,6 +1,6 @@
 # @getloopscale/loopzero-sdk — TypeScript SDK for AI Agents
 
-Build AI agents that run locally or in the cloud. Same code, same API, pick your runtime.
+Build AI agents that run locally or in the cloud. Same code, same API, pick your runtime. The exported types are the canonical contract.
 
 ## Setup
 
@@ -13,23 +13,22 @@ Set your API key:
 export LOOPZERO_API_KEY="your-key"
 ```
 
-## Import Map
+Node 22.12+ required.
+
+## Import Map (verified subpaths)
 
 ```typescript
-import { Agent } from "@getloopscale/loopzero-sdk";                         // Core: Agent, Run, SDKMessage
-import { defineTool } from "@getloopscale/loopzero-sdk";                     // Tool definitions
-import { LoopZeroAgentError } from "@getloopscale/loopzero-sdk/errors";       // Error hierarchy
-import { Cron } from "@getloopscale/loopzero-sdk/cron";                      // Scheduled jobs
-import { Eval } from "@getloopscale/loopzero-sdk/eval";                      // Evaluation suite
-import { Workflow } from "@getloopscale/loopzero-sdk/workflow";               // Multi-step workflows
-import { defineSubscription } from "@getloopscale/loopzero-sdk/subscription"; // SSE/WebSocket subscriptions
-import { VectorRetriever } from "@getloopscale/loopzero-sdk/rag";            // RAG: retrievers, rerankers, splitters
-import { defineSubAgent } from "@getloopscale/loopzero-sdk/a2a";             // Agent-to-agent delegation
-import { SandboxBackend } from "@getloopscale/loopzero-sdk/sandbox";         // Sandbox backends
-import { defineAuth } from "@getloopscale/loopzero-sdk/server/auth";         // Authentication
-import { TaskStore } from "@getloopscale/loopzero-sdk/task-store";           // Task persistence
-import { createClient } from "@getloopscale/loopzero-sdk/client";            // HTTP client
+import { Agent, Cron, Tool } from "@getloopscale/loopzero-sdk";              // core: Agent, Run, Cron, Tool, SDKMessage
+import { LoopZeroAgentError } from "@getloopscale/loopzero-sdk/errors";       // error hierarchy
+import { Workflow } from "@getloopscale/loopzero-sdk/workflow";              // multi-step workflows
+import { Eval } from "@getloopscale/loopzero-sdk/eval";                      // evaluation suite
+import { Subscription } from "@getloopscale/loopzero-sdk/subscription";      // SSE / WebSocket subscriptions
+import { SubAgent } from "@getloopscale/loopzero-sdk/a2a";                   // agent-to-agent delegation
+import { Auth } from "@getloopscale/loopzero-sdk/server/auth";              // authentication
+import { TaskStore } from "@getloopscale/loopzero-sdk/task-store";           // task persistence
 ```
+
+Other public subpaths: `/messages`, `/models`, `/skills`, `/project`, `/subagents`, `/sandbox`, `/client`, `/persistence`, `/retry`, `/concurrency`, `/sanitize`. There is **no** `@getloopscale/loopzero-sdk/rag` subpath. Never import from `@getloopscale/loopzero-sdk/internal/*` or `@getloopscale/loopzero-sdk/dist/*`.
 
 ## Quick Start
 
@@ -42,90 +41,109 @@ const agent = await Agent.create({
 
 const run = await agent.send("Summarize this repository");
 for await (const event of run.stream()) {
-  if (event.type === "assistant") console.log(event.content);
+  if (event.type === "assistant") {
+    for (const block of event.message.content) {
+      if (block.type === "text") process.stdout.write(block.text);
+    }
+  }
 }
 
-agent.dispose(); // Always clean up
+await agent[Symbol.asyncDispose](); // or: await using agent = await Agent.create(...)
 ```
 
 ## Core Patterns
 
 ### Agent lifecycle
-- `Agent.create(options)` — create an agent (local or cloud)
-- `agent.send(prompt)` — send a message, get a Run
-- `run.stream()` — AsyncGenerator of SDKMessage events
-- `agent.dispose()` — clean up resources (or use `await using`)
-- `Agent.prompt(options, prompt)` — one-shot: create, send, dispose
+- `Agent.create(options)` — create an agent (local or cloud); returns immediately, `agent.agentId` is `agent-<uuid>` (local) or `bc-<uuid>` (cloud).
+- `agent.send(prompt)` — send a message, get a `Run` (context is retained across sends).
+- `run.stream()` — `AsyncGenerator` of `SDKMessage` events.
+- `run.wait()` — resolve to `{ status, result, model, durationMs, git? }` after the run ends.
+- `Agent.prompt(prompt, options)` — one-shot (create + send + dispose). **Prompt is the first argument.**
+- `Agent.resume(agentId, { apiKey })` — reattach; runtime auto-detected from the ID prefix.
+- Dispose with `await using`, `await agent[Symbol.asyncDispose]()`, or `agent.close()` (fire-and-forget).
 
-### Tool definition
+### Tool definition — `Tool.create` with a Zod schema
 ```typescript
-const searchTool = defineTool({
+import { z } from "zod";
+import { Tool } from "@getloopscale/loopzero-sdk";
+
+const searchTool = Tool.create({
   name: "search",
   description: "Search the web",
   inputSchema: z.object({ query: z.string() }),
-  execute: async ({ query }) => ({ results: await search(query) }),
+  handler: async ({ query }) => JSON.stringify({ results: await search(query) }),
 });
 ```
 
-### Streaming events (SDKMessage)
-- `{ type: "assistant", content }` — text from the model
-- `{ type: "tool_use", name, input }` — tool call
-- `{ type: "tool_result", name, output }` — tool response
-- `{ type: "status", status }` — run status change
-- `{ type: "error", error }` — error event
-- `{ type: "usage", tokens }` — token usage update
+The tool spec field is `handler` (returns a string, or a typed value when you set `outputSchema`). Built-in coding tools (`createReadFileTool`, …) live in the separate `@getloopscale/loopzero-sdk-tools` package, not a `@getloopscale/loopzero-sdk/tools` subpath.
+
+`Tool.create` is the canonical factory (uniform `X.create()` API since v3.0). Every public factory follows it: `Provider.create`, `Plugin.create`, `Subscription.create`, `Auth.create`, `SubAgent.create`, `Squad.create`, `Retry.create`. There is **no** `defineTool` / `define*` export — those were removed at v3.0.
+
+### Streaming events (`SDKMessage`)
+Discriminate on `type`. All events carry `agent_id` and `run_id`.
+- `{ type: "system" }` — init metadata, once at start (`model?`, `tools?`)
+- `{ type: "user", message: { content } }` — echo of the prompt
+- `{ type: "assistant", message: { content } }` — model output; `content` is a `(TextBlock | ToolUseBlock)[]`
+- `{ type: "thinking", text }` — reasoning content
+- `{ type: "tool_call", call_id, name, status, args?, result? }` — tool lifecycle
+- `{ type: "status", status }` — cloud run lifecycle
+- `{ type: "task" }` / `{ type: "request", request_id }` — task milestones / awaiting input
+
+There is no `tool_use` / `tool_result` / `usage` / `error` event. Read assistant text from `event.message.content` (a block array), not `event.content`. Treat `tool_call` `args`/`result` as `unknown`.
 
 ### Error handling
 ```typescript
+import { LoopZeroAgentError } from "@getloopscale/loopzero-sdk/errors";
+
 try {
   await agent.send("...");
 } catch (e) {
-  if (e instanceof LoopZeroAgentError) {
-    console.error(e.code, e.message); // typed error with code
-  }
+  if (e instanceof LoopZeroAgentError) console.error(e.code, e.isRetryable, e.message);
 }
 ```
+Subclasses: `AuthenticationError`, `RateLimitError`, `ConfigurationError`, `IntegrationNotConnectedError`, `NetworkError`, `UnknownAgentError`, `UnsupportedRunOperationError`.
 
-### DI decorators (`@getloopscale/loopzero-di` + `@getloopscale/loopzero-di-agent`)
+### Optional: DI decorators (`@getloopscale/loopzero-di` + `@getloopscale/loopzero-di-agent`)
+Decorators are an **optional** convenience layer in separate packages — the factory API above is canonical and never requires them.
 ```typescript
-import { Injectable, Container } from "@getloopscale/loopzero-di";
-import { Tool, Workflow, Cron, InjectAgent } from "@getloopscale/loopzero-di-agent";
+import { Injectable } from "@getloopscale/loopzero-di";
+import { Tool as ToolDecorator, Cron as CronDecorator } from "@getloopscale/loopzero-di-agent";
 
 @Injectable()
 class MyService {
-  @Tool({ name: "search", description: "Search" })
-  searchTool!: ToolOptions;
+  @ToolDecorator({ name: "search", description: "Search" })
+  searchTool!: unknown;
 
-  @Cron({ schedule: "*/5 * * * *" })
+  @CronDecorator({ schedule: "*/5 * * * *" })
   cleanup() { /* runs every 5 min */ }
 }
 ```
 
-### Gateways
+### Optional: Gateways
 ```typescript
 import { defineGateway } from "@getloopscale/loopzero-gateway-telegram"; // or -slack, -discord, etc.
 const gateway = defineGateway({ token: process.env.BOT_TOKEN });
 ```
 
-Available: telegram, slack, discord, whatsapp, teams, email, sms, mattermost, line, matrix.
-
 ## Anti-patterns
 
-- NEVER import from `@getloopscale/loopzero-sdk/internal/...` — internal paths are not public API
-- NEVER import from `@getloopscale/loopzero-sdk/dist/...` — use the exports map above
-- NEVER forget `agent.dispose()` — causes resource leaks
-- NEVER use `new Agent()` — always use `Agent.create()`
-- NEVER use `any` for tool input schemas — use Zod schemas
+- NEVER `new Agent()` — always `await Agent.create()`.
+- NEVER author `defineTool` / `defineSubscription` / `defineAuth` / `defineSubAgent` — use `Tool.create` / `Subscription.create` / `Auth.create` / `SubAgent.create`.
+- NEVER switch on `tool_use` / `tool_result` / `usage` / `error` stream events — they don't exist; use `tool_call` / `assistant` / `thinking` / `status`.
+- NEVER read assistant text as `event.content` — it's `event.message.content`.
+- NEVER import from `@getloopscale/loopzero-sdk/internal/*`, `@getloopscale/loopzero-sdk/dist/*`, or `@getloopscale/loopzero-sdk/rag` (no such subpath).
+- NEVER forget disposal (`await using` / `Symbol.asyncDispose` / `close()`) — it leaks the runtime.
+- NEVER use `any` for tool input schemas — use Zod schemas.
 
 ## Packages
 
 | Package | Purpose |
 |---------|---------|
-| `@getloopscale/loopzero-sdk` | Core SDK (Agent, Run, Tools, Memory, Streaming) |
-| `@getloopscale/loopzero-di` | Dependency injection container |
-| `@getloopscale/loopzero-di-agent` | 15 agentic decorators for DI |
-| `@getloopscale/loopzero-gateway-*` | Platform gateways (Telegram, Slack, etc.) |
-| `@getloopscale/loopzero-react` | React hooks for agent UIs |
+| `@getloopscale/loopzero-sdk` | Core SDK (Agent, Run, Tool, Cron, streaming, memory, workflows, eval, subscriptions) |
+| `@getloopscale/loopzero-di` | Dependency injection container (optional) |
+| `@getloopscale/loopzero-di-agent` | Agentic decorators for DI (optional) |
+| `@getloopscale/loopzero-gateway-*` | Platform gateways — telegram, slack, discord, etc. (optional) |
+| `@getloopscale/loopzero-react` | React hooks for agent UIs (optional) |
 
 ## Configuration
 

@@ -16,7 +16,6 @@ These skills inject LoopZero knowledge automatically when you edit files matchin
 | `loopzero-di` | `*container*`, `*inject*`, `*provider*`, `*module*` |
 | `loopzero-di-agent` | `*decorator*`, `*Decorator*`, `di-agent*` |
 | `loopzero-gateways` | `*gateway*`, `*telegram*`, `*slack*`, `*discord*` |
-| `loopzero-rag` | `*retriev*`, `*rerank*`, `*splitter*`, `*rag*` |
 | `loopzero-workflows` | `*workflow*`, `*Workflow*`, `*step*` |
 | `loopzero-eval` | `*eval*`, `*Eval*`, `*scorer*` |
 | `loopzero-cron` | `*cron*`, `*Cron*`, `*job*`, `*schedule*` |

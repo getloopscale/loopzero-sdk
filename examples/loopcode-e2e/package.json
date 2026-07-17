@@ -1,7 +1,7 @@
 {
   "name": "@getloopscale/loopzero-example-loopcode-e2e",
   "private": true,
-  "version": "0.0.64",
+  "version": "0.0.65",
   "type": "module",
   "scripts": {
     "start": "tsx run.ts"
