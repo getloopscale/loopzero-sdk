@@ -24,6 +24,22 @@ These skills inject LoopZero knowledge automatically when you edit files matchin
 | `loopzero-config` | `.loopzero/**`, `config.*`, `loopzero.config.*` |
 | `loopzero-streaming` | `*stream*`, `*Stream*`, `*SDKMessage*` |
 | `loopzero-budget` | `*budget*`, `*Budget*`, `*cost*`, `*token*` |
+| `loopzero-models` | `*model*`, `*Model*` |
+| `loopzero-subagents` | `*subagent*`, `*a2a*`, `*delegat*` |
+| `loopzero-retry` | `*retry*`, `*Retry*` |
+| `loopzero-task-store` | `*task-store*`, `*taskstore*`, `*TaskStore*` |
+| `loopzero-sandbox` | `*sandbox*`, `*Sandbox*` |
+| `loopzero-compaction` | `*compact*`, `*Compact*` |
+| `loopzero-messages` | `*message*`, `*Message*` |
+| `loopzero-auth` | `*auth*`, `*Auth*`, `*envelope*` |
+| `loopzero-sanitize` | `*sanitize*`, `*Sanitize*` |
+| `loopzero-skills` | `*skill*`, `*Skill*` |
+| `loopzero-path-safety` | `*path-safety*`, `*pathsafety*` |
+| `loopzero-concurrency` | `*concurren*`, `*semaphore*`, `*Semaphore*` |
+| `loopzero-persistence` | `*persist*`, `*Persist*` |
+| `loopzero-client` | `*client*`, `*Client*` |
+| `loopzero-filesystem` | `*filesystem*`, `*Filesystem*` |
+| `loopzero-project` | `*project*`, `*Project*` |
 
 ### Settings
 
