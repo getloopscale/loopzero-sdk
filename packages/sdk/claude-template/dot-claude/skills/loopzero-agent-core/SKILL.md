@@ -129,12 +129,12 @@ const { items, nextCursor } = await Agent.list({ runtime: "local", cwd: process.
 const { items: runs } = await Agent.listRuns(agentId);
 ```
 
-## createAgentFactory
+## AgentFactory.create
 
 ```typescript
-import { createAgentFactory } from "@getloopscale/loopzero-sdk";
+import { AgentFactory } from "@getloopscale/loopzero-sdk";
 
-const factory = createAgentFactory({
+const factory = AgentFactory.create({
   apiKey: process.env.LOOPZERO_API_KEY!,
   model: { id: "claude-sonnet-4-6" },
   local: { cwd: process.cwd() },
