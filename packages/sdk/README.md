@@ -24,11 +24,21 @@
 
 > **Public beta.** APIs may change before general availability.
 
-For the full reference, see the [root README](../../README.md) and the [**Harness Capability Map**](../../docs/harness-capability-map.md). The exported TypeScript types are the canonical contract.
+For the full reference, see the [root README](https://github.com/getloopscale/loopzero-sdk#readme) and the [**Harness Capability Map**](https://github.com/getloopscale/loopzero-sdk/blob/main/docs/harness-capability-map.md). The exported TypeScript types are the canonical contract.
 
 ## Capability map
 
-New here? The [**LoopScale Harness Capability Map**](../../docs/harness-capability-map.md) is the discovery front-door — every harness primitive with its import path, signature, and a one-line example (find `compactTranscript`, `buildRepoMap`, `isTransientError`, `@getloopscale/loopzero-sdk/persistence`, ... without reading source). The exported TypeScript types are the canonical contract.
+New here? The [**LoopScale Harness Capability Map**](https://github.com/getloopscale/loopzero-sdk/blob/main/docs/harness-capability-map.md) is the discovery front-door — every harness primitive with its import path, signature, and a one-line example (find `compactTranscript`, `buildRepoMap`, `isTransientError`, `@getloopscale/loopzero-sdk/persistence`, ... without reading source). The exported TypeScript types are the canonical contract.
+
+It also **ships inside this package** — no network needed, and pinned to the version you installed:
+
+```
+node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # every public primitive + import path
+node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # AgentRunError.code reference
+node_modules/@getloopscale/loopzero-sdk/claude-template/                 # agent context (npx loopzero-init-claude)
+```
+
+Agents that consume documentation should prefer the machine-readable corpora on the docs site ([llmstxt.org](https://llmstxt.org) convention): [`llms.txt`](https://docs.getloopscale.com/llms.txt) (curated index) and [`llms-full.txt`](https://docs.getloopscale.com/llms-full.txt) (every page inlined).
 
 ## Install
 
