@@ -38,6 +38,7 @@ export { type CreateEditFileToolOptions, createEditFileTool } from "./edit-file.
 // Output formatting utilities (moved from @getloopscale/loopzero-loopcode — SDK LEGO pieces)
 export { formatCode, formatDiff, formatError, formatFileList } from "./formatter.js";
 export { type CreateGitDiffToolOptions, createGitDiffTool } from "./git-diff.js";
+export { type CreateGitStatusToolOptions, createGitStatusTool } from "./git-status.js";
 export { type CreateGlobToolOptions, createGlobTool } from "./glob-files.js";
 export {
   type CreateInteractiveShellToolOptions,
