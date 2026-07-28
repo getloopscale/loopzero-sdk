@@ -6,9 +6,19 @@
  * test isolation, profile switching, and multi-tenant deployments.
  *
  * Rules:
- *   - `getLoopZeroHome(cwd)` is the ONLY canonical resolver. Never hardcode
+ *   - `getLoopZeroHome(cwd)` is the canonical resolver **for cwd-anchored state**. Never hardcode
  *     `path.join(cwd, ".loopzero")` in callers — use this function so tests
  *     and overrides stay consistent.
+ *
+ *     M94 — este comentário dizia "the ONLY canonical resolver", e deixou de ser verdade: o
+ *     transcript ganhou `transcriptRoot()`, que é **home-ancorado** (`~/.loopzero`) com o mesmo
+ *     override por `LOOPZERO_HOME`. Os dois defaults diferem de propósito — unificar moveria o
+ *     transcript de todo mundo que NÃO define a variável, que é uma migração de dados e não um
+ *     re-export.
+ *
+ *     Consequência que merece estar escrita: **sem `LOOPZERO_HOME` o estado segue partido em dois**
+ *     — registry em `<cwd>/.loopzero`, transcript em `~/.loopzero`. O M94 unifica só para quem define
+ *     a variável. Unificar os dois defaults é trabalho de outro milestone.
  *   - `getProfilesRoot()` is intentionally home-anchored (not affected by
  *     `LOOPZERO_HOME`) so `loopzero profile list` discovers all profiles
  *     regardless of which is active.
