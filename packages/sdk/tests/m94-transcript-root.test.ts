@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 describe("M94 — transcriptRoot", () => {
-  it("honra LOOPZERO_HOME quando setada", () => {
+  it("honors LOOPZERO_HOME when it is set", () => {
     process.env.LOOPZERO_HOME = "/tmp/m94-raiz-custom";
     expect(transcriptRoot()).toBe("/tmp/m94-raiz-custom");
   });
@@ -35,7 +35,7 @@ describe("M94 — transcriptRoot", () => {
     expect(transcriptRoot()).not.toBe(join(process.cwd(), ".loopzero"));
   });
 
-  it("defaultBaseDir delega — inline de homedir() reprova aqui", () => {
+  it("defaultBaseDir delegates — an inlined homedir() fails here", () => {
     process.env.LOOPZERO_HOME = "/tmp/m94-delega";
     expect(defaultBaseDir()).toBe("/tmp/m94-delega");
   });
