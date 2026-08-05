@@ -1,5 +1,5 @@
 ---
-"@getloopscale/loopzero-sdk": patch
+"@getloopscale/loopzero-sdk": minor
 ---
 
 Every SDK diagnostic now goes through the interceptable channel (loopzero#147).
