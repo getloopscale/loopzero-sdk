@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/loopzero-sdk-tools",
-  "version": "0.11.1",
+  "version": "0.26.1",
   "description": "Built-in tools for @getloopscale/loopzero-sdk agents — file system, git, subprocess, search-text, vitest runner.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -43,7 +43,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@getloopscale/loopzero-sdk": ">=4.0.0",
+    "@getloopscale/loopzero-sdk": ">=4.19.3",
     "simple-git": "^3.0.0",
     "vitest": ">=2.0.0",
     "zod": "^4.0.0"
