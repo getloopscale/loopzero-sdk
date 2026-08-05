@@ -1,10 +1,10 @@
 /**
- * M94 Fase 1 — a raiz de transcript honra LOOPZERO_HOME como seus irmãos.
+ * M94 Phase 1 — the transcript root honors LOOPZERO_HOME like its siblings.
  *
- * O ROADMAP diz "como `catalog-source-models-dev.ts:49`". Medido: aquele irmão é
+ * The ROADMAP says "like `catalog-source-models-dev.ts:49`". Measured: that sibling is
  * **home-ancorado com override por env**. O `getLoopZeroHome(cwd)` de `paths.ts`
- * é **cwd-ancorado** — reusá-lo moveria o transcript de todo mundo que NÃO define
- * a variável, muito além do risco #1 do ROADMAP. Ver ADR-2 do plano.
+ * is **cwd-anchored** — reusing it would move the transcript of everyone who does NOT set
+ * the variable, far beyond ROADMAP risk #1. See the plan's ADR-2.
  */
 
 import { homedir } from "node:os";
@@ -19,23 +19,23 @@ afterEach(() => {
 });
 
 describe("M94 — transcriptRoot", () => {
-  it("honra LOOPZERO_HOME quando setada", () => {
+  it("honors LOOPZERO_HOME when it is set", () => {
     process.env.LOOPZERO_HOME = "/tmp/m94-raiz-custom";
     expect(transcriptRoot()).toBe("/tmp/m94-raiz-custom");
   });
 
-  it("ignora LOOPZERO_HOME vazia ou só com espaço (mesma disciplina do irmão)", () => {
+  it("ignores an empty or whitespace-only LOOPZERO_HOME (same discipline as the sibling)", () => {
     process.env.LOOPZERO_HOME = "   ";
     expect(transcriptRoot()).toBe(join(homedir(), ".loopzero"));
   });
 
-  it("faz fallback para ~/.loopzero — NÃO para <cwd>/.loopzero (ADR-2)", () => {
+  it("falls back to ~/.loopzero — NOT to <cwd>/.loopzero (ADR-2)", () => {
     delete process.env.LOOPZERO_HOME;
     expect(transcriptRoot()).toBe(join(homedir(), ".loopzero"));
     expect(transcriptRoot()).not.toBe(join(process.cwd(), ".loopzero"));
   });
 
-  it("defaultBaseDir delega — inline de homedir() reprova aqui", () => {
+  it("defaultBaseDir delegates — an inlined homedir() fails here", () => {
     process.env.LOOPZERO_HOME = "/tmp/m94-delega";
     expect(defaultBaseDir()).toBe("/tmp/m94-delega");
   });
