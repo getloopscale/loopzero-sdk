@@ -1,5 +1,12 @@
 # @getloopscale/loopzero-example-guardrails
 
+## 0.0.77
+
+### Patch Changes
+
+- Updated dependencies
+  - @getloopscale/loopzero-sdk@4.52.1
+
 ## 0.0.76
 
 ### Patch Changes
