@@ -1,9 +1,17 @@
 {
   "name": "@getloopscale/loopzero-memory-honcho",
   "version": "3.0.2",
-  "description": "Honcho memory adapter for @getloopscale/loopzero-sdk — wraps @honcho-ai/sdk with the MemoryAdapter contract (ADR D141).",
+  "description": "Honcho memory adapter for @getloopscale/loopzero-sdk \u2014 wraps @honcho-ai/sdk with the MemoryAdapter contract (ADR D141).",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
+  "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getloopscale/loopzero-sdk.git",
+    "directory": "packages/memory-honcho"
+  },
   "type": "module",
+  "sideEffects": false,
   "engines": {
     "node": ">=22.12.0"
   },
@@ -34,6 +42,9 @@
     "test": "vitest run",
     "prepublishOnly": "node ../../scripts/check-publish-no-workspace.mjs ."
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@honcho-ai/sdk": "^2.1.0",
     "@getloopscale/loopzero-sdk": "workspace:^"
@@ -44,10 +55,5 @@
     "tsup": "^8.5.0",
     "typescript": "^5.8.0",
     "vitest": "^4.1.8"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/getloopscale/loopzero-sdk.git",
-    "directory": "packages/memory-honcho"
   }
 }
