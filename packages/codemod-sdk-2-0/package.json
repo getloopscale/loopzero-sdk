@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "DEPRECATED — do not use. Codemod for a @getloopscale/loopzero-sdk → @getloopscale/loopzero-sdk-core rename that was ABANDONED: SDK 2.0 shipped keeping the name @getloopscale/loopzero-sdk, and @getloopscale/loopzero-sdk-core does not exist (npm 404). Running this codemod would rewrite imports to a non-existent package and break your build. Archived 2026-07-09.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "bin/codemod.mjs",
   "bin": {
