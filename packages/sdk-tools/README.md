@@ -57,7 +57,7 @@ Sub-shell tools (`subprocess`, `git-diff`, `run-vitest`) use timeout + AbortCont
 
 ## How it fits with `@getloopscale/loopzero-sdk`
 
-- **Foundation:** `defineTool` and `CustomTool` types come from `@getloopscale/loopzero-sdk`.
+- **Foundation:** `Tool.create` and the `CustomTool` type come from `@getloopscale/loopzero-sdk`.
 - **No kernel coupling:** sdk-tools never imports from `@getloopscale/loopzero-sdk/internal/runtime` or the agent loop.
 - **Path-guard inline:** the small `isForbiddenPath` helper is inlined here (rather than importing from `@getloopscale/loopzero-sdk/internal/security`) so sdk-tools is self-contained for the security-critical check.
 
