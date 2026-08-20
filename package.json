@@ -15,7 +15,7 @@
     "test:roadmap": "pnpm --filter=@getloopscale/loopzero-sdk exec vitest run --config vitest.roadmap.config.ts",
     "eval": "pnpm --filter=@getloopscale/loopzero-sdk run eval",
     "typecheck": "npx turbo run typecheck --filter='./packages/*'",
-    "check": "biome check .",
+    "check": "git ls-files -z | xargs -0 biome check",
     "check:fix": "biome check --write .",
     "validate:publint": "pnpm --filter=@getloopscale/loopzero-sdk exec publint",
     "validate:attw": "pnpm --filter=@getloopscale/loopzero-sdk exec attw --pack . --ignore-rules no-resolution",
