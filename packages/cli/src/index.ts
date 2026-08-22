@@ -1,14 +1,32 @@
 /**
- * @getloopscale/loopzero-cli — developer CLI for @getloopscale/loopzero-sdk (Adoption Roadmap #1).
+ * `@getloopscale/loopzero-cli` — the `loopzero` developer CLI for `@getloopscale/loopzero-sdk` (Adoption Roadmap #1).
  *
- * Subcommands at v1: `init`, `dev`, `inspect`, `eval`.
+ * Normally used as a binary: `npx loopzero <subcommand>`. Subcommands: `init`, `dev`, `inspect`,
+ * `eval`, `acp`, `setup`, `db`, `tasks`. Run `loopzero --help` for the authoritative list — it is
+ * generated from the same registration this package ships.
  *
- * Programmatic entry: `main(argv)` returns the exit code. The
- * `bin/loopzero.ts` shim calls this with `process.argv` and exits with
- * the resolved code.
+ * The importable surface is deliberately small:
+ * - {@link main} — the dispatcher, for embedding the CLI in another process.
+ * - {@link EvalConfig} and friends — the types you write `eval.config.ts` against.
+ * - {@link CLI_VERSION} / {@link SDK_VERSION} — build-time version constants.
+ *
+ * `@getloopscale/loopzero-acp` is an OPTIONAL peer: only `loopzero acp` needs it, and its absence is reported at
+ * that point, not at import time.
  *
  * @public
  */
 
+/**
+ * The `eval.config.{ts,mjs}` contract. The README's example ends in
+ * `satisfies EvalConfig`, and a user authoring a config file is meant to type it
+ * — so the type is part of this package's public surface whether or not it was
+ * named here. It was not, so `import type { EvalConfig } from "@getloopscale/loopzero-cli"`
+ * failed on the documented happy path.
+ *
+ * The companions travel with it: a config declares `dataset` entries and writes
+ * `scorers`, so authoring one against `EvalConfig` alone still leaves those two
+ * unnameable.
+ */
+export type { DatasetEntry, EvalConfig, Score, Scorer } from "./eval/types.js";
 export { main } from "./main.js";
 export { CLI_VERSION, SDK_VERSION } from "./version.js";
