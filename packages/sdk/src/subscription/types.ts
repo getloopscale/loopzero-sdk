@@ -1,5 +1,5 @@
 /**
- * @getloopscale/loopzero-sdk — Subscription type contract (G8 v1.7.0).
+ * Subscription type contract (G8 v1.7.0) — `@getloopscale/loopzero-sdk`.
  *
  * Per ADRs D423 (resume token opaque), D424 (transport selection),
  * D426 (defineSubscription DSL shape).
