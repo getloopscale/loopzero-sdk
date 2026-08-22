@@ -1,5 +1,5 @@
 /**
- * @getloopscale/loopzero-sdk/server/auth — encrypted OAuth transaction cookie store
+ * Encrypted OAuth transaction cookie store — `@getloopscale/loopzero-sdk/server/auth`.
  *
  * Per ADR D5 — cookie-state pattern (no Redis/db dependency in core).
  *

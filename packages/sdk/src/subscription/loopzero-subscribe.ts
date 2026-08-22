@@ -1,5 +1,5 @@
 /**
- * @getloopscale/loopzero-sdk — `LoopZero.subscribe` client (G8 public API).
+ * `LoopZero.subscribe` client (G8 public API) — `@getloopscale/loopzero-sdk`.
  *
  * Per ADR D427 (LoopZero.subscribe namespace) + D424 (transport selection)
  * + D423 (lastEventId opaque propagation).

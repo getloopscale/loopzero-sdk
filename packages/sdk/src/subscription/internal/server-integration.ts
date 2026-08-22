@@ -1,5 +1,5 @@
 /**
- * @getloopscale/loopzero-sdk — loopzero/server integration (G8 internal).
+ * LoopZero/server integration (G8 internal) — `@getloopscale/loopzero-sdk`.
  *
  * Per ADR D429 (auto-route via loopzero.subscriptions namespace).
  *

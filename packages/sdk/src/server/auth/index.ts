@@ -1,5 +1,5 @@
 /**
- * @getloopscale/loopzero-sdk/server/auth — public barrel
+ * Public barrel — `@getloopscale/loopzero-sdk/server/auth`.
  *
  * Per ADR D6 (sub-path export) — consumers import via `@getloopscale/loopzero-sdk/server/auth`
  * NOT main `@getloopscale/loopzero-sdk` barrel. Tree-shaking + allows breaking changes in
