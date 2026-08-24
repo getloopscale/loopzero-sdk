@@ -1,7 +1,7 @@
 {
   "name": "@getloopscale/loopzero-acp",
-  "version": "3.0.2",
-  "description": "Agent Client Protocol (ACP) server adapter for @getloopscale/loopzero-sdk. Exposes an SDKAgent over stdio JSON-RPC so Zed/Cursor/Claude Desktop can drive it. ADRs D349-D360.",
+  "version": "4.0.0",
+  "description": "Agent Client Protocol (ACP) server adapter for @getloopscale/loopzero-sdk. Exposes an SDKAgent over stdio JSON-RPC so any ACP-compatible host can drive it. ADRs D349-D360.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
   "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",
@@ -39,12 +39,13 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node ../../tools/repair-dts-imports.mjs .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepublishOnly": "node ../../scripts/check-publish-no-workspace.mjs ."
+    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
   },
   "publishConfig": {
+    "provenance": true,
     "access": "public"
   },
   "peerDependencies": {

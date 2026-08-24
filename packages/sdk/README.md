@@ -24,19 +24,24 @@
 
 > **Public beta.** APIs may change before general availability.
 
-For the full reference, see the [root README](https://github.com/getloopscale/loopzero-sdk#readme) and the [**Harness Capability Map**](https://github.com/getloopscale/loopzero-sdk/blob/main/wiki/reference/harness-capability-map.md). The exported TypeScript types are the canonical contract.
+For the full reference, see the [root README](https://github.com/getloopscale/loopzero-sdk#readme). The exported TypeScript types are the canonical contract.
 
 ## Capability map
 
-New here? The [**LoopScale Harness Capability Map**](https://github.com/getloopscale/loopzero-sdk/blob/main/wiki/reference/harness-capability-map.md) is the discovery front-door — every harness primitive with its import path, signature, and a one-line example (find `compactTranscript`, `buildRepoMap`, `isTransientError`, `@getloopscale/loopzero-sdk/persistence`, ... without reading source). The exported TypeScript types are the canonical contract.
+New here? The exported TypeScript types are the discovery front-door and the canonical contract — every harness primitive with its import path, signature and JSDoc example (`compactTranscript`, `buildRepoMap`, `isTransientError`, `@getloopscale/loopzero-sdk/persistence`, ...), surfaced by your editor.
 
-It also **ships inside this package** — no network needed, and pinned to the version you installed:
+Two references ship inside the package — no network, pinned to the version you installed, and both
+GENERATED from the built declarations so they cannot drift from what you actually got:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # every public primitive + import path
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # AgentRunError.code reference
-node_modules/@getloopscale/loopzero-sdk/claude-template/                 # agent context (npx loopzero-init-claude)
+node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # every public symbol + its exact import specifier
+node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry, and where it is raised
 ```
+
+If you are an agent: read the capability map before writing an import. Several symbols are reachable
+from more than one specifier, and a class emitted into a subpath entry is a DISTINCT nominal type
+from the one in the root bundle — import a symbol and everything you pass it to from the same
+specifier, or the call fails on a private field.
 
 Agents that consume documentation should prefer the machine-readable corpora on the docs site ([llmstxt.org](https://llmstxt.org) convention): [`llms.txt`](https://docs.getloopscale.com/llms.txt) (curated index) and [`llms-full.txt`](https://docs.getloopscale.com/llms-full.txt) (every page inlined).
 

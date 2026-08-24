@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/loopzero-sdk-tools",
-  "version": "0.27.0",
+  "version": "0.27.1",
   "description": "Built-in tools for @getloopscale/loopzero-sdk agents — file system, git, subprocess, search-text, vitest runner.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -38,10 +38,10 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node ../../tools/repair-dts-imports.mjs .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "node ../../scripts/check-publish-no-workspace.mjs ."
+    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
   },
   "peerDependencies": {
     "@getloopscale/loopzero-sdk": ">=4.19.3",
@@ -67,6 +67,7 @@
     "zod": "^4.0.0"
   },
   "publishConfig": {
+    "provenance": true,
     "access": "public"
   }
 }

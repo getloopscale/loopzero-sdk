@@ -7,7 +7,7 @@
 
 import { GatewayRunner } from "@getloopscale/loopzero-gateway";
 import { TelegramAdapter } from "@getloopscale/loopzero-gateway-telegram";
-import { createAgentFactory } from "@getloopscale/loopzero-sdk";
+import { AgentFactory } from "@getloopscale/loopzero-sdk";
 import { Bot } from "grammy";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -21,7 +21,7 @@ if (TELEGRAM_BOT_TOKEN === undefined || TELEGRAM_BOT_TOKEN.length === 0) {
 const API_KEY = process.env.LOOPZERO_API_KEY ?? "local";
 const MODEL = process.env.AGENT_MODEL ?? "anthropic/claude-3-5-sonnet-latest";
 
-const factory = createAgentFactory({
+const factory = AgentFactory.create({
   apiKey: API_KEY,
   model: { id: MODEL },
   local: { cwd: process.cwd() },
