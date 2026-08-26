@@ -1,7 +1,7 @@
 {
   "name": "@getloopscale/loopzero-cli",
   "version": "4.0.0",
-  "description": "Developer CLI for @getloopscale/loopzero-sdk — init, dev, inspect, eval. Adoption Roadmap #1.",
+  "description": "Developer CLI for @getloopscale/loopzero-sdk \u2014 init, dev, inspect, eval. Adoption Roadmap #1.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
   "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",
@@ -52,8 +52,7 @@
     "@getloopscale/loopzero-sdk": "workspace:^",
     "commander": "^12.1.0",
     "picocolors": "^1.0.0",
-    "tsx": "^4.19.0",
-    "zod": "^4.0.0"
+    "tsx": "^4.19.0"
   },
   "peerDependencies": {
     "@getloopscale/loopzero-acp": "workspace:^"
