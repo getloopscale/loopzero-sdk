@@ -1,7 +1,7 @@
 {
   "name": "@getloopscale/loopzero-cli",
-  "version": "4.0.0",
-  "description": "Developer CLI for @getloopscale/loopzero-sdk \u2014 init, dev, inspect, eval. Adoption Roadmap #1.",
+  "version": "4.0.1",
+  "description": "Developer CLI for @getloopscale/loopzero-sdk — init, dev, inspect, eval. Adoption Roadmap #1.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
   "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",
