@@ -1,5 +1,12 @@
 # Changelog — @getloopscale/loopzero-sdk-budget
 
+## 0.3.5-next.0
+
+### Patch Changes
+
+- Updated dependencies [01630ec]
+  - @getloopscale/loopzero-sdk@4.63.4-next.0
+
 ## 0.3.4
 
 ### Patch Changes
