@@ -53,7 +53,7 @@
     "@getloopscale/loopzero-sdk": "workspace:^"
   },
   "devDependencies": {
-    "@agentclientprotocol/sdk": "~0.22.1",
+    "@agentclientprotocol/sdk": "~1.4.0",
     "@getloopscale/loopzero-sdk": "workspace:*",
     "tsup": "^8.5.0",
     "typescript": "^5.8.0",
