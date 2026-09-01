@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LoopZeroClient } from "../../src/client/loopzero-client.js";
+import { LoopZeroClient } from "../src/client/loopzero-client.js";
 
 const origFetch = globalThis.fetch;
 
@@ -82,7 +82,7 @@ describe("LoopZeroClient", () => {
   it("has zero node: imports (browser-safe)", async () => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const clientSrc = readFileSync(join(__dirname, "../../src/client/loopzero-client.ts"), "utf-8");
+    const clientSrc = readFileSync(join(__dirname, "../src/client/loopzero-client.ts"), "utf-8");
     expect(clientSrc).not.toMatch(/from\s+["']node:/);
   });
 });
