@@ -1,4 +1,6 @@
 /**
+ * Published as `@getloopscale/loopzero-sdk/task-store`.
+ *
  * Public sub-export for the Task store interface + JSON-backed
  * implementation. Used by `@getloopscale/loopzero-cli` to read the registry
  * cross-process from disk (ADR D364 + EC-7 best-effort cancel).

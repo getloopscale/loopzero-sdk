@@ -1,4 +1,6 @@
 /**
+ * Published as `@getloopscale/loopzero-sdk/persistence`.
+ *
  * Public persistence primitives (V2-3 — LoopScale Harness Capability Map, Theme G).
  *
  * Promotes the consumer-grade persistence helpers from `internal/persistence`
