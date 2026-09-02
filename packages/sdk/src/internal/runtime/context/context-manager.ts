@@ -223,7 +223,10 @@ async function loadContextConfig(cwd: string): Promise<FileContextConfig> {
 
   warnOnce(
     "context-json-deprecated",
-    "[loopzero-sdk] .loopzero/context.json is deprecated; migrate to .loopzero/context/<name>.md via loopzero-migrate-config",
+    // Names no command: `loopzero-migrate-config` was unpublished with the `bin` entry, and a warning
+    // that tells you to run something the package does not ship is worse than one that tells you
+    // what the target looks like.
+    "[loopzero-sdk] .loopzero/context.json is deprecated; move each entry to its own file under .loopzero/context/<name>.md",
   );
 
   let raw: string;

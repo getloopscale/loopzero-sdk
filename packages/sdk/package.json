@@ -362,16 +362,11 @@
   },
   "files": [
     "dist",
-    "bin",
     "docs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
   ],
-  "bin": {
-    "loopzero-migrate-config": "./bin/loopzero-migrate-config.mjs",
-    "loopzero-migrate-memory": "./bin/loopzero-migrate-memory.mjs"
-  },
   "sideEffects": [
     "**/agent.ts",
     "**/agent.js",
