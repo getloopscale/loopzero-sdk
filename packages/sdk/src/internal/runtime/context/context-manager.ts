@@ -11,6 +11,7 @@ import type {
   SDKContextManager,
 } from "../../../types/context.js";
 import { loadMarkdownEntities } from "../../persistence/markdown-config-loader.js";
+import { insideRoot } from "../../security/path-containment.js";
 import { warnOnce } from "../hooks/hooks-source.js";
 import {
   type AggregatorSource,
@@ -20,7 +21,6 @@ import {
 import { runDiscovery } from "./context-discovery-runner.js";
 import { ContextSourceFrontmatterSchema } from "./context-frontmatter.js";
 import { DEFAULT_MAX_BYTES_PER_FILE } from "./context-loaders.js";
-import { insideRoot } from "./path-containment.js";
 
 /**
  * File-based context manager. Reads `.loopzero/context.json` from the
@@ -223,7 +223,10 @@ async function loadContextConfig(cwd: string): Promise<FileContextConfig> {
 
   warnOnce(
     "context-json-deprecated",
-    "[loopzero-sdk] .loopzero/context.json is deprecated; migrate to .loopzero/context/<name>.md via loopzero-migrate-config",
+    // Names no command: `loopzero-migrate-config` was unpublished with the `bin` entry, and a warning
+    // that tells you to run something the package does not ship is worse than one that tells you
+    // what the target looks like.
+    "[loopzero-sdk] .loopzero/context.json is deprecated; move each entry to its own file under .loopzero/context/<name>.md",
   );
 
   let raw: string;

@@ -1,24 +1,4 @@
 {
   "mode": "pre",
-  "tag": "next",
-  "initialVersions": {
-    "@getloopscale/loopzero-acp": "4.0.0",
-    "@getloopscale/loopzero-cli": "4.0.1",
-    "@getloopscale/loopzero-codemod-sdk-2-0": "1.0.1",
-    "@getloopscale/loopzero-codemod-sdk-3-0": "1.0.0",
-    "@getloopscale/loopzero-memory-honcho": "3.0.3",
-    "@getloopscale/loopzero-memory-mem0": "3.0.3",
-    "@getloopscale/loopzero-memory-supermemory": "3.0.3",
-    "@getloopscale/loopzero-sdk": "4.63.3",
-    "@getloopscale/loopzero-sdk-budget": "0.3.4",
-    "@getloopscale/loopzero-sdk-cache": "1.0.1",
-    "@getloopscale/loopzero-sdk-handoff": "0.1.4",
-    "@getloopscale/loopzero-sdk-memory": "0.5.1",
-    "@getloopscale/loopzero-sdk-peer-integration-tests": "0.0.0",
-    "@getloopscale/loopzero-sdk-pty": "0.3.5",
-    "@getloopscale/loopzero-sdk-tools": "0.27.3"
-  },
-  "changesets": [
-    "plugin-vocabulary-readme"
-  ]
+  "tag": "next"
 }
