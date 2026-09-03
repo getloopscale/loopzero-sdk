@@ -20,7 +20,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ConfigurationError } from "../../../errors.js";
 import { diag } from "../../diagnostics.js";
-import { projectConfigRoots } from "../../persistence/paths.js";
+import { projectConfigRoots, loopzeroConfigRoot } from "../../persistence/paths.js";
 import type { CompatSourceDeclaration } from "../compat/foreign-config-sources.js";
 
 /** The five lifecycle events the SDK runtime actually fires. */
@@ -102,7 +102,7 @@ export async function loadHookConfig(
     // command came to be run without Claude Code's runtime (#522).
     mergeInto(merged, stampSource(await readHookFile(path), path));
   }
-  if (!sawAny && existsSync(join(cwd, ".loopzero", "hooks"))) {
+  if (!sawAny && existsSync(join(loopzeroConfigRoot(cwd), "hooks"))) {
     warnOnce(
       "hooks-md-unsupported",
       "[loopzero-sdk] .loopzero/hooks/*.md hooks are no longer supported (ADR 0016) — migrate to a Claude-Code-shaped .loopzero/hooks.json",
