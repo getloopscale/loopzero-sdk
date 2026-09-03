@@ -38,6 +38,12 @@ describe("B-127 — the published priorities are a contract", () => {
       // that cost is recorded rather than discovered.
       ["claude-rules", 47],
       ["loopzero-context", 50],
+      // The ninth default (getloopscale/loopzero-sdk#531) — LOOPZERO.md.root, so a project-root LOOPZERO.md is
+      // finally read like AGENTS.md/GEMINI.md/CLAUDE.md already are. 55 sits between 50 and the
+      // existing LOOPZERO.md at 60, which did not move: a project already using .loopzero/LOOPZERO.md keeps
+      // its exact position. A consumer who had chosen 55 collides, and that cost is recorded here
+      // rather than discovered, same as claude-rules above.
+      ["LOOPZERO.md.root", 55],
       ["LOOPZERO.md", 60],
     ]);
   });
