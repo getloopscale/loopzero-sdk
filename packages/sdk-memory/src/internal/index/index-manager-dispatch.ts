@@ -18,7 +18,6 @@
  */
 
 import { ConfigurationError } from "@getloopscale/loopzero-sdk/errors";
-
 import type { MemoryBackend, OpenIndexOptions } from "./index-manager-contract.js";
 import { LanceIndex } from "./lance-index.js";
 import { LanceMemoryAdapter } from "./lance-memory-adapter.js";
