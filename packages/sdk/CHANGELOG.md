@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.3.3
+
+### Patch Changes
+
+- [#624](https://github.com/getloopscale/loopzero-sdk/pull/624) [`1ef64b0`](https://github.com/getloopscale/loopzero-sdk/commit/1ef64b06f418d1194a699c2924286d87d5271b90) Thanks [@getloopscale](https://github.com/getloopscale)! - README: say that `.loopzero/settings.json` is read, because it is
+  
+  Docs only. The `## Hooks` section named `.loopzero/hooks.json` and nothing else, and the only mention of `settings.json` / `settings.local.json` sat in the Claude Code compatibility table — which reads as being about `.claude/`.
+  
+  So a reader asking *"what does this package read in `.loopzero/`?"* got `hooks.json`, full stop. That answer is wrong: `hookConfigCandidates` reads `hooks.json`, `settings.json` and `settings.local.json` from **every** config root, and `loopzeroConfigRoot` is always one of them.
+  
+  This is not an omission that merely leaves someone uninformed — it returns the wrong answer to the person doing the right thing. Measured in 2026-09: a consumer put its own configuration in `.loopzero/settings.json` with a `hooks` array of its own shape, and hit a hard refusal on **every turn**. The file parsed perfectly for the product that wrote it; the collision was one of shape, not of location, and nothing in this README would have warned them.
+  
+  The section now names all three files and states the consequence: `.loopzero/` is this package's filebase, so a `hooks` key there is read and validated here, whatever else wrote the file.
+
 ## 5.3.2
 
 ### Patch Changes
