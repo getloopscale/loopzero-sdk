@@ -41,5 +41,5 @@ so read absence as unknown, not as 0. `ClusterResult`, which `@getloopscale/loop
 requires `factsLeftOut` too. Code that builds its own `ClusterResult`, such as a mock of
 `remPhase`, has to add it.
 
-`@getloopscale/loopzero-sdk-memory` now needs `@getloopscale/loopzero-sdk` `>=5.10.0`, the first release that exports the
+`@getloopscale/loopzero-sdk-memory` now needs `@getloopscale/loopzero-sdk` `^5.10.0`, the first release that exports the
 ceiling helpers it imports.
