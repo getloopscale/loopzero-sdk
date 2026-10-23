@@ -4,7 +4,7 @@
  *
  */
 // T4.1 / D438 — import primitives from leaf to break the run<->agent cycle (#5).
-import type { LoopZeroAgentError } from "../errors-base.js";
+import type { LoopZeroAgentError } from "../errors.js";
 import type { CustomTool, ModelSelection, PermissionMode } from "./agent-prims.js";
 import type { ConversationStep, ConversationTurn } from "./conversation.js";
 import type { McpServerConfig } from "./mcp.js";
