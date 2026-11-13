@@ -1,4 +1,5 @@
 ---
+"@getloopscale/loopzero-sdk": patch
 "@getloopscale/loopzero-sdk-tools": minor
 ---
 
