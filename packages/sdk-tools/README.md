@@ -20,7 +20,12 @@ pnpm add vitest        # for createRunVitestTool
 
 ```typescript
 import { Agent } from "@getloopscale/loopzero-sdk";
-import { createReadFileTool, createListDirTool, createSearchTextTool } from "@getloopscale/loopzero-sdk-tools";
+import {
+  createListDirTool,
+  createReadFileTool,
+  createSearchTextTool,
+  createTodolistTool,
+} from "@getloopscale/loopzero-sdk-tools";
 
 const agent = await Agent.create({
   model: { id: "openai/gpt-4o-mini" },
@@ -28,6 +33,7 @@ const agent = await Agent.create({
     createReadFileTool({ cwd: process.cwd() }),
     createListDirTool({ cwd: process.cwd() }),
     createSearchTextTool({ cwd: process.cwd() }),
+    createTodolistTool(), // every factory result is a `CustomTool`: no cast needed
   ],
 });
 
