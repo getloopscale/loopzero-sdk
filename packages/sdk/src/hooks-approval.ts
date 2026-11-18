@@ -1,7 +1,7 @@
 /**
  * Hook allowlists (#1053): fingerprint a hook, gate by fingerprint, list what a project would run.
  *
- * Exposed as `@getloopscale/loopzero-sdk/hooks-approval`, not the root barrel, to keep the root bundle small.
+ * Exported from `@getloopscale/loopzero-sdk` (also available as `@getloopscale/loopzero-sdk/hooks-approval`).
  */
 import { createHash } from "node:crypto";
 import { ConfigurationError } from "./errors.js";
