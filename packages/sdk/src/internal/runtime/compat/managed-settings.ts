@@ -217,9 +217,7 @@ function readPolicyDocument(
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    warn(
-      `[loopzero-sdk] ${path} is not a JSON object — NO operator policy is being applied.\n`,
-    );
+    warn(`[loopzero-sdk] ${path} is not a JSON object — NO operator policy is being applied.\n`);
     return undefined;
   }
   return parsed as Record<string, unknown>;
