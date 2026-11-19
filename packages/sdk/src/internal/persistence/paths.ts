@@ -198,8 +198,8 @@ export function pluginBundleRoots(
  *
  * Takes no `cwd` for the same reason. Creates nothing; the path may not exist.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
- * declares in `exports` but does NOT cover with its semver contract.
+ * Public: exported from `@getloopscale/loopzero-sdk/persistence` (also reachable from the semver-exempt
+ * `@getloopscale/loopzero-sdk/internal/persistence`).
  */
 export function getProfilesRoot(): string {
   return join(homedir(), LOOPZERO_DIR_LITERAL, "profiles");
