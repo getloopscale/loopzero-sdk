@@ -41,7 +41,7 @@
 
 import type { OTelSpan, TelemetryHandle } from "@getloopscale/loopzero-sdk";
 
-import type { CircuitBreaker } from "../circuit-breaker.js";
+import type { CircuitBreaker } from "@getloopscale/loopzero-sdk/retry";
 import type { MemorySearchHit } from "../index/index-manager-contract.js";
 import type { MemoryIndex } from "../index/memory-index.js";
 import { resolveMemoryRoot } from "../store/markdown-store.js";
