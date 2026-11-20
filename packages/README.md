@@ -27,6 +27,7 @@ This monorepo ships the Agent-AI **Harness**, organized in **3 families**. The f
 | `@getloopscale/loopzero-sdk-tools` | Built-in tools (read-file, list-dir, search-text, git-diff, subprocess, run-vitest). |
 | `@getloopscale/loopzero-sdk-memory` | `MemoryProvider` port consumer — markdown store with disk-backed session-summary write/recall + `memory_remember` / `memory_search` tools + agent-scope privacy filter. |
 | `@getloopscale/loopzero-sdk-budget` | `BudgetTracker` port consumer + USD pricing tracker. |
+| `@getloopscale/loopzero-skills-registry` | Skill package format, SemVer resolution, verified `downloadSkill` and atomic `installSkill` for `SKILL.md` folders. |
 | `@getloopscale/loopzero-sdk-handoff` | Inter-agent dispatch via plugin protocol. `Handoff.asPlugin()` + lazy-loaded `internal/tool-injector`. The receiving agent currently starts with an EMPTY history in both wirings (`{ messages: [] }`, history replay deferred), so it does not see the message that triggered the handoff. |
 | `@getloopscale/loopzero-sdk-pty` | `PtyInteractiveBackend` — `node-pty`-backed `InteractiveProvider` for the interactive-shell tools. Opt-in; isolates the native module so core/`sdk-tools` stay surface-agnostic (terminal / desktop / cluster). |
 
