@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.12
+
+### Patch Changes
+
+- Updated dependencies [[`9b094dd`](https://github.com/getloopscale/loopzero-sdk/commit/9b094dd0065d3e147d82bf19c51a7ee887adf233)]:
+  - @getloopscale/loopzero-sdk@13.0.0
+
 ## 3.0.11
 
 ### Patch Changes
