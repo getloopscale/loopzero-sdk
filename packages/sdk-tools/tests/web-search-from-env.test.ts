@@ -31,8 +31,10 @@ describe("resolveWebSearchAdapter", () => {
     ).toBe("searxng");
     expect(resolveWebSearchAdapter({ TAVILY_API_KEY: "t" }).provider).toBe("tavily");
     expect(
-      resolveWebSearchAdapter({ LOOPZERO_SEARCH_API_URL: "https://x", LOOPZERO_SEARCH_API_KEY: "g" })
-        .provider,
+      resolveWebSearchAdapter({
+        LOOPZERO_SEARCH_API_URL: "https://x",
+        LOOPZERO_SEARCH_API_KEY: "g",
+      }).provider,
     ).toBe("generic");
     expect(
       resolveWebSearchAdapter({ LOOPZERO_SEARCH: "off", BRAVE_API_KEY: "k" }).adapter,

@@ -21,7 +21,7 @@
  *
  * @internal
  */
-import { NetworkError, LoopZeroAgentError } from "../../errors.js";
+import { LoopZeroAgentError, NetworkError } from "../../errors.js";
 
 /** Did the error come from an `abort()` rather than a network failure? */
 function isAbortError(err: unknown): boolean {

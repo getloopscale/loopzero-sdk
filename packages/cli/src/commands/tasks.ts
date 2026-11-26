@@ -1,5 +1,5 @@
 /**
- * `loopzero tasks {list|inspect|cancel}` — operator-facing observability
+ * `loopzero-sdk tasks {list|inspect|cancel}` — operator-facing observability
  * for the SDK Task registry (Adoption Roadmap gap #2; ADRs D361-D374).
  *
  * Reads from the JsonFileTaskStore at `$LOOPZERO_HOME/tasks/` (default

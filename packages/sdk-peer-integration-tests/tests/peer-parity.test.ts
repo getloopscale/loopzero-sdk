@@ -40,7 +40,7 @@ const sdkMemory = _sdkMemory as typeof _sdkMemory & {
   MEMORY_EMBEDDING_ADAPTERS: Record<string, unknown>;
 };
 
-import { Memory, migrateSqliteToLance, LoopZero } from "@getloopscale/loopzero-sdk";
+import { LoopZero, Memory, migrateSqliteToLance } from "@getloopscale/loopzero-sdk";
 import { describe, expect, it } from "vitest";
 
 async function makeCwd(prefix: string): Promise<string> {

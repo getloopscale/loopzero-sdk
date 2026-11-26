@@ -29,7 +29,9 @@ describe("translate.ts (T3.2)", () => {
 
   // EC-C: identifier sanitizer rejects unsafe inputs
   it("EC-C: throws on userId containing colon (would corrupt tag scheme)", () => {
-    expect(() => buildContainerTags({ userId: "user:123" }, "loopzero")).toThrow(MemoryAdapterError);
+    expect(() => buildContainerTags({ userId: "user:123" }, "loopzero")).toThrow(
+      MemoryAdapterError,
+    );
     try {
       buildContainerTags({ userId: "user:123" }, "loopzero");
     } catch (err) {

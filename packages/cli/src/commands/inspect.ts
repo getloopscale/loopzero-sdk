@@ -1,5 +1,5 @@
 /**
- * `loopzero inspect` — discovery of bundled SDK assets + installed
+ * `loopzero-sdk inspect` — discovery of bundled SDK assets + installed
  * gateway adapters + user plugins (T3.1, ADR D198 + D201).
  *
  * Consumes `LoopZero.inspect.*` (D201) — the SDK's public introspection

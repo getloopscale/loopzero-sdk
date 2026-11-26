@@ -4,7 +4,7 @@
 //
 // Every scaffold template, README and shipped SKILL.md tells a consumer to write an import. Nothing
 // checked that the names in those imports exist. Measured 2026-08-20: 13 did not, across 8 files,
-// including the template `loopzero init --template telegram-bot` scaffolds — it imported
+// including the template `loopzero-sdk init --template telegram-bot` scaffolds — it imported
 // `createAgentFactory`, which the SE36 rename replaced with `AgentFactory.create` in v3.0. The
 // project shipped a codemod for that rename (`@getloopscale/loopzero-codemod-sdk-3-0`) and wrote the rule into
 // the scaffolded AGENTS.md ("NEVER author defineTool ... use Tool.create"), then left its own
@@ -252,7 +252,7 @@ rmSync(OUT, { recursive: true, force: true });
  * Measured 2026-08-20: `telegram-bot` pinned `@getloopscale/loopzero-gateway` and
  * `@getloopscale/loopzero-gateway-telegram` to `^{{sdkVersion}}`, which the scaffolder substitutes with the SDK's
  * own version — 4.53.1, against published gateway versions 0.5.1 and 0.1.2. A project scaffolded by
- * `loopzero init --template telegram-bot` could not `pnpm install` at all: it failed before any code
+ * `loopzero-sdk init --template telegram-bot` could not `pnpm install` at all: it failed before any code
  * ran, which is a worse first impression than code that fails to compile.
  *
  * Checked structurally rather than against the registry, so the gate needs no network: the defect is

@@ -52,6 +52,8 @@ export async function postAnswer(
       signal: AbortSignal.timeout(init.timeoutMs),
     });
   } catch (cause) {
-    diag(`[loopzero-sdk] MCP ${init.name} elicitation answer was not delivered: ${String(cause)}\n`);
+    diag(
+      `[loopzero-sdk] MCP ${init.name} elicitation answer was not delivered: ${String(cause)}\n`,
+    );
   }
 }

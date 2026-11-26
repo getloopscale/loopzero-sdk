@@ -1,9 +1,9 @@
 /**
- * `loopzero dev` — run the project's entry under `tsx --watch` with stdio
+ * `loopzero-sdk dev` — run the project's entry under `tsx --watch` with stdio
  * forwarding and graceful shutdown (T4.1, ADR D197).
  *
  * Exit codes: `2` when no entry file can be resolved; `1` when `tsx` cannot be spawned; otherwise
- * the CHILD process's exit code, so a crashing agent makes `loopzero dev` exit non-zero for reasons
+ * the CHILD process's exit code, so a crashing agent makes `loopzero-sdk dev` exit non-zero for reasons
  * that have nothing to do with the CLI.
  *
  * @internal

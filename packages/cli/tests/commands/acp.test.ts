@@ -1,5 +1,5 @@
 /**
- * T5.1 — `loopzero acp` CLI subcommand tests.
+ * T5.1 — `loopzero-sdk acp` CLI subcommand tests.
  *
  * Focus: option parsing, entry resolution, CJS/ESM default-export fallback (EC-4).
  * We do NOT spin up an actual ACP server end-to-end here (Phase 7 dogfood does).

@@ -8,8 +8,8 @@
  *  - 1  → unknown error (an exception that escaped a subcommand)
  *  - 2  → user error (unknown subcommand, unknown option, bad flag value)
  *
- * Subcommands are free to return codes of their own beyond these — `loopzero tasks` uses 3 and 4,
- * `loopzero db check-schema-drift` uses 1 to mean "drift found", and `loopzero dev` forwards the
+ * Subcommands are free to return codes of their own beyond these — `loopzero-sdk tasks` uses 3 and 4,
+ * `loopzero-sdk db check-schema-drift` uses 1 to mean "drift found", and `loopzero-sdk dev` forwards the
  * child process's exit code verbatim. Each command module documents its own.
  *
  * @internal
@@ -202,11 +202,11 @@ function mapCommanderExitCode(code: string | undefined, fallback: number): numbe
  * Parse `argv` and run the matching subcommand, returning the process exit code instead of exiting.
  *
  * `argv` is commander-shaped, i.e. the full `process.argv`: `[execPath, scriptPath, ...args]`. The
- * first two entries are skipped, so passing `["loopzero", "init"]` silently drops `init` — pass
- * `["node", "loopzero", "init"]` when synthesising one.
+ * first two entries are skipped, so passing `["loopzero-sdk", "init"]` silently drops `init` — pass
+ * `["node", "loopzero-sdk", "init"]` when synthesising one.
  *
  * Never throws and never calls `process.exit`; the caller decides what to do with the code (the
- * bundled `bin/loopzero.ts` shim exits with it). Writes to `process.stdout` and `process.stderr`
+ * bundled `bin/loopzero-sdk.ts` shim exits with it). Writes to `process.stdout` and `process.stderr`
  * directly, so redirect the streams if you need to capture the output.
  *
  * Returns `0` for success and for `--help` / `--version`, `2` for a user error, `1` for anything
@@ -215,7 +215,7 @@ function mapCommanderExitCode(code: string | undefined, fallback: number): numbe
 export async function main(argv: ReadonlyArray<string>): Promise<number> {
   const program = new Command();
   program
-    .name("loopzero")
+    .name("loopzero-sdk")
     .description("Developer CLI for @getloopscale/loopzero-sdk — init, dev, inspect, eval.")
     .version(CLI_VERSION, "-v, --version", "Print the CLI version and exit.")
     .addHelpText(

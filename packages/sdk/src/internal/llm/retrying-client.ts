@@ -32,8 +32,8 @@
 import {
   CredentialPoolExhaustedError,
   isTransientError,
-  RateLimitError,
   LoopZeroAgentError,
+  RateLimitError,
 } from "../../errors.js";
 import { diag } from "../diagnostics.js";
 import { abortError } from "./abort-error.js";

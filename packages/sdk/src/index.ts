@@ -96,6 +96,7 @@ export {
   IntegrationNotConnectedError,
   InvalidTaskIdError,
   isTransientError,
+  LoopZeroAgentError,
   MemoryAdapterError,
   type MemoryAdapterErrorCode,
   MemoryFactAmbiguousError,
@@ -107,7 +108,6 @@ export {
   RateLimitError,
   SessionPoolClosedError,
   TaskNotFoundError,
-  LoopZeroAgentError,
   ToolCallBlockedError,
   TrustRecordError,
   UnknownAgentError,
@@ -311,6 +311,14 @@ export {
   type LayerValues,
   verifyLayerOrdering,
 } from "./layer-fold.js";
+// Subscription primitives (G8 — ADRs D422-D429) live at the dedicated
+// `@getloopscale/loopzero-sdk/subscription` sub-export to keep them off the main `index.ts`
+// DTS bundle (same isolation pattern as `path-safety` per tsup.config.ts
+// header comment — the agent.ts ↔ fork-agent.ts cycle trips rollup-plugin-dts
+// whenever a sub-entry reaches into `internal/runtime`).
+// Consumers: `import { Subscription, tracked, subscribe } from "@getloopscale/loopzero-sdk/subscription"` (SE36 — Subscription.create).
+// LoopZero namespace
+export { LoopZero, type LoopZeroRequestOptions } from "./loopzero.js";
 // Memory subsystem (public surfaces)
 export {
   type DreamingSweepOptions,
@@ -435,14 +443,6 @@ export {
   type StreamObjectOptions,
 } from "./stream-object.js";
 export { Task, type TaskConfigureOptions, type TaskWorkContext, type TaskWorkFn } from "./task.js";
-// Subscription primitives (G8 — ADRs D422-D429) live at the dedicated
-// `@getloopscale/loopzero-sdk/subscription` sub-export to keep them off the main `index.ts`
-// DTS bundle (same isolation pattern as `path-safety` per tsup.config.ts
-// header comment — the agent.ts ↔ fork-agent.ts cycle trips rollup-plugin-dts
-// whenever a sub-entry reaches into `internal/runtime`).
-// Consumers: `import { Subscription, tracked, subscribe } from "@getloopscale/loopzero-sdk/subscription"` (SE36 — Subscription.create).
-// LoopZero namespace
-export { LoopZero, type LoopZeroRequestOptions } from "./loopzero.js";
 export {
   describeAction,
   type WithBlastRadius,

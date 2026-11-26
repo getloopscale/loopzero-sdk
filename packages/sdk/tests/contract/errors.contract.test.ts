@@ -4,9 +4,9 @@ import {
   AuthenticationError,
   ConfigurationError,
   IntegrationNotConnectedError,
+  LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  LoopZeroAgentError,
   UnknownAgentError,
   UnsupportedRunOperationError,
 } from "../../src/index.js";

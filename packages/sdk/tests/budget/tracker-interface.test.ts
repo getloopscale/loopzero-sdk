@@ -9,7 +9,12 @@
  * conform without breaking changes.
  */
 
-import type { BudgetCheck, BudgetTotal, BudgetTracker, BudgetUsageEvent } from "@getloopscale/loopzero-sdk";
+import type {
+  BudgetCheck,
+  BudgetTotal,
+  BudgetTracker,
+  BudgetUsageEvent,
+} from "@getloopscale/loopzero-sdk";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("BudgetTracker interface (Phase 2 / T2.1 foundation)", () => {

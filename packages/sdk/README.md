@@ -1139,4 +1139,4 @@ Once a call (same tool, same arguments; key order does not matter) already occur
 
 ## Deprecated: `@getloopscale/loopzero-sdk/server/errors-envelope`
 
-`toEnvelope`, `fromEnvelope`, `LoopZeroErrorCode` and `LoopZeroErrorEnvelope` are deprecated and will be removed in the next major. They still work. Build your own envelope from the error: read `name`, `isRetryable` and `metadata` (provider, endpoint, status code) from the `LoopZeroAgentError`. LoopZero apps get the envelope from `loopzero/server`.
+`toEnvelope`, `fromEnvelope`, `LoopZeroErrorCode` and `LoopZeroErrorEnvelope` are deprecated and will be removed in the next major. They still work. Build your own envelope from the error: read `name`, `isRetryable` and `metadata` (provider, endpoint, status code) from the `LoopZeroAgentError`. LoopZero apps get the envelope from `@getloopscale/loopzero/server`.

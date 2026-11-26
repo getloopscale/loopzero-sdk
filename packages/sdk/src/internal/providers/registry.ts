@@ -48,7 +48,9 @@ export function registerProvider(input: ProviderProfile): void {
     // EC-5: surface alias collision so operators notice mis-routing.
     const previous = ALIASES.get(alias);
     if (previous !== undefined && previous !== profile.name) {
-      diag(`[loopzero-sdk] Alias "${alias}" collision: was "${previous}", now "${profile.name}".\n`);
+      diag(
+        `[loopzero-sdk] Alias "${alias}" collision: was "${previous}", now "${profile.name}".\n`,
+      );
     }
     ALIASES.set(alias, profile.name);
   }

@@ -13,7 +13,7 @@ import { readEnv } from "../../src/internal/env.js";
  * `ReferenceError: process is not defined` while the module graph is still evaluating — before a
  * single component renders, so the page goes blank with one console error that names no cause.
  *
- * That shipped in 4.53.0 and blanked every page of any app on `loopzero@0.48.x`
+ * That shipped in 4.53.0 and blanked every page of any app on `@getloopscale/loopzero@0.48.x`
  * (getloopscale/loopzero#317).
  *
  * The guard is static rather than a runtime import with `globalThis.process` deleted: deleting it

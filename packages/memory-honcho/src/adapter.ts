@@ -8,7 +8,6 @@
  * @public
  */
 
-import { Honcho } from "@honcho-ai/sdk";
 import {
   extractRawId,
   type MemoryAdapter,
@@ -21,6 +20,7 @@ import {
   type MemoryTurnMessage,
   mkMemoryId,
 } from "@getloopscale/loopzero-sdk";
+import { Honcho } from "@honcho-ai/sdk";
 
 import { honchoPeerKey, honchoSessionKey } from "./translate.js";
 

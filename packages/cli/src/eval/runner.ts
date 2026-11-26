@@ -26,7 +26,7 @@ import type { EvalConfig, EvalRowResult, EvalRunResult } from "./types.js";
  * the same config are never conflated. The SDK's richer per-run fields (latency percentiles, token
  * counts) are dropped here — the markdown report consumes the simple shape.
  *
- * Rejects if the underlying run rejects; `loopzero eval` turns that into exit 1.
+ * Rejects if the underlying run rejects; `loopzero-sdk eval` turns that into exit 1.
  */
 export async function runEvalSuite(config: EvalConfig): Promise<EvalRunResult> {
   if (config.dataset.length === 0) {

@@ -159,7 +159,9 @@ describe("batchImpl properties (T5.1)", () => {
           const failures = results.filter((r) => !r.ok);
           expect(failures.length).toBeGreaterThanOrEqual(1);
           for (const r of failures) {
-            expect((r as { error: LoopZeroAgentError }).error.message).toContain("isolated-failure");
+            expect((r as { error: LoopZeroAgentError }).error.message).toContain(
+              "isolated-failure",
+            );
           }
         },
       ),

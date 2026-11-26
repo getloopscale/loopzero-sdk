@@ -19,7 +19,7 @@ export type { FileLockOptions } from "./file-lock.js";
 export { withFileLock } from "./file-lock.js";
 export { containsCjk, sanitizeFts5Query } from "./fts5-sanitize.js";
 export { appendJsonl, JsonlParseError, loadJsonl, readJsonlIds } from "./jsonl.js";
-export { displayLoopZeroHome, getProfilesRoot, getLoopZeroHome } from "./paths.js";
+export { displayLoopZeroHome, getLoopZeroHome, getProfilesRoot } from "./paths.js";
 export { PersistenceSchema } from "./persistence-schema.js";
 export type {
   MigrateSchemaOptions,

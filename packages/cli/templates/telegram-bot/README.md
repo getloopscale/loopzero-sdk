@@ -1,7 +1,7 @@
 # {{projectName}}
 
 A Telegram bot powered by `@getloopscale/loopzero-sdk` + `@getloopscale/loopzero-gateway` — scaffolded
-by `loopzero init --template telegram-bot`.
+by `loopzero-sdk init --template telegram-bot`.
 
 ## Setup
 

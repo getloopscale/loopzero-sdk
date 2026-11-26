@@ -1,4 +1,4 @@
-# @getloopscale/loopzero-cli — `loopzero`
+# @getloopscale/loopzero-cli — `loopzero-sdk`
 
 Developer CLI for `@getloopscale/loopzero-sdk`. Four subcommands at v1: `init`, `dev`,
 `inspect`, `eval`. Adoption Roadmap #1.
@@ -14,14 +14,14 @@ pnpm add -g @getloopscale/loopzero-cli
 loopzero --help
 ```
 
-## `loopzero init <project-name>`
+## `loopzero-sdk init <project-name>`
 
 Scaffold a new agent project from a bundled template.
 
 ```bash
-loopzero init my-bot --template minimal
-loopzero init local-rag --template ollama-local
-loopzero init my-bot-tg --template telegram-bot
+loopzero-sdk init my-bot --template minimal
+loopzero-sdk init local-rag --template ollama-local
+loopzero-sdk init my-bot-tg --template telegram-bot
 ```
 
 **Templates:**
@@ -36,36 +36,36 @@ loopzero init my-bot-tg --template telegram-bot
 - `-f, --force` — overwrite non-empty destination.
 - `-y, --yes` — skip prompts (CI mode).
 
-## `loopzero dev`
+## `loopzero-sdk dev`
 
 Run your agent's entry point under `tsx --watch`.
 
 ```bash
-loopzero dev                      # auto-detects src/index.ts or package.main
-loopzero dev --entry src/bot.ts   # explicit entry
-loopzero dev --env .env.local     # custom env file (default: .env)
+loopzero-sdk dev                      # auto-detects src/index.ts or package.main
+loopzero-sdk dev --entry src/bot.ts   # explicit entry
+loopzero-sdk dev --env .env.local     # custom env file (default: .env)
 ```
 
-## `loopzero inspect`
+## `loopzero-sdk inspect`
 
 List what the SDK sees: builtin providers, embedding adapters, gateway
 adapters, and the plugins an agent started in the current directory would load
 (the project's `.loopzero/plugins` only; `~/.loopzero` is never read by the runtime, so it is not listed).
 
 ```bash
-loopzero inspect
-loopzero inspect --json                 # machine-readable
-loopzero inspect --filter providers     # narrow to one kind
+loopzero-sdk inspect
+loopzero-sdk inspect --json                 # machine-readable
+loopzero-sdk inspect --filter providers     # narrow to one kind
 ```
 
-## `loopzero eval`
+## `loopzero-sdk eval`
 
 Run a `eval.config.{ts,mjs}` against a real LLM and emit a markdown
 report.
 
 ```bash
-loopzero eval                              # ./eval.config.ts → ./eval-report.md
-loopzero eval --config my-eval.ts --output reports/run1.md
+loopzero-sdk eval                              # ./eval.config.ts → ./eval-report.md
+loopzero-sdk eval --config my-eval.ts --output reports/run1.md
 ```
 
 **Example `eval.config.ts`:**
@@ -112,7 +112,7 @@ See ADRs D193-D201 in `.claude/knowledge-base/adrs/`:
 
 - D193: separate workspace package
 - D194: commander routing
-- D195: bin name `loopzero`
+- D195: bin name `loopzero-sdk`
 - D196: bundled templates (offline-friendly)
 - D197: `dev` via `tsx --watch`
 - D198: `inspect` is read-only

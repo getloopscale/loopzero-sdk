@@ -33,7 +33,8 @@ export const SE36_MAP = {
 };
 
 const isSdkSource = (v) =>
-  typeof v === "string" && (v === "@getloopscale/loopzero-sdk" || v.startsWith("@getloopscale/loopzero-sdk/"));
+  typeof v === "string" &&
+  (v === "@getloopscale/loopzero-sdk" || v.startsWith("@getloopscale/loopzero-sdk/"));
 
 // type-only marked on the specifier (`import { type X }`) OR the declaration (`import type { X }`)
 const isTypeSpec = (decl, s) => decl.importKind === "type" || s.importKind === "type";

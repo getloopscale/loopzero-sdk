@@ -74,7 +74,7 @@
 
 ### Patch Changes
 
-- [#1147](https://github.com/getloopscale/loopzero-sdk/pull/1147) [`9793bc8`](https://github.com/getloopscale/loopzero-sdk/commit/9793bc8b28b94e25a094b28073cf0ec403bcb7be) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero inspect` now lists plugins by calling the SDK's `listWorkspacePlugins`, so it shows exactly what an agent started in the same directory would load. It no longer lists `~/.loopzero/plugins` (the runtime never reads it), and it recognises `.claude-plugin/plugin.json` and `plugin.json` manifests. Plugin entries no longer carry `description`, and `source` is always `project`.
+- [#1147](https://github.com/getloopscale/loopzero-sdk/pull/1147) [`9793bc8`](https://github.com/getloopscale/loopzero-sdk/commit/9793bc8b28b94e25a094b28073cf0ec403bcb7be) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk inspect` now lists plugins by calling the SDK's `listWorkspacePlugins`, so it shows exactly what an agent started in the same directory would load. It no longer lists `~/.loopzero/plugins` (the runtime never reads it), and it recognises `.claude-plugin/plugin.json` and `plugin.json` manifests. Plugin entries no longer carry `description`, and `source` is always `project`.
 
 ## 4.0.2
 
@@ -202,7 +202,7 @@
 
 - 5f048cf: Drops `zod` from the CLI's dependencies. Nothing in the package imported it — `eval.config`
   validation is three hand-written checks, and the source already said so in a comment. Scaffolded
-  templates that use zod declare their own pin, so `loopzero init` is unaffected.
+  templates that use zod declare their own pin, so `loopzero-sdk init` is unaffected.
 
   It stayed hidden because the dead-dependency check counted it as satisfying the SDK's zod peer
   requirement. Once the SDK declared zod itself (#399), nothing was left claiming this one, and it
@@ -218,18 +218,18 @@
 
 ### Major Changes
 
-- 0258f3c: Two `loopzero` flags that were advertised in `--help` and read by nothing now behave.
+- 0258f3c: Two `loopzero-sdk` flags that were advertised in `--help` and read by nothing now behave.
 
   `tasks cancel --reason <r>` records the reason: `TaskHandle` gains a `cancelReason` field, written
   alongside `cancelledAt` for a queued task and alongside `cancelRequested` for a running one. A task
   that is already terminal is left untouched, reason or not.
 
-  **Breaking:** `loopzero init --here` is removed. It never scaffolded into the current directory, and
+  **Breaking:** `loopzero-sdk init --here` is removed. It never scaffolded into the current directory, and
   the writer cannot honour it — the tree is built in a temp directory and moved into place with `rm` +
   `rename`, so a destination equal to `cwd` would mean deleting the directory the process is running
   in. An unknown-option error is immediate and clear where silence was not.
 
-- 89b25f1: **Breaking:** `loopzero setup gworkspace --writable <products>` is removed.
+- 89b25f1: **Breaking:** `loopzero-sdk setup gworkspace --writable <products>` is removed.
 
   It granted nothing. The value was never parsed, never validated and never reached upstream; its
   entire effect was a note printed after the OAuth flow had already completed, and only on one of the
@@ -243,7 +243,7 @@
 
 ### Minor Changes
 
-- 7c7b21a: `loopzero init` gains four templates — `chatbot`, `multi-agent`, `rag-agent` and
+- 7c7b21a: `loopzero-sdk init` gains four templates — `chatbot`, `multi-agent`, `rag-agent` and
   `workflow-automation` — and its `telegram-bot` template now installs and
   compiles. It imported `createAgentFactory`, which the SE36 rename replaced with
   `AgentFactory.create`, and pinned `@getloopscale/loopzero-gateway` to the SDK's own version, so
@@ -260,9 +260,9 @@
 
 ### Patch Changes
 
-- cdb517f: `loopzero init` now exits 2 for a symlinked destination, not 1.
+- cdb517f: `loopzero-sdk init` now exits 2 for a symlinked destination, not 1.
 
-  `loopzero --help` publishes `0=success · 1=unknown error · 2=user error`, and a CI job branching on
+  `loopzero-sdk --help` publishes `0=success · 1=unknown error · 2=user error`, and a CI job branching on
   that pair routed a plain user mistake to the branch that pages someone. Four of the scaffolder's
   five coded refusals mapped to 2; `dest_is_symlink` was missing from the hand-written copy of that
   list and fell through.
@@ -321,7 +321,7 @@
   The declarations are repaired at build time from the compiler's own diagnostics.
   No source or API change.
 
-- 63a77c6: `loopzero eval --output report.md` no longer emits a lone UTF-16 surrogate when a
+- 63a77c6: `loopzero-sdk eval --output report.md` no longer emits a lone UTF-16 surrogate when a
   dataset input or model output is truncated (#342). The cut counted code units, so
   a boundary landing between the halves of an emoji kept one half — a lone
   surrogate has no UTF-8 encoding, so writers and markdown renderers downstream
@@ -506,7 +506,7 @@
 
 ### Patch Changes
 
-- SE38 (#116) — `loopzero init` scaffold templates (`minimal`, `ollama-local`,
+- SE38 (#116) — `loopzero-sdk init` scaffold templates (`minimal`, `ollama-local`,
   `telegram-bot`) now pin `zod@^4.0.0` instead of `^3.25.0`. The SDK imports the top-level
   `toJSONSchema` export (zod v4 only; under 3.25 it lives at `zod/v4`) and its peer already
   required `zod@^4`, so the old pin resolved to v3 and crashed a scaffolded project with
@@ -536,7 +536,7 @@
 
 ### Added
 
-- `loopzero db` subcommand wrapping drizzle-kit (Plan `loopzero-orm-v1` Phase 6.5). Subcommands: `generate`, `migrate`, `studio`, `push`, `export-schema`, `check-schema-drift`. Schema commands consume `orm.config.ts` (default-exports `{ schema }`) and invoke `@getloopscale/loopzero-orm/schema-export` to emit JSON Schema 7 per entity to `.loopzero/schema/{entity}.schema.json`. `check-schema-drift` diffs fresh vs committed schemas and exits 1 on drift — wires into CI as a polyglot-safety gate.
+- `loopzero-sdk db` subcommand wrapping drizzle-kit (Plan `loopzero-orm-v1` Phase 6.5). Subcommands: `generate`, `migrate`, `studio`, `push`, `export-schema`, `check-schema-drift`. Schema commands consume `orm.config.ts` (default-exports `{ schema }`) and invoke `@getloopscale/loopzero-orm/schema-export` to emit JSON Schema 7 per entity to `.loopzero/schema/{entity}.schema.json`. `check-schema-drift` diffs fresh vs committed schemas and exits 1 on drift — wires into CI as a polyglot-safety gate.
 
 ## 2.0.0
 
@@ -556,15 +556,15 @@
 
 ## [Unreleased]
 
-### Added (`loopzero tasks` — observable async work registry, ADRs D361-D374)
+### Added (`loopzero-sdk tasks` — observable async work registry, ADRs D361-D374)
 
-- New top-level subcommand `loopzero tasks {list|inspect|cancel}` reads the
+- New top-level subcommand `loopzero-sdk tasks {list|inspect|cancel}` reads the
   `JsonFileTaskStore` at `$LOOPZERO_HOME/tasks/` (fallback: `cwd/.loopzero/tasks`).
   Reports CLI exit codes: 0 success, 2 permission/IO, 3 invalid id grammar,
   4 task not found.
-- `loopzero tasks list [--state S] [--kind K] [--json]` — table or JSON view.
-- `loopzero tasks inspect <id> [--json]` — full handle dump.
-- `loopzero tasks cancel <id> [--reason R]` — cross-process best-effort cancel via
+- `loopzero-sdk tasks list [--state S] [--kind K] [--json]` — table or JSON view.
+- `loopzero-sdk tasks inspect <id> [--json]` — full handle dump.
+- `loopzero-sdk tasks cancel <id> [--reason R]` — cross-process best-effort cancel via
   the `cancelRequested` flag on the JSON-backed handle. The owning Node process
   (the one that submitted the task) honors the flag at the next checkpoint
   (EC-7). Queued tasks transition directly to `cancelled`. Terminal tasks
@@ -572,13 +572,13 @@
 - 12 unit tests under `tests/commands/tasks.test.ts` covering fresh-install
   ENOENT (EC-6), invalid id grammar, not-found, and the 3 cancel paths.
 
-### Added (`loopzero acp` — ACP server adapter, ADRs D349-D360)
+### Added (`loopzero-sdk acp` — ACP server adapter, ADRs D349-D360)
 
-- New top-level subcommand `loopzero acp` launches a stdio ACP server pointing at
+- New top-level subcommand `loopzero-sdk acp` launches a stdio ACP server pointing at
   the entry file's default-exported `SDKAgent` or factory. Used by Zed,
   Cursor, Claude Desktop, and any [Agent Client Protocol](https://agentclientprotocol.com)
   host.
-- `--entry <path>` reuses the same resolver as `loopzero dev` (D357). Default:
+- `--entry <path>` reuses the same resolver as `loopzero-sdk dev` (D357). Default:
   `src/index.ts` or `package.main`.
 - `--permission ask|auto|deny` controls tool gate (default `ask`). `--trusted-tools`
   bypass list. `--permission-timeout-ms` overrides the 60 s default (EC-2 absorbed).
@@ -589,9 +589,9 @@
 - 4 new tests in `tests/commands/acp.test.ts` covering entry resolution, default
   export fallback, permission flag validation.
 
-### Added (Roadmap v1.4 #5 — `loopzero setup gworkspace`, ADRs D340-D348)
+### Added (Roadmap v1.4 #5 — `loopzero-sdk setup gworkspace`, ADRs D340-D348)
 
-- New top-level subcommand `loopzero setup <domain>` (ADR D346) with `gworkspace`
+- New top-level subcommand `loopzero-sdk setup <domain>` (ADR D346) with `gworkspace`
   as the first concrete domain. Future domains follow the same pattern.
 - `packages/cli/src/commands/setup.ts` + `packages/cli/src/setup/gworkspace.ts` —
   walkthrough that validates `~/.google-mcp/credentials.json` BEFORE delegating
@@ -605,7 +605,7 @@
 ### Added (T0.1 — workspace scaffolding, Adoption Roadmap #1)
 
 - New workspace package `@getloopscale/loopzero-cli` — developer CLI for `@getloopscale/loopzero-sdk`.
-- `bin: loopzero` registered; executable shim at `src/bin/loopzero.ts`.
+- `bin: loopzero-sdk` registered; executable shim at `src/bin/loopzero-sdk.ts`.
 - Programmatic API: `main(argv): Promise<number>` returns exit code.
 - Build-time constants `SDK_VERSION` / `CLI_VERSION` injected via tsup
   `define` (EC-L fix — never `workspace:*` in scaffolded projects).

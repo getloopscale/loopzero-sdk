@@ -26,7 +26,7 @@ import { join } from "node:path";
 import { ConfigurationError } from "../../../errors.js";
 import type { HookApprovalRequest } from "../../../types/hooks.js";
 import { diag, diagFailure } from "../../diagnostics.js";
-import { projectConfigRoots, loopzeroConfigRoot } from "../../persistence/paths.js";
+import { loopzeroConfigRoot, projectConfigRoots } from "../../persistence/paths.js";
 import type { CompatSourceDeclaration } from "../compat/foreign-config-sources.js";
 
 /** The five lifecycle events the SDK runtime actually fires. */

@@ -1,5 +1,5 @@
 /**
- * T4.1 — `runDev` is the orchestration layer of `loopzero dev`: it resolves the
+ * T4.1 — `runDev` is the orchestration layer of `loopzero-sdk dev`: it resolves the
  * entry, announces it, spawns the watcher and translates every failure into an
  * exit code the shell can act on.
  *

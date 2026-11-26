@@ -40,7 +40,10 @@ import type {
   SDKAgent,
 } from "@getloopscale/loopzero-sdk";
 import { ConfigurationError, Security } from "@getloopscale/loopzero-sdk";
-import { ceilingReachedError, resolveMaxFacts } from "@getloopscale/loopzero-sdk/internal/memory-store";
+import {
+  ceilingReachedError,
+  resolveMaxFacts,
+} from "@getloopscale/loopzero-sdk/internal/memory-store";
 import { replaceFileAtomic } from "@getloopscale/loopzero-sdk/persistence";
 
 /** Adapter id prefix — namespaces minted MemoryIds so cross-adapter delete is safe (EC-B). */

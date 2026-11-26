@@ -7,7 +7,7 @@
 
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { MemoryAdapterError, LoopZeroAgentError } from "../../src/errors.js";
+import { LoopZeroAgentError, MemoryAdapterError } from "../../src/errors.js";
 import { extractRawId, mkMemoryId } from "../../src/memory-adapter-helpers.js";
 import type { MemoryAdapter, MemoryContext, MemoryId } from "../../src/types/memory-adapter.js";
 

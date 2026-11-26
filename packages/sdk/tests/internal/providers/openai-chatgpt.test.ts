@@ -27,7 +27,12 @@ function newHome(): CredentialStoreConfig {
   roots.push(dir);
   process.env.LOOPZERO_AUTH_HOME = dir; // the builtin's DEFAULT_STORE reads here
   // a store config whose homeEnvVar override resolves to LOOPZERO_AUTH_HOME/auth.json (same file the builtin reads)
-  return { home: dir, dirName: ".ignored", fileName: "auth.json", homeEnvVar: "LOOPZERO_AUTH_HOME" };
+  return {
+    home: dir,
+    dirName: ".ignored",
+    fileName: "auth.json",
+    homeEnvVar: "LOOPZERO_AUTH_HOME",
+  };
 }
 
 beforeEach(() => {

@@ -23,9 +23,9 @@ import { describe, expect, it } from "vitest";
 import {
   AuthenticationError,
   ConfigurationError,
+  type LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  type LoopZeroAgentError,
 } from "../../src/errors.js";
 import {
   type HttpStatusErrorCode,

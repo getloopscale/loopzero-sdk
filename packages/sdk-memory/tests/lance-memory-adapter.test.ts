@@ -24,7 +24,11 @@
  * adapter math is verifiable without spinning up real LanceDB.
  */
 
-import { LanceMemoryAdapter, type MemorySearchHit, type SyncResult } from "@getloopscale/loopzero-sdk-memory";
+import {
+  LanceMemoryAdapter,
+  type MemorySearchHit,
+  type SyncResult,
+} from "@getloopscale/loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 /** Stub a LanceIndex with pre-canned hits + a closed flag. */

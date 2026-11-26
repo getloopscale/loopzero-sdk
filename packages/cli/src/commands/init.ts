@@ -1,5 +1,5 @@
 /**
- * `loopzero init [project-name]` — scaffold a new project from a bundled
+ * `loopzero-sdk init [project-name]` — scaffold a new project from a bundled
  * template (T2.1, ADRs D196 + D200).
  *
  * Exit codes: `0` success (and cancelled prompt — Ctrl+C at a prompt is not an error);
@@ -16,7 +16,7 @@ import pc from "picocolors";
 import { SCAFFOLD_USER_ERROR_CODES, scaffold } from "../init/scaffold.js";
 import { DEFAULT_TEMPLATE, findTemplate, TEMPLATES } from "../init/templates.js";
 
-/** Flags for {@link runInit}, mirroring the `loopzero init` options. */
+/** Flags for {@link runInit}, mirroring the `loopzero-sdk init` options. */
 export interface InitOptions {
   /** Template name. Prompted for when interactive and omitted; otherwise defaults to `minimal`. */
   template?: string;
@@ -34,7 +34,7 @@ async function resolveProjectName(
   if (skipPrompts) {
     process.stderr.write(
       `${pc.red("error: ")}project name is required in non-interactive mode. Pass it as the positional argument: ${pc.cyan(
-        "loopzero init <project-name>",
+        "loopzero-sdk init <project-name>",
       )}\n`,
     );
     return { exitCode: 2 };

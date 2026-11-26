@@ -11,6 +11,7 @@
 import { Tool } from "../../../define-tool.js";
 import type { AgentOptions, CustomTool, MemorySettings, SDKAgent } from "../../../types/agent.js";
 import { diagFailure } from "../../diagnostics.js";
+import type { MemoryMirror } from "../mirror.js";
 import { appendMemoryFact } from "../../runtime/memory-glue/memory-store.js";
 
 /** Longest fact `save_memory` accepts, in characters. */
@@ -35,6 +36,7 @@ export function reviewPrompt(turn: { prompt: string; reply: string }): string {
 async function createSaveMemoryTool(
   workspaceCwd: string,
   memory: MemorySettings,
+  mirror: MemoryMirror | undefined,
 ): Promise<CustomTool> {
   const { z } = await import("zod");
   return Tool.create({
@@ -49,7 +51,8 @@ async function createSaveMemoryTool(
           `fact is ${text.length} characters; the limit is ${MAX_REVIEW_FACT_CHARS}. Shorten it.`,
         );
       }
-      await appendMemoryFact(workspaceCwd, memory, { text });
+      // The mirror travels with the fact: a reviewed fact reaches the adapters a direct save reaches.
+      await appendMemoryFact(workspaceCwd, memory, { text }, mirror);
       return "saved";
     },
   });
@@ -104,12 +107,13 @@ async function reviewOnce(job: {
   deps: TurnReviewDeps;
   review: MemoryReviewConfig;
   memory: MemorySettings;
+  mirror: MemoryMirror | undefined;
   n: number;
   turn: { prompt: string; reply: string };
   signal: AbortSignal;
 }): Promise<void> {
-  const { deps, review, memory, n, turn, signal } = job;
-  const tool = await createSaveMemoryTool(deps.workspaceCwd, memory);
+  const { deps, review, memory, mirror, n, turn, signal } = job;
+  const tool = await createSaveMemoryTool(deps.workspaceCwd, memory, mirror);
   const reviewer = await deps.create(reviewerOptions(deps, review, n, tool));
   try {
     const run = await reviewer.send(reviewPrompt(turn), { signal });
@@ -129,6 +133,7 @@ export function createTurnReviewQueue(
   deps: TurnReviewDeps,
   review: MemoryReviewConfig,
   memory: MemorySettings,
+  mirror?: MemoryMirror,
 ): TurnReviewQueue {
   const abort = new AbortController();
   let tail: Promise<void> = Promise.resolve();
@@ -138,7 +143,7 @@ export function createTurnReviewQueue(
 
   async function runJob(n: number, turn: { prompt: string; reply: string }): Promise<void> {
     try {
-      if (!dropping) await reviewOnce({ deps, review, memory, n, turn, signal: abort.signal });
+      if (!dropping) await reviewOnce({ deps, review, memory, mirror, n, turn, signal: abort.signal });
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause);
       diagFailure(`[loopzero-sdk] memory review failed for agent ${deps.agentId}: ${message}`);
@@ -187,8 +192,9 @@ export function createAgentTurnReviews(
   agentId: string,
   workspaceCwd: string,
   options: AgentOptions,
-  agentMemory?: { reviewsIdle?: () => Promise<void> },
+  wiring: { agentMemory?: { reviewsIdle?: () => Promise<void> }; mirror?: MemoryMirror } = {},
 ): TurnReviewQueue | undefined {
+  const { agentMemory, mirror } = wiring;
   const memory = options.memory;
   if (memory?.enabled !== true || memory.review === undefined) return undefined;
   const create = async (reviewerOptions: AgentOptions): Promise<SDKAgent> => {
@@ -199,6 +205,7 @@ export function createAgentTurnReviews(
     { agentId, workspaceCwd, options, create },
     memory.review,
     memory,
+    mirror,
   );
   if (agentMemory !== undefined) agentMemory.reviewsIdle = () => queue.idle();
   return queue;

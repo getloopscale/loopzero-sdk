@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { ConfigurationError } from "../../../errors.js";
 import { loadMarkdownEntities } from "../../persistence/markdown-config-loader.js";
-import { pluginBundleRoots, loopzeroConfigRoot } from "../../persistence/paths.js";
+import { loopzeroConfigRoot, pluginBundleRoots } from "../../persistence/paths.js";
 import { safePathJoin } from "../../security/path-guard.js";
 import type { CompatSourceDeclaration } from "../compat/foreign-config-sources.js";
 import { readWorkspaceDir } from "../config/workspace-dir.js";

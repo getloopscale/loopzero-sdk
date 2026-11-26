@@ -11,7 +11,7 @@
  * Encryption: AES-256-GCM via Node's webcrypto subtle API
  *
  * Note: this is a minimal in-package implementation. Production deployments
- * may prefer using `loopzero/server/auth/crypto`'s encrypt/decrypt helpers
+ * may prefer using `@getloopscale/loopzero/server/auth/crypto`'s encrypt/decrypt helpers
  * via the SessionManager's existing secret rotation chain. For T1.2 we keep
  * it self-contained to avoid cross-package peer-dep complexity; T2+ may
  * refactor to share SessionManager's encrypt path.

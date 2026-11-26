@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
   displayLoopZeroHome,
-  getProfilesRoot,
   getLoopZeroHome,
+  getProfilesRoot,
 } from "../../../src/internal/persistence/paths.js";
 
 describe("getLoopZeroHome", () => {

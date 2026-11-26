@@ -64,8 +64,9 @@ check(
         `export function make(): Plugin {\n  return definePlugin({});\n}`,
     );
     // exactly one Plugin import remains, as a value, and Plugin.create is the call
-    const importCount = (out.match(/import[^\n]*\bPlugin\b[^\n]*from "@getloopscale\/loopzero-sdk"/g) || [])
-      .length;
+    const importCount = (
+      out.match(/import[^\n]*\bPlugin\b[^\n]*from "@getloopscale\/loopzero-sdk"/g) || []
+    ).length;
     assert.equal(importCount, 1);
     assert.doesNotMatch(out, /import type \{ Plugin \}/);
     assert.match(out, /Plugin\.create\(/);
@@ -73,7 +74,9 @@ check(
 );
 
 check("no-op returns null when nothing matches", () => {
-  const out = apply(`import { Agent } from "@getloopscale/loopzero-sdk";\nconst a = await Agent.create({});`);
+  const out = apply(
+    `import { Agent } from "@getloopscale/loopzero-sdk";\nconst a = await Agent.create({});`,
+  );
   assert.equal(out, null);
 });
 

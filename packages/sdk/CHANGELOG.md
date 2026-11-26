@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `SandboxBackend` gains an optional `openTerminal(command, { cols, rows, cwd })` that runs a command under a pseudo-terminal and returns a `SandboxTerminal` (`write`, `resize`, `onData`, `wait`, `kill`). `E2BSandbox` offers it when the handle has `pty`, and `DockerSandbox` offers it through a TTY exec. Other backends are unchanged.
+
+### Changed
+
+- The package is `@getloopscale/loopzero-sdk` and its version line restarts at `0.1.0`. Nothing answers to the previous name: update imports, the `LOOPZERO_*` environment variables and the `.loopzero/` state directory when upgrading.
+
+### Fixed
+
+- A fact saved by the turn review (`memory.review`) is now written to the memory mirror, so it reaches the configured memory adapters the way a fact saved directly does. Before, a reviewed fact stayed in the local store only.
+
 ## 15.2.1
 
 ### Patch Changes
@@ -204,7 +218,7 @@
 
 - [#1427](https://github.com/getloopscale/loopzero-sdk/pull/1427) [`3467c6c`](https://github.com/getloopscale/loopzero-sdk/commit/3467c6c4e200c79eb2d494f8e75bf6beb06b7984) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The English-only lint no longer reads commit hashes inside link URLs as Portuguese.
 
-- [#1424](https://github.com/getloopscale/loopzero-sdk/pull/1424) [`273b354`](https://github.com/getloopscale/loopzero-sdk/commit/273b354228b661473a2b7bb3e0eb87db0c6f8505) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Deprecate `@getloopscale/loopzero-sdk/server/errors-envelope` (`toEnvelope`, `fromEnvelope`, `LoopZeroErrorCode`, `LoopZeroErrorEnvelope`). It keeps working, and will be removed in the next major. Read `name`, `isRetryable` and `metadata` from the error to build your own envelope; loopzero apps get the envelope from `loopzero/server`.
+- [#1424](https://github.com/getloopscale/loopzero-sdk/pull/1424) [`273b354`](https://github.com/getloopscale/loopzero-sdk/commit/273b354228b661473a2b7bb3e0eb87db0c6f8505) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Deprecate `@getloopscale/loopzero-sdk/server/errors-envelope` (`toEnvelope`, `fromEnvelope`, `LoopZeroErrorCode`, `LoopZeroErrorEnvelope`). It keeps working, and will be removed in the next major. Read `name`, `isRetryable` and `metadata` from the error to build your own envelope; loopzero apps get the envelope from `@getloopscale/loopzero/server`.
 
 - [#1404](https://github.com/getloopscale/loopzero-sdk/pull/1404) [`70eed5a`](https://github.com/getloopscale/loopzero-sdk/commit/70eed5a1c78cfdc693e6fbd032834471efde4c38) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The ten embedding provider adapters now live only in `@getloopscale/loopzero-sdk`; `@getloopscale/loopzero-sdk-memory` re-exports them from `@getloopscale/loopzero-sdk/internal/memory-adapters`, so an adapter fix no longer has to be applied twice.
 
@@ -4985,7 +4999,7 @@
   alongside `cancelledAt` for a queued task and alongside `cancelRequested` for a running one. A task
   that is already terminal is left untouched, reason or not.
 
-  **Breaking:** `loopzero init --here` is removed. It never scaffolded into the current directory, and
+  **Breaking:** `loopzero-sdk init --here` is removed. It never scaffolded into the current directory, and
   the writer cannot honour it — the tree is built in a temp directory and moved into place with `rm` +
   `rename`, so a destination equal to `cwd` would mean deleting the directory the process is running
   in. An unknown-option error is immediate and clear where silence was not.
@@ -5144,7 +5158,7 @@ usedTools: true })` reached it.
   when no `WebSocket` exists at all. Node 22 ships a real global `WebSocket`, and a fallback cannot
   express absence — only removal can. That single test says so where it stands.
 
-- 7c7b21a: `loopzero init` gains four templates — `chatbot`, `multi-agent`, `rag-agent` and
+- 7c7b21a: `loopzero-sdk init` gains four templates — `chatbot`, `multi-agent`, `rag-agent` and
   `workflow-automation` — and its `telegram-bot` template now installs and
   compiles. It imported `createAgentFactory`, which the SE36 rename replaced with
   `AgentFactory.create`, and pinned `@getloopscale/loopzero-gateway` to the SDK's own version, so
@@ -5210,7 +5224,7 @@ usedTools: true })` reached it.
 
   `AgentMailbox.send` forwards into this path and is fixed with it.
 
-- ce6a591: Fix `ReferenceError: process is not defined` in the browser, which blanked every page of any app built on `loopzero@0.48.x` (getloopscale/loopzero#317).
+- ce6a591: Fix `ReferenceError: process is not defined` in the browser, which blanked every page of any app built on `@getloopscale/loopzero@0.48.x` (getloopscale/loopzero#317).
 
   `errors.ts` is imported by the client bindings framework consumers ship to the front end, and it pulls in the redaction and retry modules with it. Two of them read a bare `process.env` — one at module scope, in `internal/security/redact.ts` — so the read threw while the module graph was still evaluating, before a single component rendered. The page went blank with one console error naming no cause.
 
@@ -6592,7 +6606,7 @@ usedTools: true })` reached it.
 
   `Agent.list()` / `Agent.get()` enumerate agents and `agent.skills.list()` covers skills, but a
   registered agent's tools and subagents were reachable only through the internal registry record. A
-  reflection endpoint — loopzero-studio's `loopzero dev` — had no way to report them, so it degraded to
+  reflection endpoint — loopzero-studio's `loopzero-sdk dev` — had no way to report them, so it degraded to
   `tools: []` / `workflows: []` with an `unavailable_reason`.
 
   `describe` returns `{ agentId, runtime, model?, tools, subagents }`. Tools carry `name`,
@@ -8519,7 +8533,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Notes
 
-- v1.6.0 is **additive** — no breaking changes. Existing consumers of `createSessionManager` (from `loopzero/server/auth`) unaffected.
+- v1.6.0 is **additive** — no breaking changes. Existing consumers of `createSessionManager` (from `@getloopscale/loopzero/server/auth`) unaffected.
 - Providers (`@getloopscale/loopzero-auth-google`, `@getloopscale/loopzero-auth-github`, `@getloopscale/loopzero-auth-magic-link`) ship in separate npm packages (Phase 2-4 of plan G11). They will publish to `@next` tag first per ADR D3 (4-6 week telemetry observation window before promote to `@latest`).
 - Tests: 16/16 GREEN in `tests/server-auth.test.ts` covering config validation, EC-1, EC-2, EC-10, Path A signIn, expired transaction, unknown provider.
 
@@ -8777,7 +8791,7 @@ FAIL before the fix).
   transient) and `JsonFileTaskStore` (opt-in, one JSON file per task,
   single-process invariant documented). SQLite backend deferred to v0.2.
 - New sub-export `@getloopscale/loopzero-sdk/task-store` for cross-process readers
-  (the `loopzero tasks` CLI consumes this).
+  (the `loopzero-sdk tasks` CLI consumes this).
 - Ring buffer (cap 64) per task for late-attach `subscribe` replay (D372).
 - Idempotent cancel — `Task.cancel(id, reason?)` returns
   `{ cancelled, alreadyTerminal }`, never throws.

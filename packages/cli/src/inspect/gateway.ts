@@ -1,5 +1,5 @@
 /**
- * Gateway adapter discovery for `loopzero inspect` (T3.1).
+ * Gateway adapter discovery for `loopzero-sdk inspect` (T3.1).
  *
  * Unlike LLM providers (registry-based) and embedding adapters (single
  * catalog), gateway adapters live in separate workspace packages

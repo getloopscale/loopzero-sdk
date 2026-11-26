@@ -95,7 +95,9 @@ try {
   try {
     ({ serveAcp } = await import("../dist/index.js"));
   } catch (err) {
-    process.stderr.write(`loopzero-acp: cannot resolve @getloopscale/loopzero-acp: ${err?.message ?? err}\n`);
+    process.stderr.write(
+      `loopzero-acp: cannot resolve @getloopscale/loopzero-acp: ${err?.message ?? err}\n`,
+    );
     process.exit(1);
   }
 }

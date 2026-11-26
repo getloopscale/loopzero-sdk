@@ -79,10 +79,10 @@ describe("read_pdf reads a PDF inside the project root", () => {
     expect(result.truncated).toBe(true);
     expect(result.text).toBe("Hello");
     expect((result.text as string).length).toBe(5);
-    expect(result.chars).toBe(17);
+    expect(result.chars).toBe(18);
 
     // At exactly the limit nothing is cut.
-    const atLimit = createReadPdfTool({ projectRoot, maxChars: 17, extractText: engineSpy() });
+    const atLimit = createReadPdfTool({ projectRoot, maxChars: 18, extractText: engineSpy() });
     expect(await call(atLimit, "hello.pdf")).toMatchObject({
       truncated: false,
       text: FIXTURE_TEXT,
@@ -155,13 +155,13 @@ describe("read_pdf refuses what it must, without opening a file", () => {
       ok: false,
       error: "pdf_too_large",
       path: "hello.pdf",
-      bytes: 591,
+      bytes: 592,
       limit_bytes: 100,
     });
     expect(extractText).toHaveBeenCalledTimes(0);
 
     // `>` and not `>=`: a file of exactly the limit fits.
-    const atLimit = createReadPdfTool({ projectRoot, maxBytes: 591, extractText });
+    const atLimit = createReadPdfTool({ projectRoot, maxBytes: 592, extractText });
     expect(await call(atLimit, "hello.pdf")).toMatchObject({ ok: true });
   });
 

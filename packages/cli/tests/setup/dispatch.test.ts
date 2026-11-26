@@ -1,5 +1,5 @@
 /**
- * `loopzero setup` dispatch tests (T3.1 — Phase 3).
+ * `loopzero-sdk setup` dispatch tests (T3.1 — Phase 3).
  *
  * Verifies commander wires the `setup` verb, dispatches `gworkspace`,
  * rejects unknown domains, and surfaces EC-1/EC-2 outcomes as exit 2.
@@ -21,11 +21,11 @@ afterEach(() => {
   rmSync(scratch, { recursive: true, force: true });
 });
 
-describe("loopzero setup (dispatch)", () => {
+describe("loopzero-sdk setup (dispatch)", () => {
   it("test_setup_unknown_domain_exits_2", async () => {
     const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const stdoutSpy = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
-    const code = await main(["node", "loopzero", "setup", "notion"]);
+    const code = await main(["node", "loopzero-sdk", "setup", "notion"]);
     expect(code).toBe(2);
     const stderr = stderrSpy.mock.calls.map((c) => String(c[0])).join("");
     expect(stderr).toMatch(/unknown setup domain/);
@@ -39,7 +39,7 @@ describe("loopzero setup (dispatch)", () => {
     const missing = join(scratch, "no-creds-here.json");
     const code = await main([
       "node",
-      "loopzero",
+      "loopzero-sdk",
       "setup",
       "gworkspace",
       "--credentials-path",
@@ -64,7 +64,7 @@ describe("loopzero setup (dispatch)", () => {
     );
     const code = await main([
       "node",
-      "loopzero",
+      "loopzero-sdk",
       "setup",
       "gworkspace",
       "--credentials-path",
@@ -86,7 +86,7 @@ describe("loopzero setup (dispatch)", () => {
     writeFileSync(credsPath, "{not valid json", "utf8");
     const code = await main([
       "node",
-      "loopzero",
+      "loopzero-sdk",
       "setup",
       "gworkspace",
       "--credentials-path",
@@ -117,7 +117,7 @@ describe("loopzero setup (dispatch)", () => {
     );
     const code = await main([
       "node",
-      "loopzero",
+      "loopzero-sdk",
       "setup",
       "gworkspace",
       "--credentials-path",
@@ -134,7 +134,7 @@ describe("loopzero setup (dispatch)", () => {
 
   it("test_top_level_help_lists_setup_verb", async () => {
     const stdoutSpy = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
-    const code = await main(["node", "loopzero", "--help"]);
+    const code = await main(["node", "loopzero-sdk", "--help"]);
     expect(code).toBe(0);
     const joined = stdoutSpy.mock.calls.map((c) => String(c[0])).join("");
     expect(joined).toContain("setup");

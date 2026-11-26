@@ -23,10 +23,10 @@ function captureStdout(): { lines: string[]; restore: () => void } {
   return { lines, restore: () => spy.mockRestore() };
 }
 
-describe("loopzero inspect (T3.1)", () => {
+describe("loopzero-sdk inspect (T3.1)", () => {
   it("--json emits valid JSON", async () => {
     const out = captureStdout();
-    const code = await main(["node", "loopzero", "inspect", "--json"]);
+    const code = await main(["node", "loopzero-sdk", "inspect", "--json"]);
     expect(code).toBe(0);
     const text = out.lines.join("");
     out.restore();
@@ -35,7 +35,7 @@ describe("loopzero inspect (T3.1)", () => {
 
   it("default output lists providers + adapters + gateways", async () => {
     const out = captureStdout();
-    const code = await main(["node", "loopzero", "inspect"]);
+    const code = await main(["node", "loopzero-sdk", "inspect"]);
     expect(code).toBe(0);
     const text = out.lines.join("");
     out.restore();
@@ -48,7 +48,7 @@ describe("loopzero inspect (T3.1)", () => {
 
   it("EC-E: lists 7 builtin providers (from LoopZero.inspect public API)", async () => {
     const out = captureStdout();
-    await main(["node", "loopzero", "inspect", "--json"]);
+    await main(["node", "loopzero-sdk", "inspect", "--json"]);
     const text = out.lines.join("");
     out.restore();
     const parsed = JSON.parse(text) as { providers: Array<{ name: string }> };
@@ -68,7 +68,7 @@ describe("loopzero inspect (T3.1)", () => {
 
   it("EC-E: lists 6 embedding adapters including ollama (transport: local)", async () => {
     const out = captureStdout();
-    await main(["node", "loopzero", "inspect", "--json"]);
+    await main(["node", "loopzero-sdk", "inspect", "--json"]);
     const text = out.lines.join("");
     out.restore();
     const parsed = JSON.parse(text) as {
@@ -81,7 +81,7 @@ describe("loopzero inspect (T3.1)", () => {
 
   it("--filter providers narrows output", async () => {
     const out = captureStdout();
-    await main(["node", "loopzero", "inspect", "--filter", "providers", "--json"]);
+    await main(["node", "loopzero-sdk", "inspect", "--filter", "providers", "--json"]);
     const text = out.lines.join("");
     out.restore();
     const parsed = JSON.parse(text) as InspectResultLike;
@@ -93,7 +93,7 @@ describe("loopzero inspect (T3.1)", () => {
 
   it("--filter invalid → exit 2", async () => {
     const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-    const code = await main(["node", "loopzero", "inspect", "--filter", "garbage"]);
+    const code = await main(["node", "loopzero-sdk", "inspect", "--filter", "garbage"]);
     expect(code).toBe(2);
     stderrSpy.mockRestore();
   });
@@ -171,7 +171,7 @@ describe("listPlugins (T3.1)", () => {
     const expected = (await listWorkspacePlugins(workDir)).map((p) => p.name).sort();
     const out = captureStdout();
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(workDir);
-    await main(["node", "loopzero", "inspect", "--filter", "plugins", "--json"]);
+    await main(["node", "loopzero-sdk", "inspect", "--filter", "plugins", "--json"]);
     cwd.mockRestore();
     const text = out.lines.join("");
     out.restore();

@@ -625,7 +625,7 @@ export class Agent {
    *
    * `Agent.list()` / `Agent.get()` enumerate agents and `agent.skills.list()` covers skills, but
    * tools and subagents lived only on `RegisteredAgent.options` — an internal contract. A
-   * reflection endpoint (loopzero-studio's `loopzero dev`) therefore had to report empty lists for
+   * reflection endpoint (loopzero-studio's `loopzero-sdk dev`) therefore had to report empty lists for
    * both, and say so with an `unavailable_reason`.
    *
    * A PROJECTION, not the options object. Tool handlers and subagent prompts are stripped: a

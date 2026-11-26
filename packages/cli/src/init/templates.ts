@@ -1,5 +1,5 @@
 /**
- * Template registry for `loopzero init` (T2.1, ADR D200).
+ * Template registry for `loopzero-sdk init` (T2.1, ADR D200).
  *
  * Seven templates ship: `minimal`, `ollama-local`, `chatbot`, `multi-agent`,
  * `rag-agent`, `workflow-automation`, `telegram-bot`.
@@ -18,7 +18,7 @@ interface TemplateMeta {
 
 /**
  * The bundled templates, in the order the interactive picker shows them. Each `name` MUST match a
- * directory under the package's `templates/`, which is what `loopzero init` copies.
+ * directory under the package's `templates/`, which is what `loopzero-sdk init` copies.
  *
  * This array is the single source for the `--template` help text and the picker — adding an entry
  * without adding the directory produces an accepted flag that fails at copy time.

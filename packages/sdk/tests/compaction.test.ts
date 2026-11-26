@@ -11,7 +11,7 @@ import {
   SUMMARY_TEMPLATE,
   shouldCompact,
 } from "../src/compaction.js";
-import { RateLimitError, LoopZeroAgentError } from "../src/errors.js";
+import { LoopZeroAgentError, RateLimitError } from "../src/errors.js";
 import { setDiagnosticsSink } from "../src/internal/diagnostics.js";
 
 /**

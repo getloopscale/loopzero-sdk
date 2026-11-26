@@ -10,9 +10,9 @@
 import {
   AuthenticationError,
   ConfigurationError,
+  type LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  type LoopZeroAgentError,
   UnknownAgentError,
 } from "../../errors.js";
 import { buildErrorMetadata, httpStatusToErrorCode, parseErrorBody } from "./shared.js";

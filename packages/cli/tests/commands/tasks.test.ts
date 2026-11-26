@@ -1,5 +1,5 @@
 /**
- * Phase 6 (T6.1) — `loopzero tasks {list|inspect|cancel}` tests.
+ * Phase 6 (T6.1) — `loopzero-sdk tasks {list|inspect|cancel}` tests.
  * Covers fresh-install ENOENT (EC-6), invalid id grammar (EC-2/3),
  * not-found exit code, and cross-process cancel via cancelRequested
  * flag (EC-7).
@@ -40,7 +40,7 @@ function captureStderr(): { restore: () => void; output: () => string } {
   return { restore: () => (process.stderr.write = orig), output: () => chunks.join("") };
 }
 
-describe("loopzero tasks — fresh-install ENOENT (EC-6)", () => {
+describe("loopzero-sdk tasks — fresh-install ENOENT (EC-6)", () => {
   let dir: string;
   let origEnv: string | undefined;
   beforeEach(() => {
@@ -77,7 +77,7 @@ describe("loopzero tasks — fresh-install ENOENT (EC-6)", () => {
   });
 });
 
-describe("loopzero tasks — id validation + not-found", () => {
+describe("loopzero-sdk tasks — id validation + not-found", () => {
   let dir: string;
   let origEnv: string | undefined;
   beforeEach(() => {
@@ -130,7 +130,7 @@ describe("loopzero tasks — id validation + not-found", () => {
   });
 });
 
-describe("loopzero tasks — cross-process cancel via flag (EC-7)", () => {
+describe("loopzero-sdk tasks — cross-process cancel via flag (EC-7)", () => {
   let dir: string;
   let origEnv: string | undefined;
   beforeEach(() => {
@@ -188,7 +188,7 @@ describe("loopzero tasks — cross-process cancel via flag (EC-7)", () => {
   });
 });
 
-describe("loopzero tasks — list/inspect happy path", () => {
+describe("loopzero-sdk tasks — list/inspect happy path", () => {
   let dir: string;
   let origEnv: string | undefined;
   beforeEach(() => {

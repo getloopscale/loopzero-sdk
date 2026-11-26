@@ -8,8 +8,8 @@
 
 import {
   AuthenticationError,
-  type SDKAgent,
   LoopZeroAgentError,
+  type SDKAgent,
   UnknownAgentError,
 } from "@getloopscale/loopzero-sdk";
 import { describe, expect, it, vi } from "vitest";

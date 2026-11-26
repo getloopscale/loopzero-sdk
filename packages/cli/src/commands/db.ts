@@ -1,15 +1,15 @@
 /**
- * `loopzero db` subcommand — thin wrapper over drizzle-kit (ADR D6 / orm-v1 D6:
+ * `loopzero-sdk db` subcommand — thin wrapper over drizzle-kit (ADR D6 / orm-v1 D6:
  * delegate migrations to canonical drizzle-kit; do not reinvent).
  *
  * Subcommands:
- *   - `loopzero db generate`       → drizzle-kit generate
- *   - `loopzero db migrate`        → drizzle-kit migrate
- *   - `loopzero db studio`         → drizzle-kit studio
- *   - `loopzero db push`           → drizzle-kit push (dangerous, and NOT gated by this CLI —
+ *   - `loopzero-sdk db generate`       → drizzle-kit generate
+ *   - `loopzero-sdk db migrate`        → drizzle-kit migrate
+ *   - `loopzero-sdk db studio`         → drizzle-kit studio
+ *   - `loopzero-sdk db push`           → drizzle-kit push (dangerous, and NOT gated by this CLI —
  *                                   drizzle-kit's own confirmation is the only prompt)
- *   - `loopzero db export-schema`  → run @getloopscale/loopzero-orm schema-export → .loopzero/schema/{entity}.schema.json
- *   - `loopzero db check-schema-drift`
+ *   - `loopzero-sdk db export-schema`  → run @getloopscale/loopzero-orm schema-export → .loopzero/schema/{entity}.schema.json
+ *   - `loopzero-sdk db check-schema-drift`
  *                                 → re-emit and diff against committed schemas; exit 1 on drift
  *
  * Implementation principles:
@@ -75,7 +75,7 @@ function runDrizzleKit(verb: string, cwd: string, extraArgs: string[] = []): num
   const bin = findDrizzleKit(cwd);
   if (!bin) {
     process.stderr.write(
-      "loopzero db: drizzle-kit not found in node_modules. Install it: pnpm add -D drizzle-kit\n",
+      "loopzero-sdk db: drizzle-kit not found in node_modules. Install it: pnpm add -D drizzle-kit\n",
     );
     return 2;
   }
@@ -111,7 +111,7 @@ export function runDbPush(opts: DbCommandOptions = {}): number {
 async function loadOrmConfig(configPath: string): Promise<OrmConfig> {
   if (!existsSync(configPath)) {
     throw new Error(
-      `loopzero db: orm.config not found at ${configPath}. Create one that default-exports { schema } (the Drizzle schema object).`,
+      `loopzero-sdk db: orm.config not found at ${configPath}. Create one that default-exports { schema } (the Drizzle schema object).`,
     );
   }
   // Cache-bust so consecutive invocations (drift workflows, tests) see edits.
@@ -120,7 +120,7 @@ async function loadOrmConfig(configPath: string): Promise<OrmConfig> {
   const mod = (await import(url)) as { default?: OrmConfig };
   if (!mod.default || typeof mod.default !== "object" || !mod.default.schema) {
     throw new Error(
-      `loopzero db: orm.config at ${configPath} must default-export { schema }. Got: ${typeof mod.default}`,
+      `loopzero-sdk db: orm.config at ${configPath} must default-export { schema }. Got: ${typeof mod.default}`,
     );
   }
   return mod.default;
@@ -140,7 +140,9 @@ async function loadSchemaExporter(cwd: string): Promise<SchemaExportModule> {
       return (await import(pathToFileURL(c).href)) as SchemaExportModule;
     }
   }
-  throw new Error("loopzero db: @getloopscale/loopzero-orm is not installed. Install it: pnpm add @getloopscale/loopzero-orm");
+  throw new Error(
+    "loopzero-sdk db: @getloopscale/loopzero-orm is not installed. Install it: pnpm add @getloopscale/loopzero-orm",
+  );
 }
 
 function atomicWrite(filePath: string, content: string): void {
@@ -180,7 +182,7 @@ function exportSchemasOrError(
     return { ok: true, value: exporter.exportSchemas(schema) };
   } catch (err) {
     process.stderr.write(
-      `loopzero db: schema export failed: ${err instanceof Error ? err.message : String(err)}\n`,
+      `loopzero-sdk db: schema export failed: ${err instanceof Error ? err.message : String(err)}\n`,
     );
     return { ok: false, code: 1 };
   }
@@ -228,7 +230,7 @@ export async function runDbExportSchema(opts: DbExportSchemaOptions = {}): Promi
 
   writeSchemasToOutDir(schemasResult.value, outDir);
   process.stdout.write(
-    `loopzero db: wrote ${Object.keys(schemasResult.value).length} schema(s) to ${outDir}\n`,
+    `loopzero-sdk db: wrote ${Object.keys(schemasResult.value).length} schema(s) to ${outDir}\n`,
   );
   return 0;
 }
@@ -266,14 +268,14 @@ function computeSchemaDrift(
 function reportSchemaDrift(drift: SchemaDrift): number {
   const { added, removed, changed } = drift;
   if (added.length === 0 && removed.length === 0 && changed.length === 0) {
-    process.stdout.write("loopzero db: schema in sync (no drift)\n");
+    process.stdout.write("loopzero-sdk db: schema in sync (no drift)\n");
     return 0;
   }
-  process.stderr.write("loopzero db: schema drift detected\n");
+  process.stderr.write("loopzero-sdk db: schema drift detected\n");
   if (added.length > 0) process.stderr.write(`  added:   ${added.join(", ")}\n`);
   if (removed.length > 0) process.stderr.write(`  removed: ${removed.join(", ")}\n`);
   if (changed.length > 0) process.stderr.write(`  changed: ${changed.join(", ")}\n`);
-  process.stderr.write("Run `loopzero db export-schema` to refresh.\n");
+  process.stderr.write("Run `loopzero-sdk db export-schema` to refresh.\n");
   return 1;
 }
 

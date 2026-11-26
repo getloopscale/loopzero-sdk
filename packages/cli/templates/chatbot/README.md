@@ -1,6 +1,6 @@
 # {{projectName}}
 
-A conversational agent that remembers, scaffolded by `loopzero init`.
+A conversational agent that remembers, scaffolded by `loopzero-sdk init`.
 
 ## Setup
 

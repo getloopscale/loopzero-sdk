@@ -1,6 +1,6 @@
 # {{projectName}}
 
-100% local agent via Ollama — scaffolded by `loopzero init --template ollama-local`.
+100% local agent via Ollama — scaffolded by `loopzero-sdk init --template ollama-local`.
 
 ## Setup
 

@@ -20,8 +20,8 @@ import {
   registerBuiltins,
 } from "./internal/providers/index.js";
 import { isFixtureApiKey, shouldUseFixtureMode } from "./internal/runtime/fixtures/fixture-mode.js";
-import type { SDKProvider } from "./types/providers.js";
 import type { SDKModel, SDKRepository, SDKUser } from "./types/loopzero.js";
+import type { SDKProvider } from "./types/providers.js";
 
 /**
  * Options shared by every `LoopZero.*` request.
@@ -136,7 +136,7 @@ export class LoopZero {
    * Local introspection of bundled SDK assets (ADR D201). Unlike the
    * cloud-catalog `providers.list()` (which hits the LoopScaleCloud HTTP API),
    * `inspect.*` reads the SDK's own bundled registries — useful for
-   * tooling (e.g. `@getloopscale/loopzero-cli`'s `loopzero inspect`) that needs to know
+   * tooling (e.g. `@getloopscale/loopzero-cli`'s `loopzero-sdk inspect`) that needs to know
    * what's available WITHOUT a network round-trip.
    *
    * @public

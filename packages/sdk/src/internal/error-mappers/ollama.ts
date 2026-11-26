@@ -15,7 +15,7 @@
  * @internal
  */
 
-import { ConfigurationError, NetworkError, type LoopZeroAgentError } from "../../errors.js";
+import { ConfigurationError, type LoopZeroAgentError, NetworkError } from "../../errors.js";
 import { buildErrorMetadata } from "./shared.js";
 
 interface MapOllamaTransportArgs {

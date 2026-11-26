@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runTasksCancel } from "../../src/commands/tasks.js";
 
 /*
- * #351 — `loopzero tasks cancel --reason <r>` was registered, described in `--help` as
+ * #351 — `loopzero-sdk tasks cancel --reason <r>` was registered, described in `--help` as
  * "Cancellation reason recorded in the registry", and read by nothing. The user got exit 0 and no
  * warning, and reasonably concluded the flag worked.
  */

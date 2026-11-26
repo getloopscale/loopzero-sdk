@@ -17,16 +17,16 @@ declare const __CLI_VERSION__: string;
 /**
  * The `@getloopscale/loopzero-sdk` semver this CLI was BUILT against — a concrete version, never `workspace:*`.
  *
- * `loopzero init` writes it into the scaffolded `package.json`, so it is what a new project pins. It
+ * `loopzero-sdk init` writes it into the scaffolded `package.json`, so it is what a new project pins. It
  * is not a claim about the SDK the current process has loaded, which may be a different version
  * entirely.
  */
 export const SDK_VERSION: string = __SDK_VERSION__;
 /**
- * This package's semver, substituted at build time — what `loopzero --version` prints.
+ * This package's semver, substituted at build time — what `loopzero-sdk --version` prints.
  *
  * Distinct from {@link SDK_VERSION}, which is the `@getloopscale/loopzero-sdk` version this CLI was built against
- * and the one `loopzero init` writes into a scaffolded `package.json`. They move independently, so a
+ * and the one `loopzero-sdk init` writes into a scaffolded `package.json`. They move independently, so a
  * bug report should quote both.
  */
 export const CLI_VERSION: string = __CLI_VERSION__;

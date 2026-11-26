@@ -28,7 +28,12 @@
  * @public
  */
 
-import { ConfigurationError, Plugin, type PluginContext, type SDKAgent } from "@getloopscale/loopzero-sdk";
+import {
+  ConfigurationError,
+  Plugin,
+  type PluginContext,
+  type SDKAgent,
+} from "@getloopscale/loopzero-sdk";
 import type { ZodType } from "zod";
 import { slugifyAgentName } from "./internal/slugify-agent-name.js";
 import type { HandoffDescriptor, HandoffOptions } from "./types/handoff.js";

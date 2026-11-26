@@ -5,7 +5,7 @@
  * templates themselves. It also closes the hole that file had: it asserted directories, files and a
  * line count, and stayed green while four of the five templates it guarded imported symbols the SDK
  * does not export. Shape is not correctness — `tools/check-doc-api-drift.mjs` asks the compiler
- * whether the imports resolve, and this asks whether the thing `loopzero init` copies is complete.
+ * whether the imports resolve, and this asks whether the thing `loopzero-sdk init` copies is complete.
  *
  * The registry-vs-filesystem check is the one that would have caught the drift found on
  * 2026-08-20: a second templates directory existed under `packages/sdk`, holding five templates the
@@ -23,7 +23,7 @@ import { DEFAULT_TEMPLATE, TEMPLATES } from "../../src/init/templates.js";
 
 const TEMPLATES_DIR = join(dirname(fileURLToPath(import.meta.url)), "../../templates");
 
-/** Files `loopzero init` copies for every template; a missing one scaffolds a broken project. */
+/** Files `loopzero-sdk init` copies for every template; a missing one scaffolds a broken project. */
 const REQUIRED_FILES = ["package.json", "tsconfig.json", "README.md", "src/index.ts"];
 
 describe("template registry ↔ filesystem", () => {

@@ -20,7 +20,7 @@
  *     — registry in `<cwd>/.loopzero`, transcript in `~/.loopzero`. M94 unifies only for those who set
  *     the variable. Unifying both defaults is another milestone's work.
  *   - `getProfilesRoot()` is intentionally home-anchored (not affected by
- *     `LOOPZERO_HOME`) so `loopzero profile list` discovers all profiles
+ *     `LOOPZERO_HOME`) so `loopzero-sdk profile list` discovers all profiles
  *     regardless of which is active.
  *   - `displayLoopZeroHome(cwd)` returns a human-readable path for logs.
  *
@@ -193,7 +193,7 @@ export function pluginBundleRoots(
  *
  * Deliberately NOT affected by `LOOPZERO_HOME`, which is the one thing to remember about it. If it
  * followed the override, a session pointed at one profile would only be able to see that profile,
- * and `loopzero profile list` could never enumerate the rest. Profiles are the thing the override
+ * and `loopzero-sdk profile list` could never enumerate the rest. Profiles are the thing the override
  * switches between, so their index cannot live behind it.
  *
  * Takes no `cwd` for the same reason. Creates nothing; the path may not exist.

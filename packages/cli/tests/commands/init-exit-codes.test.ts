@@ -6,9 +6,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runInit } from "../../src/commands/init.js";
 
 /*
- * #353 — `loopzero init` exited 1 ("unknown error") for a symlinked destination.
+ * #353 — `loopzero-sdk init` exited 1 ("unknown error") for a symlinked destination.
  *
- * `loopzero --help` publishes the contract: `0=success · 1=unknown error · 2=user error`. A CI job
+ * `loopzero-sdk --help` publishes the contract: `0=success · 1=unknown error · 2=user error`. A CI job
  * branching on 2 (bad input, tell the user) versus 1 (something broke, page someone) routed a
  * symlinked destination to the wrong branch — even though the scaffolder recognises the condition
  * by name and refuses it deliberately.

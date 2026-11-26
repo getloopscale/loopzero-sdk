@@ -1,5 +1,5 @@
 /**
- * `loopzero setup <domain>` — top-level CLI verb dispatcher.
+ * `loopzero-sdk setup <domain>` — top-level CLI verb dispatcher.
  *
  * Currently knows ONE domain: `gworkspace`. Future domains (`notion`,
  * `linear`, etc.) plug in the same way.
@@ -26,7 +26,7 @@ export interface SetupOptions {
 }
 
 /**
- * Dispatch `loopzero setup <domain>` to its handler. `gworkspace` is the only domain that exists.
+ * Dispatch `loopzero-sdk setup <domain>` to its handler. `gworkspace` is the only domain that exists.
  *
  * @returns 2 for an unknown domain, otherwise whatever the domain handler returned — which for
  * `gworkspace` includes the upstream installer's own exit code.

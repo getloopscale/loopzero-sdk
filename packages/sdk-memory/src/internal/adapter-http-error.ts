@@ -32,9 +32,9 @@ import {
   ConfigurationError,
   type ErrorCode,
   type ErrorMetadata,
+  type LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  type LoopZeroAgentError,
   UnknownAgentError,
 } from "@getloopscale/loopzero-sdk/errors";
 

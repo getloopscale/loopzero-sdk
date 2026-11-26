@@ -14,9 +14,9 @@ import {
   ConfigurationError,
   CredentialPoolExhaustedError,
   IntegrationNotConnectedError,
+  LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  LoopZeroAgentError,
   UnknownAgentError,
 } from "../../src/errors.js";
 import {

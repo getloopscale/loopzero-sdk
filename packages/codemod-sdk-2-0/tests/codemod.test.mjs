@@ -88,7 +88,10 @@ function assertPkgKeyMoved(pkg, block, expectedValue, label) {
     deps["@getloopscale/loopzero-sdk-core"] !== expectedValue,
     `${label}: ${block}[@getloopscale/loopzero-sdk-core] !== ${JSON.stringify(expectedValue)}`,
   );
-  pushFail(deps["@getloopscale/loopzero-sdk"] !== undefined, `${label}: ${block} still has @getloopscale/loopzero-sdk key`);
+  pushFail(
+    deps["@getloopscale/loopzero-sdk"] !== undefined,
+    `${label}: ${block} still has @getloopscale/loopzero-sdk key`,
+  );
 }
 
 async function testDryRunDoesNotModify() {
@@ -242,11 +245,17 @@ async function testEdgeCaseImportShapes() {
     const ts = await readFile(join(cwd, "src", "shapes.ts"), "utf8");
     const expected = [
       [`import type { Agent } from '@getloopscale/loopzero-sdk-core';`, "type-only single-quoted"],
-      [`import { defineRoute } from "@getloopscale/loopzero-sdk-core/agent";`, "sub-path specifier"],
+      [
+        `import { defineRoute } from "@getloopscale/loopzero-sdk-core/agent";`,
+        "sub-path specifier",
+      ],
       [`import * as LoopScale from "@getloopscale/loopzero-sdk-core";`, "namespace import"],
       [`export { Memory } from "@getloopscale/loopzero-sdk-core";`, "re-export"],
       [`const sdk = await import("@getloopscale/loopzero-sdk-core");`, "dynamic import"],
-      [`import { x } from "@getloopscale/loopzero-sdk-memory/internal/foo";`, "sub-package sub-path preserved"],
+      [
+        `import { x } from "@getloopscale/loopzero-sdk-memory/internal/foo";`,
+        "sub-package sub-path preserved",
+      ],
       [`import { y } from "@getloopscale/loopzero-sdk-budget";`, "sub-package bare preserved"],
     ];
     for (const [line, label] of expected) {

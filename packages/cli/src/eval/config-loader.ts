@@ -53,7 +53,7 @@ function validateShape(cfg: Partial<EvalConfig>, abs: string): EvalConfig {
  * with no `input`, passes here and fails later inside the run, per row.
  *
  * @throws Error with a `code`: `config_not_found`, `config_load_failed` (the module threw),
- * `config_no_default_export`, `config_invalid_shape`. `loopzero eval` maps every `config_*` code to
+ * `config_no_default_export`, `config_invalid_shape`. `loopzero-sdk eval` maps every `config_*` code to
  * exit 2.
  */
 export async function loadEvalConfig(cwd: string, configPath?: string): Promise<EvalConfig> {

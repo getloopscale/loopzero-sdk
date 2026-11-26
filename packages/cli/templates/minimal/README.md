@@ -1,6 +1,6 @@
 # {{projectName}}
 
-A minimal `@getloopscale/loopzero-sdk` agent scaffolded by `loopzero init`.
+A minimal `@getloopscale/loopzero-sdk` agent scaffolded by `loopzero-sdk init`.
 
 ## Setup
 

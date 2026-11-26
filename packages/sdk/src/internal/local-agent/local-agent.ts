@@ -247,7 +247,7 @@ export class LocalAgent implements SDKAgent {
       this.agentId,
       this.workspaceCwd,
       options,
-      this.memory,
+      { agentMemory: this.memory, mirror: this.memoryMirror },
     );
 
     registerLocalAgent({

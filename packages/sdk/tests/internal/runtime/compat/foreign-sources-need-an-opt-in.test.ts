@@ -65,7 +65,9 @@ describe("a foreign configuration source is not read until it is declared", () =
   it("ignores an unknown source rather than inventing a directory for it", () => {
     // A typo must fail closed. Reading `<cwd>/.codex` because someone wrote "codex" before the
     // adapter exists would import a dialect nothing knows how to parse.
-    expect(projectConfigRoots("/w", ["codex" as never], "hooks")).toEqual([join("/w", ".loopzero")]);
+    expect(projectConfigRoots("/w", ["codex" as never], "hooks")).toEqual([
+      join("/w", ".loopzero"),
+    ]);
   });
 
   it("does not register subagents from an undeclared .claude/", async () => {

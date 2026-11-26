@@ -1,5 +1,5 @@
 /**
- * `loopzero acp` CLI subcommand — launches an ACP stdio server pointing at
+ * `loopzero-sdk acp` CLI subcommand — launches an ACP stdio server pointing at
  * the resolved entry file's default-exported `SDKAgent` or factory.
  *
  * Needs `@getloopscale/loopzero-acp` installed in the consuming project (optional peer dependency of this package)
@@ -52,7 +52,7 @@ function isValidAgentShape(value: unknown): boolean {
 }
 
 function fail(msg: string, code = 1): number {
-  process.stderr.write(`loopzero acp: ${msg}\n`);
+  process.stderr.write(`loopzero-sdk acp: ${msg}\n`);
   return code;
 }
 
@@ -130,7 +130,8 @@ function parseFlags(opts: AcpOptions): ParseFlagsResult {
 }
 
 async function importServeAcp(): Promise<
-  { ok: true; serveAcp: typeof import("@getloopscale/loopzero-acp").serveAcp } | { ok: false; exitCode: number }
+  | { ok: true; serveAcp: typeof import("@getloopscale/loopzero-acp").serveAcp }
+  | { ok: false; exitCode: number }
 > {
   try {
     const mod = await import("@getloopscale/loopzero-acp");

@@ -54,6 +54,9 @@ importers:
       '@copilotkit/aimock':
         specifier: ^1.39.0
         version: 1.39.0(vitest@4.1.8)
+      '@getloopscale/loopzero-sdk':
+        specifier: workspace:*
+        version: link:packages/sdk
       '@ls-lint/ls-lint':
         specifier: 2.3.1
         version: 2.3.1
@@ -63,9 +66,6 @@ importers:
       '@stryker-mutator/vitest-runner':
         specifier: '10'
         version: 10.0.0(@stryker-mutator/core@10.0.0(@types/node@22.19.19))(vitest@4.1.8)
-      '@getloopscale/loopzero-sdk':
-        specifier: workspace:*
-        version: link:packages/sdk
       '@types/node':
         specifier: ^22.10.0
         version: 22.19.19
@@ -171,12 +171,12 @@ importers:
 
   packages/memory-honcho:
     devDependencies:
-      '@honcho-ai/sdk':
-        specifier: ^2.1.1
-        version: 2.4.0
       '@getloopscale/loopzero-sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@honcho-ai/sdk':
+        specifier: ^2.1.1
+        version: 2.4.0
       tsup:
         specifier: ^8.5.0
         version: 8.5.1(@swc/core@1.15.40(@swc/helpers@0.5.23))(jiti@2.7.0)(postcss@8.5.25)(tsx@4.22.0)(typescript@5.9.3)(yaml@2.9.1)
@@ -241,6 +241,9 @@ importers:
         specifier: ^4.6.6
         version: 4.6.7
     devDependencies:
+      '@getloopscale/loopzero-sdk-budget':
+        specifier: workspace:*
+        version: link:../sdk-budget
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.9.1
@@ -265,9 +268,6 @@ importers:
       '@opentelemetry/sdk-trace-base':
         specifier: ^2.12.1
         version: 2.12.1(@opentelemetry/api@1.9.1)
-      '@getloopscale/loopzero-sdk-budget':
-        specifier: workspace:*
-        version: link:../sdk-budget
       '@types/better-sqlite3':
         specifier: ^7.6.13
         version: 7.6.13
@@ -313,12 +313,12 @@ importers:
 
   packages/sdk-cache:
     devDependencies:
-      '@opentelemetry/api':
-        specifier: ^1.9.1
-        version: 1.9.1
       '@getloopscale/loopzero-sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@opentelemetry/api':
+        specifier: ^1.9.1
+        version: 1.9.1
       tsup:
         specifier: ^8.3.5
         version: 8.5.1(@swc/core@1.15.40(@swc/helpers@0.5.23))(jiti@2.7.0)(postcss@8.5.25)(tsx@4.22.0)(typescript@5.9.3)(yaml@2.9.1)
@@ -334,12 +334,12 @@ importers:
 
   packages/sdk-handoff:
     devDependencies:
-      '@opentelemetry/api':
-        specifier: ^1.9.1
-        version: 1.9.1
       '@getloopscale/loopzero-sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@opentelemetry/api':
+        specifier: ^1.9.1
+        version: 1.9.1
       tsup:
         specifier: ^8.3.5
         version: 8.5.1(@swc/core@1.15.40(@swc/helpers@0.5.23))(jiti@2.7.0)(postcss@8.5.25)(tsx@4.22.0)(typescript@5.9.3)(yaml@2.9.1)

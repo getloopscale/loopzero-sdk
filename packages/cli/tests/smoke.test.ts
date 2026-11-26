@@ -19,13 +19,13 @@ describe("@getloopscale/loopzero-cli smoke (T0.1)", () => {
   });
 
   it("main([]) resolves to 0", async () => {
-    const code = await main(["node", "loopzero"]);
+    const code = await main(["node", "loopzero-sdk"]);
     expect(code).toBe(0);
   });
 
   it("--version emits CLI_VERSION to stdout", async () => {
     const writeSpy = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
-    const code = await main(["node", "loopzero", "--version"]);
+    const code = await main(["node", "loopzero-sdk", "--version"]);
     expect(code).toBe(0);
     const written = writeSpy.mock.calls.map((c) => String(c[0])).join("");
     expect(written).toContain(CLI_VERSION);

@@ -35,13 +35,13 @@ added since 2026-05-12 declare `major` 19 times in loopzero and 5 times in loopz
 
 The surface is large and its edges are blurred. Counting the names each `exports` entry resolves
 through the TypeScript checker gives 921 for `@getloopscale/loopzero-sdk@5.15.3`, 1184 for
-`@getloopscale/loopzero-agents@16.5.0` and 1267 for `loopzero@0.80.0`. Some of those names exist only for this
+`@getloopscale/loopzero-agents@16.5.0` and 1267 for `@getloopscale/loopzero@0.80.0`. Some of those names exist only for this
 repository's own tests:
 
-- `loopzero/server` exports seven `_reset*` helpers (`_resetMiddlewareCacheForTests`,
+- `@getloopscale/loopzero/server` exports seven `_reset*` helpers (`_resetMiddlewareCacheForTests`,
   `_resetRouteScanCacheForTests`, `_resetKeyCacheForTests`, `_resetWarnOnceForTests`,
   `_resetUninvocableWarningsForTests`, `_resetCacheEngine`, `_resetEnvCache`), and four narrower
-  `loopzero/server/*` subpaths export some of them again.
+  `@getloopscale/loopzero/server/*` subpaths export some of them again.
 - `@getloopscale/loopzero-sdk/workflow` exports `__resetSnapshotStoresForTests`.
 - `@getloopscale/loopzero-sdk-memory` exports `resetMigrationStateForTests` from its root.
 
@@ -162,7 +162,7 @@ reading of `0.Y` and keeps the release numbers of `loopzero` and `sdk-tools` mea
 - `@getloopscale/loopzero-sdk/internal/persistence` is removed in the next SDK major. It is already deprecated and
   `./persistence` replaces it.
 - Test-only helpers (`_reset*`, `*ForTests`) leave every published entry. This repository's own
-  tests import them from the source module instead. Removing them from `loopzero/server`,
+  tests import them from the source module instead. Removing them from `@getloopscale/loopzero/server`,
   `@getloopscale/loopzero-sdk/workflow` and `@getloopscale/loopzero-sdk-memory` is a breaking change by the letter of this
   policy, so it ships as a major (`0.Y` bump for `loopzero` and `sdk-memory`) without the deprecation
   window. No consumer has a supported use for them, and keeping them for 90 days would publish the

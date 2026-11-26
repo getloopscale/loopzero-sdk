@@ -9,6 +9,7 @@ export type * from "./context.js";
 export type * from "./conversation.js";
 export type * from "./cron.js";
 export type * from "./goal-events.js";
+export type * from "./loopzero.js";
 // handoff.ts — EXTRACTED to @getloopscale/loopzero-sdk-handoff (SDK 2.0 split, Phase 4).
 export type * from "./mcp.js";
 export type * from "./memory-adapter.js";
@@ -19,7 +20,6 @@ export type * from "./run.js";
 // SE41 — pluggable SessionStore seam + the native SessionRecord it operates on.
 export type * from "./session-store.js";
 export type * from "./task.js";
-export type * from "./loopzero.js";
 export type * from "./trajectory.js";
 export type * from "./updates.js";
 export type * from "./usage.js";

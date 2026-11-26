@@ -117,7 +117,8 @@ export function resolveWebSearchAdapter(
 ): ResolvedWebSearch {
   const fetchImpl = options.fetchImpl as FetchLike | undefined;
   const choice = val(env, "LOOPZERO_SEARCH");
-  if (choice === "off") return { secrets: [], offReason: "web search is off: LOOPZERO_SEARCH=off." };
+  if (choice === "off")
+    return { secrets: [], offReason: "web search is off: LOOPZERO_SEARCH=off." };
   if (choice === undefined) {
     const provider = implicit(env);
     return provider ? build(provider, env, fetchImpl) : { secrets: [], offReason: OFF_REASON };
