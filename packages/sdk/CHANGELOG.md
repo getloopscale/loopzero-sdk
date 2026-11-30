@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+### Patch Changes
+
+- `Agent.compact` sends the provider the model id without the prefix that names that provider. Before, an id such as `openrouter/google/gemini-2.5-flash-lite` went out whole, the provider answered 400 and the compaction failed.
+
 ## [Unreleased]
 
 ### Added
@@ -12,7 +18,6 @@
 
 ### Fixed
 
-- `Agent.compact` sends the provider the model id without the prefix that names that provider, as a run does. Before, `openrouter/google/gemini-2.5-flash-lite` went out whole and the provider answered 400, so the compaction failed (#1)
 - A fact saved by the turn review (`memory.review`) is now written to the memory mirror, so it reaches the configured memory adapters the way a fact saved directly does. Before, a reviewed fact stayed in the local store only.
 
 ## 15.2.1
