@@ -4,7 +4,7 @@ import { AuthenticationError, ConfigurationError, UnknownAgentError } from "../.
 import { validatePruneToolResults } from "../../internal/agent-loop/prune-tool-results.js";
 import { validateApiKeyShape } from "../../internal/auth/api-key-validator.js";
 import { CloudAgent, validateCloudToolParity } from "../../internal/cloud-agent/index.js";
-import { API_KEY_ENV_VAR, resolveApiKey } from "../../internal/env.js";
+import { API_KEY_ENV_VAR, resolveApiKey, resolveCallerApiKey } from "../../internal/env.js";
 import { httpRequest } from "../../internal/http.js";
 import { isLocalAgentId } from "../../internal/ids.js";
 import { LocalAgent } from "../../internal/local-agent/index.js";
@@ -218,7 +218,7 @@ async function createLocalAgent(options: AgentOptions): Promise<SDKAgent> {
   // idempotent narrowing of the widened public type (`{id}` passes through by reference) — cleaner
   // than an `as` cast.
   const provider = providerFromModelId(normalizeModel(options.model)?.id);
-  const apiKey = resolveApiKey(options.apiKey);
+  const apiKey = resolveCallerApiKey(options.apiKey, options.providers?.apiKeys, provider);
   if (apiKey === undefined) {
     // loopzero#501 — this gate used to run BEFORE the provider was resolved, so a provider declaring
     // `authType: "none"` was refused for lacking a credential it does not use. The descriptor that

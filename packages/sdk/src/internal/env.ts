@@ -47,3 +47,24 @@ export function resolveApiKey(explicit?: string): string | undefined {
   }
   return undefined;
 }
+
+/**
+ * The key a caller gave for a local run: the explicit `apiKey`, then `LOOPZERO_API_KEY`, then the
+ * first non-blank entry of the pool `providers.apiKeys` holds for the model's provider. The pool
+ * counts because `apiKey` together with a pool is refused as ambiguous, so a caller with two keys
+ * can only pass the pool; the router still rotates through all of it.
+ *
+ * @internal
+ */
+export function resolveCallerApiKey(
+  explicit: string | undefined,
+  apiKeys: Record<string, string[]> | undefined,
+  provider: string | undefined,
+): string | undefined {
+  const single = resolveApiKey(explicit);
+  if (single !== undefined || provider === undefined) return single;
+  const pool = apiKeys?.[provider];
+  return Array.isArray(pool)
+    ? pool.find((key) => typeof key === "string" && key.length > 0)
+    : undefined;
+}

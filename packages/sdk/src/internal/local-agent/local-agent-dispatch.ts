@@ -11,7 +11,7 @@ import { ConfigurationError } from "../../errors.js";
 import type { AgentDefinition, AgentOptions, ModelSelection } from "../../types/agent.js";
 import type { DeferredToolCall, Run, SDKUserMessage, SendOptions } from "../../types/run.js";
 import type { MemoryToolSpec, SteerQueue } from "../agent-loop/types.js";
-import { resolveApiKey } from "../env.js";
+import { resolveCallerApiKey } from "../env.js";
 import { loopzeroConfigRoot } from "../persistence/paths.js";
 import type { PersonalityPreset } from "../personality/types.js";
 import type { PluginManager } from "../plugins/manager.js";
@@ -98,6 +98,13 @@ export async function createFixtureRunHelper(args: {
   });
 }
 
+/** The provider a model id names before its first slash (`openrouter/x/y` is `openrouter`), if any. */
+function providerPrefixOf(model: AgentOptions["model"]): string | undefined {
+  const id = typeof model === "string" ? model : model?.id;
+  const slash = id?.indexOf("/") ?? -1;
+  return slash > 0 ? id?.slice(0, slash) : undefined;
+}
+
 export async function dispatchLocalRun(args: {
   inputs: DispatchInputs;
   message: string | SDKUserMessage;
@@ -110,7 +117,10 @@ export async function dispatchLocalRun(args: {
   steerQueue?: SteerQueue;
   resumeCalls?: ReadonlyArray<DeferredToolCall>;
 }): Promise<Run> {
-  const apiKey = resolveApiKey(args.inputs.options.apiKey);
+  // A pool given without `apiKey` is the caller's credential too: without it the run below would
+  // go to the fixture responder and answer with no provider call (getloopscale/loopzero-sdk#2).
+  const { apiKey: explicitKey, model, providers } = args.inputs.options;
+  const apiKey = resolveCallerApiKey(explicitKey, providers?.apiKeys, providerPrefixOf(model));
   if (shouldUseRealLocalRuntime(apiKey)) {
     return createRealLocalRun(
       buildRealRunOptions({

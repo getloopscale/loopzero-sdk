@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+### Patch Changes
+
+- `providers.apiKeys` given without `apiKey` is accepted as the credential for the model's provider. `Agent.create` used to refuse it with `missing_api_key`, while `apiKey` together with a pool is refused as ambiguous, so key rotation could only be reached by also setting `LOOPZERO_API_KEY` (#2)
+
 ## 0.1.1
 
 ### Patch Changes
