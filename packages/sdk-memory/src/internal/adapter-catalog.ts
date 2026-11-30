@@ -38,7 +38,7 @@ import { voyageMemoryEmbeddingProviderAdapter } from "./embedding/voyage-embeddi
  * `LoopZero.inspect.embeddingAdapters()` keeps listing core's — so any id core has and this one
  * lacks is a provider the SDK promises and then rejects. That is what happened to `azure-openai`,
  * `cohere`, `jina` and `gemini` for the two months between core's T4.10 and the parity fix.
- * The invariant is enforced by `@getloopscale/loopzero-sdk-peer-integration-tests` (`peer-parity.test.ts`).
+ * The invariant is enforced by `loopzero-sdk-peer-integration-tests` (`peer-parity.test.ts`).
  *
  * **CLOSES the embedding-adapter cluster in sdk-memory.** The provider adapters + the shared
  * OpenAI-compatible runtime + the inlined HTTP error mapper are canonical here:

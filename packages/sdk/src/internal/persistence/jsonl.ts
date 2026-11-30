@@ -131,7 +131,7 @@ export function appendJsonl(path: string, record: unknown): void {
   // mode is whatever the writer chose. Under `umask 002` this directory was born `0775`.
   //
   // The directory sits under `~/.loopzero`, shared with the credential and trust stores, and the
-  // framework already wrote the diagnosis while fixing a sibling (`@getloopscale/loopzero-agents
+  // framework already wrote the diagnosis while fixing a sibling (`loopzero-agents
   // config/trust-store.ts:157-161`): the mode argument is a no-op on a directory that already
   // exists, "and this one is shared with the SDK's transcript root — whoever creates it first sets
   // the permissions". Whoever creates it first is usually THIS function, because a session writes a

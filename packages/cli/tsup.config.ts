@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { defineConfig } from "tsup";
 
 /**
- * Tsup config for @getloopscale/loopzero-cli.
+ * Tsup config for loopzero-cli.
  *
  * Two entries:
  *  - `index.ts` — programmatic library API (exports `main`).
- *  - `bin/loopzero.ts` — executable with shebang preserved.
+ *  - `bin/loopzero-sdk.ts` — executable with shebang preserved.
  *
  * `SDK_VERSION` is injected at build time (EC-L fix from edge-case review):
  * `init` templates substitute `{{sdkVersion}}` with a real semver from the
@@ -21,7 +21,7 @@ function readSdkVersion(): string {
 }
 
 export default defineConfig({
-  entry: { index: "src/index.ts", "bin/loopzero": "src/bin/loopzero.ts" },
+  entry: { index: "src/index.ts", "bin/loopzero-sdk": "src/bin/loopzero-sdk.ts" },
   format: ["esm", "cjs"],
   dts: { entry: { index: "src/index.ts" } },
   sourcemap: true,
@@ -31,7 +31,7 @@ export default defineConfig({
   outDir: "dist",
   target: "node22",
   platform: "node",
-  external: ["@getloopscale/loopzero-sdk", "@clack/prompts", "commander", "picocolors", "tsx", "zod"],
+  external: ["loopzero-sdk", "@clack/prompts", "commander", "picocolors", "tsx", "zod"],
   define: {
     __SDK_VERSION__: JSON.stringify(readSdkVersion()),
     __CLI_VERSION__: JSON.stringify(

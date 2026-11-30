@@ -3,7 +3,7 @@
  * D215 (name collision) + auto-wrap behavior.
  */
 
-import type { SDKAgent } from "@getloopscale/loopzero-sdk";
+import type { SDKAgent } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 import { Handoff } from "../src/handoff.js";
 import { normalizeHandoffs } from "../src/internal/tool-injector.js";

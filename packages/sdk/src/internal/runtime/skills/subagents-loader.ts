@@ -190,7 +190,7 @@ function parseSubagentMarkdown(
   const sandbox = resolveSandbox(fields, filename);
   if (sandbox !== undefined) definition.sandbox = sandbox;
   // Carried unjudged — see `AgentDefinition.memory`. Which root a scope names, and whether the
-  // name is one at all, is `@getloopscale/loopzero-agents`' decision and refusing it twice means two lists.
+  // name is one at all, is `loopzero-agents`' decision and refusing it twice means two lists.
   const memory = asString(fields.memory);
   if (memory !== undefined) definition.memory = memory;
 

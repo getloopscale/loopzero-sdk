@@ -192,11 +192,11 @@ describe("DockerSandbox read-only workspace and labels", () => {
       workDir: "/srv/ws",
       runner,
       image: "img:1",
-      labels: { "loopbot.session": "s1" },
+      labels: { "loopclaw.session": "s1" },
     }).execute("x");
     const args = calls[0]?.args ?? [];
     const i = args.indexOf("--label");
-    expect(args[i + 1]).toBe("loopbot.session=s1");
+    expect(args[i + 1]).toBe("loopclaw.session=s1");
     expect(i).toBeGreaterThan(-1);
     expect(i).toBeLessThan(args.indexOf("img:1"));
   });

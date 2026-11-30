@@ -50,7 +50,7 @@ jobs:
     # reason a reusable workflow exists: pinning ten callers turns one correction into ten
     # pull requests, and a central policy that costs ten pull requests is not central.
     #
-    # THE TOOL DOES NOT MOVE. @getloopscale/loopzero-dep-check is pinned to an exact version inside the
+    # THE TOOL DOES NOT MOVE. loopzero-dep-check is pinned to an exact version inside the
     # reusable workflow, so a change in what the detector detects is a version bump
     # somebody reviewed — never something that arrives overnight. A detector that silently
     # changes what it detects is indistinguishable from the codebase changing, and the

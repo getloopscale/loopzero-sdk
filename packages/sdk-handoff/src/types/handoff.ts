@@ -14,7 +14,7 @@
  * @public
  */
 
-import type { SDKAgent } from "@getloopscale/loopzero-sdk";
+import type { SDKAgent } from "loopzero-sdk";
 import type { ZodType } from "zod";
 import type {
   HandoffContext,
@@ -30,7 +30,7 @@ export type { HandoffContext, HandoffHistory, HandoffOptions, HandoffResult };
  * What `Handoff.create` returns: a target plus its options plus the resolved tool name.
  *
  * Pinned to `SDKAgent` — the back-compat shape for callers who imported
- * `import type { HandoffDescriptor } from "@getloopscale/loopzero-sdk"` before the T4.1 follow-up. It is a plain
+ * `import type { HandoffDescriptor } from "loopzero-sdk"` before the T4.1 follow-up. It is a plain
  * data record: constructing one by hand works, and skips the target validation `Handoff.create`
  * performs.
  *

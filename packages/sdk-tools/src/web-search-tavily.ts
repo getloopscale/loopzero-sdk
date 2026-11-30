@@ -9,7 +9,7 @@
  * `screenedFetch` cannot carry the auth header. The message never carries the key.
  */
 
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 
 import type { WebSearchCallback, WebSearchResult } from "./web-search.js";
 

@@ -1,8 +1,8 @@
 /**
- * `@getloopscale/loopzero-acp/client` — drive another ACP agent over stdio.
+ * `loopzero-acp/client` — drive another ACP agent over stdio.
  *
  * ```ts
- * import { connectAcpAgent } from "@getloopscale/loopzero-acp/client";
+ * import { connectAcpAgent } from "loopzero-acp/client";
  *
  * const agent = await connectAcpAgent({
  *   command: "/usr/local/bin/my-agent",

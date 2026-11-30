@@ -17,18 +17,18 @@ body:
       label: Package
       description: Which one misbehaves? Pick the package the failing call belongs to.
       options:
-        - "@getloopscale/loopzero-sdk"
-        - "@getloopscale/loopzero-sdk-tools"
-        - "@getloopscale/loopzero-sdk-memory"
-        - "@getloopscale/loopzero-sdk-cache"
-        - "@getloopscale/loopzero-sdk-budget"
-        - "@getloopscale/loopzero-sdk-handoff"
-        - "@getloopscale/loopzero-sdk-pty"
-        - "@getloopscale/loopzero-acp"
-        - "@getloopscale/loopzero-cli"
-        - "@getloopscale/loopzero-memory-honcho"
-        - "@getloopscale/loopzero-memory-mem0"
-        - "@getloopscale/loopzero-memory-supermemory"
+        - "loopzero-sdk"
+        - "loopzero-sdk-tools"
+        - "loopzero-sdk-memory"
+        - "loopzero-sdk-cache"
+        - "loopzero-sdk-budget"
+        - "loopzero-sdk-handoff"
+        - "loopzero-sdk-pty"
+        - "loopzero-acp"
+        - "loopzero-cli"
+        - "loopzero-memory-honcho"
+        - "loopzero-memory-mem0"
+        - "loopzero-memory-supermemory"
         - "Not sure / more than one"
     validations:
       required: true
@@ -37,7 +37,7 @@ body:
     id: version
     attributes:
       label: Package version
-      description: "`npm ls @getloopscale/loopzero-sdk` or the version in your package.json. Not `latest` — the resolved number."
+      description: "`npm ls loopzero-sdk` or the version in your package.json. Not `latest` — the resolved number."
       placeholder: "4.53.0"
     validations:
       required: true

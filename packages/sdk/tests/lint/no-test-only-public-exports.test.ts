@@ -9,7 +9,7 @@ const FORBIDDEN = /ForTests?$|^__?reset/;
 
 // Narrow, per-entry exemption (NOT granted by the issue; flagged for the owner). The semver-exempt
 // `./internal/memory-store` shared-kernel channel re-exports `resetMigrationStateForTests`, and
-// @getloopscale/loopzero-sdk-memory re-exports and tests through it. Removing it needs a satellite change first.
+// loopzero-sdk-memory re-exports and tests through it. Removing it needs a satellite change first.
 // It is exempt only on that one entry; any other entry resolving it fails.
 const ALLOWED_BY_ENTRY: Record<string, string> = {
   "./internal/memory-store": "resetMigrationStateForTests",

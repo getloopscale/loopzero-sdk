@@ -51,20 +51,20 @@
 - Updated dependencies [266ffc8]
 - Updated dependencies [e0a1ab9]
 - Updated dependencies [edfa59c]
-  - @getloopscale/loopzero-sdk@5.0.0-next.1
+  - loopzero-sdk@5.0.0-next.1
 
 ## 1.0.2-next.0
 
 ### Patch Changes
 
 - Updated dependencies [01630ec]
-  - @getloopscale/loopzero-sdk@4.63.4-next.0
+  - loopzero-sdk@4.63.4-next.0
 
 ## 1.0.1
 
 ### Patch Changes
 
-- 1a4bbcf: Raises the `@getloopscale/loopzero-sdk` peer floor from `>=4.0.0` to `>=4.54.0`, which is what this package
+- 1a4bbcf: Raises the `loopzero-sdk` peer floor from `>=4.0.0` to `>=4.54.0`, which is what this package
   actually needs.
 
   It reads `PostAssistantReplyContext.usedTools` to avoid replaying an answer that came from a tool
@@ -128,7 +128,7 @@
   - **`sdk-handoff`'s five error classes said "throw".** Under the plugin wiring the
     handler never throws; every failure becomes a tool result `{"ok":false,…}` handed
     back to the model. Each class now says where it is actually observable. The header
-    also told readers to `import { Handoff } from "@getloopscale/loopzero-sdk"`, from which it was
+    also told readers to `import { Handoff } from "loopzero-sdk"`, from which it was
     extracted.
   - **`sdk-budget`'s `charge()` claimed idempotency across concurrent calls.** The mutex
     serialises, it does not deduplicate: two identical calls record twice. Related, and
@@ -178,17 +178,17 @@
   Both lazily `require("@opentelemetry/api")` from their own directory, but neither manifest
   declared it in any dependency field. Under an isolated `node_modules` layout the specifier is
   therefore not linked under the package, the require throws, the loader caches a `null` tracer,
-  and every span degrades to a no-op — silently, with no warning, unlike `@getloopscale/loopzero-sdk`, which
+  and every span degrades to a no-op — silently, with no warning, unlike `loopzero-sdk`, which
   prints one when telemetry is enabled and OTel is absent. For `sdk-cache` that covered both of
   its main paths (`cache.lookup` on every send, `cache.store` on every reply), so an operator
   reading a trace saw no cache activity at all and had no way to tell that from a cache that was
   never consulted.
 
-  The declaration matches `@getloopscale/loopzero-sdk`'s: `peerDependencies` plus `peerDependenciesMeta.optional`,
+  The declaration matches `loopzero-sdk`'s: `peerDependencies` plus `peerDependenciesMeta.optional`,
   so nothing is installed for anyone who does not want OTel, and users who do want it get their
   copy linked where the require can find it.
 
-- 8d1feaa: `PostAssistantReplyContext` now carries `usedTools`, and `@getloopscale/loopzero-sdk-cache` stops caching
+- 8d1feaa: `PostAssistantReplyContext` now carries `usedTools`, and `loopzero-sdk-cache` stops caching
   tool-using turns in plugin mode.
 
   The cache's D266/EC-10 guard exists because replaying an answer produced by a `write_file` / HTTP
@@ -210,7 +210,7 @@ usedTools: true })` reached it.
   unrelated investigation, two vitest pools alone were enough to reach load average 33.89 with the
   desktop unusable; a full fan-out is several times that.
 
-  `@getloopscale/loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
+  `loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
   block was 100% dead in Vitest 4, deleted it, and noted that `fileParallelism: false` was forcing
   `maxWorkers` to 1 unconditionally, so a fork-count knob could not act. B-059 then flipped
   `fileParallelism` to `true` on 2026-08-20, which made the knob able to act again — and nothing
@@ -251,8 +251,8 @@ usedTools: true })` reached it.
 
 - 453ad2d: SE43 — system-design audit fixes (public-surface changes).
 
-  - **`@getloopscale/loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `@getloopscale/loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `@getloopscale/loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
-  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `@getloopscale/loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
+  - **`loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
+  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
 
 ## 0.3.0
 
@@ -264,9 +264,9 @@ usedTools: true })` reached it.
 
 ### Minor Changes
 
-- ac3f77d: @getloopscale/loopzero-sdk: resolveModelCapabilities catalog gains cheap OpenRouter slugs (qwen3-coder, deepseek v4-flash/v3.2, glm-4.7-flash, gemini-2.5-flash-lite/pro) so they resolve real context windows instead of the 4096 default. @getloopscale/loopzero-sdk-tools: new createGenericHttpSearchAdapter (env-keyed generic HTTP WebSearchCallback alongside Brave); buildEnvContext gains git-branch detection + an injectable clock. @getloopscale/loopzero-sdk-cache: ships createLexicalEmbedder (zero-dependency token-hash lexical embedder built-in).
+- ac3f77d: loopzero-sdk: resolveModelCapabilities catalog gains cheap OpenRouter slugs (qwen3-coder, deepseek v4-flash/v3.2, glm-4.7-flash, gemini-2.5-flash-lite/pro) so they resolve real context windows instead of the 4096 default. loopzero-sdk-tools: new createGenericHttpSearchAdapter (env-keyed generic HTTP WebSearchCallback alongside Brave); buildEnvContext gains git-branch detection + an injectable clock. loopzero-sdk-cache: ships createLexicalEmbedder (zero-dependency token-hash lexical embedder built-in).
 
-All notable changes to `@getloopscale/loopzero-sdk-cache` are documented in this file.
+All notable changes to `loopzero-sdk-cache` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -279,15 +279,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial extraction from `@getloopscale/loopzero-sdk@1.7.0` (`internal/cache/` subsystem + `cache.ts` public surface + `types/cache.ts`).
+- Initial extraction from `loopzero-sdk@1.7.0` (`internal/cache/` subsystem + `cache.ts` public surface + `types/cache.ts`).
 - Public API: `Cache.semantic({...})`, `cache.asPlugin()`, `cache.stats()`, `cache.clear()`.
 - Errors: `CacheEmbedderError`, `CacheInvalidTtlError`.
 - Stores: `InMemoryCacheStore`, `JsonFileCacheStore`.
 - Telemetry: `startCacheLookupSpan`, `startCacheStoreSpan` (OTel-compatible).
-- Peer-deps: `@getloopscale/loopzero-sdk@>=1.7.0`, `zod@^3.25.0 || ^4.0.0`.
+- Peer-deps: `loopzero-sdk@>=1.7.0`, `zod@^3.25.0 || ^4.0.0`.
 
 ### Notes
 
 - Cache integrates with `Agent` via the Plugin protocol — `cache.asPlugin()` returns a `Plugin` consumed by `Agent.create({ plugins })`.
-- The internal API `@getloopscale/loopzero-sdk/internal/persistence` is consumed for `atomicWriteText` + `PersistenceSchema` (semver-exempt; not part of `@getloopscale/loopzero-sdk` public surface).
+- The internal API `loopzero-sdk/internal/persistence` is consumed for `atomicWriteText` + `PersistenceSchema` (semver-exempt; not part of `loopzero-sdk` public surface).
 - All 7 unit tests from `packages/sdk/tests/cache/cache-create.test.ts` migrated here.

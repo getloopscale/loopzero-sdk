@@ -502,7 +502,7 @@ function selectTransport(
       throw new ConfigurationError(
         `provider "${profile.name}" uses OAuth (authType: ${profile.authType}) but no credential was ` +
           `resolved. Register a ProviderProfile.transform whose fetch (or headers.authorization) supplies ` +
-          `the bearer — typically via resolveCredential() from "@getloopscale/loopzero-sdk/auth".`,
+          `the bearer — typically via resolveCredential() from "loopzero-sdk/auth".`,
       );
     }
   };

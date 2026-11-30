@@ -7,7 +7,7 @@ name: SDK order-shuffle probe
 # is invisible until someone manually re-enables parallelism — nothing in the push/PR
 # gate would catch it.
 #
-# This job runs the SAME suite with `pnpm --filter=@getloopscale/loopzero-sdk test:order-shuffle`
+# This job runs the SAME suite with `pnpm --filter=loopzero-sdk test:order-shuffle`
 # (file-level parallelism restored, execution order shuffled, intra-file concurrency
 # restored to vitest's default — see `packages/sdk/vitest.shuffle.config.ts` for the
 # 2026-08-20 measurement that motivated it). It is scheduled, not push/PR-triggered,

@@ -3,7 +3,7 @@
  *
  * `Agent.list()` / `Agent.get()` enumerate agents and `agent.skills.list()` covers skills, but a
  * registered agent's TOOLS and SUBAGENTS were only reachable through `RegisteredAgent.options` — an
- * internal contract. loopzero-studio's reflection endpoint (`loopzero dev`) needs the live registry,
+ * internal contract. loopzero-studio's reflection endpoint (`loopzero-sdk dev`) needs the live registry,
  * and without this it had to degrade to `tools: []` / `workflows: []` with an `unavailable_reason`.
  *
  * The projection is read-only and strips every executable: a tool's `handler` and a subagent's

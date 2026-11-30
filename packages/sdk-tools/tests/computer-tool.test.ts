@@ -1,4 +1,4 @@
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 import { type CreateComputerToolOptions, createComputerTool } from "../src/index.js";
 

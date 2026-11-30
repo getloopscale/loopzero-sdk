@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk-tools/extract-document` — the `extract_document` tool's own entry.
+ * `loopzero-sdk-tools/extract-document` — the `extract_document` tool's own entry.
  *
  * Kept out of the package barrel on purpose: the root `dist/index.js` has a gzip budget
  * (`.bundle-budget.json`) this module would exceed, and a consumer that never reads an office

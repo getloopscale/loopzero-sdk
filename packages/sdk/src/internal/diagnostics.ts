@@ -59,8 +59,8 @@ export type DiagnosticsSink = (message: string) => void;
  *
  * A module-level binding is a per-INSTANCE singleton, and a package manager will install two
  * physical copies of the same version whenever two dependents resolve different peer sets. Measured:
- * `@getloopscale/loopzero-sdk@4.39.1` existed under two pnpm store hashes in the loopzero workspace, so a sink
- * installed through `@getloopscale/loopzero-agents` landed in a different registry than the emitter writes to.
+ * `loopzero-sdk@4.39.1` existed under two pnpm store hashes in the loopzero workspace, so a sink
+ * installed through `loopzero-agents` landed in a different registry than the emitter writes to.
  *
  * The failure mode is the quiet one — the re-export resolves, the function is callable, nothing
  * throws, and no diagnostic ever arrives. `Symbol.for` gives every copy in the process the same

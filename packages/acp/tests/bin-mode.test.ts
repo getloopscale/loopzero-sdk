@@ -1,6 +1,6 @@
 /**
  * B-494: the `loopzero-acp` bin must stay executable. Asserts both the committed mode (git index)
- * and the on-disk owner execute bit. `pnpm build` and `pnpm --filter @getloopscale/loopzero-acp test` do not
+ * and the on-disk owner execute bit. `pnpm build` and `pnpm --filter loopzero-acp test` do not
  * change the mode (verified at HEAD); the known in-place rewriter is `stryker run`, which
  * `pnpm run mutation` already brackets with tools/check-bin-modes.mjs (B-445). This test guards
  * every other path (a bare `stryker run`, a stray chmod, a bad commit).

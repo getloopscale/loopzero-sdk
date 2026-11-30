@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// The public surface of `@getloopscale/loopzero-sdk`, compared with the previous release's.
+// The public surface of `loopzero-sdk`, compared with the previous release's.
 //
 // `check-public-surface`, `check-dts-export-parity` and `check-dts-exports` ask whether the CURRENT
 // `.d.ts` is consistent with itself. None asks whether it still matches what consumers installed
@@ -10,7 +10,7 @@
 //   1. the baseline differs from the freshly generated surface (the diff names the names);
 //   2. against the baseline on the PR base, a stable name is removed, renamed, demoted to
 //      experimental, or its declaration changes other than by an added optional property, and no
-//      changeset added in the PR range declares `"@getloopscale/loopzero-sdk": major`;
+//      changeset added in the PR range declares `"loopzero-sdk": major`;
 //   3. a stable name is removed less than DEPRECATION_WINDOW_DAYS after `deprecatedSince`, major
 //      or not.
 //
@@ -31,7 +31,7 @@ import { declaredEntries, ROOT } from "./lib/published-entries.mjs";
 
 /** ADR `api-stability-policy.md`, "CI gate": proposed, awaiting confirmation. One constant. */
 export const DEPRECATION_WINDOW_DAYS = 90;
-export const PACKAGE = "@getloopscale/loopzero-sdk";
+export const PACKAGE = "loopzero-sdk";
 export const BASELINE_PATH = join(ROOT, "tools/api-surface/sdk.json");
 const DAY_MS = 86_400_000;
 
@@ -203,7 +203,7 @@ export function differingNames(a, b) {
   return out.sort();
 }
 
-/** True when some changeset text declares `"@getloopscale/loopzero-sdk": major` in its frontmatter. */
+/** True when some changeset text declares `"loopzero-sdk": major` in its frontmatter. */
 export function declaresMajor(text) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
   if (!match) return false;

@@ -256,7 +256,7 @@ export async function acquireSessionWriter(sessionPath: string): Promise<Session
   // M95 — `.writer.lock`, NOT `.lock`.
   //
   // `withFileLock(path, fn)` already uses `<path>.lock` as its companion. While the lease was called
-  // from nowhere (the defect this milestone fixes) the collision was theoretical; wiring it to the
+  // from nowhere (the defect this milestone fixes) the collision was hypothetical; wiring it to the
   // same file would make the long-lived lease block every short critical section on the same path.
   //
   // Two files because they are two things: `withFileLock` protects a section with a start and an

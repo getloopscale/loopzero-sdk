@@ -10,7 +10,7 @@
 //
 // `tools/check-dts-exports.mjs` already guards two directions of this contract (a re-export must
 // resolve to a declaration; a declared value must exist on the `.js`). Both match names as text.
-// Measured 2026-08-20 on `@getloopscale/loopzero-sdk`: the published entry had SEVEN unresolved references and
+// Measured 2026-08-20 on `loopzero-sdk`: the published entry had SEVEN unresolved references and
 // that gate reported none of them, because none was a re-export — they were type references inside
 // declaration bodies, from three different mechanisms:
 //
@@ -25,12 +25,12 @@
 // that matters here.
 //
 // EVERY DECLARED SUBPATH, not just the root. Until 2026-08-20 this read `exports["."]` alone, so it
-// checked 12 entries while the packages publish 45 — `@getloopscale/loopzero-sdk` had 32 subpaths outside it. That
+// checked 12 entries while the packages publish 45 — `loopzero-sdk` had 32 subpaths outside it. That
 // is not a narrower gate, it is a gate aimed away from the damage: `stripInternal` deletes a
 // declaration from the emitted `.d.ts` whenever ANY leading comment range contains the literal
 // `@internal` — including a file header that no statement separates from the first declaration — and
 // the subpath barrel that re-exports it then fails to resolve the name. The root entry does not
-// re-export those, so it compiles while `@getloopscale/loopzero-sdk/internal/persistence` ships 19 unresolved
+// re-export those, so it compiles while `loopzero-sdk/internal/persistence` ships 19 unresolved
 // references (#348). The entry a consumer imports is the entry that has to compile.
 //
 // Attribution is per PACKAGE: one `tsc` invocation takes all of that package's entries as roots, so

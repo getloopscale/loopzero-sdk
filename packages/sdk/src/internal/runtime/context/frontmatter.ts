@@ -1,7 +1,7 @@
 /**
  * The one `---` frontmatter splitter and scalar-YAML parser every markdown loader goes through.
  *
- * Re-exported from `@getloopscale/loopzero-sdk/context`. Line-oriented on purpose (no regex over the whole
+ * Re-exported from `loopzero-sdk/context`. Line-oriented on purpose (no regex over the whole
  * file): CRLF and LF are normalised up front, so fences are found by comparing whole lines.
  */
 import { ConfigurationError } from "../../../errors.js";

@@ -167,7 +167,7 @@ function spawnAcpClient(entryPath: string): { client: StdioClient; teardown: () 
 
 /**
  * Budget for the `initialize` handshake, which is NOT a per-request budget: it absorbs the child's
- * cold start — `node` booting plus the ACP entry importing its whole module graph, `@getloopscale/loopzero-sdk`
+ * cold start — `node` booting plus the ACP entry importing its whole module graph, `loopzero-sdk`
  * included — before a single byte of JSON-RPC is answered.
  *
  * **The number is deliberately far above the measured cost, and the reason is that the cost is not
@@ -238,7 +238,7 @@ describe("serve smoke (Phase 7)", () => {
   beforeEach(() => {
     workDir = mkdtempSync(join(tmpdir(), "acp-smoke-"));
     // The fixture entry has to live inside the workspace tree so that
-    // `import "@getloopscale/loopzero-sdk"` resolves via the root node_modules; outside
+    // `import "loopzero-sdk"` resolves via the root node_modules; outside
     // the tree (e.g., /tmp) there is no module resolution path.
     entryPath = join(import.meta.dirname, "_smoke-entry.mjs");
     cleanupExtras = [entryPath];
@@ -247,7 +247,7 @@ describe("serve smoke (Phase 7)", () => {
     writeFileSync(
       entryPath,
       `
-import { Agent } from "@getloopscale/loopzero-sdk";
+import { Agent } from "loopzero-sdk";
 
 export default async (sessionId) => {
   return Agent.create({
@@ -284,7 +284,7 @@ export default async (sessionId) => {
 
       try {
         // 1. initialize — through `handshake()` for the cold-start budget. This call spawns the same
-        //    child and absorbs the same `node` boot + `@getloopscale/loopzero-sdk` module graph as the seven tests
+        //    child and absorbs the same `node` boot + `loopzero-sdk` module graph as the seven tests
         //    below; left on the 5s per-request default it was the one remaining source of the
         //    "timeout waiting for initialize" flake under `turbo run test`.
         const init = await handshake(client);
@@ -399,7 +399,7 @@ describe("unexercised RPC surface (B-138)", () => {
     writeFileSync(
       entryPath,
       `
-import { Agent } from "@getloopscale/loopzero-sdk";
+import { Agent } from "loopzero-sdk";
 
 export default async (sessionId) => {
   return Agent.create({
@@ -560,7 +560,7 @@ export default async (sessionId) => {
         // through rather than rejecting every input the same way (testing.md § 4.2).
         expect(err.code).toBe(ACP_ERR.INVALID_REQUEST);
         expect(err.message).toBe(
-          "session/fork is deferred to @getloopscale/loopzero-acp v0.2 — current SDK fork is a one-shot sub-run, not a session split",
+          "session/fork is deferred to loopzero-acp v0.2 — current SDK fork is a one-shot sub-run, not a session split",
         );
       } finally {
         await teardown();

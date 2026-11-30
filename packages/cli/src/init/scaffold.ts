@@ -1,5 +1,5 @@
 /**
- * Scaffold engine for `loopzero init` (T2.1, ADRs D196 + D200).
+ * Scaffold engine for `loopzero-sdk init` (T2.1, ADRs D196 + D200).
  *
  * Walks `templates/<name>/`, copies files to `<dest>/`, performs
  * placeholder substitution (`{{projectName}}`, `{{sdkVersion}}`).

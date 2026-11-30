@@ -1,17 +1,17 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { notesDir, resolveMemoryRoot } from "@getloopscale/loopzero-sdk/internal/memory-store";
+import { notesDir, resolveMemoryRoot } from "loopzero-sdk/internal/memory-store";
 
 /**
- * Markdown-first memory storage — re-exported from `@getloopscale/loopzero-sdk`, not reimplemented here.
+ * Markdown-first memory storage — re-exported from `loopzero-sdk`, not reimplemented here.
  *
  * This file used to be a full copy (iter 56, Stage 3 source-move #13). The copy went stale: `#389`
  * moved the layout from bullets under `MEMORY.md ## Facts` to a file per memory, and the
  * Claude Code compatibility work added two more read roots — both landed in the SDK's copy and
  * neither in this one. Because `Memory.runDreamingSweep` routes through this package whenever it is
  * installed, **the copy that ran was not the copy anyone had updated**: installing
- * `@getloopscale/loopzero-sdk-memory` made every memory the SDK had written unreadable, reported as
+ * `loopzero-sdk-memory` made every memory the SDK had written unreadable, reported as
  * `factsBefore: 0` — a number that reads exactly like an empty store (#430).
  *
  * loopzero#160 fixed the identical shape for the embedding runtime, in this same package pair, by
@@ -56,7 +56,7 @@ export {
   resolveMemoryRoot,
   type SqliteFactRow,
   unlessMissing,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";
 
 /** One note discovered under `notes/`: its file name without the `.md` suffix, and its absolute path. */
 export interface NoteFile {

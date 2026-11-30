@@ -26,7 +26,7 @@ import {
   sessionSummaryPath,
   sessionsDir,
   writeSessionSummary,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 function sampleInput(overrides: Partial<SessionSummaryInput> = {}): SessionSummaryInput {
@@ -54,7 +54,9 @@ describe("sdk-memory session-summary-writer (iter 61)", () => {
 
   describe("path helpers", () => {
     it("test_sessionsDir_resolves_to_loopzero_memory_sessions", () => {
-      expect(sessionsDir(resolveMemoryRoot(cwd))).toBe(join(cwd, ".loopzero", "memory", "sessions"));
+      expect(sessionsDir(resolveMemoryRoot(cwd))).toBe(
+        join(cwd, ".loopzero", "memory", "sessions"),
+      );
     });
 
     it("test_sessionSummaryPath_uses_runId_md_filename", () => {

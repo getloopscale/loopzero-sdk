@@ -1,4 +1,4 @@
-import { Plugin } from "@getloopscale/loopzero-sdk";
+import { Plugin } from "loopzero-sdk";
 
 import { Mem0Adapter, type Mem0AdapterOptions } from "./adapter.js";
 
@@ -48,7 +48,7 @@ export type { Mem0AdapterOptions } from "./adapter.js";
  */
 export function mem0Memory(options: Mem0AdapterOptions): Plugin {
   return Plugin.create({
-    name: "@getloopscale/loopzero-memory-mem0",
+    name: "loopzero-memory-mem0",
     version: "0.1.0",
     kind: "memory",
     createProvider: () => new Mem0Adapter(options),

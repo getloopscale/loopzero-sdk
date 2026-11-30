@@ -54,7 +54,7 @@ describe("loopzero#161 — Workflow.describe()", () => {
   });
 
   it("test_a_host_enumerates_its_OWN_workflows_which_is_why_there_is_no_registry", () => {
-    // What a `loopzero dev` reflection endpoint actually does. No `Workflow.list()` exists, and this
+    // What a `loopzero-sdk dev` reflection endpoint actually does. No `Workflow.list()` exists, and this
     // is the counterproof that none is needed: the host holds the workflows it defined.
     const workflows = [
       Workflow.create({ name: "alpha" })

@@ -1,4 +1,4 @@
-# @getloopscale/loopzero-codemod-sdk-2-0
+# loopzero-codemod-sdk-2-0
 
 ## 1.0.1
 

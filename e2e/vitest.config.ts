@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 // Root-scoped project. Every other suite in this repository lives under `packages/*`
 // and is run by `turbo run test --filter='./packages/*'`; this one deliberately does not,
-// because it must resolve `@getloopscale/loopzero-sdk` the way an external consumer does — through the
+// because it must resolve `loopzero-sdk` the way an external consumer does — through the
 // package `exports` map — rather than through a relative path into the source tree.
 export default defineConfig({
   test: {

@@ -88,7 +88,9 @@ describe("lint: no hardcoded .loopzero paths in src/", () => {
         if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/**")) {
           return;
         }
-        if (/['"`]\.loopzero/.test(line)) {
+        // The lookahead keeps this to the directory name: `.loopzero-artifact.patch` in
+        // `eval/code-runner.ts` is a file in the project root, not a path under `.loopzero/`.
+        if (/['"`]\.loopzero(?![\w-])/.test(line)) {
           offenders.push({ file: rel, line: idx + 1, text: trimmed });
         }
       });

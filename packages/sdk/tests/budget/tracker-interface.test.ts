@@ -5,11 +5,11 @@
  * These tests pin the public interface SHAPE. They do NOT exercise the
  * eventual Agent.create wiring (that lands in a subsequent iteration when
  * the actual extraction starts). Goal here: lock the contract so future
- * impls (default Budget today; `@getloopscale/loopzero-sdk-budget` after Phase 2) can
+ * impls (default Budget today; `loopzero-sdk-budget` after Phase 2) can
  * conform without breaking changes.
  */
 
-import type { BudgetCheck, BudgetTotal, BudgetTracker, BudgetUsageEvent } from "@getloopscale/loopzero-sdk";
+import type { BudgetCheck, BudgetTotal, BudgetTracker, BudgetUsageEvent } from "loopzero-sdk";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("BudgetTracker interface (Phase 2 / T2.1 foundation)", () => {

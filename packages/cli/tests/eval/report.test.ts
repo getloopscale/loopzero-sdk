@@ -1,5 +1,5 @@
 /**
- * T5.1 — `formatReport` is the only thing a `loopzero eval` run leaves behind:
+ * T5.1 — `formatReport` is the only thing a `loopzero-sdk eval` run leaves behind:
  * the markdown file a human reads to decide whether a prompt change helped.
  *
  * Measured before this file existed (lcov, `packages/cli`, tests/dev +

@@ -98,7 +98,7 @@ export type PreCompactHandler = (ctx: PreCompactContext) => void | Promise<void>
 /**
  * The bound, in milliseconds, when the caller does not choose one.
  *
- * Same value as `@getloopscale/loopzero-agents`' `withPreCompaction`, because B-082's requirement is the same
+ * Same value as `loopzero-agents`' `withPreCompaction`, because B-082's requirement is the same
  * contract as B-002 and not a second one.
  */
 export const DEFAULT_PRE_COMPACT_TIMEOUT_MS = 30_000;

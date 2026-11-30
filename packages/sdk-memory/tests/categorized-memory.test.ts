@@ -161,7 +161,7 @@ describe("createCategorizedMemory (M4-3)", () => {
     });
   });
 
-  it("is exported from the @getloopscale/loopzero-sdk-memory barrel (wiring) and round-trips", async () => {
+  it("is exported from the loopzero-sdk-memory barrel (wiring) and round-trips", async () => {
     expect(typeof createFromBarrel).toBe("function");
     await withRoot(async (root) => {
       const m = createFromBarrel({ root, categories: CATS });

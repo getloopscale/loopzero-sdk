@@ -1,6 +1,6 @@
 /**
  * SDK 2.0 Phase 4 (Stage 4) — Optional peer loader for
- * `@getloopscale/loopzero-sdk-memory`.
+ * `loopzero-sdk-memory`.
  *
  * The Memory class public API in `src/memory.ts` keeps its surface
  * stable but routes through sdk-memory when installed. When sdk-memory
@@ -8,7 +8,7 @@
  * `internal/memory/*` implementations — preserving v1.x back-compat.
  *
  * Pattern mirrors sdk-handoff's optional-peer dynamic import: try
- * `await import("@getloopscale/loopzero-sdk-memory")` once, cache the result (the
+ * `await import("loopzero-sdk-memory")` once, cache the result (the
  * module OR `null` for "definitively missing"), and let the caller
  * route.
  *
@@ -26,7 +26,7 @@ import { diag } from "../diagnostics.js";
  * if sdk-memory ships additional exports.
  */
 export interface SdkMemoryModule {
-  /** Mirrors @getloopscale/loopzero-sdk-memory's catalog Record. */
+  /** Mirrors loopzero-sdk-memory's catalog Record. */
   readonly MEMORY_EMBEDDING_ADAPTERS: Readonly<
     Record<
       string,
@@ -40,7 +40,7 @@ export interface SdkMemoryModule {
     >
   >;
 
-  /** Mirrors @getloopscale/loopzero-sdk-memory's runDreamingSweep entrypoint. */
+  /** Mirrors loopzero-sdk-memory's runDreamingSweep entrypoint. */
   runDreamingSweep(opts: {
     cwd: string;
     /** The resolved memory root: facts, notes and diary live here (B-442). Absent means `<cwd>/.loopzero/memory`. */
@@ -60,7 +60,7 @@ export interface SdkMemoryModule {
     factsLeftOut?: number;
   }>;
 
-  /** Mirrors @getloopscale/loopzero-sdk-memory's IndexManager class (static open). */
+  /** Mirrors loopzero-sdk-memory's IndexManager class (static open). */
   readonly IndexManager: {
     open(opts: {
       cwd: string;
@@ -72,7 +72,7 @@ export interface SdkMemoryModule {
     }): Promise<any>;
   };
 
-  /** Mirrors @getloopscale/loopzero-sdk-memory's migrateSqliteToLance entrypoint (ADR D44). */
+  /** Mirrors loopzero-sdk-memory's migrateSqliteToLance entrypoint (ADR D44). */
   migrateSqliteToLance(opts: {
     cwd: string;
     dryRun?: boolean;
@@ -102,7 +102,7 @@ async function loadPeer(): Promise<SdkMemoryModule | null> {
   try {
     // Dynamic specifier kept opaque so bundlers can't statically resolve sdk-memory and bake it into
     // a bundle that would require the package to exist at install time.
-    const spec = "@getloopscale/loopzero-sdk-memory";
+    const spec = "loopzero-sdk-memory";
     const mod = (await import(spec)) as unknown as SdkMemoryModule;
     if (hasExpectedSurface(mod)) return mod;
     // Present but the wrong shape — a version skew, or a bundler that rewrote the entry. This is NOT
@@ -144,7 +144,7 @@ function hasExpectedSurface(mod: SdkMemoryModule): boolean {
 }
 
 /**
- * Attempt to load `@getloopscale/loopzero-sdk-memory`. Returns the module on
+ * Attempt to load `loopzero-sdk-memory`. Returns the module on
  * success, `null` on definitive absence. Result is memoized so
  * repeated calls during agent runtime don't re-pay the dynamic
  * import cost.

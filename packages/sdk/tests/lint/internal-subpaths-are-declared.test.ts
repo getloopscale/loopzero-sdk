@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /**
- * `@getloopscale/loopzero-sdk` publishes three `./internal/*` subpaths. That is deliberate:
+ * `loopzero-sdk` publishes three `./internal/*` subpaths. That is deliberate:
  * the word `internal` in a specifier is the warning that the surface is
  * semver-exempt, and satellites in this monorepo consume them on that footing.
  *

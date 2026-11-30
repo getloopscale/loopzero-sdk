@@ -28,8 +28,8 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 import {

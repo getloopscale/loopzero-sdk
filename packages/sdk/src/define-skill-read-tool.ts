@@ -9,7 +9,7 @@
  * `references`). The SDK NEVER auto-injects it — bring-your-own-tools stays
  * intact (sibling of `defineSubAgent` / `workflowAsTool`). See ADR 0007.
  *
- *   import { Agent, createSkill, defineSkillReadTool } from "@getloopscale/loopzero-sdk";
+ *   import { Agent, createSkill, defineSkillReadTool } from "loopzero-sdk";
  *
  *   const skills = [createSkill({ name: "release", description: "…", instructions: "…" })];
  *   const agent = await Agent.create({

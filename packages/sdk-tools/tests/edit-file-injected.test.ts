@@ -1,4 +1,4 @@
-import { FileNotFoundError, type FileStat, FilesystemBackend } from "@getloopscale/loopzero-sdk/filesystem";
+import { FileNotFoundError, type FileStat, FilesystemBackend } from "loopzero-sdk/filesystem";
 import { describe, expect, it } from "vitest";
 
 import { createEditFileTool } from "../src/edit-file.js";

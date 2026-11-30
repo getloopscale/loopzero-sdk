@@ -10,7 +10,7 @@
  * the required auth header. Zero new dependencies. Design: blueprint m3-websearch-adapter.
  */
 
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 
 import type { WebSearchCallback, WebSearchResult } from "./web-search.js";
 

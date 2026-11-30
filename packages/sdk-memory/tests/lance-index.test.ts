@@ -27,7 +27,7 @@ import {
   LanceIndex,
   lanceStoragePath,
   resolveMemoryRoot,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 function stubEmbedding(

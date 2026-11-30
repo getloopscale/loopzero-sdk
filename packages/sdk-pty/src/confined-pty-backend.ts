@@ -11,8 +11,8 @@ import type {
   StartInteractiveResult,
   WriteStdinOptions,
   WriteStdinResult,
-} from "@getloopscale/loopzero-sdk/interactive";
-import { interactiveWrapCommand, type SandboxMode } from "@getloopscale/loopzero-sdk/sandbox";
+} from "loopzero-sdk/interactive";
+import { interactiveWrapCommand, type SandboxMode } from "loopzero-sdk/sandbox";
 
 import { PtyInteractiveBackend } from "./pty-interactive-backend.js";
 
@@ -39,7 +39,7 @@ const PROBE_POLL_MS = 50;
 export interface ConfinedPtyBackendOptions {
   /** Every session starts here; a cwd passed to startInteractive is ignored. */
   root: string;
-  /** Sandbox mode handed to interactiveWrapCommand from @getloopscale/loopzero-sdk/sandbox. */
+  /** Sandbox mode handed to interactiveWrapCommand from loopzero-sdk/sandbox. */
   mode: SandboxMode;
   /** Variable names kept from `sourceEnv`. Default: PATH, USER, LOGNAME, LANG, LC_ALL, LC_CTYPE, TERM, TZ. HOME is always set to `root`. */
   envAllowlist?: readonly string[];

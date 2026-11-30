@@ -23,7 +23,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { type EmbeddingRuntime, IndexManager, resolveMemoryRoot } from "@getloopscale/loopzero-sdk-memory";
+import { type EmbeddingRuntime, IndexManager, resolveMemoryRoot } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 async function hasNativeStack(): Promise<boolean> {

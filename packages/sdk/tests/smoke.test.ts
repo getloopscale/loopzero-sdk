@@ -5,16 +5,16 @@ import {
   ConfigurationError,
   Cron,
   IntegrationNotConnectedError,
-  NetworkError,
-  RateLimitError,
   LoopZero,
   LoopZeroAgentError,
+  NetworkError,
+  RateLimitError,
   UnknownAgentError,
   UnsupportedRunOperationError,
 } from "../src/index.js";
 import { expectPublicError } from "./helpers/assert-public-error.js";
 
-describe("@getloopscale/loopzero-sdk public surface", () => {
+describe("loopzero-sdk public surface", () => {
   it("exports Agent, Cron, and LoopZero façades", () => {
     expect(typeof Agent.create).toBe("function");
     expect(typeof Agent.prompt).toBe("function");

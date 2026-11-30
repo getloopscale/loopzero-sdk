@@ -1,7 +1,7 @@
 /**
  * SE6 — provider prewarm / first-token latency: MEASUREMENT harness (measure-first gate).
  *
- * Anthropic's `startup()`/`WarmQuery` amortizes SUBPROCESS SPAWN. `@getloopscale/loopzero-sdk` is in-process by
+ * Anthropic's `startup()`/`WarmQuery` amortizes SUBPROCESS SPAWN. `loopzero-sdk` is in-process by
  * design — there is no subprocess. This harness measures the in-process cold-start components that a
  * hypothetical `prewarm()` could amortize, WITHOUT any network/LLM call (fixture runtime), so the
  * number is the SDK-internal overhead — not provider inference latency (which prewarm cannot reduce).

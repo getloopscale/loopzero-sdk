@@ -26,5 +26,6 @@ describe("root entry exports", () => {
     expect(names).not.toContain("resetMigrationStateForTests");
     expect(names).toContain("migrateLegacyJson");
     expect(names).toContain("MigrationResult");
-  });
+    // Building a TypeScript program over the dist type graph takes about 20s; the default 5s is too short.
+  }, 120_000);
 });

@@ -1,15 +1,15 @@
-# @getloopscale/loopzero-sdk-tools
+# loopzero-sdk-tools
 
-Built-in tools for `@getloopscale/loopzero-sdk` agents. File system, git, subprocess, search-text, vitest runner. Each tool is a factory that returns a `CustomTool` ready to drop into `Agent.create({ tools: [...] })`.
+Built-in tools for `loopzero-sdk` agents. File system, git, subprocess, search-text, vitest runner. Each tool is a factory that returns a `CustomTool` ready to drop into `Agent.create({ tools: [...] })`.
 
-Extracted from `@getloopscale/loopzero-sdk@1.7.0` as part of the SDK 2.0 package split.
+Extracted from `loopzero-sdk@1.7.0` as part of the SDK 2.0 package split.
 
 The exported TypeScript types cover every tool + guard primitive (`buildRepoMap`, `isBlockedIp`, `screenedFetch`, `catastrophicShellReason`, ...) with import paths and examples.
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-sdk @getloopscale/loopzero-sdk-tools
+pnpm add loopzero-sdk loopzero-sdk-tools
 
 # Optional peers if you use the corresponding tool:
 pnpm add simple-git    # for createGitDiffTool
@@ -19,13 +19,13 @@ pnpm add vitest        # for createRunVitestTool
 ## Quick start
 
 ```typescript
-import { Agent } from "@getloopscale/loopzero-sdk";
+import { Agent } from "loopzero-sdk";
 import {
   createListDirTool,
   createReadFileTool,
   createSearchTextTool,
   createTodolistTool,
-} from "@getloopscale/loopzero-sdk-tools";
+} from "loopzero-sdk-tools";
 
 const agent = await Agent.create({
   model: { id: "openai/gpt-4o-mini" },
@@ -69,24 +69,24 @@ All tools validate paths against the universal forbidden-path blocklist:
 
 Sub-shell tools (`subprocess`, `git-diff`, `run-vitest`) use timeout + AbortController + spawned-process cleanup to avoid zombies.
 
-## How it fits with `@getloopscale/loopzero-sdk`
+## How it fits with `loopzero-sdk`
 
-- **Foundation:** `Tool.create` and the `CustomTool` type come from `@getloopscale/loopzero-sdk`.
-- **No kernel coupling:** sdk-tools never imports from `@getloopscale/loopzero-sdk/internal/runtime` or the agent loop.
-- **Path-guard inline:** the small `isForbiddenPath` helper is inlined here (rather than importing from `@getloopscale/loopzero-sdk/internal/security`) so sdk-tools is self-contained for the security-critical check.
+- **Foundation:** `Tool.create` and the `CustomTool` type come from `loopzero-sdk`.
+- **No kernel coupling:** sdk-tools never imports from `loopzero-sdk/internal/runtime` or the agent loop.
+- **Path-guard inline:** the small `isForbiddenPath` helper is inlined here (rather than importing from `loopzero-sdk/internal/security`) so sdk-tools is self-contained for the security-critical check.
 
-## Migration from `@getloopscale/loopzero-sdk@1.x`
+## Migration from `loopzero-sdk@1.x`
 
 Before (1.x):
 
 ```typescript
-import { createReadFileTool } from "@getloopscale/loopzero-sdk/tools";
+import { createReadFileTool } from "loopzero-sdk/tools";
 ```
 
 After (2.x):
 
 ```typescript
-import { createReadFileTool } from "@getloopscale/loopzero-sdk-tools";
+import { createReadFileTool } from "loopzero-sdk-tools";
 ```
 
 See the monorepo `CHANGELOG.md` for the 1.x → 2.0 package-split migration notes.
@@ -96,7 +96,7 @@ See the monorepo `CHANGELOG.md` for the 1.x → 2.0 package-split migration note
 Decodes the X Window Dump that Xvfb keeps under `-fbdir` into a PNG:
 
 ```ts
-import { xwdToPng, XwdNotWrittenError } from "@getloopscale/loopzero-sdk-tools";
+import { xwdToPng, XwdNotWrittenError } from "loopzero-sdk-tools";
 
 try {
   const { png, width, height } = xwdToPng(new Uint8Array(await readFile(path)), path);
@@ -118,7 +118,7 @@ naming the file, the field and its value; a file shorter than its header or pixe
 A computer-use tool for an X11 desktop: `screenshot`, `mouse_move`, `left_click` and `type`.
 
 ```ts
-import { createComputerTool } from "@getloopscale/loopzero-sdk-tools";
+import { createComputerTool } from "loopzero-sdk-tools";
 
 const computer = createComputerTool({
   display: ":99",
@@ -141,11 +141,11 @@ the cause, which the SDK returns to the model as a tool error.
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed

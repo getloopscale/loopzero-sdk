@@ -4,7 +4,7 @@
  * Transcript filenames became a one-way UUIDv8 over SHA-256 in #400 so the Claude Code CLI can
  * `--continue` a session this SDK wrote. The scheme needs nothing persisted to map one back — but
  * the function computing it was in zero `.d.ts`, so the only route was to reimplement the hash.
- * Measured cost on `@getloopscale/loopzero-agents` 4.x against 5.0.1: 29 failing unit tests.
+ * Measured cost on `loopzero-agents` 4.x against 5.0.1: 29 failing unit tests.
  */
 import { basename } from "node:path";
 

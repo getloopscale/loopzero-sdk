@@ -3,7 +3,7 @@
  * test (iter 78).
  *
  * Validates that the public `migrateSqliteToLance` wrapper routes
- * through `@getloopscale/loopzero-sdk-memory` when the peer is installed, falling
+ * through `loopzero-sdk-memory` when the peer is installed, falling
  * back to the legacy internal implementation when absent.
  *
  * The "peer absent" branch can't be exercised here (workspace has
@@ -19,7 +19,7 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { migrateSqliteToLance } from "@getloopscale/loopzero-sdk";
+import { migrateSqliteToLance } from "loopzero-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("sdk-core migrateSqliteToLance peer routing (iter 78, Phase 4 #3)", () => {

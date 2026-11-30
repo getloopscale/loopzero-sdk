@@ -22,7 +22,7 @@ import type {
   MemoryProviderHandle,
   MemoryProviderInitOptions,
   SDKAgent,
-} from "@getloopscale/loopzero-sdk";
+} from "loopzero-sdk";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { resolveSystemPromptWithMemoryAdditions } from "../../src/internal/agent-loop/loop-llm-stream.js";
 import { driveLoop } from "../helpers/agent-loop-driver.js";

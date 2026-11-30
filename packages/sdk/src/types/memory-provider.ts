@@ -7,8 +7,8 @@
  * SOLID Dependency Inversion).
  *
  * The agent loop kernel depends on THIS CONTRACT — not on the concrete
- * `internal/memory/*` modules. Default adapter ships with `@getloopscale/loopzero-sdk`
- * (no-op for back-compat); rich impl ships in `@getloopscale/loopzero-sdk-memory`.
+ * `internal/memory/*` modules. Default adapter ships with `loopzero-sdk`
+ * (no-op for back-compat); rich impl ships in `loopzero-sdk-memory`.
  * Consumers opt-in via `Agent.create({ memoryProvider: ... })`.
  *
  * DIP-correct home (SE46): the port + companion contract types live in the
@@ -132,7 +132,7 @@ export interface MemoryProviderHandle {
 
 /**
  * The kernel-facing contract. Implementations live OUTSIDE the agent loop
- * (in `@getloopscale/loopzero-sdk-memory` after Phase 1; in `internal/memory/` until then).
+ * (in `loopzero-sdk-memory` after Phase 1; in `internal/memory/` until then).
  *
  * Implementations MUST be:
  *   - **Lazy** — `init()` may be called once per agent; subsequent calls
@@ -201,7 +201,7 @@ export interface MemoryProvider {
  * A directory that has been RESOLVED as a memory root, distinguished from a bare `cwd`.
  *
  * Structural rather than a `unique symbol` brand: a `unique symbol` is identity-based and the d.ts
- * bundler inlines the declaration into each package that re-exports it, so `@getloopscale/loopzero-sdk-memory`
+ * bundler inlines the declaration into each package that re-exports it, so `loopzero-sdk-memory`
  * ended up with a `MemoryRoot` its own compiler considered incompatible with the SDK's, on values
  * that were the same string. A structural tag refuses a bare `string` exactly as well and survives
  * the package boundary, which is where this type has to work.

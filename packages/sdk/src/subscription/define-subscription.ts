@@ -1,5 +1,5 @@
 /**
- * `defineSubscription` DSL (G8 public API) — `@getloopscale/loopzero-sdk`.
+ * `defineSubscription` DSL (G8 public API) — `loopzero-sdk`.
  *
  * Per ADR D426 (AsyncGenerator handler + Zod input/output schemas).
  *
@@ -44,7 +44,7 @@ export interface DefineSubscriptionOptions<TInput, TOutput> {
  *
  * @example
  * ```ts
- * import { Subscription } from "@getloopscale/loopzero-sdk/subscription";
+ * import { Subscription } from "loopzero-sdk/subscription";
  * import { z } from "zod";
  *
  * export default Subscription.create({

@@ -1,7 +1,7 @@
-import type { MemoryDb } from "@getloopscale/loopzero-sdk/internal/memory-store";
+import type { MemoryDb } from "loopzero-sdk/internal/memory-store";
 
 // `isSqliteVecLoaded` has no SDK counterpart yet, so it stays here; the loader is the SDK's.
-export { loadSqliteVecExtension } from "@getloopscale/loopzero-sdk/internal/memory-store";
+export { loadSqliteVecExtension } from "loopzero-sdk/internal/memory-store";
 
 /** Check whether sqlite-vec is loaded by running a tiny version query. */
 export function isSqliteVecLoaded(db: MemoryDb): boolean {

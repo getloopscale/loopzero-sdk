@@ -243,12 +243,10 @@ export class LocalAgent implements SDKAgent {
       this.workspaceCwd,
       this.options,
     );
-    this.turnReviews = createAgentTurnReviews(
-      this.agentId,
-      this.workspaceCwd,
-      options,
-      this.memory,
-    );
+    this.turnReviews = createAgentTurnReviews(this.agentId, this.workspaceCwd, options, {
+      agentMemory: this.memory,
+      mirror: this.memoryMirror,
+    });
 
     registerLocalAgent({
       agentId: this.agentId,

@@ -21,7 +21,7 @@ import { scaffold } from "../../src/init/scaffold.js";
 
 let workDir: string;
 beforeEach(() => {
-  workDir = mkdtempSync(join(tmpdir(), "tk-init-"));
+  workDir = mkdtempSync(join(tmpdir(), "lz-init-"));
 });
 afterEach(() => {
   rmSync(workDir, { recursive: true, force: true });
@@ -51,7 +51,7 @@ describe("scaffold (T2.1)", () => {
     const pkg = JSON.parse(readFileSync(join(workDir, "ver", "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
-    const sdkDep = pkg.dependencies["@getloopscale/loopzero-sdk"];
+    const sdkDep = pkg.dependencies["loopzero-sdk"];
     expect(sdkDep).toBeDefined();
     expect(sdkDep).not.toContain("workspace");
     // Match `^X.Y.Z` or `^X.Y.Z-prerelease`.
@@ -189,7 +189,7 @@ describe("scaffold (T2.1)", () => {
       dependencies: Record<string, string>;
     };
     expect(pkg.dependencies.grammy).toBeDefined();
-    expect(pkg.dependencies["@getloopscale/loopzero-gateway-telegram"]).toBeDefined();
+    expect(pkg.dependencies["loopzero-gateway-telegram"]).toBeDefined();
   });
 
   it("rejects unknown template", async () => {

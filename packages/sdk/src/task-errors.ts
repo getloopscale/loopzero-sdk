@@ -6,7 +6,7 @@
  * `LoopZeroAgentError` like every other error in this package — the hierarchy is the contract, and
  * `tests/lint/every-error-is-in-the-hierarchy.test.ts` enforces it wherever the class lives.
  *
- * Re-exported from `errors.ts`, so `@getloopscale/loopzero-sdk/errors` still names every error in one place.
+ * Re-exported from `errors.ts`, so `loopzero-sdk/errors` still names every error in one place.
  *
  * NOTE ON THE MODULE TAG: this header deliberately carries no internal-visibility tag, and does not
  * even name one — TypeScript attaches a file-leading docblock to the FIRST declaration below it, and

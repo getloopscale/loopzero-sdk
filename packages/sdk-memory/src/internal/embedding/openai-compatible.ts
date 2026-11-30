@@ -1,7 +1,7 @@
 /**
  * loopzero#160 — the shared OpenAI-compatible embedding runtime, re-exported.
  *
- * This file used to be a full COPY of `@getloopscale/loopzero-sdk`'s runtime (iter 73, "hybrid copy"). The two
+ * This file used to be a full COPY of `loopzero-sdk`'s runtime (iter 73, "hybrid copy"). The two
  * copies drifted, and the drift was not cosmetic: core gained bounded-parallel batching (T4.3) and a
  * process-wide cache (T4.4) that the peer never received, while the peer's catalog REPLACES core's
  * at runtime when installed — so consumers WITH the satellite silently ran the slower path.
@@ -10,12 +10,12 @@
  * two months), and every fix since had to be applied twice by hand: the `{model}` path substitution,
  * then all three provider dialects.
  *
- * Now there is one implementation, imported from `@getloopscale/loopzero-sdk/internal/memory-adapters` — a
+ * Now there is one implementation, imported from `loopzero-sdk/internal/memory-adapters` — a
  * semver-exempt sub-path in the same family as `internal/persistence` and `internal/security`, which
- * exist for exactly this reason. The peer already depends on `@getloopscale/loopzero-sdk/errors`, so no new
+ * exist for exactly this reason. The peer already depends on `loopzero-sdk/errors`, so no new
  * dependency direction is introduced.
  *
- * Behaviour change for consumers of `@getloopscale/loopzero-sdk-memory`: embedding batches now run with bounded
+ * Behaviour change for consumers of `loopzero-sdk-memory`: embedding batches now run with bounded
  * parallelism instead of serially, and the cache is process-wide instead of per-adapter. Both are
  * what core already did.
  *
@@ -26,4 +26,4 @@ export {
   createOpenAiCompatibleRuntime,
   type EmbeddingDialect,
   type OpenAiCompatibleConfig,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

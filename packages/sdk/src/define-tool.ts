@@ -73,7 +73,7 @@ export interface DefineToolSpec<T extends ZodType, O extends ZodType = never> {
    */
   toModelOutput?: (output: ToolHandlerReturn<O>) => string | ToolResultContentBlock[];
   /**
-   * Sanitize the raw model-emitted args BEFORE schema validation (`@getloopscale/loopzero-sdk/sanitize`).
+   * Sanitize the raw model-emitted args BEFORE schema validation (`loopzero-sdk/sanitize`).
    * `true` trims whitespace; an object opts into coercion / JSON-repair. Coercion is schema-aware
    * against this tool's `inputSchema`. Absent ⇒ args reach validation untouched. Sanitize is
    * hygiene, not a validity bypass — a genuinely invalid arg still raises `ZodError`.

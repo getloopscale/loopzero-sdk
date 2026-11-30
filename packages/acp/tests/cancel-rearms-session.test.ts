@@ -1,5 +1,5 @@
 import type * as acp from "@agentclientprotocol/sdk";
-import type { Run, SDKAgent } from "@getloopscale/loopzero-sdk";
+import type { Run, SDKAgent } from "loopzero-sdk";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const translateStream = vi.fn(async () => undefined);

@@ -16,9 +16,9 @@
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
-import { resolveSandbox, type SandboxProvider } from "@getloopscale/loopzero-sdk/sandbox";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
+import { resolveSandbox, type SandboxProvider } from "loopzero-sdk/sandbox";
 import { z } from "zod";
 import { formatGitResult, runGitProcess, shq } from "./internal/git-exec.js";
 import { checkPathScope } from "./path-scope.js";
@@ -38,7 +38,7 @@ export interface CreateGitDiffToolOptions {
   timeoutMs?: number;
   /** Cap on captured stdout; excess sets `truncated: true`. Default 5 MB. Local path only. */
   maxStdoutBytes?: number;
-  /** Optional injected execution backend (`@getloopscale/loopzero-sdk/sandbox`) — when provided, `git diff` runs via
+  /** Optional injected execution backend (`loopzero-sdk/sandbox`) — when provided, `git diff` runs via
    *  `SandboxBackend.execute` (surface-agnostic); omitted ⇒ the local `git` child process (unchanged). */
   sandbox?: SandboxProvider;
 }

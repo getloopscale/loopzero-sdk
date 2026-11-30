@@ -1,6 +1,6 @@
 # Changesets
 
-In-flight changesets for `@getloopscale/loopzero-sdk` and other workspace packages.
+In-flight changesets for `loopzero-sdk` and other workspace packages.
 
 ## Quickstart
 
@@ -20,7 +20,7 @@ Each changeset is a markdown file with frontmatter:
 
 ```markdown
 ---
-"@getloopscale/loopzero-sdk": minor
+"loopzero-sdk": minor
 ---
 
 Short description of the user-visible change.

@@ -23,7 +23,7 @@ import {
   ActiveMemoryCache,
   type ActiveMemoryCacheOptions,
   type ActiveMemoryResult,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 function fakeResult(summary: string): ActiveMemoryResult {

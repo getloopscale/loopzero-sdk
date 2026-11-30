@@ -7,7 +7,7 @@
  * so SDK errors retry exactly as the SDK classifies them. The workflow-internal
  * `withRetry` (RetryPolicy-coupled) is intentionally separate (ADR-M0-3).
  *
- * @internal — public via `@getloopscale/loopzero-sdk/retry`
+ * @internal — public via `loopzero-sdk/retry`
  */
 
 import { ConfigurationError, isTransientError } from "../../errors.js";

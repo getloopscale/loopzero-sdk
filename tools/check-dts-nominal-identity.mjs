@@ -9,8 +9,8 @@
 //
 // Measured on `Workflow` (#361): `dist/index.d.ts` typed `CronCreateOptions.workflow` against the
 // copy inlined into the shared cron chunk, while `dist/workflow.d.ts` — built by the other DTS
-// pipeline — declared its own. `import { Workflow } from "@getloopscale/loopzero-sdk/workflow"` plus
-// `import { Cron } from "@getloopscale/loopzero-sdk"` did not typecheck. Nothing in-tree crosses that boundary,
+// pipeline — declared its own. `import { Workflow } from "loopzero-sdk/workflow"` plus
+// `import { Cron } from "loopzero-sdk"` did not typecheck. Nothing in-tree crosses that boundary,
 // because in-tree code imports from `src/`, which is why it survived to a release.
 //
 // Scope is deliberately the EXPORTS MAP, not `dist/`. Around 30 class names appear in more than one

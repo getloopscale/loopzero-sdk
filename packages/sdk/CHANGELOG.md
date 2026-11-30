@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `SandboxBackend` gains an optional `openTerminal(command, { cols, rows, cwd })` that runs a command under a pseudo-terminal and returns a `SandboxTerminal` (`write`, `resize`, `onData`, `wait`, `kill`). `E2BSandbox` offers it when the handle has `pty`, and `DockerSandbox` offers it through a TTY exec. Other backends are unchanged.
+
+### Changed
+
+- The package is `loopzero-sdk` and its version line restarts at `0.1.0`. Nothing answers to the previous name: update imports, the `LOOPZERO_*` environment variables and the `.loopzero/` state directory when upgrading.
+
+### Fixed
+
+- A fact saved by the turn review (`memory.review`) is now written to the memory mirror, so it reaches the configured memory adapters the way a fact saved directly does. Before, a reviewed fact stayed in the local store only.
+
 ## 15.2.1
 
 ### Patch Changes
@@ -10,17 +24,17 @@
 
 ### Minor Changes
 
-- [#1601](https://github.com/getloopscale/loopzero-sdk/pull/1601) [`53ed7cb`](https://github.com/getloopscale/loopzero-sdk/commit/53ed7cb4528b31cad1fdf8b1481c8c29819f28a8) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `sessionSearchTool({ transcriptsDir, partition })` is exported from `@getloopscale/loopzero-sdk-memory`: a `session_search` tool that word-matches the turns of earlier sessions and returns each with its session key and time. Only turns of the given partition are returned. To make that possible, `SessionRecord` gains an optional `memoryPartition`, which the SDK stamps from `memory.userId` on the records it writes; records written before this change carry none and are not searchable.
+- [#1601](https://github.com/getloopscale/loopzero-sdk/pull/1601) [`53ed7cb`](https://github.com/getloopscale/loopzero-sdk/commit/53ed7cb4528b31cad1fdf8b1481c8c29819f28a8) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `sessionSearchTool({ transcriptsDir, partition })` is exported from `loopzero-sdk-memory`: a `session_search` tool that word-matches the turns of earlier sessions and returns each with its session key and time. Only turns of the given partition are returned. To make that possible, `SessionRecord` gains an optional `memoryPartition`, which the SDK stamps from `memory.userId` on the records it writes; records written before this change carry none and are not searchable.
 
 ## 15.1.0
 
 ### Minor Changes
 
-- [#1589](https://github.com/getloopscale/loopzero-sdk/pull/1589) [`11686b0`](https://github.com/getloopscale/loopzero-sdk/commit/11686b06e09b56587abe929c3b626cd386dc0f24) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `agentOptionsFromDefinition(def, parent)` and `SubagentParent` are exported from `@getloopscale/loopzero-sdk/a2a`: they build `Agent.create` options for an `AgentDefinition` under a parent (credential, model, tools whitelist, withheld builtins, plugins, setting sources). `Squad.create` takes an optional `parent` and builds definition members through it; a definition that sets `tools`, `withheldBuiltinTools` or `sandbox` without a `parent` is refused (`squad_definition_scope_needs_parent`). `AgentDefinition` gains `withheldBuiltinTools`, unioned with the parent's.
+- [#1589](https://github.com/getloopscale/loopzero-sdk/pull/1589) [`11686b0`](https://github.com/getloopscale/loopzero-sdk/commit/11686b06e09b56587abe929c3b626cd386dc0f24) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `agentOptionsFromDefinition(def, parent)` and `SubagentParent` are exported from `loopzero-sdk/a2a`: they build `Agent.create` options for an `AgentDefinition` under a parent (credential, model, tools whitelist, withheld builtins, plugins, setting sources). `Squad.create` takes an optional `parent` and builds definition members through it; a definition that sets `tools`, `withheldBuiltinTools` or `sandbox` without a `parent` is refused (`squad_definition_scope_needs_parent`). `AgentDefinition` gains `withheldBuiltinTools`, unioned with the parent's.
 
 - [#1582](https://github.com/getloopscale/loopzero-sdk/pull/1582) [`b9c5118`](https://github.com/getloopscale/loopzero-sdk/commit/b9c511889ad11832427dd36a1c924400e2afe61f) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export `mergeAgentOptions`, which merges AgentOptions layers (later wins; `local`/`memory`/`cloud` merge by key; `plugins` and `tools` combine). `PluginsSettings` gains `code` for code plugins next to named ones. `AgentFactory` still replaces collections.
 
-- [#1581](https://github.com/getloopscale/loopzero-sdk/pull/1581) [`9cd5603`](https://github.com/getloopscale/loopzero-sdk/commit/9cd560306d9744045c5bab6c7f3cacd8941465ff) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/a2a` adds `jsonIdentityStore` (an identity created on first use and kept in a 0600 file) and `sealedMailboxTools` (send and receive tools over a sealed transport, with a reply guard: a turn that read a peer's message cannot send in the same turn).
+- [#1581](https://github.com/getloopscale/loopzero-sdk/pull/1581) [`9cd5603`](https://github.com/getloopscale/loopzero-sdk/commit/9cd560306d9744045c5bab6c7f3cacd8941465ff) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/a2a` adds `jsonIdentityStore` (an identity created on first use and kept in a 0600 file) and `sealedMailboxTools` (send and receive tools over a sealed transport, with a reply guard: a turn that read a peer's message cannot send in the same turn).
 
 - [#1579](https://github.com/getloopscale/loopzero-sdk/pull/1579) [`8ac4be1`](https://github.com/getloopscale/loopzero-sdk/commit/8ac4be13ff1e72bc3201d325e10ed3c190076e82) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export `isSecretEnvName` and `secretEnvValues` so apps can mask secret environment variables by the same name rule the SDK uses for child-process env scrubbing.
 
@@ -30,13 +44,13 @@
 
 ### Patch Changes
 
-- [#1594](https://github.com/getloopscale/loopzero-sdk/pull/1594) [`f6b3180`](https://github.com/getloopscale/loopzero-sdk/commit/f6b3180dab8de13d35887484f11d0d8fc72875f3) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The README's experimental export list for `@getloopscale/loopzero-sdk/a2a` now includes `SealedMailboxToolsOptions`, `jsonIdentityStore` and `sealedMailboxTools`, matching the surface baseline.
+- [#1594](https://github.com/getloopscale/loopzero-sdk/pull/1594) [`f6b3180`](https://github.com/getloopscale/loopzero-sdk/commit/f6b3180dab8de13d35887484f11d0d8fc72875f3) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The README's experimental export list for `loopzero-sdk/a2a` now includes `SealedMailboxToolsOptions`, `jsonIdentityStore` and `sealedMailboxTools`, matching the surface baseline.
 
 - [#1592](https://github.com/getloopscale/loopzero-sdk/pull/1592) [`5b1dfe9`](https://github.com/getloopscale/loopzero-sdk/commit/5b1dfe97406dfb27423df3007be876d13367c265) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The identity-store test reads the identity file through one descriptor instead of checking its mode by path and then reading it by path.
 
-- [#1585](https://github.com/getloopscale/loopzero-sdk/pull/1585) [`030d622`](https://github.com/getloopscale/loopzero-sdk/commit/030d6224b0c447958d4eec066910f746628020fc) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `readImageFile` and `ReadImageResult` exports in `@getloopscale/loopzero-sdk-tools`. No runtime change.
+- [#1585](https://github.com/getloopscale/loopzero-sdk/pull/1585) [`030d622`](https://github.com/getloopscale/loopzero-sdk/commit/030d6224b0c447958d4eec066910f746628020fc) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `readImageFile` and `ReadImageResult` exports in `loopzero-sdk-tools`. No runtime change.
 
-- [#1584](https://github.com/getloopscale/loopzero-sdk/pull/1584) [`975b0bb`](https://github.com/getloopscale/loopzero-sdk/commit/975b0bbb3f23e69948b3b4e6e431c0a6c19605b6) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the committed error-code and capability-map docs for the new `memoryBackendFromEnv` error codes and export in `@getloopscale/loopzero-sdk-memory`. No change to the SDK's runtime behaviour.
+- [#1584](https://github.com/getloopscale/loopzero-sdk/pull/1584) [`975b0bb`](https://github.com/getloopscale/loopzero-sdk/commit/975b0bbb3f23e69948b3b4e6e431c0a6c19605b6) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the committed error-code and capability-map docs for the new `memoryBackendFromEnv` error codes and export in `loopzero-sdk-memory`. No change to the SDK's runtime behaviour.
 
 ## 15.0.0
 
@@ -90,13 +104,13 @@
   
   Breaking for type consumers: the `sendDefaults` property type widens, which the API surface check reports as a change to the optional property.
 
-- [#1503](https://github.com/getloopscale/loopzero-sdk/pull/1503) [`9f1356b`](https://github.com/getloopscale/loopzero-sdk/commit/9f1356b263e5185c898a139e0994bd620c78e700) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/workflow`: add `Workflow.fromDefinition(definition, { generate, persistence })` to compile a linear workflow described as data (prompt steps and approval steps), and `loadWorkflowDir(dir, options)` to load every `*.json` definition in a directory. An invalid file throws `WorkflowDefinitionError` naming the file and the offending field. Also exports `parseWorkflowDefinition` and the definition types.
+- [#1503](https://github.com/getloopscale/loopzero-sdk/pull/1503) [`9f1356b`](https://github.com/getloopscale/loopzero-sdk/commit/9f1356b263e5185c898a139e0994bd620c78e700) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/workflow`: add `Workflow.fromDefinition(definition, { generate, persistence })` to compile a linear workflow described as data (prompt steps and approval steps), and `loadWorkflowDir(dir, options)` to load every `*.json` definition in a directory. An invalid file throws `WorkflowDefinitionError` naming the file and the offending field. Also exports `parseWorkflowDefinition` and the definition types.
   
   Flagged breaking by the API-surface baseline only because the `Workflow` class declaration gains a static method; no existing call changes.
 
 ### Minor Changes
 
-- [#1506](https://github.com/getloopscale/loopzero-sdk/pull/1506) [`5c4c15a`](https://github.com/getloopscale/loopzero-sdk/commit/5c4c15a0f634c069d61b5e0280b6fc8e31fad349) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/sandbox` exports `SANDBOX_MODES` (the tuple `SandboxMode` is derived from) and `parseSandboxMode(value)`, which returns the mode or throws a `ConfigurationError` listing the valid modes.
+- [#1506](https://github.com/getloopscale/loopzero-sdk/pull/1506) [`5c4c15a`](https://github.com/getloopscale/loopzero-sdk/commit/5c4c15a0f634c069d61b5e0280b6fc8e31fad349) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/sandbox` exports `SANDBOX_MODES` (the tuple `SandboxMode` is derived from) and `parseSandboxMode(value)`, which returns the mode or throws a `ConfigurationError` listing the valid modes.
 
 - [#1501](https://github.com/getloopscale/loopzero-sdk/pull/1501) [`3a7bd5a`](https://github.com/getloopscale/loopzero-sdk/commit/3a7bd5ae9895c07a9c24af6004f333be2c3f6998) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `addMemoryFact` and `memoryPartitionId`: write a fact into a memory partition without a live agent, and turn any scope string into a valid `userId`.
 
@@ -110,7 +124,7 @@
 
 ### Major Changes
 
-- [#1498](https://github.com/getloopscale/loopzero-sdk/pull/1498) [`b091ca2`](https://github.com/getloopscale/loopzero-sdk/commit/b091ca2baa84295face7df3d592940fe9497369d) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/skills`: add `skills.userDir`, a user-level skills root read after project and plugin roots and before `bundledDirs`. Export `resolveSkillRoots` (the ordered roots `explainSkills` reports), `parseSkillFrontmatter` and `binaryOnPath`.
+- [#1498](https://github.com/getloopscale/loopzero-sdk/pull/1498) [`b091ca2`](https://github.com/getloopscale/loopzero-sdk/commit/b091ca2baa84295face7df3d592940fe9497369d) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/skills`: add `skills.userDir`, a user-level skills root read after project and plugin roots and before `bundledDirs`. Export `resolveSkillRoots` (the ordered roots `explainSkills` reports), `parseSkillFrontmatter` and `binaryOnPath`.
   
   Breaking for type consumers: `SkillsExplanation.roots[].kind` gains `"user"`, so an exhaustive switch over it must handle the new kind.
 
@@ -122,23 +136,23 @@
 
 ### Minor Changes
 
-- [#1477](https://github.com/getloopscale/loopzero-sdk/pull/1477) [`6b136a4`](https://github.com/getloopscale/loopzero-sdk/commit/6b136a434ce06a68c9e24b4910b4d11a4fde379f) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export `splitFrontmatter`, `parseFrontmatterYaml`, `FrontmatterSplit` and `FrontmatterScalar` from `@getloopscale/loopzero-sdk/context`, and route the SDK's own frontmatter loaders through them. A closing fence on the last line and CRLF files are now accepted everywhere.
+- [#1477](https://github.com/getloopscale/loopzero-sdk/pull/1477) [`6b136a4`](https://github.com/getloopscale/loopzero-sdk/commit/6b136a434ce06a68c9e24b4910b4d11a4fde379f) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export `splitFrontmatter`, `parseFrontmatterYaml`, `FrontmatterSplit` and `FrontmatterScalar` from `loopzero-sdk/context`, and route the SDK's own frontmatter loaders through them. A closing fence on the last line and CRLF files are now accepted everywhere.
 
 ### Patch Changes
 
-- [#1474](https://github.com/getloopscale/loopzero-sdk/pull/1474) [`69282a9`](https://github.com/getloopscale/loopzero-sdk/commit/69282a9e4cb1e8e5869bbc1ce16ecb014dc80bde) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk-memory` now re-exports `runActiveMemory` and the `memory_search` / `memory_get` tool factories from `@getloopscale/loopzero-sdk` instead of carrying copies, so a fix to one reaches users of the other. The SDK's recall and tool options now accept any index that has `search`.
+- [#1474](https://github.com/getloopscale/loopzero-sdk/pull/1474) [`69282a9`](https://github.com/getloopscale/loopzero-sdk/commit/69282a9e4cb1e8e5869bbc1ce16ecb014dc80bde) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk-memory` now re-exports `runActiveMemory` and the `memory_search` / `memory_get` tool factories from `loopzero-sdk` instead of carrying copies, so a fix to one reaches users of the other. The SDK's recall and tool options now accept any index that has `search`.
 
 ## 9.0.0
 
 ### Major Changes
 
-- [#1473](https://github.com/getloopscale/loopzero-sdk/pull/1473) [`f836198`](https://github.com/getloopscale/loopzero-sdk/commit/f8361986f4366174486f903a8eea29abd1376cff) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/workflow`: `persistence.keepHistory` (with `durability: "step"`) keeps every checkpoint of a run; `workflow.history(runId)` lists them and `workflow.rerunFrom({ runId, stepId })` forks a new run from a top-level step, leaving the original run's history untouched. The new run carries `rerunOf`.
+- [#1473](https://github.com/getloopscale/loopzero-sdk/pull/1473) [`f836198`](https://github.com/getloopscale/loopzero-sdk/commit/f8361986f4366174486f903a8eea29abd1376cff) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/workflow`: `persistence.keepHistory` (with `durability: "step"`) keeps every checkpoint of a run; `workflow.history(runId)` lists them and `workflow.rerunFrom({ runId, stepId })` forks a new run from a top-level step, leaving the original run's history untouched. The new run carries `rerunOf`.
 
 ## 8.0.1
 
 ### Patch Changes
 
-- [#1471](https://github.com/getloopscale/loopzero-sdk/pull/1471) [`7884ffb`](https://github.com/getloopscale/loopzero-sdk/commit/7884ffbe11f78a09083a663ef82e0b12b18be590) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `@getloopscale/loopzero-acp/client` entry.
+- [#1471](https://github.com/getloopscale/loopzero-sdk/pull/1471) [`7884ffb`](https://github.com/getloopscale/loopzero-sdk/commit/7884ffbe11f78a09083a663ef82e0b12b18be590) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `loopzero-acp/client` entry.
 
 ## 8.0.0
 
@@ -170,7 +184,7 @@
 
 ### Minor Changes
 
-- [#1439](https://github.com/getloopscale/loopzero-sdk/pull/1439) [`4d7ded9`](https://github.com/getloopscale/loopzero-sdk/commit/4d7ded9a50584253b3054d31f063c842b5133906) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - New optional sub-path `@getloopscale/loopzero-sdk/telemetry-node` with `registerTelemetry`, which registers global OTLP/HTTP tracer and meter providers (plus an optional loopback Prometheus endpoint) for `AgentOptions.telemetry`. Export errors are redacted and masked before they reach `onExportError`. The OpenTelemetry SDK and exporter packages are optional peers.
+- [#1439](https://github.com/getloopscale/loopzero-sdk/pull/1439) [`4d7ded9`](https://github.com/getloopscale/loopzero-sdk/commit/4d7ded9a50584253b3054d31f063c842b5133906) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - New optional sub-path `loopzero-sdk/telemetry-node` with `registerTelemetry`, which registers global OTLP/HTTP tracer and meter providers (plus an optional loopback Prometheus endpoint) for `AgentOptions.telemetry`. Export errors are redacted and masked before they reach `onExportError`. The OpenTelemetry SDK and exporter packages are optional peers.
 
 ## 7.1.0
 
@@ -178,7 +192,7 @@
 
 - [#1417](https://github.com/getloopscale/loopzero-sdk/pull/1417) [`bb2be02`](https://github.com/getloopscale/loopzero-sdk/commit/bb2be027246da58b331ae9e51365353d14e45b93) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - sandbox: `network: { allow, credentials }` injects credentials at the egress proxy. The sandbox gets only a placeholder (and optionally an env var set to it); the proxy swaps in the real value from `value()` for the rule's host, terminating TLS with a per-proxy in-memory CA for those hosts only. A placeholder sent to another host is refused as `credential_misroute`, and a rule for a host no `EgressRule` allows throws `ConfigurationError` `credential_host_not_allowed`. Exports `CredentialRule`.
 
-- [#1426](https://github.com/getloopscale/loopzero-sdk/pull/1426) [`a18ee3c`](https://github.com/getloopscale/loopzero-sdk/commit/a18ee3cd7dd54ed4c74e72f92193a3b76b266735) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `@getloopscale/loopzero-sdk/mcp` with `connectMcpServer`, which lists and reads a server's resources and lists and renders its prompts. A server without the capability rejects with `mcp_capability_missing`; a JSON-RPC error becomes a `NetworkError` of code `mcp_rpc_error`.
+- [#1426](https://github.com/getloopscale/loopzero-sdk/pull/1426) [`a18ee3c`](https://github.com/getloopscale/loopzero-sdk/commit/a18ee3cd7dd54ed4c74e72f92193a3b76b266735) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `loopzero-sdk/mcp` with `connectMcpServer`, which lists and reads a server's resources and lists and renders its prompts. A server without the capability rejects with `mcp_capability_missing`; a JSON-RPC error becomes a `NetworkError` of code `mcp_rpc_error`.
 
 ## 7.0.0
 
@@ -188,15 +202,15 @@
 
 ### Minor Changes
 
-- [#1412](https://github.com/getloopscale/loopzero-sdk/pull/1412) [`3365e10`](https://github.com/getloopscale/loopzero-sdk/commit/3365e10f1889a962111fb7956aed017ce5bc9a5e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/retry` now exports `CircuitBreaker` and `CircuitBreakerOptions`; `@getloopscale/loopzero-sdk-memory` re-exports that class instead of shipping its own copy.
+- [#1412](https://github.com/getloopscale/loopzero-sdk/pull/1412) [`3365e10`](https://github.com/getloopscale/loopzero-sdk/commit/3365e10f1889a962111fb7956aed017ce5bc9a5e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/retry` now exports `CircuitBreaker` and `CircuitBreakerOptions`; `loopzero-sdk-memory` re-exports that class instead of shipping its own copy.
 
-- [#1403](https://github.com/getloopscale/loopzero-sdk/pull/1403) [`2e0b1af`](https://github.com/getloopscale/loopzero-sdk/commit/2e0b1afa300d46baa9f098a423f31e2908a0a59b) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/persistence` now exports `listProjects`, which lists the project folders under `projects/` and reads each one's working directory from its transcripts, and `SessionListing` gains `cwd`.
+- [#1403](https://github.com/getloopscale/loopzero-sdk/pull/1403) [`2e0b1af`](https://github.com/getloopscale/loopzero-sdk/commit/2e0b1afa300d46baa9f098a423f31e2908a0a59b) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/persistence` now exports `listProjects`, which lists the project folders under `projects/` and reads each one's working directory from its transcripts, and `SessionListing` gains `cwd`.
 
 - [#1428](https://github.com/getloopscale/loopzero-sdk/pull/1428) [`52ed77d`](https://github.com/getloopscale/loopzero-sdk/commit/52ed77dee461a07c94535915659c76071850f79a) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - New `onMcpElicitation` agent option answers MCP elicitation requests from a server. The MCP client now routes server-to-client requests (stdio and the Streamable HTTP event stream) instead of mistaking them for replies, declares the `elicitation` capability only when a handler is set, and exports `McpElicitationHandler`, `McpElicitationRequest` and `McpElicitationResult`.
 
 - [#1405](https://github.com/getloopscale/loopzero-sdk/pull/1405) [`f327fe1`](https://github.com/getloopscale/loopzero-sdk/commit/f327fe1b27f033765cfae46481d2c2a9ce6b0fcf) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The MCP client now negotiates the protocol version: `initialize` offers `2025-06-18` (or the server's new `protocolVersion` pin), accepts `2025-03-26` and `2024-11-05` answers, rejects others with `mcp_protocol_unsupported`, sends `MCP-Protocol-Version` on HTTP requests, and reports the SDK version in `clientInfo`.
 
-- [#1399](https://github.com/getloopscale/loopzero-sdk/pull/1399) [`20bbcdb`](https://github.com/getloopscale/loopzero-sdk/commit/20bbcdb58b2f53153f484d7f0ad2f46dccb2bdb7) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/persistence` adds `ensureSecureDir` (owner-only directory, repairs a loose one), `InsecureDirectoryError` (code `insecure_directory`), `atomicWriteJsonSync`, and a `dirMode` option on `atomicWriteJson`.
+- [#1399](https://github.com/getloopscale/loopzero-sdk/pull/1399) [`20bbcdb`](https://github.com/getloopscale/loopzero-sdk/commit/20bbcdb58b2f53153f484d7f0ad2f46dccb2bdb7) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/persistence` adds `ensureSecureDir` (owner-only directory, repairs a loose one), `InsecureDirectoryError` (code `insecure_directory`), `atomicWriteJsonSync`, and a `dirMode` option on `atomicWriteJson`.
 
 - [#1402](https://github.com/getloopscale/loopzero-sdk/pull/1402) [`e476785`](https://github.com/getloopscale/loopzero-sdk/commit/e47678530db226342f7097827f9315bbf317965b) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `readSessionHistory`, which tells a session with no transcript (`absent`) from one that was read (`present`, with a `skippedLines` count) and one that could not be read (`unreadable`, with a `reason`).
 
@@ -204,9 +218,9 @@
 
 - [#1427](https://github.com/getloopscale/loopzero-sdk/pull/1427) [`3467c6c`](https://github.com/getloopscale/loopzero-sdk/commit/3467c6c4e200c79eb2d494f8e75bf6beb06b7984) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The English-only lint no longer reads commit hashes inside link URLs as Portuguese.
 
-- [#1424](https://github.com/getloopscale/loopzero-sdk/pull/1424) [`273b354`](https://github.com/getloopscale/loopzero-sdk/commit/273b354228b661473a2b7bb3e0eb87db0c6f8505) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Deprecate `@getloopscale/loopzero-sdk/server/errors-envelope` (`toEnvelope`, `fromEnvelope`, `LoopZeroErrorCode`, `LoopZeroErrorEnvelope`). It keeps working, and will be removed in the next major. Read `name`, `isRetryable` and `metadata` from the error to build your own envelope; loopzero apps get the envelope from `loopzero/server`.
+- [#1424](https://github.com/getloopscale/loopzero-sdk/pull/1424) [`273b354`](https://github.com/getloopscale/loopzero-sdk/commit/273b354228b661473a2b7bb3e0eb87db0c6f8505) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Deprecate `loopzero-sdk/server/errors-envelope` (`toEnvelope`, `fromEnvelope`, `LoopZeroErrorCode`, `LoopZeroErrorEnvelope`). It keeps working, and will be removed in the next major. Read `name`, `isRetryable` and `metadata` from the error to build your own envelope; loopzero apps get the envelope from `loopzero/server`.
 
-- [#1404](https://github.com/getloopscale/loopzero-sdk/pull/1404) [`70eed5a`](https://github.com/getloopscale/loopzero-sdk/commit/70eed5a1c78cfdc693e6fbd032834471efde4c38) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The ten embedding provider adapters now live only in `@getloopscale/loopzero-sdk`; `@getloopscale/loopzero-sdk-memory` re-exports them from `@getloopscale/loopzero-sdk/internal/memory-adapters`, so an adapter fix no longer has to be applied twice.
+- [#1404](https://github.com/getloopscale/loopzero-sdk/pull/1404) [`70eed5a`](https://github.com/getloopscale/loopzero-sdk/commit/70eed5a1c78cfdc693e6fbd032834471efde4c38) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The ten embedding provider adapters now live only in `loopzero-sdk`; `loopzero-sdk-memory` re-exports them from `loopzero-sdk/internal/memory-adapters`, so an adapter fix no longer has to be applied twice.
 
 - [#1414](https://github.com/getloopscale/loopzero-sdk/pull/1414) [`9b7c142`](https://github.com/getloopscale/loopzero-sdk/commit/9b7c142637e0944e7124851b47167b2835bbe899) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - fork: `ForkResult.toolCalls` now lists the tool calls the fork executed instead of always being empty.
 
@@ -218,7 +232,7 @@
 
 ### Minor Changes
 
-- [#1391](https://github.com/getloopscale/loopzero-sdk/pull/1391) [`c584db6`](https://github.com/getloopscale/loopzero-sdk/commit/c584db67edaa5e149707918ad1924c1e1098499e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Testing: `@getloopscale/loopzero-sdk/testing` adds `startScriptedModelServer`, a fake model server that answers ordered steps (text, tool calls, HTTP errors with `retry-after`) on the openai or ollama wire, and `assertConsumed()` throws `UnexpectedModelCallError` or `UnconsumedModelStepsError` when the loop makes more or fewer model calls than scripted.
+- [#1391](https://github.com/getloopscale/loopzero-sdk/pull/1391) [`c584db6`](https://github.com/getloopscale/loopzero-sdk/commit/c584db67edaa5e149707918ad1924c1e1098499e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Testing: `loopzero-sdk/testing` adds `startScriptedModelServer`, a fake model server that answers ordered steps (text, tool calls, HTTP errors with `retry-after`) on the openai or ollama wire, and `assertConsumed()` throws `UnexpectedModelCallError` or `UnconsumedModelStepsError` when the loop makes more or fewer model calls than scripted.
 
 ## 6.0.0
 
@@ -228,22 +242,22 @@
 
 - [#1373](https://github.com/getloopscale/loopzero-sdk/pull/1373) [`18b1e2d`](https://github.com/getloopscale/loopzero-sdk/commit/18b1e2d4e8e6d41adc98e62efe395f26e4f1c90d) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `Budget.reserve(name, estimatedUsd)`: in-flight estimates are held against a budget, so concurrent calls can no longer overrun a `block` budget. `preflightCheck` counts open holds, the returned `BudgetReservation` has `settle(actualUsd)` and `release()`, and `BudgetSnapshot` gains `heldUsd`.
 
-- [#1367](https://github.com/getloopscale/loopzero-sdk/pull/1367) [`dc51bf2`](https://github.com/getloopscale/loopzero-sdk/commit/dc51bf231ab50000eadf57f77453c4179a9abf0d) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Record the `@getloopscale/loopzero-sdk/eval` `Scorer` signature change from [#1103](https://github.com/getloopscale/loopzero-sdk/issues/1103) (a new optional third `ScoreContext` argument) in the public-surface baseline. The api-surface gate counts a changed stable declaration as breaking, so this changeset declares major; it adds no runtime change.
+- [#1367](https://github.com/getloopscale/loopzero-sdk/pull/1367) [`dc51bf2`](https://github.com/getloopscale/loopzero-sdk/commit/dc51bf231ab50000eadf57f77453c4179a9abf0d) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Record the `loopzero-sdk/eval` `Scorer` signature change from [#1103](https://github.com/getloopscale/loopzero-sdk/issues/1103) (a new optional third `ScoreContext` argument) in the public-surface baseline. The api-surface gate counts a changed stable declaration as breaking, so this changeset declares major; it adds no runtime change.
 
 - [#1375](https://github.com/getloopscale/loopzero-sdk/pull/1375) [`96f9b46`](https://github.com/getloopscale/loopzero-sdk/commit/96f9b46ea1c590046e3bea92b773b49bcaa2f448) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The `Scorers` object gains `faithfulness`, `rubric` and `judgedTrajectory`, and the `Scorer` type gains an optional `context` argument. The api-surface gate counts any change to these stable declarations (and to `SandboxBackend`, which gained `uploadFiles`) as breaking; existing callers are unaffected.
 
 - [#1356](https://github.com/getloopscale/loopzero-sdk/pull/1356) [`bf5b17e`](https://github.com/getloopscale/loopzero-sdk/commit/bf5b17e53be219cfb848fb53f9a0624332c7936b) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Remove two surfaces that were never meant for consumers.
   
-  - `__resetSnapshotStoresForTests` is no longer exported from `@getloopscale/loopzero-sdk/workflow`. It was a test-only helper with no supported use; there is no replacement. Create workflows with unique ids instead of resetting the shared snapshot store.
-  - The deprecated `@getloopscale/loopzero-sdk/internal/persistence` subpath is removed. Import `atomicWriteJson`, `atomicWriteText`, `replaceFileAtomic`, `withCwdMutex`, `withFileLock`, `sanitizeFts5Query`, `PersistenceSchema` and the other supported primitives from `@getloopscale/loopzero-sdk/persistence`. Internal-only primitives (`createExclusive`, `casUpdate`, `getLoopZeroHome`, `containsCjk` and similar) have no public replacement.
+  - `__resetSnapshotStoresForTests` is no longer exported from `loopzero-sdk/workflow`. It was a test-only helper with no supported use; there is no replacement. Create workflows with unique ids instead of resetting the shared snapshot store.
+  - The deprecated `loopzero-sdk/internal/persistence` subpath is removed. Import `atomicWriteJson`, `atomicWriteText`, `replaceFileAtomic`, `withCwdMutex`, `withFileLock`, `sanitizeFts5Query`, `PersistenceSchema` and the other supported primitives from `loopzero-sdk/persistence`. Internal-only primitives (`createExclusive`, `casUpdate`, `getLoopZeroHome`, `containsCjk` and similar) have no public replacement.
 
 - [#1366](https://github.com/getloopscale/loopzero-sdk/pull/1366) [`a85e847`](https://github.com/getloopscale/loopzero-sdk/commit/a85e84774873f4b62c36f3f826c7836ba756cb65) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The `network` option of `LinuxSandbox` and `createSandboxBackend` widens from `boolean` to `boolean | { allow }`, so the declarations of `LinuxSandbox`, `CreateSandboxBackendOptions` and `wrapCommandForSandbox` change. Existing `true`/`false` callers are unaffected; code that reads the option's type as `boolean` must handle the object form.
 
-- [#1370](https://github.com/getloopscale/loopzero-sdk/pull/1370) [`fa3e29c`](https://github.com/getloopscale/loopzero-sdk/commit/fa3e29c6d2bbff097dbd484e1045e46b74644bb8) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Tag the sealed A2A transport exports of `@getloopscale/loopzero-sdk/a2a` (`sealedTransport`, `generateA2AIdentity`, `A2AIdentity`, `TrustedPeers`, `SequenceStore`, `SealedDropReason`, `A2AUntrustedPeerError`, `memorySequenceStore`, `jsonSequenceStore`) as `@experimental`; list them in the README.
+- [#1370](https://github.com/getloopscale/loopzero-sdk/pull/1370) [`fa3e29c`](https://github.com/getloopscale/loopzero-sdk/commit/fa3e29c6d2bbff097dbd484e1045e46b74644bb8) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Tag the sealed A2A transport exports of `loopzero-sdk/a2a` (`sealedTransport`, `generateA2AIdentity`, `A2AIdentity`, `TrustedPeers`, `SequenceStore`, `SealedDropReason`, `A2AUntrustedPeerError`, `memorySequenceStore`, `jsonSequenceStore`) as `@experimental`; list them in the README.
 
-- [#1368](https://github.com/getloopscale/loopzero-sdk/pull/1368) [`712e132`](https://github.com/getloopscale/loopzero-sdk/commit/712e1327974dc2e8c1f9889e2b2f2aaa3c50319e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Auth: add `startSignInWeb` and `finishSignInWeb` (Web `Request` / `Headers`) to the orchestrator, export `writeTransactionCookie`, `readTransactionCookie` and `clearTransactionCookie` from `@getloopscale/loopzero-sdk/server/auth`, widen `AuthProvider.handleCallback` to `Request | IncomingMessage`, and add an optional `SessionManager.createSessionWeb`.
+- [#1368](https://github.com/getloopscale/loopzero-sdk/pull/1368) [`712e132`](https://github.com/getloopscale/loopzero-sdk/commit/712e1327974dc2e8c1f9889e2b2f2aaa3c50319e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Auth: add `startSignInWeb` and `finishSignInWeb` (Web `Request` / `Headers`) to the orchestrator, export `writeTransactionCookie`, `readTransactionCookie` and `clearTransactionCookie` from `loopzero-sdk/server/auth`, widen `AuthProvider.handleCallback` to `Request | IncomingMessage`, and add an optional `SessionManager.createSessionWeb`.
 
-- [#1364](https://github.com/getloopscale/loopzero-sdk/pull/1364) [`237b277`](https://github.com/getloopscale/loopzero-sdk/commit/237b277377f90551e159d4b07aba2baab1398a66) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/workflow`: `compensate` now works on top-level function steps. When a top-level step fails, earlier completed steps' `compensate` handlers run in reverse order; results are on `WorkflowRun.compensation` and `Workflow.stream()` emits `step_compensated` / `step_compensation_failed`. A `compensate` nested in `parallel`, `branch`, `foreach` or `dowhile` still fails with `WorkflowCompensateNotImplementedError`.
+- [#1364](https://github.com/getloopscale/loopzero-sdk/pull/1364) [`237b277`](https://github.com/getloopscale/loopzero-sdk/commit/237b277377f90551e159d4b07aba2baab1398a66) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/workflow`: `compensate` now works on top-level function steps. When a top-level step fails, earlier completed steps' `compensate` handlers run in reverse order; results are on `WorkflowRun.compensation` and `Workflow.stream()` emits `step_compensated` / `step_compensation_failed`. A `compensate` nested in `parallel`, `branch`, `foreach` or `dowhile` still fails with `WorkflowCompensateNotImplementedError`.
 
 - [#1385](https://github.com/getloopscale/loopzero-sdk/pull/1385) [`ef69798`](https://github.com/getloopscale/loopzero-sdk/commit/ef69798bc4ab6d5632ff265074a8163a2c7c7fec) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Refresh the API-surface baseline for `Workflow` and `WorkflowSnapshot`: `WorkflowSnapshot._schemaVersion` now admits `3`, with an optional `status`, and `WorkflowPersistenceOptions` gains `durability` (step checkpoints from [#1096](https://github.com/getloopscale/loopzero-sdk/issues/1096)).
 
@@ -253,21 +267,21 @@
 
 - [#1361](https://github.com/getloopscale/loopzero-sdk/pull/1361) [`b32a3f5`](https://github.com/getloopscale/loopzero-sdk/commit/b32a3f591a37bf53518ed84754f76e4834bc31b2) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export `diag` and `diagFailure` so packages above the SDK can send to the host's diagnostics sink. The functions are unchanged; the SDK does not redact the message.
 
-- [#1365](https://github.com/getloopscale/loopzero-sdk/pull/1365) [`656181b`](https://github.com/getloopscale/loopzero-sdk/commit/656181be34a3b6234a28330dd2a37a528616d809) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `@getloopscale/loopzero-sdk/testing` with `startFakeModelServer`: a loopback server that speaks the OpenAI-compatible (SSE) or Ollama (NDJSON) chat wire with scripted replies, so an agent run can be tested end to end without a credential or a real model.
+- [#1365](https://github.com/getloopscale/loopzero-sdk/pull/1365) [`656181b`](https://github.com/getloopscale/loopzero-sdk/commit/656181be34a3b6234a28330dd2a37a528616d809) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `loopzero-sdk/testing` with `startFakeModelServer`: a loopback server that speaks the OpenAI-compatible (SSE) or Ollama (NDJSON) chat wire with scripted replies, so an agent run can be tested end to end without a credential or a real model.
 
-- [#1375](https://github.com/getloopscale/loopzero-sdk/pull/1375) [`96f9b46`](https://github.com/getloopscale/loopzero-sdk/commit/96f9b46ea1c590046e3bea92b773b49bcaa2f448) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `Scorers.faithfulness`, `Scorers.rubric` and `Scorers.judgedTrajectory` to `@getloopscale/loopzero-sdk/eval`: judge scorers with structured JSON verdicts, sharing one judge transport with `llmJudge`.
+- [#1375](https://github.com/getloopscale/loopzero-sdk/pull/1375) [`96f9b46`](https://github.com/getloopscale/loopzero-sdk/commit/96f9b46ea1c590046e3bea92b773b49bcaa2f448) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `Scorers.faithfulness`, `Scorers.rubric` and `Scorers.judgedTrajectory` to `loopzero-sdk/eval`: judge scorers with structured JSON verdicts, sharing one judge transport with `llmJudge`.
 
 - [#1359](https://github.com/getloopscale/loopzero-sdk/pull/1359) [`88604c7`](https://github.com/getloopscale/loopzero-sdk/commit/88604c71de235aa960e79a52428b474b1454411b) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `SandboxBackend` gains `uploadFiles(files)`, which writes several files in one call. The default loops over `uploadFile`; a remote backend can override it to send one request.
 
-- [#1366](https://github.com/getloopscale/loopzero-sdk/pull/1366) [`a85e847`](https://github.com/getloopscale/loopzero-sdk/commit/a85e84774873f4b62c36f3f826c7836ba756cb65) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `LinuxSandbox` and `createSandboxBackend` accept `network: { allow }`: a host allowlist enforced through a host-side egress proxy while the confined process keeps an empty network namespace. `startEgressProxy`, `EgressRule` and `EgressProxy` are exported from `@getloopscale/loopzero-sdk/sandbox`. Without bubblewrap the option throws `SandboxNotAvailableError` instead of falling back.
+- [#1366](https://github.com/getloopscale/loopzero-sdk/pull/1366) [`a85e847`](https://github.com/getloopscale/loopzero-sdk/commit/a85e84774873f4b62c36f3f826c7836ba756cb65) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `LinuxSandbox` and `createSandboxBackend` accept `network: { allow }`: a host allowlist enforced through a host-side egress proxy while the confined process keeps an empty network namespace. `startEgressProxy`, `EgressRule` and `EgressProxy` are exported from `loopzero-sdk/sandbox`. Without bubblewrap the option throws `SandboxNotAvailableError` instead of falling back.
 
 - [#1385](https://github.com/getloopscale/loopzero-sdk/pull/1385) [`ef69798`](https://github.com/getloopscale/loopzero-sdk/commit/ef69798bc4ab6d5632ff265074a8163a2c7c7fec) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `provisionRepo` accepts `timeoutMs` (per clone attempt) and `attempts` (default 1); a failed clone is retried after the partial `instanceId` directory is removed.
 
-- [#1363](https://github.com/getloopscale/loopzero-sdk/pull/1363) [`91edaec`](https://github.com/getloopscale/loopzero-sdk/commit/91edaec0131a8af18570bbfc1b3e1ebf4d011c37) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `@getloopscale/loopzero-sdk/testing` with `sessionStoreConformanceCases`: runner-independent named cases that check a custom `SessionStore` against the documented contract (unknown agent reads `[]`, ordered appends, isolation, failed reads throw, `SessionBusyError` propagates).
+- [#1363](https://github.com/getloopscale/loopzero-sdk/pull/1363) [`91edaec`](https://github.com/getloopscale/loopzero-sdk/commit/91edaec0131a8af18570bbfc1b3e1ebf4d011c37) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `loopzero-sdk/testing` with `sessionStoreConformanceCases`: runner-independent named cases that check a custom `SessionStore` against the documented contract (unknown agent reads `[]`, ordered appends, isolation, failed reads throw, `SessionBusyError` propagates).
 
-- [#1355](https://github.com/getloopscale/loopzero-sdk/pull/1355) [`5d9ab84`](https://github.com/getloopscale/loopzero-sdk/commit/5d9ab84e2fb90374e5ec03f8ff268610c45a7433) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/eval`: a `Scorer` now receives a `ScoreContext` (input, metadata and the run's `toolCalls`) as its third argument, and `Scorers.toolCallAccuracy` and `Scorers.trajectory` score the tools a run called ([#1103](https://github.com/getloopscale/loopzero-sdk/issues/1103)).
+- [#1355](https://github.com/getloopscale/loopzero-sdk/pull/1355) [`5d9ab84`](https://github.com/getloopscale/loopzero-sdk/commit/5d9ab84e2fb90374e5ec03f8ff268610c45a7433) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/eval`: a `Scorer` now receives a `ScoreContext` (input, metadata and the run's `toolCalls`) as its third argument, and `Scorers.toolCallAccuracy` and `Scorers.trajectory` score the tools a run called ([#1103](https://github.com/getloopscale/loopzero-sdk/issues/1103)).
 
-- [#1369](https://github.com/getloopscale/loopzero-sdk/pull/1369) [`272eea6`](https://github.com/getloopscale/loopzero-sdk/commit/272eea648d7654f41ce916410d95ccbc5a97a6a6) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/workflow`: `persistence.durability: "step"` checkpoints a run after every completed top-level step, so `Workflow.resume({ runId })` can continue a run that crashed. A completed run deletes its checkpoint. New `workflow.listRuns()` lists suspended and running snapshots. Snapshot schema v3 adds `status`.
+- [#1369](https://github.com/getloopscale/loopzero-sdk/pull/1369) [`272eea6`](https://github.com/getloopscale/loopzero-sdk/commit/272eea648d7654f41ce916410d95ccbc5a97a6a6) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/workflow`: `persistence.durability: "step"` checkpoints a run after every completed top-level step, so `Workflow.resume({ runId })` can continue a run that crashed. A completed run deletes its checkpoint. New `workflow.listRuns()` lists suspended and running snapshots. Snapshot schema v3 adds `status`.
 
 ### Patch Changes
 
@@ -299,17 +313,17 @@
 
 - [#1331](https://github.com/getloopscale/loopzero-sdk/pull/1331) [`1e436bb`](https://github.com/getloopscale/loopzero-sdk/commit/1e436bba81755ba25bcb2e11462ebb2013ef6c7d) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `AgentOptions.sendDefaults` (`toolResultGuard`, `pruneToolResults`, `perToolTimeoutMs`) applied to every local send, merged per key under the call's options; an invalid `pruneToolResults` default fails at `Agent.create`/`Agent.resume` ([#1020](https://github.com/getloopscale/loopzero-sdk/issues/1020)).
 
-- [#1277](https://github.com/getloopscale/loopzero-sdk/pull/1277) [`67525c8`](https://github.com/getloopscale/loopzero-sdk/commit/67525c856e43a624d490e5b56210d74a521cb34e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - DockerSandbox: `keepLast: { key }` keeps the most recent container of a key (no `--rm`) and removes earlier exited ones. New `listSandboxContainers`, `removeSandboxContainers`, `SandboxContainer` and `SandboxDockerError` in `@getloopscale/loopzero-sdk/sandbox` ([#1039](https://github.com/getloopscale/loopzero-sdk/issues/1039)).
+- [#1277](https://github.com/getloopscale/loopzero-sdk/pull/1277) [`67525c8`](https://github.com/getloopscale/loopzero-sdk/commit/67525c856e43a624d490e5b56210d74a521cb34e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - DockerSandbox: `keepLast: { key }` keeps the most recent container of a key (no `--rm`) and removes earlier exited ones. New `listSandboxContainers`, `removeSandboxContainers`, `SandboxContainer` and `SandboxDockerError` in `loopzero-sdk/sandbox` ([#1039](https://github.com/getloopscale/loopzero-sdk/issues/1039)).
 
 - [#1313](https://github.com/getloopscale/loopzero-sdk/pull/1313) [`40f9ebf`](https://github.com/getloopscale/loopzero-sdk/commit/40f9ebfdb0156b8acb97e92ab47334186e0d4769) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `Security.createMask(values, { placeholder?, minLength? })`: an exact-value masker with `text`, `deep`, a chunk-safe `stream()` and `wrapStreams` for stdout/stderr, next to the pattern-based `Security.redact` ([#1015](https://github.com/getloopscale/loopzero-sdk/issues/1015)).
 
 - [#1320](https://github.com/getloopscale/loopzero-sdk/pull/1320) [`dd15cbb`](https://github.com/getloopscale/loopzero-sdk/commit/dd15cbb774d8367dadd02591fd719c7df47ce99b) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - A2A: add `createHttpMailboxHandler` and `httpMailboxTransport`, an HTTP store-and-forward mailbox for messages to agents in other processes, with `A2AMailboxError` and the `a2a_mailbox_insecure_url` configuration error ([#1050](https://github.com/getloopscale/loopzero-sdk/issues/1050)).
 
-- [#1327](https://github.com/getloopscale/loopzero-sdk/pull/1327) [`6dbfe95`](https://github.com/getloopscale/loopzero-sdk/commit/6dbfe95afcb8390376ceae96a332be63f8668273) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `InMemorySessionStore` (exported from the root and `@getloopscale/loopzero-sdk/persistence`) and `local.registry: false`, so an agent can run without writing a transcript or a registry entry to disk ([#1043](https://github.com/getloopscale/loopzero-sdk/issues/1043)).
+- [#1327](https://github.com/getloopscale/loopzero-sdk/pull/1327) [`6dbfe95`](https://github.com/getloopscale/loopzero-sdk/commit/6dbfe95afcb8390376ceae96a332be63f8668273) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `InMemorySessionStore` (exported from the root and `loopzero-sdk/persistence`) and `local.registry: false`, so an agent can run without writing a transcript or a registry entry to disk ([#1043](https://github.com/getloopscale/loopzero-sdk/issues/1043)).
 
 - [#1198](https://github.com/getloopscale/loopzero-sdk/pull/1198) [`cd578d4`](https://github.com/getloopscale/loopzero-sdk/commit/cd578d43d8f59382fa888a5e50c130ac73b1ecdc) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `listMemoryFacts`, `removeMemoryFact`, `StoredMemoryFact` and `MemoryFactNotRemovableError` for the built-in memory store. The public signatures take the public `MemorySettings` (mapped internally to the internal location config, which stays unexported). An id found in more than one root rejects with `MemoryFactAmbiguousError` and removes nothing. Entries outside the write root, such as the Claude Code CLI's store, are listed with `removable: false` and refuse removal.
   
-  `@getloopscale/loopzero-sdk-memory` re-exports the two new internal store helpers (`listFactEntries`, `removeFactEntry`) to stay in step with the SDK store.
+  `loopzero-sdk-memory` re-exports the two new internal store helpers (`listFactEntries`, `removeFactEntry`) to stay in step with the SDK store.
   
   Removal also deletes the entry's rows from the sqlite search index (and the corpus sync now prunes rows of files that left the disk), so recall does not return a removed fact. A sync racing a removal in another process can briefly re-insert the rows; the next sync drops them. The built-in store feeds only the sqlite index, so a Lance index is not touched. Two identical legacy bullets in one root share an id; removal takes the first.
 
@@ -317,11 +331,11 @@
 
 - [#1324](https://github.com/getloopscale/loopzero-sdk/pull/1324) [`69fedd1`](https://github.com/getloopscale/loopzero-sdk/commit/69fedd1ce753aa4b12b5cdcaebeb0e5a88a71371) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `AgentOptions.modelFallback`: a turn that fails before any assistant output reruns on the next listed model on the same agent, with one user message in the transcript. Failed attempts are listed on `RunResult.modelFallbackAttempts`; when every model fails the run ends `error` with `ModelFallbackExhaustedError` ([#1023](https://github.com/getloopscale/loopzero-sdk/issues/1023)).
 
-- [#1304](https://github.com/getloopscale/loopzero-sdk/pull/1304) [`c5599e9`](https://github.com/getloopscale/loopzero-sdk/commit/c5599e99b406bb6d8f0336459fd01be71a039ce9) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `resolveProfile`, `applyProfile`, `ProfileConflictError` and a promoted `getProfilesRoot` to `@getloopscale/loopzero-sdk/persistence` for named isolated profiles ([#1052](https://github.com/getloopscale/loopzero-sdk/issues/1052)).
+- [#1304](https://github.com/getloopscale/loopzero-sdk/pull/1304) [`c5599e9`](https://github.com/getloopscale/loopzero-sdk/commit/c5599e99b406bb6d8f0336459fd01be71a039ce9) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `resolveProfile`, `applyProfile`, `ProfileConflictError` and a promoted `getProfilesRoot` to `loopzero-sdk/persistence` for named isolated profiles ([#1052](https://github.com/getloopscale/loopzero-sdk/issues/1052)).
 
 - [#1341](https://github.com/getloopscale/loopzero-sdk/pull/1341) [`4ec4775`](https://github.com/getloopscale/loopzero-sdk/commit/4ec4775bc6aaacc6c4a0ee19da615066eefe965e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `AgentFactory.create({ defaults, pinned })`: pinned options cannot be changed by per-session overrides. `local`, `memory`, `cloud` and `sendDefaults` merge key by key with pinned keys winning, and `withheldBuiltinTools` is a union. A config mixing `defaults`/`pinned` with other `AgentOptions` keys throws `ConfigurationError` ([#1021](https://github.com/getloopscale/loopzero-sdk/issues/1021)).
 
-- [#1221](https://github.com/getloopscale/loopzero-sdk/pull/1221) [`3d4693b`](https://github.com/getloopscale/loopzero-sdk/commit/3d4693b4d8729ae3fe24c70afeae8896d2952d54) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `resolveProviderCredential`, `DEFAULT_PROVIDER_CANDIDATES`, `ProviderCandidate`, `ResolvedProviderCredential` and `ProviderCredentialError` to `@getloopscale/loopzero-sdk/auth`: one documented answer to which provider and which key to use for an env and a model ([#1080](https://github.com/getloopscale/loopzero-sdk/issues/1080)).
+- [#1221](https://github.com/getloopscale/loopzero-sdk/pull/1221) [`3d4693b`](https://github.com/getloopscale/loopzero-sdk/commit/3d4693b4d8729ae3fe24c70afeae8896d2952d54) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `resolveProviderCredential`, `DEFAULT_PROVIDER_CANDIDATES`, `ProviderCandidate`, `ResolvedProviderCredential` and `ProviderCredentialError` to `loopzero-sdk/auth`: one documented answer to which provider and which key to use for an env and a model ([#1080](https://github.com/getloopscale/loopzero-sdk/issues/1080)).
 
 - [#1232](https://github.com/getloopscale/loopzero-sdk/pull/1232) [`96aed98`](https://github.com/getloopscale/loopzero-sdk/commit/96aed98f62d248e09657b93a09258fc60fbbba20) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - A permission gate can defer a tool call. `canUseTool` may return `{ behavior: "defer", reason? }` and a `pre_tool_call` handler may return `{ defer: true, reason? }`: the call is not dispatched, the other calls of the step finish, and the run ends with `status: "deferred"` and `deferredToolCalls`. `pre_tool_call` contexts now carry `toolUseId`. Adds the `DeferredToolCall` and `ToolCallDecision` types. Answering deferred calls is a follow-up.
 
@@ -333,25 +347,25 @@
 
 - [#1271](https://github.com/getloopscale/loopzero-sdk/pull/1271) [`37aaafa`](https://github.com/getloopscale/loopzero-sdk/commit/37aaafa441a2293de6accc8991ae5cff7165ff45) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Plugin hook handlers are now typed by hook name: `PluginContext.on` infers the context and checks the return value (e.g. a `pre_tool_call` veto). Adds `HookContextMap`, `HookResultMap`, `TypedHookHandler` and `GeneralPlugin`; `HookHandler` is exported and handlers typed `(ctx: unknown) => unknown` still compile ([#1033](https://github.com/getloopscale/loopzero-sdk/issues/1033)).
 
-- [#1333](https://github.com/getloopscale/loopzero-sdk/pull/1333) [`b6d40d5`](https://github.com/getloopscale/loopzero-sdk/commit/b6d40d5bec8338f6371dc1fa784ece8c698967c6) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `WorkflowSet.of(workflows).resume(runId, payload?)` to `@getloopscale/loopzero-sdk/workflow`: it resumes a run id on the workflow that owns it, skips only "not this workflow" errors, rethrows every other error, and throws `WorkflowSnapshotNotFoundError` when no member owns the run ([#1030](https://github.com/getloopscale/loopzero-sdk/issues/1030)).
+- [#1333](https://github.com/getloopscale/loopzero-sdk/pull/1333) [`b6d40d5`](https://github.com/getloopscale/loopzero-sdk/commit/b6d40d5bec8338f6371dc1fa784ece8c698967c6) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `WorkflowSet.of(workflows).resume(runId, payload?)` to `loopzero-sdk/workflow`: it resumes a run id on the workflow that owns it, skips only "not this workflow" errors, rethrows every other error, and throws `WorkflowSnapshotNotFoundError` when no member owns the run ([#1030](https://github.com/getloopscale/loopzero-sdk/issues/1030)).
 
 ### Patch Changes
 
-- [#1309](https://github.com/getloopscale/loopzero-sdk/pull/1309) [`4b3208d`](https://github.com/getloopscale/loopzero-sdk/commit/4b3208d1ffdb14ce6805fbf22136c11362bdbcd7) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `@getloopscale/loopzero-sdk-tools` `createComputerTool` export.
+- [#1309](https://github.com/getloopscale/loopzero-sdk/pull/1309) [`4b3208d`](https://github.com/getloopscale/loopzero-sdk/commit/4b3208d1ffdb14ce6805fbf22136c11362bdbcd7) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `loopzero-sdk-tools` `createComputerTool` export.
 
-- [#1275](https://github.com/getloopscale/loopzero-sdk/pull/1275) [`bae4bde`](https://github.com/getloopscale/loopzero-sdk/commit/bae4bde53fa6a24184fca17804d41ffc7f3cdd8e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the capability map for the new `@getloopscale/loopzero-sdk-pty` confined-backend exports ([#1040](https://github.com/getloopscale/loopzero-sdk/issues/1040)).
+- [#1275](https://github.com/getloopscale/loopzero-sdk/pull/1275) [`bae4bde`](https://github.com/getloopscale/loopzero-sdk/commit/bae4bde53fa6a24184fca17804d41ffc7f3cdd8e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the capability map for the new `loopzero-sdk-pty` confined-backend exports ([#1040](https://github.com/getloopscale/loopzero-sdk/issues/1040)).
 
 - [#1220](https://github.com/getloopscale/loopzero-sdk/pull/1220) [`b0dcd49`](https://github.com/getloopscale/loopzero-sdk/commit/b0dcd49605ccaee6d4b233c115c0c04d90422038) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `agent.memory.delete` now forgets the fact in the Lance index under the agent's own memory root (other agents' indexes are untouched): `LanceIndex.removeFacts([id], { namespace, source: "memory" })`, serialized after any in-flight add on the same storage path, so a sync cannot restore the fact afterwards. Only rows of that namespace and source linked by `fact_id` are removed; legacy rows without `fact_id` match only by exact id. `removeFacts(ids)` without a scope is unchanged ([#1206](https://github.com/getloopscale/loopzero-sdk/issues/1206)). Limits: only a Lance index open in this process is cleaned (a closed one keeps its rows), and the SDK's own writers do not yet store `fact_id` = MemoryId, so only rows a consumer added with that link are removed.
 
 - [#1302](https://github.com/getloopscale/loopzero-sdk/pull/1302) [`60a12a3`](https://github.com/getloopscale/loopzero-sdk/commit/60a12a385d90455a642cc6f296700d092f758951) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the committed error-code reference and capability map, which had drifted from the source ([#1019](https://github.com/getloopscale/loopzero-sdk/issues/1019)).
 
-- [#1326](https://github.com/getloopscale/loopzero-sdk/pull/1326) [`c20f607`](https://github.com/getloopscale/loopzero-sdk/commit/c20f607c1c63c4a6c971d41d32c0707bae57f440) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `@getloopscale/loopzero-skills-registry` package ([#1054](https://github.com/getloopscale/loopzero-sdk/issues/1054)).
+- [#1326](https://github.com/getloopscale/loopzero-sdk/pull/1326) [`c20f607`](https://github.com/getloopscale/loopzero-sdk/commit/c20f607c1c63c4a6c971d41d32c0707bae57f440) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `loopzero-skills-registry` package ([#1054](https://github.com/getloopscale/loopzero-sdk/issues/1054)).
 
-- [#1337](https://github.com/getloopscale/loopzero-sdk/pull/1337) [`66fb5f1`](https://github.com/getloopscale/loopzero-sdk/commit/66fb5f1f5c9a50f6a18714e311d522cb0a7ced73) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `@getloopscale/loopzero-skills-registry` exports ([#1055](https://github.com/getloopscale/loopzero-sdk/issues/1055)).
+- [#1337](https://github.com/getloopscale/loopzero-sdk/pull/1337) [`66fb5f1`](https://github.com/getloopscale/loopzero-sdk/commit/66fb5f1f5c9a50f6a18714e311d522cb0a7ced73) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `loopzero-skills-registry` exports ([#1055](https://github.com/getloopscale/loopzero-sdk/issues/1055)).
 
-- [#1340](https://github.com/getloopscale/loopzero-sdk/pull/1340) [`3ae5204`](https://github.com/getloopscale/loopzero-sdk/commit/3ae520416f93db09a9b19a87d4c06497df5ab7c9) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the capability map and error-code reference for the new `@getloopscale/loopzero-skills-registry` server exports ([#1056](https://github.com/getloopscale/loopzero-sdk/issues/1056)).
+- [#1340](https://github.com/getloopscale/loopzero-sdk/pull/1340) [`3ae5204`](https://github.com/getloopscale/loopzero-sdk/commit/3ae520416f93db09a9b19a87d4c06497df5ab7c9) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the capability map and error-code reference for the new `loopzero-skills-registry` server exports ([#1056](https://github.com/getloopscale/loopzero-sdk/issues/1056)).
 
-- [#1322](https://github.com/getloopscale/loopzero-sdk/pull/1322) [`ba49e0e`](https://github.com/getloopscale/loopzero-sdk/commit/ba49e0e286723553342472496d61448b309d24e2) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `@getloopscale/loopzero-sdk-tools` web search resolver ([#1046](https://github.com/getloopscale/loopzero-sdk/issues/1046)).
+- [#1322](https://github.com/getloopscale/loopzero-sdk/pull/1322) [`ba49e0e`](https://github.com/getloopscale/loopzero-sdk/commit/ba49e0e286723553342472496d61448b309d24e2) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `loopzero-sdk-tools` web search resolver ([#1046](https://github.com/getloopscale/loopzero-sdk/issues/1046)).
 
 ## 5.31.0
 
@@ -371,7 +385,7 @@
 
 ### Patch Changes
 
-- [#1256](https://github.com/getloopscale/loopzero-sdk/pull/1256) [`42ce590`](https://github.com/getloopscale/loopzero-sdk/commit/42ce59006344bca2506452661be593ca370f3893) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `@getloopscale/loopzero-sdk-tools` XWD exports.
+- [#1256](https://github.com/getloopscale/loopzero-sdk/pull/1256) [`42ce590`](https://github.com/getloopscale/loopzero-sdk/commit/42ce59006344bca2506452661be593ca370f3893) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Regenerate the harness capability map for the new `loopzero-sdk-tools` XWD exports.
 
 ## 5.29.0
 
@@ -379,7 +393,7 @@
 
 - [#1272](https://github.com/getloopscale/loopzero-sdk/pull/1272) [`2290e6a`](https://github.com/getloopscale/loopzero-sdk/commit/2290e6aa592ebc8436b5a40a94f5f7bc05d5da0b) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `pre_tool_call` plugins receive the run's conversation: `AgentOptions.conversation` and `SendOptions.conversation` (send wins) take a `ConversationRef` (`platform`, `channelId`, `sessionKey`), exposed as `PreToolCallContext.conversation` and omitted when none is declared ([#1032](https://github.com/getloopscale/loopzero-sdk/issues/1032)).
 
-- [#1285](https://github.com/getloopscale/loopzero-sdk/pull/1285) [`3522f95`](https://github.com/getloopscale/loopzero-sdk/commit/3522f95546798a72bb7236f65ec23b97af524098) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export synchronous `validateCron` and `validateCronTimezone` from `@getloopscale/loopzero-sdk/cron`.
+- [#1285](https://github.com/getloopscale/loopzero-sdk/pull/1285) [`3522f95`](https://github.com/getloopscale/loopzero-sdk/commit/3522f95546798a72bb7236f65ec23b97af524098) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export synchronous `validateCron` and `validateCronTimezone` from `loopzero-sdk/cron`.
 
 - [#1278](https://github.com/getloopscale/loopzero-sdk/pull/1278) [`438c394`](https://github.com/getloopscale/loopzero-sdk/commit/438c394f817611083b975dadaeddaf56044e5865) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `window` and `windowRepeatLimit` to `DoomLoopThresholds`: a sliding-window repeat limit that blocks identical tool calls (same tool, same arguments) which alternate with others, so A-B-A-B loops no longer slip past the consecutive-only guard ([#1031](https://github.com/getloopscale/loopzero-sdk/issues/1031)).
 
@@ -399,7 +413,7 @@
 
 ### Minor Changes
 
-- [#1252](https://github.com/getloopscale/loopzero-sdk/pull/1252) [`83b8dc7`](https://github.com/getloopscale/loopzero-sdk/commit/83b8dc7b44ff3c4f3bfb5eb93f56489401cea9c3) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - DockerSandbox: `readOnlyWorkspace` mounts the workspace `:ro`, `labels` adds `--label` to every container (invalid ones throw `invalid_docker_label`), and `defaultDockerRunner` is exported from `@getloopscale/loopzero-sdk/sandbox` ([#1037](https://github.com/getloopscale/loopzero-sdk/issues/1037)).
+- [#1252](https://github.com/getloopscale/loopzero-sdk/pull/1252) [`83b8dc7`](https://github.com/getloopscale/loopzero-sdk/commit/83b8dc7b44ff3c4f3bfb5eb93f56489401cea9c3) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - DockerSandbox: `readOnlyWorkspace` mounts the workspace `:ro`, `labels` adds `--label` to every container (invalid ones throw `invalid_docker_label`), and `defaultDockerRunner` is exported from `loopzero-sdk/sandbox` ([#1037](https://github.com/getloopscale/loopzero-sdk/issues/1037)).
 
 ### Patch Changes
 
@@ -419,7 +433,7 @@
 
 ### Minor Changes
 
-- [#1223](https://github.com/getloopscale/loopzero-sdk/pull/1223) [`880a0db`](https://github.com/getloopscale/loopzero-sdk/commit/880a0db198d460f296816736b5d569d5a70048f5) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `hookFingerprint`, `fingerprintHookGate` and `listProjectHooks` (with the `ProjectHook` type) from `@getloopscale/loopzero-sdk` (also the `@getloopscale/loopzero-sdk/hooks-approval` sub-entry), so a consumer can list the command hooks a project declares, fingerprint them, and gate them by an allowlist without re-implementing the SDK's file set or timeout default. A malformed fingerprint is rejected with `hook_fingerprint_invalid`.
+- [#1223](https://github.com/getloopscale/loopzero-sdk/pull/1223) [`880a0db`](https://github.com/getloopscale/loopzero-sdk/commit/880a0db198d460f296816736b5d569d5a70048f5) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `hookFingerprint`, `fingerprintHookGate` and `listProjectHooks` (with the `ProjectHook` type) from `loopzero-sdk` (also the `loopzero-sdk/hooks-approval` sub-entry), so a consumer can list the command hooks a project declares, fingerprint them, and gate them by an allowlist without re-implementing the SDK's file set or timeout default. A malformed fingerprint is rejected with `hook_fingerprint_invalid`.
 
 ## 5.25.0
 
@@ -433,7 +447,7 @@
 
 - [#1207](https://github.com/getloopscale/loopzero-sdk/pull/1207) [`be1bc38`](https://github.com/getloopscale/loopzero-sdk/commit/be1bc3841d01d50cf3ba04b550ab0f7fdb8db2eb) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `tools: { include, exclude }` to `McpStdioServerConfig` and `McpHttpServerConfig` to filter the tools an MCP server offers. A call to a filtered-out tool is refused before it reaches the server. A malformed filter is rejected at `Agent.create` with `invalid_mcp_tool_filter`.
 
-- [#1203](https://github.com/getloopscale/loopzero-sdk/pull/1203) [`0f46eed`](https://github.com/getloopscale/loopzero-sdk/commit/0f46eed5c5d7ba5a1d00eae7e1575177603eb908) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/persistence` exports `acquireInstanceLock`, `InstanceLock` and `InstanceLockedError`: a lock on `<dir>.instance.lock` held for the life of the process, so one process runs per state directory. A lock left by a crashed process is taken over, and only one of several racing processes wins. Liveness is `kill(pid, 0)`, so contenders must share a pid namespace.
+- [#1203](https://github.com/getloopscale/loopzero-sdk/pull/1203) [`0f46eed`](https://github.com/getloopscale/loopzero-sdk/commit/0f46eed5c5d7ba5a1d00eae7e1575177603eb908) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/persistence` exports `acquireInstanceLock`, `InstanceLock` and `InstanceLockedError`: a lock on `<dir>.instance.lock` held for the life of the process, so one process runs per state directory. A lock left by a crashed process is taken over, and only one of several racing processes wins. Liveness is `kill(pid, 0)`, so contenders must share a pid namespace.
 
 - [#1201](https://github.com/getloopscale/loopzero-sdk/pull/1201) [`20eaa89`](https://github.com/getloopscale/loopzero-sdk/commit/20eaa89392ad4437a5d6dcbc1e4868270adaefd1) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `Squad.run(input, { signal, timeoutMs })` cancels the member run in flight and resolves with `status: "cancelled"` (`timedOut: true` on timeout). `agentStep` now cancels its in-flight agent run when the workflow signal aborts, and reports a `cancelled` step result. Members built from an `AgentDefinition` are disposed after each run; `ownsMembers: true` disposes passed-in members too, and disposal failures go to `onDisposeError` without failing the run.
 
@@ -453,7 +467,7 @@
 
 ### Minor Changes
 
-- [#1169](https://github.com/getloopscale/loopzero-sdk/pull/1169) [`8084fa4`](https://github.com/getloopscale/loopzero-sdk/commit/8084fa4dbaada9caf7a5cf44b96ccb41409f9ce0) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - New `explainSkills` in `@getloopscale/loopzero-sdk/skills`. It reports the skill roots consulted, the skills an agent loads (with their root), invalid skills, shadowed duplicates, and `skills.enabled` names that match nothing, from the same walk `agent.skills.list()` uses.
+- [#1169](https://github.com/getloopscale/loopzero-sdk/pull/1169) [`8084fa4`](https://github.com/getloopscale/loopzero-sdk/commit/8084fa4dbaada9caf7a5cf44b96ccb41409f9ce0) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - New `explainSkills` in `loopzero-sdk/skills`. It reports the skill roots consulted, the skills an agent loads (with their root), invalid skills, shadowed duplicates, and `skills.enabled` names that match nothing, from the same walk `agent.skills.list()` uses.
 
 - [#1175](https://github.com/getloopscale/loopzero-sdk/pull/1175) [`15259e6`](https://github.com/getloopscale/loopzero-sdk/commit/15259e6ca4294f898e5ace7ce238a37582771ddc) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loadProjectEnv` accepts `{ extraSovereignKeys }` to protect app-specific variables and returns a `ProjectEnvReport` (`set`, `refused`). `LoadProjectEnvOptions` and `ProjectEnvReport` are exported.
 
@@ -467,7 +481,7 @@
 
 ### Minor Changes
 
-- [#1157](https://github.com/getloopscale/loopzero-sdk/pull/1157) [`96a7d9a`](https://github.com/getloopscale/loopzero-sdk/commit/96a7d9a80cc702acda9f144a280c03b5bb9fd8f8) Thanks [@getloopscale](https://github.com/getloopscale)! - New `@getloopscale/loopzero-sdk/process` entry exporting `runBounded`. A timed-out or aborted command now has its whole process group killed (POSIX), and stdout/stderr are capped at `maxOutputBytes` (default 5 MiB) with a `truncated` flag. The `shell` tool and `sh -c` hooks use it, so a timeout no longer leaves pipelines or background jobs running; a truncated stream gets a trailing `[output truncated]` note.
+- [#1157](https://github.com/getloopscale/loopzero-sdk/pull/1157) [`96a7d9a`](https://github.com/getloopscale/loopzero-sdk/commit/96a7d9a80cc702acda9f144a280c03b5bb9fd8f8) Thanks [@getloopscale](https://github.com/getloopscale)! - New `loopzero-sdk/process` entry exporting `runBounded`. A timed-out or aborted command now has its whole process group killed (POSIX), and stdout/stderr are capped at `maxOutputBytes` (default 5 MiB) with a `truncated` flag. The `shell` tool and `sh -c` hooks use it, so a timeout no longer leaves pipelines or background jobs running; a truncated stream gets a trailing `[output truncated]` note.
 
 - [#1161](https://github.com/getloopscale/loopzero-sdk/pull/1161) [`04198c8`](https://github.com/getloopscale/loopzero-sdk/commit/04198c801d0aa09b56ccc1cf42082fd67d60342f) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `DiscoverySpec.pattern` accepts a list of filenames (first match per directory) for `cwd-only` and `git-root-walk`, and `runDiscovery` takes `wrapImport` to wrap each inlined `@import`. A file discovery already loaded is no longer inlined again by an import (placeholder `[@import already loaded: ...]`). A list on a `globbed` spec throws `ConfigurationError`.
 
@@ -475,7 +489,7 @@
 
 - [#1160](https://github.com/getloopscale/loopzero-sdk/pull/1160) [`d8f584c`](https://github.com/getloopscale/loopzero-sdk/commit/d8f584c1b3289a959d9548cadbdb7d49a3a2eb10) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Memory search now falls back to a LIKE scan when a CJK query returns no FTS rows, so a CJK substring is found in a healthy index and not only when the FTS statement throws.
 
-- [#1158](https://github.com/getloopscale/loopzero-sdk/pull/1158) [`0cda41a`](https://github.com/getloopscale/loopzero-sdk/commit/0cda41a9448e28188f66ff56fd4a1b03a20c860d) Thanks [@getloopscale](https://github.com/getloopscale)! - Export `IndexManager`, its backend dispatch, `LanceIndex`, `LanceMemoryAdapter` and the two migrations (`migrateSqliteToLance`, `migrateLegacyJson`) from `@getloopscale/loopzero-sdk/internal/memory-store` so `@getloopscale/loopzero-sdk-memory` can re-export them instead of copying them.
+- [#1158](https://github.com/getloopscale/loopzero-sdk/pull/1158) [`0cda41a`](https://github.com/getloopscale/loopzero-sdk/commit/0cda41a9448e28188f66ff56fd4a1b03a20c860d) Thanks [@getloopscale](https://github.com/getloopscale)! - Export `IndexManager`, its backend dispatch, `LanceIndex`, `LanceMemoryAdapter` and the two migrations (`migrateSqliteToLance`, `migrateLegacyJson`) from `loopzero-sdk/internal/memory-store` so `loopzero-sdk-memory` can re-export them instead of copying them.
 
 ## 5.20.0
 
@@ -485,7 +499,7 @@
 
 ### Patch Changes
 
-- [#1145](https://github.com/getloopscale/loopzero-sdk/pull/1145) [`07930dc`](https://github.com/getloopscale/loopzero-sdk/commit/07930dc7acbfbf09d2506ad6fa8e5bb98f883c65) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export the memory index and store leaf modules (schema, database opener, vector index, chunker, reader, active-memory cache and types) from `@getloopscale/loopzero-sdk/internal/memory-store` so `@getloopscale/loopzero-sdk-memory` can re-export them instead of copying them.
+- [#1145](https://github.com/getloopscale/loopzero-sdk/pull/1145) [`07930dc`](https://github.com/getloopscale/loopzero-sdk/commit/07930dc7acbfbf09d2506ad6fa8e5bb98f883c65) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export the memory index and store leaf modules (schema, database opener, vector index, chunker, reader, active-memory cache and types) from `loopzero-sdk/internal/memory-store` so `loopzero-sdk-memory` can re-export them instead of copying them.
 
 ## 5.19.0
 
@@ -525,13 +539,13 @@
 
 ### Minor Changes
 
-- [#989](https://github.com/getloopscale/loopzero-sdk/pull/989) [`6ab9ada`](https://github.com/getloopscale/loopzero-sdk/commit/6ab9adaaf54f44477ac548bc050d528797b2383f) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/mcp-events`: subscribe to events from an MCP server that implements the events profile. `createMcpEventSubscriber` sends `events/subscribe` over Streamable HTTP with a per-subscription HMAC secret, runs a local callback receiver, and passes each event to your callback with its subscription id. A delivery with a wrong `x-mcp-signature` is rejected with 401 and never reaches the callback.
+- [#989](https://github.com/getloopscale/loopzero-sdk/pull/989) [`6ab9ada`](https://github.com/getloopscale/loopzero-sdk/commit/6ab9adaaf54f44477ac548bc050d528797b2383f) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/mcp-events`: subscribe to events from an MCP server that implements the events profile. `createMcpEventSubscriber` sends `events/subscribe` over Streamable HTTP with a per-subscription HMAC secret, runs a local callback receiver, and passes each event to your callback with its subscription id. A delivery with a wrong `x-mcp-signature` is rejected with 401 and never reaches the callback.
 
 - [#1004](https://github.com/getloopscale/loopzero-sdk/pull/1004) [`4fbd541`](https://github.com/getloopscale/loopzero-sdk/commit/4fbd54190dac89becf29908b85991a1fe7c4dd19) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add a `meta/<model>` provider that runs turns through Meta's Muse Code CLI (`muse serve`) over the Muse Session Protocol. Muse owns the loop and sandbox; tool approvals pass through the caller via `providers.muse.onApproval`. A missing `muse` binary or a missing sign-in raises a typed error.
 
 ### Patch Changes
 
-- [#999](https://github.com/getloopscale/loopzero-sdk/pull/999) [`3ae186a`](https://github.com/getloopscale/loopzero-sdk/commit/3ae186ab3aa7ea6df81821bab60729aaccb62d6a) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Document the `@getloopscale/loopzero-sdk/mcp-events` subscriber types so the public API doc coverage stays at 100%.
+- [#999](https://github.com/getloopscale/loopzero-sdk/pull/999) [`3ae186a`](https://github.com/getloopscale/loopzero-sdk/commit/3ae186ab3aa7ea6df81821bab60729aaccb62d6a) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Document the `loopzero-sdk/mcp-events` subscriber types so the public API doc coverage stays at 100%.
 
 - [#1002](https://github.com/getloopscale/loopzero-sdk/pull/1002) [`b8617b3`](https://github.com/getloopscale/loopzero-sdk/commit/b8617b33cfdc3e2479dbf43c9453fe8147ebb798) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Trim trailing slashes from the MCP events callback origin without a backtracking regular expression.
 
@@ -545,9 +559,9 @@
 
 ### Minor Changes
 
-- [#986](https://github.com/getloopscale/loopzero-sdk/pull/986) [`77e0813`](https://github.com/getloopscale/loopzero-sdk/commit/77e081356a3f5df4b82c6ee49a625167af5219c7) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `E2BSandbox` in `@getloopscale/loopzero-sdk/sandbox`: a `SandboxBackend` over an E2B sandbox you created. It maps `CommandExitError` to the real exit code and `TimeoutError` to 124, throws `SandboxNotAvailableError` for a stopped or unreachable sandbox instead of reporting a timeout, applies `envs` and `NODE_EXTRA_CA_CERTS` to every command, and exposes the `networkPolicy` it was given. It takes the `e2b` `Sandbox` instance, so `e2b` is not a dependency.
+- [#986](https://github.com/getloopscale/loopzero-sdk/pull/986) [`77e0813`](https://github.com/getloopscale/loopzero-sdk/commit/77e081356a3f5df4b82c6ee49a625167af5219c7) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `E2BSandbox` in `loopzero-sdk/sandbox`: a `SandboxBackend` over an E2B sandbox you created. It maps `CommandExitError` to the real exit code and `TimeoutError` to 124, throws `SandboxNotAvailableError` for a stopped or unreachable sandbox instead of reporting a timeout, applies `envs` and `NODE_EXTRA_CA_CERTS` to every command, and exposes the `networkPolicy` it was given. It takes the `e2b` `Sandbox` instance, so `e2b` is not a dependency.
 
-- [#978](https://github.com/getloopscale/loopzero-sdk/pull/978) [`ae77f76`](https://github.com/getloopscale/loopzero-sdk/commit/ae77f768fbec735249422569e9cbba739b199893) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Image generation: `generateImage` (OpenAI-compatible `/images/generations` call) in `@getloopscale/loopzero-sdk`, and the `image_generate` tool (`createImageGenerateTool`) in `@getloopscale/loopzero-sdk-tools`, which writes the image into the workspace and returns its path for `view_image`.
+- [#978](https://github.com/getloopscale/loopzero-sdk/pull/978) [`ae77f76`](https://github.com/getloopscale/loopzero-sdk/commit/ae77f768fbec735249422569e9cbba739b199893) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Image generation: `generateImage` (OpenAI-compatible `/images/generations` call) in `loopzero-sdk`, and the `image_generate` tool (`createImageGenerateTool`) in `loopzero-sdk-tools`, which writes the image into the workspace and returns its path for `view_image`.
   
   `generateImage` also takes `route: "chatgpt"` to use the ChatGPT-subscription login through the Responses API `image_generation` tool.
 
@@ -585,13 +599,13 @@
 
 ### Minor Changes
 
-- [#913](https://github.com/getloopscale/loopzero-sdk/pull/913) [`f944093`](https://github.com/getloopscale/loopzero-sdk/commit/f9440934f33df86054a24a33120d40f7028789ec) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `@getloopscale/loopzero-sdk/sandbox` ships `DockerSandbox`, a `SandboxBackend` that runs each command in a
+- [#913](https://github.com/getloopscale/loopzero-sdk/pull/913) [`f944093`](https://github.com/getloopscale/loopzero-sdk/commit/f9440934f33df86054a24a33120d40f7028789ec) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/sandbox` ships `DockerSandbox`, a `SandboxBackend` that runs each command in a
   throwaway container with a read-only root filesystem, no network by default, dropped capabilities and
   the workspace as the only writable mount, so a shell command cannot write outside its workspace.
 
 - [#942](https://github.com/getloopscale/loopzero-sdk/pull/942) [`ccaac78`](https://github.com/getloopscale/loopzero-sdk/commit/ccaac78d735e0bbd6b7cb91fcfb019fbb0492d35) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `McpStdioServerConfig` and `McpHttpServerConfig` accept `sequential: true` ([#932](https://github.com/getloopscale/loopzero-sdk/issues/932)). The calls a model makes to that server's tools in one step then run one at a time, in the order the model listed them, and the results still come back in call order. Calls to other servers or to non-MCP tools in the same step are not held behind them. Without the option the calls still run at once. Use it for a stateful server such as Playwright MCP, where a snapshot must wait for the navigation before it.
 
-- [#879](https://github.com/getloopscale/loopzero-sdk/pull/879) [`de5c7bd`](https://github.com/getloopscale/loopzero-sdk/commit/de5c7bdc65c6e9b01b1aa02c84069bfc00e03edf) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - New `SqliteSessionStore` (exported from `@getloopscale/loopzero-sdk` and `@getloopscale/loopzero-sdk/persistence`): a `SessionStore` backed by one SQLite file, passed as `local.sessionStore`. `Agent.transcript`, `injectSessionTurn` and `compact` now read from the agent's configured `local.sessionStore` instead of always opening the JSONL file.
+- [#879](https://github.com/getloopscale/loopzero-sdk/pull/879) [`de5c7bd`](https://github.com/getloopscale/loopzero-sdk/commit/de5c7bdc65c6e9b01b1aa02c84069bfc00e03edf) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - New `SqliteSessionStore` (exported from `loopzero-sdk` and `loopzero-sdk/persistence`): a `SessionStore` backed by one SQLite file, passed as `local.sessionStore`. `Agent.transcript`, `injectSessionTurn` and `compact` now read from the agent's configured `local.sessionStore` instead of always opening the JSONL file.
 
 ### Patch Changes
 
@@ -650,9 +664,9 @@
   
   A trusted entry that cannot be used fails `Agent.create` with a `ConfigurationError` naming the plugin: `plugin_entry_import_failed` when the module throws on import (the thrown error is the `cause`), and `plugin_entry_shape` when its default export is not a general plugin with a `name` and a `register` function.
 
-- [#801](https://github.com/getloopscale/loopzero-sdk/pull/801) [`bcac0e7`](https://github.com/getloopscale/loopzero-sdk/commit/bcac0e702d99bb7e2a491c5c96e5f14b051cef2c) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `denyReadPaths` to the `@getloopscale/loopzero-sdk/sandbox` backends (`LinuxSandbox`, `createSandboxBackend`, `interactiveWrapCommand`, `wrapCommandForSandbox` and `buildBwrapArgv`) so a `workspace-write` or `read-only` shell cannot read named absolute paths. A directory is masked with `--tmpfs` and reads as empty, a file with `--ro-bind /dev/null` and reads as permission denied; the mask is placed after the writable binds, so it also hides a path inside the workspace or `/tmp`. A masked file still appears in the listing of its directory. A list that cannot be honoured throws instead of running unconfined: `TypeError` for a relative or missing path, a path that contains the workspace, `/tmp` or `/`, or any list under `danger-full-access`, and `SandboxNotAvailableError` when bubblewrap is absent. Without the option nothing changes.
+- [#801](https://github.com/getloopscale/loopzero-sdk/pull/801) [`bcac0e7`](https://github.com/getloopscale/loopzero-sdk/commit/bcac0e702d99bb7e2a491c5c96e5f14b051cef2c) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `denyReadPaths` to the `loopzero-sdk/sandbox` backends (`LinuxSandbox`, `createSandboxBackend`, `interactiveWrapCommand`, `wrapCommandForSandbox` and `buildBwrapArgv`) so a `workspace-write` or `read-only` shell cannot read named absolute paths. A directory is masked with `--tmpfs` and reads as empty, a file with `--ro-bind /dev/null` and reads as permission denied; the mask is placed after the writable binds, so it also hides a path inside the workspace or `/tmp`. A masked file still appears in the listing of its directory. A list that cannot be honoured throws instead of running unconfined: `TypeError` for a relative or missing path, a path that contains the workspace, `/tmp` or `/`, or any list under `danger-full-access`, and `SandboxNotAvailableError` when bubblewrap is absent. Without the option nothing changes.
 
-- [#805](https://github.com/getloopscale/loopzero-sdk/pull/805) [`742f101`](https://github.com/getloopscale/loopzero-sdk/commit/742f101d28034188070b0da822cdee414fdefbde) Thanks [@getloopscale](https://github.com/getloopscale)! - A custom `SandboxBackend` can now release what it holds with `dispose()` (a no-op by default, safe to call twice) and state its egress with an optional `networkPolicy` of type `SandboxNetworkPolicy`; `LocalSandbox` declares `unrestricted` and `LinuxSandbox` declares `none` when the network is unshared (`getloopscale/loopzero#1130`). `@getloopscale/loopzero-sdk/sandbox` also exports `shellEscapePosix`, so a command line built outside a backend subclass can quote its arguments (`getloopscale/loopzero#1131`).
+- [#805](https://github.com/getloopscale/loopzero-sdk/pull/805) [`742f101`](https://github.com/getloopscale/loopzero-sdk/commit/742f101d28034188070b0da822cdee414fdefbde) Thanks [@getloopscale](https://github.com/getloopscale)! - A custom `SandboxBackend` can now release what it holds with `dispose()` (a no-op by default, safe to call twice) and state its egress with an optional `networkPolicy` of type `SandboxNetworkPolicy`; `LocalSandbox` declares `unrestricted` and `LinuxSandbox` declares `none` when the network is unshared (`getloopscale/loopzero#1130`). `loopzero-sdk/sandbox` also exports `shellEscapePosix`, so a command line built outside a backend subclass can quote its arguments (`getloopscale/loopzero#1131`).
 
 - [#793](https://github.com/getloopscale/loopzero-sdk/pull/793) [`2e5c1e4`](https://github.com/getloopscale/loopzero-sdk/commit/2e5c1e4e8c04509606e4c3b96191a96751b1b73b) Thanks [@getloopscale](https://github.com/getloopscale)! - `Agent.generateObject` and `Agent.streamObject` accept `withheldBuiltinTools` and `memory`, forwarded to the transient agent each call creates. Pass `withheldBuiltinTools: ["shell"]` and `memory: { enabled: false }` for a JSON-only step that must hold no shell and write no transcript; the `output` tool stays available. With `structuringModel`, the reasoning-phase agent receives the same options. Without them nothing changes: the transient agent holds `shell` and writes a transcript as before.
 
@@ -661,7 +675,7 @@
   Its spec gains an opt-in `reportSuspended`: a suspended run then returns
   `{"status":"suspended","runId":"…","stepId":"…"}`, ids only, never the suspended payload. The new
   `workflowResumeTool(workflow, { name, description, reportSuspended? })`, exported from
-  `@getloopscale/loopzero-sdk/workflow`, resumes that run by id with an optional payload validated against the suspend
+  `loopzero-sdk/workflow`, resumes that run by id with an optional payload validated against the suspend
   step's schema, and returns the run's output. The run id stays the same across resumes, so a second
   suspension is told apart by its `stepId`. Without the opt-in a suspended run still raises. The tool
   resumes any run id it is given: who may approve a run is the host's decision. The default snapshot
@@ -710,9 +724,9 @@
 
 ### Minor Changes
 
-- [#763](https://github.com/getloopscale/loopzero-sdk/pull/763) [`473616d`](https://github.com/getloopscale/loopzero-sdk/commit/473616d2585f11c9c2878a47e17665111279388a) Thanks [@getloopscale](https://github.com/getloopscale)! - `@getloopscale/loopzero-acp` and `@getloopscale/loopzero-sdk-handoff` keep answering in their protocol when the consumer's agent was created with `throwOnError: true`. When a failed run's `run.wait()` rejects, the ACP handler picks the stop reason from the rejected error's own canonical code (`metadata.code`, else `code`), and the handoff dispatcher replies with `(Handoff target <id> returned status=error: <message>)` using the error's message. This is close to what a resolved error run produces, but not identical: when the run's detail code came from another writer (`agent_loop_failed`, for instance), the error's own code and message are used instead. Any rejection from a run whose status is not `"error"`, such as an abort or an output-processor failure on a finished run, propagates unchanged.
+- [#763](https://github.com/getloopscale/loopzero-sdk/pull/763) [`473616d`](https://github.com/getloopscale/loopzero-sdk/commit/473616d2585f11c9c2878a47e17665111279388a) Thanks [@getloopscale](https://github.com/getloopscale)! - `loopzero-acp` and `loopzero-sdk-handoff` keep answering in their protocol when the consumer's agent was created with `throwOnError: true`. When a failed run's `run.wait()` rejects, the ACP handler picks the stop reason from the rejected error's own canonical code (`metadata.code`, else `code`), and the handoff dispatcher replies with `(Handoff target <id> returned status=error: <message>)` using the error's message. This is close to what a resolved error run produces, but not identical: when the run's detail code came from another writer (`agent_loop_failed`, for instance), the error's own code and message are used instead. Any rejection from a run whose status is not `"error"`, such as an abort or an output-processor failure on a finished run, propagates unchanged.
   
-  `@getloopscale/loopzero-sdk`: a failed run's `result.error.cause` is now always a `LoopZeroAgentError`, and `RunErrorDetail.cause` is typed that way. A failure with no SDK error behind it (a budget denial, the iteration limit, a hook, a cloud run failure, a non-SDK exception) carries an `UnknownAgentError` with the run's message and code, holding the original value at its own `cause`. `result.error.message` and `result.error.code` are unchanged.
+  `loopzero-sdk`: a failed run's `result.error.cause` is now always a `LoopZeroAgentError`, and `RunErrorDetail.cause` is typed that way. A failure with no SDK error behind it (a budget denial, the iteration limit, a hook, a cloud run failure, a non-SDK exception) carries an `UnknownAgentError` with the run's message and code, holding the original value at its own `cause`. `result.error.message` and `result.error.code` are unchanged.
   
   `AgentOptions.throwOnError` now reaches the run itself, as its doc comment promised. `run.wait()` rejects with `result.error.cause`, and so do `agent.generate`, `agent.fork` and `agent.runToCompletion`. `agent.runUntil` and `agent.streamToCompletion` throw it from their iterator, and `Agent.batch` returns it as the failed item's `error`. A workflow `agentStep`, a cron task and an `Eval` row keep recording the failure, now with the typed error's class name, code or message. `Agent.prompt` still rejects with `AgentRunError`, whose `cause` is the typed error. Cancelled and finished runs still resolve, the `postRun` hook still fires on a failed run, and a run nobody awaits raises no unhandled rejection.
 
@@ -752,7 +766,7 @@
   
   The provider's text goes through the same secret redaction as `metadata.raw` and is cut at 512 characters, ending with `…` when it is longer. The missing-model 404 message, which already carried the provider's text, gets the same redaction and cap. Every other status (401, 403, 408, 429, 5xx and the rest) keeps its message as it was. Code that compared a 400 message by equality will now see a longer string.
 
-- [#753](https://github.com/getloopscale/loopzero-sdk/pull/753) [`38ad578`](https://github.com/getloopscale/loopzero-sdk/commit/38ad578a4025c66c6b250810164a27c10563ba4b) Thanks [@getloopscale](https://github.com/getloopscale)! - `Security.redact` (and `redactSecrets` on the `@getloopscale/loopzero-sdk/internal/security` subpath) no longer
+- [#753](https://github.com/getloopscale/loopzero-sdk/pull/753) [`38ad578`](https://github.com/getloopscale/loopzero-sdk/commit/38ad578a4025c66c6b250810164a27c10563ba4b) Thanks [@getloopscale](https://github.com/getloopscale)! - `Security.redact` (and `redactSecrets` on the `loopzero-sdk/internal/security` subpath) no longer
   blocks the event loop on a long run of `eyJ` it cannot complete as a JWT. The JWT pattern was a regex
   that retried from every `eyJ` of such a run, so its time grew with the square of the run: 224000
   characters of `eyJa` took over two minutes, and a string half filled by that run 20 to 40 seconds.
@@ -906,18 +920,18 @@
   this, `Agent.resume(id, { memory: { enabled: true } })` came back with no ceiling, and any resumed
   agent wrote to the default store instead of the directory it was created with.
   
-  `createInMemoryMarkdownProvider({ maxFacts })` in `@getloopscale/loopzero-sdk-memory` applies the same ceiling
+  `createInMemoryMarkdownProvider({ maxFacts })` in `loopzero-sdk-memory` applies the same ceiling
   to the adapter's `write` and to the `memory_remember` tool. Each handle counts its own facts.
   
   `DreamingSweepResult` gains `factsLeftOut`, the number of deduplicated facts past the 500-fact
-  cap that a sweep did not cluster. It is reported on both dispatch paths, the `@getloopscale/loopzero-sdk-memory`
+  cap that a sweep did not cluster. It is reported on both dispatch paths, the `loopzero-sdk-memory`
   peer and the SDK's own fallback. It is 0 on a skipped sweep and absent on a failed one. It is also
-  absent when an older `@getloopscale/loopzero-sdk-memory` runs the sweep, because that version cannot count it,
-  so read absence as unknown, not as 0. `ClusterResult`, which `@getloopscale/loopzero-sdk-memory` exports, now
+  absent when an older `loopzero-sdk-memory` runs the sweep, because that version cannot count it,
+  so read absence as unknown, not as 0. `ClusterResult`, which `loopzero-sdk-memory` exports, now
   requires `factsLeftOut` too. Code that builds its own `ClusterResult`, such as a mock of
   `remPhase`, has to add it.
   
-  `@getloopscale/loopzero-sdk-memory` now needs `@getloopscale/loopzero-sdk` `^5.10.0`, the first release that exports the
+  `loopzero-sdk-memory` now needs `loopzero-sdk` `^5.10.0`, the first release that exports the
   ceiling helpers it imports.
 
 ## 5.9.2
@@ -1026,9 +1040,9 @@
 
 - [#691](https://github.com/getloopscale/loopzero-sdk/pull/691) [`4594f67`](https://github.com/getloopscale/loopzero-sdk/commit/4594f6709e48849bb7774b40d2bc5c8e6f5d9e49) Thanks [@getloopscale](https://github.com/getloopscale)! - A subagent's `memory:` frontmatter is carried on `AgentDefinition.memory` instead of failing the
   file. The SDK does not resolve the root, read `MEMORY.md` or touch the prompt: which of three roots
-  a note lives under is a decision about who can see it, `@getloopscale/loopzero-agents` owns that decision with
+  a note lives under is a decision about who can see it, `loopzero-agents` owns that decision with
   `resolveAgentMemory`, and a second copy of the rule here is how the two drift into disagreeing about
-  privacy. The value passes through unjudged so a scope a newer `@getloopscale/loopzero-agents` has learned is not
+  privacy. The value passes through unjudged so a scope a newer `loopzero-agents` has learned is not
   rejected by a list in this package. `permissionMode`, `maxTurns` and the rest of
   `KNOWN_CLAUDE_CODE_FIELDS` still skip their file.
 
@@ -1135,7 +1149,7 @@
 - [#675](https://github.com/getloopscale/loopzero-sdk/pull/675) [`de40d9f`](https://github.com/getloopscale/loopzero-sdk/commit/de40d9f3d398f84d5b145cec8bc56a4c6ec85a25) Thanks [@getloopscale](https://github.com/getloopscale)! - The pre-compaction seam now reaches the compaction path a consumer actually calls.
   
   There are three compaction paths in this ecosystem. `withPreCompaction`, shipped in
-  `@getloopscale/loopzero-agents@14.1.0`, covers one of them — the agents-layer strategy. The other two are
+  `loopzero-agents@14.1.0`, covers one of them — the agents-layer strategy. The other two are
   `autoCompactIfNeeded` and `Agent.compact(sessionId, { trigger })`, and **the second is the one a
   person reaches**: `/compact` → `handleCompact` → `compactSession` → `Agent.compact`.
   
@@ -1178,7 +1192,7 @@
   freely and the operator had no way to express the exception, because the concept was absent.
   
   **Critical paths** are destructive operations on `/`, the home directory, the working directory and
-  its parents. The nearest analogue was `catastrophicShellReason` in `@getloopscale/loopzero-sdk-tools`, reached
+  its parents. The nearest analogue was `catastrophicShellReason` in `loopzero-sdk-tools`, reached
   through an opt-in `denyCatastrophicCommands()` — and **an opt-in guard is not a floor**. The whole
   point of this tier is that nothing overrides it; a function a consumer may forget to call makes the
   guarantee a convention.
@@ -1233,11 +1247,11 @@
   for that surface alone. A reader who weighs the removal differently should say so before the cut.
   
   **Release ordering, measured rather than assumed.** This gate must ship AFTER its consumers have a
-  name to grant. `@getloopscale/loopzero-agents@13.4.0` — the version `LoopCode` resolves today — declares
+  name to grant. `loopzero-agents@13.4.0` — the version `LoopCode` resolves today — declares
   `CompatSurface = 'commands' | 'hooks' | 'plugins' | 'skills' | 'subagents'`, with no `context`, and
   `LoopCode` passes exactly that list as its narrowed `import`. Cutting this release first would take
   `.claude/rules` from it silently, with no word it could write to ask for them back. The order is:
-  `@getloopscale/loopzero-agents` publishes the vocabulary, consumers declare `context`, then this.
+  `loopzero-agents` publishes the vocabulary, consumers declare `context`, then this.
   
   **What is deliberately NOT gated**, because an undocumented gap reads as an oversight:
   `AGENTS.md`, `GEMINI.md` and `.cursor/rules/*.mdc` are every bit as foreign, and `adaptersFor`
@@ -1310,7 +1324,7 @@
   silent by default about the one thing this tier exists to make certain.
   
   `readManagedSettings` and `ManagedSettings` cross the barrel so a HOST can read the policy the
-  runtime enforces instead of guessing at it. This is not the only reader: `@getloopscale/loopzero-agents` ships from
+  runtime enforces instead of guessing at it. This is not the only reader: `loopzero-agents` ships from
   a separate repository against a *published* version of this package, so it carries its own reader of
   the same file. One FORMAT is the contract; two readers that release independently is a consequence of
   the repository boundary.
@@ -1409,7 +1423,7 @@
   not reaching the floor is deliberate: a mode that skips it is a mode that can rewrite the policy
   meant to bound it.
   
-  The `@getloopscale/loopzero-sdk` bundle budget moves 27000 → 28000 gzipped as a direct consequence: the runtime
+  The `loopzero-sdk` bundle budget moves 27000 → 28000 gzipped as a direct consequence: the runtime
   now carries a security tier it did not carry before (27338, 98% of the new ceiling). The headroom is
   662 bytes, so unintended growth still trips the gate.
 
@@ -1704,7 +1718,7 @@
   
   `additionalDirectories` — the reference's key for an operator to WIDEN what an agent may read — has
   no equivalent, and cannot have one while there is no fence to widen. Measured: zero occurrences in
-  this package and zero in `@getloopscale/loopzero-agents`.
+  this package and zero in `loopzero-agents`.
   
   No fence was added, and not because one is unwanted. `permissionFloorReason` sees a tool name and an
   argument map; a fence matching on those alone would miss every read that reaches the filesystem
@@ -1744,7 +1758,7 @@
   
   **A parity survey reported `CLAUDE_CONFIG_DIR` as absent; it is not.** Measured across both packages:
   it is read in `claudeProjectMemoryDir`, which resolves the CLI's memory directory for interop, keyed
-  by git root. The original grep ran only against `@getloopscale/loopzero-agents`, where it is genuinely absent, and
+  by git root. The original grep ran only against `loopzero-agents`, where it is genuinely absent, and
   reported it absent everywhere — the third item in this release whose evidence was measured in the
   wrong place or under the wrong name.
   
@@ -1995,7 +2009,7 @@
   
   | consumer | direction | what broke |
   |---|---|---|
-  | `@getloopscale/loopzero-agents` | file → id | `sessionIdOf` returned the file stem |
+  | `loopzero-agents` | file → id | `sessionIdOf` returned the file stem |
   | a downstream agent runtime | id → file | compared session ids against filenames |
   
   The second was measured against `5.0.1`: the protected set never matched, so **neither the registered
@@ -2003,7 +2017,7 @@
   collector that would delete the session in use.
   
   ```ts
-  import { listSessions } from "@getloopscale/loopzero-sdk/persistence";
+  import { listSessions } from "loopzero-sdk/persistence";
   
   for (const s of await listSessions(process.cwd())) {
     if (s.idSource === "unavailable") continue;   // do not guess, and do not delete
@@ -2086,7 +2100,7 @@
   `shell`. An attempt measures the model's disposition; the catalog measures its authority.
   
   ```ts
-  import { effectiveToolNames } from "@getloopscale/loopzero-sdk";
+  import { effectiveToolNames } from "loopzero-sdk";
   
   const { names, unresolved } = effectiveToolNames({ tools: [], withheldBuiltinTools: ["shell"] });
   // names: []          — the shell is genuinely gone
@@ -2187,10 +2201,10 @@
   **The opt-in still holds**: with nothing declared, `.claude/agents/` is not read. That is covered by
   a test whose only job is to fail if the option ever became a no-op.
   
-  `CompatSourceDeclaration` is re-exported from `@getloopscale/loopzero-sdk/subagents-loader` for the same reason
+  `CompatSourceDeclaration` is re-exported from `loopzero-sdk/subagents-loader` for the same reason
   `AgentDefinition` is — an option whose type is unreachable is an option only `any` can call.
 
-- [#579](https://github.com/getloopscale/loopzero-sdk/pull/579) [`8a59217`](https://github.com/getloopscale/loopzero-sdk/commit/8a592174f76ea85f8d75d7446ebd1ea5e3094d50) Thanks [@getloopscale](https://github.com/getloopscale)! - `@getloopscale/loopzero-sdk/persistence` exposes `sessionUuidFor` and `legacyTranscriptPath` ([#577](https://github.com/getloopscale/loopzero-sdk/issues/577))
+- [#579](https://github.com/getloopscale/loopzero-sdk/pull/579) [`8a59217`](https://github.com/getloopscale/loopzero-sdk/commit/8a592174f76ea85f8d75d7446ebd1ea5e3094d50) Thanks [@getloopscale](https://github.com/getloopscale)! - `loopzero-sdk/persistence` exposes `sessionUuidFor` and `legacyTranscriptPath` ([#577](https://github.com/getloopscale/loopzero-sdk/issues/577))
   
   Every transcript helper on this entry point went **id → path**. Nothing went the other way, and
   nothing let a caller compute the forward mapping to match against — so a consumer enumerating
@@ -2204,7 +2218,7 @@
   internal, copied into a consumer, silently wrong the day the scheme moves.
   
   ```ts
-  import { sessionUuidFor, transcriptRoot } from "@getloopscale/loopzero-sdk/persistence";
+  import { sessionUuidFor, transcriptRoot } from "loopzero-sdk/persistence";
   
   const wanted = `${sessionUuidFor(agentId)}.jsonl`;
   const mine = (await readdir(dir)).filter((f) => f === wanted);
@@ -2215,7 +2229,7 @@
   directory written before [#400](https://github.com/getloopscale/loopzero-sdk/issues/400) holds both spellings, and a consumer matching only the new one
   reports its own history as missing — the same false absence, one rename later.
   
-  Measured on `@getloopscale/loopzero-agents` 4.x against `5.0.1`: 29 unit tests failing from this single cause,
+  Measured on `loopzero-agents` 4.x against `5.0.1`: 29 unit tests failing from this single cause,
   seen from four angles — listing, protection, GC and deletion.
 
 - [#579](https://github.com/getloopscale/loopzero-sdk/pull/579) [`b182d84`](https://github.com/getloopscale/loopzero-sdk/commit/b182d847725038ed173423d64106024d149e5984) Thanks [@getloopscale](https://github.com/getloopscale)! - `loadSkillInstructions` — turn a discovered skill into an inline one without a second parser
@@ -2225,11 +2239,11 @@
   `source` and split the frontmatter by hand.
   
   That is a second implementation of this module's own convention — the thing
-  `@getloopscale/loopzero-sdk/subagents-loader` was published to end — and it fails **silently** if the format ever
+  `loopzero-sdk/subagents-loader` was published to end — and it fails **silently** if the format ever
   moves: the frontmatter lands inside the instructions and nothing says so.
   
   ```ts
-  import { discoverSkills, loadSkillInstructions } from "@getloopscale/loopzero-sdk/skills";
+  import { discoverSkills, loadSkillInstructions } from "loopzero-sdk/skills";
   
   const skills = await discoverSkills(dir);
   const inline = await Promise.all(
@@ -2324,7 +2338,7 @@
   run:
   
   ```
-  `compatSources` was declared, but @getloopscale/loopzero-sdk@0.0.0-compat-580-… does not know that option and
+  `compatSources` was declared, but loopzero-sdk@0.0.0-compat-580-… does not know that option and
   will ignore it — the foreign configuration root will NOT be read. It landed in 5.0.0.
   ```
   
@@ -2556,7 +2570,7 @@
   demonstrably remembered.
   
   ```ts
-  import { readSessionMessages } from "@getloopscale/loopzero-sdk";
+  import { readSessionMessages } from "loopzero-sdk";
   
   const history = await readSessionMessages({ sessionId, cwd: projectDir });
   for (const m of history) render(m.role, m.text);
@@ -2646,7 +2660,7 @@
   relevance. The fallback still runs, and a non-CJK failure now reports that the index may be missing
   or corrupt.
   
-  **A `@getloopscale/loopzero-sdk-memory` peer that fails to load says so.** Absent is expected and stays silent;
+  **A `loopzero-sdk-memory` peer that fails to load says so.** Absent is expected and stays silent;
   present-but-unloadable — a module-format interop failure, a broken native dependency, a bundler
   rewrite — is reported instead of falling back to the legacy path in silence.
 - 16a996f: Every error this SDK throws is now catchable as `LoopZeroAgentError`.
@@ -3116,7 +3130,7 @@
   
   The session cache's docblock asserted that the instances "remain the only ones in the process, because
   an ES module is a singleton". That is the claim the helper exists to refute; the docblock now says so.
-- edfa59c: `LiveSessionError` from `@getloopscale/loopzero-sdk/persistence` is renamed to `LiveTranscriptError`. The old name
+- edfa59c: `LiveSessionError` from `loopzero-sdk/persistence` is renamed to `LiveTranscriptError`. The old name
   still works and is deprecated.
   
   Two different classes were called `LiveSessionError`, exported from two declared subpaths that one
@@ -3131,7 +3145,7 @@
   one of them has.
   
   The names now say what each refusal is about: refusing to destroy a **session**, and refusing to
-  overwrite a **transcript** file. `LiveSessionError` remains exported from `@getloopscale/loopzero-sdk/persistence`
+  overwrite a **transcript** file. `LiveSessionError` remains exported from `loopzero-sdk/persistence`
   as a deprecated alias so existing imports keep working; it will be removed in the next major.
 - ba6549f: An MCP client with a tight `requestTimeoutMs` can reconnect after a drop.
   
@@ -3251,7 +3265,7 @@
 - 01630ec: The README explains that three unrelated things in this ecosystem are called "plugin", and that
   two of them share one option.
   
-  A **framework plugin** (`@getloopscale/loopzero-plugin-canvas`, `@getloopscale/loopzero-auth-github`, …) extends a `loopzero`
+  A **framework plugin** (`loopzero-plugin-canvas`, `loopzero-auth-github`, …) extends a `loopzero`
   application — routes, UI, devtools, CLI verbs. An **SDK code plugin** (`PermissionPlugin.create(…)`,
   `Handoff.asPlugin(…)`) extends an agent and is passed as `Agent.create({ plugins: [ … ] })`. The
   same option also accepts `{ enabled: ["name"] }`, which selects **file-discovered** plugins under
@@ -3307,7 +3321,7 @@
   anything: the stored `parts` were always correct — only the `text` projection carried the marker —
   so reading structure instead of prose heals a contaminated transcript rather than merely stopping
   new contamination. Verified against a session that had accumulated seven occurrences of the marker.
-- 1499923: `@getloopscale/loopzero-sdk/sandbox` marks `resetInteractiveWarnLatch` and `resetSandboxWarnLatch`
+- 1499923: `loopzero-sdk/sandbox` marks `resetInteractiveWarnLatch` and `resetSandboxWarnLatch`
   as deprecated. Both are test seams for WARN-once latches that were re-exported
   under plain camelCase, reading like ordinary API. They still work and are removed
   in the next major; there is no replacement, because production code has no reason
@@ -3410,7 +3424,7 @@
   demonstrably remembered.
   
   ```ts
-  import { readSessionMessages } from "@getloopscale/loopzero-sdk";
+  import { readSessionMessages } from "loopzero-sdk";
   
   const history = await readSessionMessages({ sessionId, cwd: projectDir });
   for (const m of history) render(m.role, m.text);
@@ -3696,7 +3710,7 @@
   relevance. The fallback still runs, and a non-CJK failure now reports that the index may be missing
   or corrupt.
   
-  **A `@getloopscale/loopzero-sdk-memory` peer that fails to load says so.** Absent is expected and stays silent;
+  **A `loopzero-sdk-memory` peer that fails to load says so.** Absent is expected and stays silent;
   present-but-unloadable — a module-format interop failure, a broken native dependency, a bundler
   rewrite — is reported instead of falling back to the legacy path in silence.
 - 16a996f: Every error this SDK throws is now catchable as `LoopZeroAgentError`.
@@ -4081,7 +4095,7 @@
   
   The session cache's docblock asserted that the instances "remain the only ones in the process, because
   an ES module is a singleton". That is the claim the helper exists to refute; the docblock now says so.
-- edfa59c: `LiveSessionError` from `@getloopscale/loopzero-sdk/persistence` is renamed to `LiveTranscriptError`. The old name
+- edfa59c: `LiveSessionError` from `loopzero-sdk/persistence` is renamed to `LiveTranscriptError`. The old name
   still works and is deprecated.
   
   Two different classes were called `LiveSessionError`, exported from two declared subpaths that one
@@ -4096,7 +4110,7 @@
   one of them has.
   
   The names now say what each refusal is about: refusing to destroy a **session**, and refusing to
-  overwrite a **transcript** file. `LiveSessionError` remains exported from `@getloopscale/loopzero-sdk/persistence`
+  overwrite a **transcript** file. `LiveSessionError` remains exported from `loopzero-sdk/persistence`
   as a deprecated alias so existing imports keep working; it will be removed in the next major.
 - ba6549f: An MCP client with a tight `requestTimeoutMs` can reconnect after a drop.
   
@@ -4236,7 +4250,7 @@
   anything: the stored `parts` were always correct — only the `text` projection carried the marker —
   so reading structure instead of prose heals a contaminated transcript rather than merely stopping
   new contamination. Verified against a session that had accumulated seven occurrences of the marker.
-- 1499923: `@getloopscale/loopzero-sdk/sandbox` marks `resetInteractiveWarnLatch` and `resetSandboxWarnLatch`
+- 1499923: `loopzero-sdk/sandbox` marks `resetInteractiveWarnLatch` and `resetSandboxWarnLatch`
   as deprecated. Both are test seams for WARN-once latches that were re-exported
   under plain camelCase, reading like ordinary API. They still work and are removed
   in the next major; there is no replacement, because production code has no reason
@@ -4334,7 +4348,7 @@
 - 01630ec: The README explains that three unrelated things in this ecosystem are called "plugin", and that
   two of them share one option.
 
-  A **framework plugin** (`@getloopscale/loopzero-plugin-canvas`, `@getloopscale/loopzero-auth-github`, …) extends a `loopzero`
+  A **framework plugin** (`loopzero-plugin-canvas`, `loopzero-auth-github`, …) extends a `loopzero`
   application — routes, UI, devtools, CLI verbs. An **SDK code plugin** (`PermissionPlugin.create(…)`,
   `Handoff.asPlugin(…)`) extends an agent and is passed as `Agent.create({ plugins: [ … ] })`. The
   same option also accepts `{ enabled: ["name"] }`, which selects **file-discovered** plugins under
@@ -4457,7 +4471,7 @@
   - **One resolver.** `resolveMemoryRoot` is the only producer of a root, and it returns a branded
     `MemoryRoot` that every path helper now requires. The brand is STRUCTURAL rather than a
     `unique symbol`: the d.ts bundler inlines a `unique symbol` declaration into every package that
-    re-exports it, so `@getloopscale/loopzero-sdk-memory` ended up with a `MemoryRoot` its own compiler rejected
+    re-exports it, so `loopzero-sdk-memory` ended up with a `MemoryRoot` its own compiler rejected
     against the SDK's, on values that were the same string. A structural tag refuses a bare `string`
     exactly as well and survives the package boundary. A cwd and a root are both strings, so the brand
     is what makes "every path derives from one resolution" a compiler rule instead of a convention —
@@ -4609,15 +4623,15 @@
 
 ### Minor Changes
 
-- 8d072cf: The markdown memory store is now importable by `@getloopscale/loopzero-sdk-memory` instead of copied into it.
+- 8d072cf: The markdown memory store is now importable by `loopzero-sdk-memory` instead of copied into it.
 
-  `@getloopscale/loopzero-sdk-memory` carries its own copy of the store, and `Memory.runDreamingSweep` replaces this
+  `loopzero-sdk-memory` carries its own copy of the store, and `Memory.runDreamingSweep` replaces this
   implementation with the peer's whenever the peer is installed — so the copy that runs is not the copy
   anyone maintains. It stayed on the layout that predates the file-per-memory format, which means
-  installing `@getloopscale/loopzero-sdk-memory` today makes every memory this SDK has written unreadable. Nothing
+  installing `loopzero-sdk-memory` today makes every memory this SDK has written unreadable. Nothing
   throws: the sweep reports `factsBefore: 0`, a number indistinguishable from an empty store (#430).
 
-  This release ships the half that has to exist first — the `@getloopscale/loopzero-sdk/internal/memory-store`
+  This release ships the half that has to exist first — the `loopzero-sdk/internal/memory-store`
   sub-path, semver-exempt like `internal/persistence` and `internal/memory-adapters`. The satellite
   cannot declare a floor on a version that is not published yet, so its delegation follows in the next
   release rather than riding along with a floor nobody can install.
@@ -4800,7 +4814,7 @@
   profile and is still refused, so a typo cannot become a free pass; and a provider that does
   authenticate is refused exactly as before.
 
-- 4565e43: `zod` is now a regular dependency, so `npm install @getloopscale/loopzero-sdk` produces a package that imports.
+- 4565e43: `zod` is now a regular dependency, so `npm install loopzero-sdk` produces a package that imports.
 
   It was declared as an OPTIONAL peer dependency while 27 source files imported it — 14 of them at
   module scope, on the paths that load agent context, read credentials and parse persistence. npm
@@ -4985,7 +4999,7 @@
   alongside `cancelledAt` for a queued task and alongside `cancelRequested` for a running one. A task
   that is already terminal is left untouched, reason or not.
 
-  **Breaking:** `loopzero init --here` is removed. It never scaffolded into the current directory, and
+  **Breaking:** `loopzero-sdk init --here` is removed. It never scaffolded into the current directory, and
   the writer cannot honour it — the tree is built in a temp directory and moved into place with `rm` +
   `rename`, so a destination equal to `cwd` would mean deleting the directory the process is running
   in. An unknown-option error is immediate and clear where silence was not.
@@ -5060,7 +5074,7 @@
   rather than the options object handed to the client — an options-level assertion passes with the
   precedence inverted.
 
-- 8d1feaa: `PostAssistantReplyContext` now carries `usedTools`, and `@getloopscale/loopzero-sdk-cache` stops caching
+- 8d1feaa: `PostAssistantReplyContext` now carries `usedTools`, and `loopzero-sdk-cache` stops caching
   tool-using turns in plugin mode.
 
   The cache's D266/EC-10 guard exists because replaying an answer produced by a `write_file` / HTTP
@@ -5089,7 +5103,7 @@ usedTools: true })` reached it.
   `lmstudio`, `llamacpp`) come back with `authType: "none"`, which is what lets a consumer tell "no
   credential needed" apart from "credential missing" without hardcoding names.
 
-- f692988: The reference docs no longer ship inside the package. `node_modules/@getloopscale/loopzero-sdk/docs/` is gone, along with the `harness-capability-map.md` and `error-codes.md` files it carried — the `docs` entry was removed from the published `files` list and the build step that generated it was removed with it.
+- f692988: The reference docs no longer ship inside the package. `node_modules/loopzero-sdk/docs/` is gone, along with the `harness-capability-map.md` and `error-codes.md` files it carried — the `docs` entry was removed from the published `files` list and the build step that generated it was removed with it.
 
   The exported TypeScript types are now the only reference surface, and they remain the canonical contract: every public primitive carries its import path, signature and JSDoc example, surfaced by your editor. Nothing about the runtime API changed.
 
@@ -5097,17 +5111,17 @@ usedTools: true })` reached it.
 
 - 4556488: **`local.sessionDir` replaces `local.baseDir`** (#301). "Base directory" read as the directory the agent works in, in an interface whose `cwd` is the option that actually means that — so `baseDir: "./"` ran without error and wrote session transcripts into the caller's repository root. `baseDir` still works and still resolves to the same place; it emits a deprecation diagnostic, and `sessionDir` wins if both are set.
 
-  **`isValidTaskId` and `TASK_RESERVED_PREFIXES` now exist at runtime** (#279). The bundled `.d.ts` had declared both as values since 4.51.1 while `dist/index.js` exported neither, so `import { isValidTaskId } from "@getloopscale/loopzero-sdk"` typechecked clean and threw at the call site.
+  **`isValidTaskId` and `TASK_RESERVED_PREFIXES` now exist at runtime** (#279). The bundled `.d.ts` had declared both as values since 4.51.1 while `dist/index.js` exported neither, so `import { isValidTaskId } from "loopzero-sdk"` typechecked clean and threw at the call site.
 
-  **Thirteen `@getloopscale/loopzero-sdk/persistence`, `@getloopscale/loopzero-sdk/path-safety` and `@getloopscale/loopzero-sdk/mcp-auth` symbols now arrive typed** (#280). Those re-exports resolved to no declaration at all, because each symbol carried `@internal` and `stripInternal` deletes it — while the public barrel went on naming it. They imported and ran, untyped: `atomicWriteText` in particular hid that it is `async`, so a caller could skip the `await` and watch a write report success before the bytes landed.
+  **Thirteen `loopzero-sdk/persistence`, `loopzero-sdk/path-safety` and `loopzero-sdk/mcp-auth` symbols now arrive typed** (#280). Those re-exports resolved to no declaration at all, because each symbol carried `@internal` and `stripInternal` deletes it — while the public barrel went on naming it. They imported and ran, untyped: `atomicWriteText` in particular hid that it is `async`, so a caller could skip the `await` and watch a write report success before the bytes landed.
 
   **`OTelSpan` and `TelemetryHandle` are exported** from the root entry. Types only; nothing is added to the bundle.
 
 - 566615c: BREAKING: `npx loopzero-init-claude` and the bundled `claude-template/` are gone. The
-  agent skills they scaffolded now live in [`@getloopscale/loopzero-skills`](https://www.npmjs.com/package/@getloopscale/loopzero-skills):
+  agent skills they scaffolded now live in [`loopzero-skills`](https://www.npmjs.com/package/loopzero-skills):
 
   ```bash
-  npx @getloopscale/loopzero-skills
+  npx loopzero-skills
   ```
 
   The thirty per-module skills were authored here and copied into that package by a sync
@@ -5144,16 +5158,16 @@ usedTools: true })` reached it.
   when no `WebSocket` exists at all. Node 22 ships a real global `WebSocket`, and a fallback cannot
   express absence — only removal can. That single test says so where it stands.
 
-- 7c7b21a: `loopzero init` gains four templates — `chatbot`, `multi-agent`, `rag-agent` and
+- 7c7b21a: `loopzero-sdk init` gains four templates — `chatbot`, `multi-agent`, `rag-agent` and
   `workflow-automation` — and its `telegram-bot` template now installs and
   compiles. It imported `createAgentFactory`, which the SE36 rename replaced with
-  `AgentFactory.create`, and pinned `@getloopscale/loopzero-gateway` to the SDK's own version, so
+  `AgentFactory.create`, and pinned `loopzero-gateway` to the SDK's own version, so
   a scaffolded project failed at `pnpm install` before any code ran.
 
-  `@getloopscale/loopzero-cli` exports the `eval.config.ts` contract its README tells you to use:
+  `loopzero-cli` exports the `eval.config.ts` contract its README tells you to use:
   `EvalConfig`, `DatasetEntry`, `Scorer` and `Score`.
 
-  `@getloopscale/loopzero-sdk` exports `Workflow`, `fn` and `agentStep` from the package root.
+  `loopzero-sdk` exports `Workflow`, `fn` and `agentStep` from the package root.
   `CronCreateOptions.workflow` types against the copy in the cron chunk, while the
   `./workflow` subpath emits its own declaration of the same class — so a workflow
   built the documented way was rejected by `Cron.create` on a private-field
@@ -5373,7 +5387,7 @@ usedTools: true })` reached it.
   - **`sdk-handoff`'s five error classes said "throw".** Under the plugin wiring the
     handler never throws; every failure becomes a tool result `{"ok":false,…}` handed
     back to the model. Each class now says where it is actually observable. The header
-    also told readers to `import { Handoff } from "@getloopscale/loopzero-sdk"`, from which it was
+    also told readers to `import { Handoff } from "loopzero-sdk"`, from which it was
     extracted.
   - **`sdk-budget`'s `charge()` claimed idempotency across concurrent calls.** The mutex
     serialises, it does not deduplicate: two identical calls record twice. Related, and
@@ -5526,7 +5540,7 @@ usedTools: true })` reached it.
 
 - 510ee70: The MCP OAuth token store now honours `LOOPZERO_HOME`. When the variable is set, the store lives at `$LOOPZERO_HOME/mcp-tokens.json`; when it is not, it stays exactly where it was, at `~/.loopzero/mcp-tokens.json`.
 
-  `internal/mcp/token-storage.ts` was the only module on the credential path that ignored the variable this SDK isolates state with, and the consequence was not confined to configuration preference. `vitest.setup.ts` isolates every test in `@getloopscale/loopzero-sdk` by pointing `LOOPZERO_HOME` at a fresh tmpdir; it backs `HOME` up and never sets it. A home-anchored module that ignored `LOOPZERO_HOME` therefore resolved to the developer's real `~` while the suite believed it was isolated — and it did resolve there: a default-config run of the suite deposited four refresh-token entries (`test-srv`, `srv-2`, `srv-race`, `srv-roundtrip`) into `~/.loopzero/mcp-tokens.json` at mode 0600, written by the OAuth golden tests. Every key in that file was verified to be a test fixture rather than a real credential, and this predates the per-call path resolution shipped earlier — the old module constant resolved to the same real home.
+  `internal/mcp/token-storage.ts` was the only module on the credential path that ignored the variable this SDK isolates state with, and the consequence was not confined to configuration preference. `vitest.setup.ts` isolates every test in `loopzero-sdk` by pointing `LOOPZERO_HOME` at a fresh tmpdir; it backs `HOME` up and never sets it. A home-anchored module that ignored `LOOPZERO_HOME` therefore resolved to the developer's real `~` while the suite believed it was isolated — and it did resolve there: a default-config run of the suite deposited four refresh-token entries (`test-srv`, `srv-2`, `srv-race`, `srv-roundtrip`) into `~/.loopzero/mcp-tokens.json` at mode 0600, written by the OAuth golden tests. Every key in that file was verified to be a test fixture rather than a real credential, and this predates the per-call path resolution shipped earlier — the old module constant resolved to the same real home.
 
   A suite that is wrong about its own isolation is a false green about the property the rest of its greens rest on, which is why this shipped as a defect rather than as a preference.
 
@@ -5728,7 +5742,7 @@ usedTools: true })` reached it.
 - e3f2a82: Every symbol these packages declare in `exports` now reaches the `.d.ts` they publish.
 
   Sixty-six declarations across twenty-three published files did not compile, and four entry
-  points silently omitted names their own barrel exports — `@getloopscale/loopzero-sdk/internal/security`
+  points silently omitted names their own barrel exports — `loopzero-sdk/internal/security`
   dropped seven at once. Runtime was never affected; this is types-only. A consumer with
   `skipLibCheck` on saw nothing, and a consumer running type-aware lint saw every type reached
   through one of them degrade to `error`.
@@ -5746,10 +5760,10 @@ usedTools: true })` reached it.
   `Cannot find name`. Nothing was added to any `exports` map and no `export` line changed — a
   deleted import was never privacy, only a broken declaration.
 
-  `@getloopscale/loopzero-sdk-handoff`'s `./internal` entry left `SDKAgent` and `CustomTool` unbound, from a
+  `loopzero-sdk-handoff`'s `./internal` entry left `SDKAgent` and `CustomTool` unbound, from a
   different defect: the declaration repair only ever looked at `exports["."]`, so it fixed each
   package's main entry and shipped the rest unrepaired. It now covers every declared subpath, and
-  binds the side-effect import form (`import '@getloopscale/loopzero-sdk';`) the rollup emits with the names
+  binds the side-effect import form (`import 'loopzero-sdk';`) the rollup emits with the names
   stripped out.
 
   Three gates were widened or added so this cannot return silently: the declaration typecheck
@@ -5776,7 +5790,7 @@ usedTools: true })` reached it.
   never a traversal bypass.
 
   The message still names the offending byte (`<nul-byte>`, `<control-char-0x1f>`), which is the part
-  the second class existed for. `@getloopscale/loopzero-sdk/workflow` validates step ids through this function and
+  the second class existed for. `loopzero-sdk/workflow` validates step ids through this function and
   inherits the fix.
 
 - 96b28ba: Test-harness repairs: an unmeasurable socket probe now reports as skipped instead of passing, and a
@@ -5854,7 +5868,7 @@ usedTools: true })` reached it.
   the specific error class, code and message, plus cases each guard must accept — a guard tested only
   on what it rejects cannot be told apart from one that rejects everything.
 
-- 883f473: Seventeen module docblocks that opened with `@getloopscale/loopzero-...` are rewritten to open with a sentence.
+- 883f473: Seventeen module docblocks that opened with `loopzero-...` are rewritten to open with a sentence.
 
   A JSDoc block whose first line begins with `@` has no description: TypeScript parses the whole block
   as that tag's value, so `getDocumentationComment()` returns nothing and editor tooltips, TypeDoc and
@@ -5945,7 +5959,7 @@ usedTools: true })` reached it.
   unrelated investigation, two vitest pools alone were enough to reach load average 33.89 with the
   desktop unusable; a full fan-out is several times that.
 
-  `@getloopscale/loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
+  `loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
   block was 100% dead in Vitest 4, deleted it, and noted that `fileParallelism: false` was forcing
   `maxWorkers` to 1 unconditionally, so a fork-count knob could not act. B-059 then flipped
   `fileParallelism` to `true` on 2026-08-20, which made the knob able to act again — and nothing
@@ -6041,7 +6055,7 @@ usedTools: true })` reached it.
   reads like working machinery, and this project has spent real time on several of them.
 
 - 60010b4: Provider-reported token usage is validated before it reaches `run.usage`, the cost calculation and
-  `@getloopscale/loopzero-sdk-budget`.
+  `loopzero-sdk-budget`.
 
   A negative count used to be billed as a negative cost and moved a budget gate downward; a numeric
   string was concatenated rather than summed, producing `"0100050"` where a total was intended. Both
@@ -6050,13 +6064,13 @@ usedTools: true })` reached it.
 
   Magnitude is deliberately not checked: any ceiling here would be invented, rejecting a legitimate
   large batch while still passing anything just under it. That is a budget policy, and
-  `@getloopscale/loopzero-sdk-budget` is where a cap belongs.
+  `loopzero-sdk-budget` is where a cap belongs.
 
-- 25b7eee: `Workflow` is now one type across `@getloopscale/loopzero-sdk` and `@getloopscale/loopzero-sdk/workflow`.
+- 25b7eee: `Workflow` is now one type across `loopzero-sdk` and `loopzero-sdk/workflow`.
 
   The two entries were built by different declaration pipelines and each emitted its own
   `declare class Workflow`. A class with a private field is compared nominally, so the documented
-  combination — `import { Workflow } from "@getloopscale/loopzero-sdk/workflow"` passed to `Cron.create` from the
+  combination — `import { Workflow } from "loopzero-sdk/workflow"` passed to `Cron.create` from the
   root — was rejected with "types have separate declarations of a private property '\_options'".
   Nothing in-tree crosses that boundary, because in-tree code imports from `src/`.
 
@@ -6067,7 +6081,7 @@ usedTools: true })` reached it.
 
 ### Minor Changes
 
-- 5cc5a81: Adds the `@getloopscale/loopzero-sdk/mcp-auth` subpath: the OAuth PKCE flow for remote MCP servers
+- 5cc5a81: Adds the `loopzero-sdk/mcp-auth` subpath: the OAuth PKCE flow for remote MCP servers
   (`runPkceFlow`, `refreshAccessToken`) plus the token storage the two of them need
   (`getTokens`, `setTokens`, `lockedRefresh`).
 
@@ -6118,14 +6132,14 @@ usedTools: true })` reached it.
   tag deleted the very line it documented.
 
   Guarded by outcome rather than by word: a test asserts that every runtime export of
-  `@getloopscale/loopzero-sdk/auth` appears in the emitted `.d.ts`. A grep for the tag would forbid the word instead
+  `loopzero-sdk/auth` appears in the emitted `.d.ts`. A grep for the tag would forbid the word instead
   of the failure, and would not catch the next way a declaration goes missing.
 
 ## 4.52.0
 
 ### Minor Changes
 
-- 40125a5: **`providerFromApiKeyPrefix` becomes reachable from `@getloopscale/loopzero-sdk/auth`.**
+- 40125a5: **`providerFromApiKeyPrefix` becomes reachable from `loopzero-sdk/auth`.**
 
   "Which provider issued this key?" was already answered here — in
   `internal/local-agent/real-local-run-provider.ts`, marked internal and exported from no entry
@@ -6388,7 +6402,7 @@ usedTools: true })` reached it.
 
 ### Minor Changes
 
-- 09d5dbc: Add `@getloopscale/loopzero-sdk/context` — a sanctioned public barrel for context assembly.
+- 09d5dbc: Add `loopzero-sdk/context` — a sanctioned public barrel for context assembly.
 
   Discovery, rule activation and `@path` import resolution were implemented inside
   `internal/runtime/context/` and reachable by nobody: 31 subpaths were declared, none covered the
@@ -6445,7 +6459,7 @@ usedTools: true })` reached it.
 
 - ea99026: Three facts the SDK already knew are now answerable, instead of being re-derived by every consumer.
 
-  - `assertSecureModes(dir, file)` — the 0700-dir / 0600-file gate, exported from `@getloopscale/loopzero-sdk/auth`.
+  - `assertSecureModes(dir, file)` — the 0700-dir / 0600-file gate, exported from `loopzero-sdk/auth`.
     Its own docstring names the attack it prevents (a writable directory lets someone swap the
     credential file for a symlink to their own), and that reasoning is not specific to this SDK's
     credential file: consumers keep sensitive stores beside it and were reading them with no check at
@@ -6580,7 +6594,7 @@ usedTools: true })` reached it.
   times and failed" from "never retried".
 
   ```ts
-  import { setDiagnosticsSink } from "@getloopscale/loopzero-sdk";
+  import { setDiagnosticsSink } from "loopzero-sdk";
   setDiagnosticsSink((m) => process.stderr.write(m + "\n"));
   ```
 
@@ -6592,7 +6606,7 @@ usedTools: true })` reached it.
 
   `Agent.list()` / `Agent.get()` enumerate agents and `agent.skills.list()` covers skills, but a
   registered agent's tools and subagents were reachable only through the internal registry record. A
-  reflection endpoint — loopzero-studio's `loopzero dev` — had no way to report them, so it degraded to
+  reflection endpoint — loopzero-studio's `loopzero-sdk dev` — had no way to report them, so it degraded to
   `tools: []` / `workflows: []` with an `unavailable_reason`.
 
   `describe` returns `{ agentId, runtime, model?, tools, subagents }`. Tools carry `name`,
@@ -6630,7 +6644,7 @@ usedTools: true })` reached it.
   terminal — a library does not own the host's screen. Installing a sink is how you see them:
 
   ```ts
-  import { setDiagnosticsSink } from "@getloopscale/loopzero-sdk";
+  import { setDiagnosticsSink } from "loopzero-sdk";
   setDiagnosticsSink((message) => myLogger.warn(message));
   ```
 
@@ -6717,18 +6731,18 @@ usedTools: true })` reached it.
 
 ### Patch Changes
 
-- a4a9920: `@getloopscale/loopzero-sdk-memory` now uses the SDK's embedding runtime instead of its own copy (loopzero#160).
+- a4a9920: `loopzero-sdk-memory` now uses the SDK's embedding runtime instead of its own copy (loopzero#160).
 
   The two packages each carried a full copy of `createOpenAiCompatibleRuntime`, and the satellite's
   catalog replaces the SDK's at runtime when installed — so the copy that ran was not the copy most
   people read. That duplication is what produced the two-month adapter gap fixed in loopzero#128, and
   every fix since had to be applied to both files by hand.
 
-  There is now one implementation, imported from `@getloopscale/loopzero-sdk/internal/memory-adapters` — a
+  There is now one implementation, imported from `loopzero-sdk/internal/memory-adapters` — a
   semver-exempt sub-path in the same family as `internal/persistence` and `internal/security`, which
   exist for exactly this reason.
 
-  **Behaviour change for `@getloopscale/loopzero-sdk-memory` consumers:** embedding batches now run with bounded
+  **Behaviour change for `loopzero-sdk-memory` consumers:** embedding batches now run with bounded
   parallelism instead of serially, and the embedding cache is process-wide instead of per-adapter.
   Both are what the SDK already did; the satellite had silently missed both improvements.
 
@@ -6737,7 +6751,7 @@ usedTools: true })` reached it.
   They declared a live, provider-level tool channel that never existed: only two providers yielded
   them, the agent loop's collector never read them, and the tool calls they carried duplicated
   `LlmFinish.toolCalls`. A declaration without a consumer is worse than an omission — it cost
-  `@getloopscale/loopzero-agents` a workaround that held every text delta until the stream drained, which broke
+  `loopzero-agents` a workaround that held every text delta until the stream drained, which broke
   live token streaming on text-only turns (issue #47).
 
   The canonical live tool channel is `onDelta`: the `tool-call-started` / `tool-call-completed`
@@ -6747,10 +6761,10 @@ usedTools: true })` reached it.
 
   Internal type only — no public API change.
 
-- 0308f9f: `@getloopscale/loopzero-sdk-memory` now serves every embedding provider the SDK advertises (loopzero#128).
+- 0308f9f: `loopzero-sdk-memory` now serves every embedding provider the SDK advertises (loopzero#128).
 
   `azure-openai`, `cohere`, `jina` and `gemini` landed in the SDK core catalog in June 2026 and the
-  satellite never picked them up. That was not cosmetic drift: when `@getloopscale/loopzero-sdk-memory` is
+  satellite never picked them up. That was not cosmetic drift: when `loopzero-sdk-memory` is
   installed, its catalog _replaces_ core's in the routing path, while `LoopZero.inspect.embeddingAdapters()`
   kept listing all ten — so asking for one of the four got an "unknown provider" error from a provider
   the SDK itself had just advertised. A cross-package test now fails the build if core ever advertises
@@ -6784,17 +6798,17 @@ usedTools: true })` reached it.
   subagent tool. That contract assumed the object would reach the dispatcher with an extra property
   intact — and it broke twice: once because the bundler inlined two copies of the module that
   disagreed on the key (#142/#143), and once because any layer rebuilding the tool from its known
-  fields simply dropped it. `@getloopscale/loopzero-agents` hit the second and had to add an explicit symbol-copy
+  fields simply dropped it. `loopzero-agents` hit the second and had to add an explicit symbol-copy
   loop to compensate; the SDK's own tool assembly performs the same rebuild.
 
   Credentials now travel on the run's async scope, so they reach the handler no matter what the tool
   object looks like by the time it is dispatched. Consumers that normalize, wrap, or re-create SDK
   tools no longer need to preserve hidden properties — a delegated child gets the parent's key either
-  way. The band-aid symbol-copy in `@getloopscale/loopzero-agents` becomes unnecessary once the SDK
+  way. The band-aid symbol-copy in `loopzero-agents` becomes unnecessary once the SDK
   carrying this change is the resolved version. Against an OLDER SDK the copy loop is still required:
   the pre-fix runtime reads the credential sink off the tool object, so a band-aid-free
-  `@getloopscale/loopzero-agents` resolving an SDK below this release reproduces the very credential loss this issue
-  reports. `@getloopscale/loopzero-agents` declares a caret range on `@getloopscale/loopzero-sdk`, so that pairing is a normal
+  `loopzero-agents` resolving an SDK below this release reproduces the very credential loss this issue
+  reports. `loopzero-agents` declares a caret range on `loopzero-sdk`, so that pairing is a normal
   install rather than a hypothetical — raise the dependency floor in the same release that removes
   the loop.
 
@@ -6899,7 +6913,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- a439c00: `discoverSubagents` and `loadSubagentDefinition` now accept a `settingSources` option, so a caller can decide where subagent definitions are read from instead of always reading the project directory; the parsed `AgentDefinition` type is re-exported from `@getloopscale/loopzero-sdk/subagents-loader` so consumers can name the value they receive.
+- a439c00: `discoverSubagents` and `loadSubagentDefinition` now accept a `settingSources` option, so a caller can decide where subagent definitions are read from instead of always reading the project directory; the parsed `AgentDefinition` type is re-exported from `loopzero-sdk/subagents-loader` so consumers can name the value they receive.
 
 ## 4.35.0
 
@@ -7134,7 +7148,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Patch Changes
 
-- M45 adversarial-review fixes: (H1) a malformed `baseUrl` (scheme-less host, empty env var) no longer throws an untyped `TypeError` from the OpenAIClient CONSTRUCTOR — poisoning the whole provider chain at `resolveProviderChain` time even when only a fallback was misconfigured; the URL parse now degrades to the legacy `/v1/chat/completions` path (byte-identical to pre-M45) and fails typed at fetch time. (M2) re-running `registerBuiltins()` across bundle copies (`@getloopscale/loopzero-sdk` + `@getloopscale/loopzero-sdk/models`) no longer emits 19 bogus `overridden by user plugin` WARNs — the guard lives on `globalThis` like the registry itself. (M3) a trailing-slash versioned baseUrl (`…/v1/`) now joins cleanly (no `/v1//chat/completions`). (L1) the `google` builtin also honors `GOOGLE_GENERATIVE_AI_API_KEY` (the ai-sdk convention). (L4) `getCatalogCapabilities` resolves entry aliases (e.g. `google`). NOTICE extended for the M45 adaptations. **Migration note (M1):** the chat-completions URL-join now detects version segments ANYWHERE in the baseUrl path — a gateway mounting an OpenAI-compat surface under a versioned prefix (e.g. `https://gw.corp/v2/tenants/x`) that previously got `/v1/chat/completions` appended now gets `/chat/completions`; declare `chatCompletionsPath` on the profile to pin an exact path.
+- M45 adversarial-review fixes: (H1) a malformed `baseUrl` (scheme-less host, empty env var) no longer throws an untyped `TypeError` from the OpenAIClient CONSTRUCTOR — poisoning the whole provider chain at `resolveProviderChain` time even when only a fallback was misconfigured; the URL parse now degrades to the legacy `/v1/chat/completions` path (byte-identical to pre-M45) and fails typed at fetch time. (M2) re-running `registerBuiltins()` across bundle copies (`loopzero-sdk` + `loopzero-sdk/models`) no longer emits 19 bogus `overridden by user plugin` WARNs — the guard lives on `globalThis` like the registry itself. (M3) a trailing-slash versioned baseUrl (`…/v1/`) now joins cleanly (no `/v1//chat/completions`). (L1) the `google` builtin also honors `GOOGLE_GENERATIVE_AI_API_KEY` (the ai-sdk convention). (L4) `getCatalogCapabilities` resolves entry aliases (e.g. `google`). NOTICE extended for the M45 adaptations. **Migration note (M1):** the chat-completions URL-join now detects version segments ANYWHERE in the baseUrl path — a gateway mounting an OpenAI-compat surface under a versioned prefix (e.g. `https://gw.corp/v2/tenants/x`) that previously got `/v1/chat/completions` appended now gets `/chat/completions`; declare `chatCompletionsPath` on the profile to pin an exact path.
 
 ## 4.14.0
 
@@ -7146,13 +7160,13 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Patch Changes
 
-- M44 adversarial-review fixes for the model catalog: (B1) the provider registry + model-info index now live on `globalThis` via `Symbol.for` so every bundle copy (`dist/index.js`, `dist/models.js` — tsup bundles entries separately) shares the SAME state — previously `refreshModelCatalog` from `@getloopscale/loopzero-sdk/models` patched a bundle-local index invisible to capability/pricing lookups and saw an empty registry (a published-artifact-only defect the src-level tests could not catch); (H2) a live models-dev patch is now a per-field MERGE that preserves loopzero extension fields (`cache_control`, overlay `structured_output`) instead of a wholesale replace that wiped them; (H3) the runtime refresh gained the models.dev↔loopzero id mapping (google↔google-gemini, zai↔zhipu, togetherai↔together, fireworks-ai↔fireworks, amazon-bedrock↔bedrock, google-vertex↔vertex) resolving against catalog entries (id + aliases) with a WARN for skipped unknowns — Google/Z.AI/Together/Fireworks now actually refresh; (M4) `refreshModelCatalog` self-initializes provider registration so the `/models` subpath works standalone; (M5) pricing provenance is honest post-refresh (`catalog-models-dev` vs `catalog-vendored`); (M6) the anthropic builtin defaults (opus-4-7 / sonnet-4-6 / haiku-4-5) now carry `cache_control: true` in the vendored catalog; (L8) the models-dev cache honors `LOOPZERO_HOME`; (L9) a missing/corrupt vendored catalog degrades with WARN instead of throwing from `resolveModelCapabilities`, cache patch errors never delete a valid cache, and refresh never rejects; (L10) the pricing step-5 fallback also tries the date-stripped id; (L11) falsy `LOOPZERO_DISABLE_MODELS_FETCH` values (`0`/`false`/empty) no longer disable the fetch.
+- M44 adversarial-review fixes for the model catalog: (B1) the provider registry + model-info index now live on `globalThis` via `Symbol.for` so every bundle copy (`dist/index.js`, `dist/models.js` — tsup bundles entries separately) shares the SAME state — previously `refreshModelCatalog` from `loopzero-sdk/models` patched a bundle-local index invisible to capability/pricing lookups and saw an empty registry (a published-artifact-only defect the src-level tests could not catch); (H2) a live models-dev patch is now a per-field MERGE that preserves loopzero extension fields (`cache_control`, overlay `structured_output`) instead of a wholesale replace that wiped them; (H3) the runtime refresh gained the models.dev↔loopzero id mapping (google↔google-gemini, zai↔zhipu, togetherai↔together, fireworks-ai↔fireworks, amazon-bedrock↔bedrock, google-vertex↔vertex) resolving against catalog entries (id + aliases) with a WARN for skipped unknowns — Google/Z.AI/Together/Fireworks now actually refresh; (M4) `refreshModelCatalog` self-initializes provider registration so the `/models` subpath works standalone; (M5) pricing provenance is honest post-refresh (`catalog-models-dev` vs `catalog-vendored`); (M6) the anthropic builtin defaults (opus-4-7 / sonnet-4-6 / haiku-4-5) now carry `cache_control: true` in the vendored catalog; (L8) the models-dev cache honors `LOOPZERO_HOME`; (L9) a missing/corrupt vendored catalog degrades with WARN instead of throwing from `resolveModelCapabilities`, cache patch errors never delete a valid cache, and refresh never rejects; (L10) the pricing step-5 fallback also tries the date-stripped id; (L11) falsy `LOOPZERO_DISABLE_MODELS_FETCH` values (`0`/`false`/empty) no longer disable the fetch.
 
 ## 4.13.0
 
 ### Minor Changes
 
-- Model catalog enrichment (agent-builder M44): the vendored `provider-catalog.json` now carries OPTIONAL per-model data (`models` block — models.dev shape verbatim: `cost{input,output,cache_read,cache_write}` USD-per-1M, `limit{context,input,output}`, `modalities`, `tool_call`/`reasoning`/`structured_output`/`cache_control`, `release_date`, `status`), loaded into an internal model-info index keyed `provider/model` (entry id + aliases). Fully additive: entries without `models` behave byte-identically, `ProviderProfile` is untouched, the 10 builtins + all 43 catalog entries keep resolving, and a malformed model sub-entry drops that model with WARN keeping the provider. DRY reconciliation: `resolveModelCapabilities` is now catalog-backed (the hand-curated EXACT map migrated into the catalog and was deleted — parity-tested over the full old-map snapshot), and `getPricingEntry` gains a step-5 catalog fallback on total LiteLLM miss (provenance `pricingVersion:"catalog-vendored"`; the LiteLLM snapshot keeps absolute precedence — and the new drift advisory caught a real stale rate: `openai/o3` corrected 10/40 → 2/8). New on `@getloopscale/loopzero-sdk/models`: `getModelInfo(modelId)` (the enriched per-model view) and `refreshModelCatalog({url?, force?})` — an EXPLICIT opt-in models.dev refresh with a 1h-TTL atomic disk cache under `~/.loopzero/cache/models-dev/`, kill-switch `LOOPZERO_DISABLE_MODELS_FETCH`, and the vendored catalog as offline fallback; startup and requests never touch the network. Maintenance: `scripts/refresh-catalog.mjs` regenerates the curated vendored subset (30 models, +36KB).
+- Model catalog enrichment (agent-builder M44): the vendored `provider-catalog.json` now carries OPTIONAL per-model data (`models` block — models.dev shape verbatim: `cost{input,output,cache_read,cache_write}` USD-per-1M, `limit{context,input,output}`, `modalities`, `tool_call`/`reasoning`/`structured_output`/`cache_control`, `release_date`, `status`), loaded into an internal model-info index keyed `provider/model` (entry id + aliases). Fully additive: entries without `models` behave byte-identically, `ProviderProfile` is untouched, the 10 builtins + all 43 catalog entries keep resolving, and a malformed model sub-entry drops that model with WARN keeping the provider. DRY reconciliation: `resolveModelCapabilities` is now catalog-backed (the hand-curated EXACT map migrated into the catalog and was deleted — parity-tested over the full old-map snapshot), and `getPricingEntry` gains a step-5 catalog fallback on total LiteLLM miss (provenance `pricingVersion:"catalog-vendored"`; the LiteLLM snapshot keeps absolute precedence — and the new drift advisory caught a real stale rate: `openai/o3` corrected 10/40 → 2/8). New on `loopzero-sdk/models`: `getModelInfo(modelId)` (the enriched per-model view) and `refreshModelCatalog({url?, force?})` — an EXPLICIT opt-in models.dev refresh with a 1h-TTL atomic disk cache under `~/.loopzero/cache/models-dev/`, kill-switch `LOOPZERO_DISABLE_MODELS_FETCH`, and the vendored catalog as offline fallback; startup and requests never touch the network. Maintenance: `scripts/refresh-catalog.mjs` regenerates the curated vendored subset (30 models, +36KB).
 
 ## 4.12.2
 
@@ -7164,7 +7178,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Patch Changes
 
-- `Provider.builtins()` (agent-builder M43): returns every first-party builtin provider — including the `openai-chatgpt` Codex builtin — as model-provider plugins. A runtime that does NOT share the SDK's provider registry (the `loopzero` agent server / `@getloopscale/loopzero-agents`, which resolve models via their own `buildModelSelection`) can now route to any SDK builtin with ZERO provider-specific code: `Agent.create({ plugins: Provider.builtins() })` (or the agents `.plugins(Provider.builtins())`), then pick a `provider/model` id. Adding a provider stays one SDK file — it is auto-included. The full ProviderProfile (transport + the auth `transform`) rides along into the consuming runtime.
+- `Provider.builtins()` (agent-builder M43): returns every first-party builtin provider — including the `openai-chatgpt` Codex builtin — as model-provider plugins. A runtime that does NOT share the SDK's provider registry (the `loopzero` agent server / `loopzero-agents`, which resolve models via their own `buildModelSelection`) can now route to any SDK builtin with ZERO provider-specific code: `Agent.create({ plugins: Provider.builtins() })` (or the agents `.plugins(Provider.builtins())`), then pick a `provider/model` id. Adding a provider stays one SDK file — it is auto-included. The full ProviderProfile (transport + the auth `transform`) rides along into the consuming runtime.
 
 ## 4.12.0
 
@@ -7182,7 +7196,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- Auth subsystem (agent-builder M42): a new `@getloopscale/loopzero-sdk/auth` sub-entry ships a credential store + OAuth engine, promoted DOWN from agent-builder's hardened M37 code, generalized to `provider: string` + a caller-supplied `CredentialStoreConfig` (no hardcoded client IDs). Public surface (`import { … } from "@getloopscale/loopzero-sdk/auth"`): `resolveCredential(name)` returns a fresh (transparently-refreshed) `ResolvedCredential`; the credential store (`writeCredential`/`readAuthFile`/`readStoredOAuth`/`authFilePath`/`credentialHome`/`CredentialError`), the OAuth engine (`exchangeCode`/`refreshOAuthTokens`/`ensureFreshCredential`/`persistOAuthTokens`), the device flows (`deviceLogin`/`openaiDeviceLogin`/`requestDeviceCode`/`pollDeviceToken`/`requestOpenAIUsercode`/`parseJwtClaims`/`extractAccountId`), and the contract types (`CredentialStoreConfig`, `ResolvedCredential`, `StoredOAuthCredential`, `OAuthProviderConfig`, `OAuthTokens`, `HttpDeps`, `DeviceOAuthConfig`, `OpenAIDeviceConfig`, …). It sits at a dedicated sub-entry (DTS via tsc) — the same isolation as `@getloopscale/loopzero-sdk/messages` / `/subscription` / `/sanitize` — because rollup-plugin-dts cannot bundle the modules into the main barrel. The credential store does an atomic O_EXCL + rename + fsync write at mode 0600 with 0700/0600 mode gates; the OAuth engine implements RFC 8628 device-grant + the OpenAI two-step headless flow + token exchange/refresh with in-flight-refresh coalescing (keyed by store path, rejected promise evicted — single-use refresh tokens are never double-spent) and a no-token-in-error discipline. The router's lazy-sentinel path now covers `oauth_device_code` / `oauth_external` so an oauth provider builds a client whose M41 `transform.fetch(ctx)` owns the fresh bearer at stream time — a mid-turn expiry refreshes without rebuilding the agent, and plain (api-key/env) profiles resolve byte-for-byte unchanged.
+- Auth subsystem (agent-builder M42): a new `loopzero-sdk/auth` sub-entry ships a credential store + OAuth engine, promoted DOWN from agent-builder's hardened M37 code, generalized to `provider: string` + a caller-supplied `CredentialStoreConfig` (no hardcoded client IDs). Public surface (`import { … } from "loopzero-sdk/auth"`): `resolveCredential(name)` returns a fresh (transparently-refreshed) `ResolvedCredential`; the credential store (`writeCredential`/`readAuthFile`/`readStoredOAuth`/`authFilePath`/`credentialHome`/`CredentialError`), the OAuth engine (`exchangeCode`/`refreshOAuthTokens`/`ensureFreshCredential`/`persistOAuthTokens`), the device flows (`deviceLogin`/`openaiDeviceLogin`/`requestDeviceCode`/`pollDeviceToken`/`requestOpenAIUsercode`/`parseJwtClaims`/`extractAccountId`), and the contract types (`CredentialStoreConfig`, `ResolvedCredential`, `StoredOAuthCredential`, `OAuthProviderConfig`, `OAuthTokens`, `HttpDeps`, `DeviceOAuthConfig`, `OpenAIDeviceConfig`, …). It sits at a dedicated sub-entry (DTS via tsc) — the same isolation as `loopzero-sdk/messages` / `/subscription` / `/sanitize` — because rollup-plugin-dts cannot bundle the modules into the main barrel. The credential store does an atomic O_EXCL + rename + fsync write at mode 0600 with 0700/0600 mode gates; the OAuth engine implements RFC 8628 device-grant + the OpenAI two-step headless flow + token exchange/refresh with in-flight-refresh coalescing (keyed by store path, rejected promise evicted — single-use refresh tokens are never double-spent) and a no-token-in-error discipline. The router's lazy-sentinel path now covers `oauth_device_code` / `oauth_external` so an oauth provider builds a client whose M41 `transform.fetch(ctx)` owns the fresh bearer at stream time — a mid-turn expiry refreshes without rebuilding the agent, and plain (api-key/env) profiles resolve byte-for-byte unchanged.
 
 ## 4.10.1
 
@@ -7254,13 +7268,13 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Patch Changes
 
-- e39cdf6: docs: ship the reference docs inside the npm package. `harness-capability-map.md` (every public primitive + its import path) and `error-codes.md` (the `AgentRunError.code` table) are now readable offline at `node_modules/@getloopscale/loopzero-sdk/docs/`, pinned to the installed version — useful for agents that read their own dependencies, and for air-gapped setups. They live at the repo root (linked from the root README/CONTRIBUTING/CLAUDE.md) so `build` copies them into the package via `scripts/copy-docs.mjs`, rewriting repo-relative links to absolute GitHub URLs so they still resolve from `node_modules`. A `tests/lint/shipped-docs.test.ts` gate fails if `files` drops the `docs` entry or a new root reference doc is not added to the ship list. Tarball grows ~7 KB. The package README now also points agents at the docs site's machine-readable corpora (`llms.txt` / `llms-full.txt`).
+- e39cdf6: docs: ship the reference docs inside the npm package. `harness-capability-map.md` (every public primitive + its import path) and `error-codes.md` (the `AgentRunError.code` table) are now readable offline at `node_modules/loopzero-sdk/docs/`, pinned to the installed version — useful for agents that read their own dependencies, and for air-gapped setups. They live at the repo root (linked from the root README/CONTRIBUTING/CLAUDE.md) so `build` copies them into the package via `scripts/copy-docs.mjs`, rewriting repo-relative links to absolute GitHub URLs so they still resolve from `node_modules`. A `tests/lint/shipped-docs.test.ts` gate fails if `files` drops the `docs` entry or a new root reference doc is not added to the ship list. Tarball grows ~7 KB. The package README now also points agents at the docs site's machine-readable corpora (`llms.txt` / `llms-full.txt`).
 
 ## 4.5.0
 
 ### Minor Changes
 
-- 283dca0: feat(eval): eval-as-CI-test primitives (SE41). Adds the pieces that turn `@getloopscale/loopzero-sdk/eval` into a regression gate you can drop into a pipeline:
+- 283dca0: feat(eval): eval-as-CI-test primitives (SE41). Adds the pieces that turn `loopzero-sdk/eval` into a regression gate you can drop into a pipeline:
 
   - **`assertEval(run, thresholds)`** — a pure gate over an `EvalRun` that throws `EvalThresholdError` (carrying the full list of unmet thresholds) when a run misses `minMeanScore`, `minPassRatio`, `maxErrorRatio`, or any `perScorer` floor. Passing returns `void`, so it drops straight into a Vitest `it(...)` or a standalone eval script whose non-zero exit fails CI.
   - **Three new scorers** — `Scorers.levenshtein()` (normalized edit-distance similarity, deterministic), `Scorers.numericDiff()` (relative numeric closeness, deterministic), and `Scorers.embeddingSimilarity()` (cosine of output vs expected embeddings via OpenRouter, or an injected `embed` for other providers/tests). The two deterministic scorers always run in CI with zero token spend.
@@ -7269,31 +7283,31 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Patch Changes
 
-- 8932068: fix(build): emit `@getloopscale/loopzero-sdk/interactive` CJS type declarations (`dist/interactive/index.d.cts`). The subpath was added to `tsconfig.tools-dts.json` (so `.d.ts` shipped) but omitted from `scripts/mirror-dts-to-cts.mjs`, so `exports["./interactive"].require.types` pointed at a file that was never generated — `publint` and `arethetypeswrong` both flagged it ("No types" from CJS). A CJS `require("@getloopscale/loopzero-sdk/interactive")` now resolves its types. Added `dist/interactive` to the mirror target list with a note about the drift trap.
+- 8932068: fix(build): emit `loopzero-sdk/interactive` CJS type declarations (`dist/interactive/index.d.cts`). The subpath was added to `tsconfig.tools-dts.json` (so `.d.ts` shipped) but omitted from `scripts/mirror-dts-to-cts.mjs`, so `exports["./interactive"].require.types` pointed at a file that was never generated — `publint` and `arethetypeswrong` both flagged it ("No types" from CJS). A CJS `require("loopzero-sdk/interactive")` now resolves its types. Added `dist/interactive` to the mirror target list with a note about the drift trap.
 
 ## 4.2.10
 
 ### Patch Changes
 
-- aaa3e36: fix(a2a): subagent child now inherits the parent's `apiKey` + child errors surface instead of `"(no response)"` (#143). Two bugs kept a `SubAgent` child from ever returning content when driven through a host that reaches the `/a2a` build copy (e.g. the `@getloopscale/loopzero-agents` in-process adapter): (1) the credential-inheritance sink key was a unique `Symbol()`, so with `tsup splitting: false` the local runtime (bundled in `.`) and a `SubAgent` created via `@getloopscale/loopzero-sdk/a2a` used DIFFERENT sink symbols — the child inherited no `apiKey` and failed with `provider_unresolved`; now a shared `Symbol.for` key (same fix class as #142). (2) `runChildAgent` read only `result.result`, so an errored child was silently swallowed to `"(no response)"` and the parent looped on it — it now throws the child's error (Rule 8, fail-fast). Adds regression tests (global sink key; error surfaced). Validated end-to-end: a delegated child (reasoning and tool-using) now returns its answer.
+- aaa3e36: fix(a2a): subagent child now inherits the parent's `apiKey` + child errors surface instead of `"(no response)"` (#143). Two bugs kept a `SubAgent` child from ever returning content when driven through a host that reaches the `/a2a` build copy (e.g. the `loopzero-agents` in-process adapter): (1) the credential-inheritance sink key was a unique `Symbol()`, so with `tsup splitting: false` the local runtime (bundled in `.`) and a `SubAgent` created via `loopzero-sdk/a2a` used DIFFERENT sink symbols — the child inherited no `apiKey` and failed with `provider_unresolved`; now a shared `Symbol.for` key (same fix class as #142). (2) `runChildAgent` read only `result.result`, so an errored child was silently swallowed to `"(no response)"` and the parent looped on it — it now throws the child's error (Rule 8, fail-fast). Adds regression tests (global sink key; error surfaced). Validated end-to-end: a delegated child (reasoning and tool-using) now returns its answer.
 
 ## 4.2.9
 
 ### Patch Changes
 
-- d12634e: fix(a2a): register the `Agent` facade on a process-global `Symbol.for` slot so `SubAgent` works across build entries (#142). Each public entry (`.`, `./a2a`, `./cron`, `./eval`, …) is bundled with `tsup splitting: false`, which inlines its own copy of the internal `agent-factory-registry` — a module-level `let` gave each copy a private registration slot, so a subagent invoked through `@getloopscale/loopzero-sdk/a2a` read a slot the `.` entry (via `agent.ts`'s `setAgentFacade`) never set, throwing `internal: Agent facade not registered` even when the main entry was loaded first. The registry now stores the facade on `globalThis[Symbol.for("loopzero.internal.runtime.agentFacade")]`, so all duplicated copies share ONE registration. Adds regression tests. No public API change.
+- d12634e: fix(a2a): register the `Agent` facade on a process-global `Symbol.for` slot so `SubAgent` works across build entries (#142). Each public entry (`.`, `./a2a`, `./cron`, `./eval`, …) is bundled with `tsup splitting: false`, which inlines its own copy of the internal `agent-factory-registry` — a module-level `let` gave each copy a private registration slot, so a subagent invoked through `loopzero-sdk/a2a` read a slot the `.` entry (via `agent.ts`'s `setAgentFacade`) never set, throwing `internal: Agent facade not registered` even when the main entry was loaded first. The registry now stores the facade on `globalThis[Symbol.for("loopzero.internal.runtime.agentFacade")]`, so all duplicated copies share ONE registration. Adds regression tests. No public API change.
 
 ## 4.2.8
 
 ### Patch Changes
 
-- feat(init-claude): the scaffolded `.claude/` template now covers **every public `@getloopscale/loopzero-sdk` subpath**. Added 16 per-module skills — models, subagents (`/a2a` + tool-scope), retry, task-store, sandbox, compaction, messages, auth (`/server/auth` + errors-envelope), sanitize, skills, path-safety, concurrency, persistence, client, filesystem, project — each authored against the shipped type declarations (verified signatures: `Retry.create` executor, `Semaphore.create`, `SubAgent.create`, `Auth.create`, `sanitizeToolInput`, …). The `claude-template-no-drift` gate covers the expanded set.
+- feat(init-claude): the scaffolded `.claude/` template now covers **every public `loopzero-sdk` subpath**. Added 16 per-module skills — models, subagents (`/a2a` + tool-scope), retry, task-store, sandbox, compaction, messages, auth (`/server/auth` + errors-envelope), sanitize, skills, path-safety, concurrency, persistence, client, filesystem, project — each authored against the shipped type declarations (verified signatures: `Retry.create` executor, `Semaphore.create`, `SubAgent.create`, `Auth.create`, `sanitizeToolInput`, …). The `claude-template-no-drift` gate covers the expanded set.
 
 ## 4.2.7
 
 ### Patch Changes
 
-- fix(init-claude): the scaffolded `.claude/` template (`npx loopzero-init-claude`) now teaches the current `X.create()` API instead of the pre-3.0 surface removed by SE36 (#139). `AGENTS.md` + the affected skills/rules were corrected: `defineTool`→`Tool.create`, `defineSubscription`→`Subscription.create`, `createAgentFactory`→`AgentFactory.create`; the tool spec field is `handler` (not `execute`); streaming events are `system`/`user`/`assistant`/`thinking`/`tool_call`/`status`/`task`/`request` (there is no `tool_use`/`tool_result`/`usage`/`error`); assistant text is `event.message.content`; `Agent.prompt(prompt, options)` (prompt first); built-in coding tools import from `@getloopscale/loopzero-sdk-tools` (not a `@getloopscale/loopzero-sdk/tools` subpath). The phantom `loopzero-rag` skill and the non-existent `@getloopscale/loopzero-sdk/rag` import were removed. A `tests/lint/claude-template-no-drift.test.ts` gate now fails CI if the scaffold teaches a removed factory, phantom subpath, or non-existent stream event.
+- fix(init-claude): the scaffolded `.claude/` template (`npx loopzero-init-claude`) now teaches the current `X.create()` API instead of the pre-3.0 surface removed by SE36 (#139). `AGENTS.md` + the affected skills/rules were corrected: `defineTool`→`Tool.create`, `defineSubscription`→`Subscription.create`, `createAgentFactory`→`AgentFactory.create`; the tool spec field is `handler` (not `execute`); streaming events are `system`/`user`/`assistant`/`thinking`/`tool_call`/`status`/`task`/`request` (there is no `tool_use`/`tool_result`/`usage`/`error`); assistant text is `event.message.content`; `Agent.prompt(prompt, options)` (prompt first); built-in coding tools import from `loopzero-sdk-tools` (not a `loopzero-sdk/tools` subpath). The phantom `loopzero-rag` skill and the non-existent `loopzero-sdk/rag` import were removed. A `tests/lint/claude-template-no-drift.test.ts` gate now fails CI if the scaffold teaches a removed factory, phantom subpath, or non-existent stream event.
 
 ## 4.2.6
 
@@ -7327,7 +7341,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
   - Removed 21 dead internal symbols the `quality:dead` gate could not see (knip ignores `src/internal/**`), plus dead test-seam helpers, with cascade cleanups.
   - Added a `quality:dead-internal` gate (`tools/check-internal-deadcode.mjs`) that fails the build on any orphaned `**/internal/**` export OR unused private top-level declaration — closing the internal dead-code blind-spot.
-  - Tightened `tsconfig.base.json` (`noUnusedLocals` + `noUnusedParameters` + `allowUnreachableCode: false`) and removed the write-only `_truncated` flag in `@getloopscale/loopzero-sdk-tools` shell-exec (capping behavior unchanged).
+  - Tightened `tsconfig.base.json` (`noUnusedLocals` + `noUnusedParameters` + `allowUnreachableCode: false`) and removed the write-only `_truncated` flag in `loopzero-sdk-tools` shell-exec (capping behavior unchanged).
   - Repo/docs hygiene: trimmed `docs/` to 3 files (the code is the documentation), consolidated the knowledge base, and cleaned repository history.
 
 ## 4.2.1
@@ -7339,7 +7353,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
   - **SE45 — zero import cycles.** Eliminated all 3 madge import cycles in `packages/sdk/src` (3 → 0) and tightened the `quality:cycles` gate to threshold 0. Restored DIP direction by relocating the `ToolResultGuardOptions` and `SDKAgent`-cluster contract types out of `internal/` into `types/` (re-exported for back-compat), and routed `a2a/subagent` child creation through the existing `getAgentFacade()` registry seam instead of a dynamic `import("../agent.js")`. Closed #129 (pure plugin type-guards moved to `internal/plugins/plugin-guards.ts`).
   - **SE46 — internal/ structural cohesion.** One-home-per-concept co-locations (budget tracker → `internal/budget/tracker/`; OpenTelemetry `tracer-loader` → `internal/telemetry/`), two loose files relocated to their natural homes, DIP direction restored for 4 more contract types (`EnvPolicy`, `BudgetTracker`, `SessionRecord`, `MemoryProvider` → `types/`), and removal of the dead `internal/cache-discipline-guard.ts` (#131, tested-but-unwired). An independent architecture re-audit scored `packages/sdk/src` at 96/100 ("Keep"), up from a 78/100 baseline.
 
-  Behavior-preserving: `@getloopscale/loopzero-sdk` public barrel exported names are byte-stable (147 = 147), all relocated runtime files are byte-identical or clean 1:1 type moves, and the full workspace `validate` (typecheck + 3501 sdk tests + madge 0 + depcruise + publint + bundle-budget) stays green.
+  Behavior-preserving: `loopzero-sdk` public barrel exported names are byte-stable (147 = 147), all relocated runtime files are byte-identical or clean 1:1 type moves, and the full workspace `validate` (typecheck + 3501 sdk tests + madge 0 + depcruise + publint + bundle-budget) stays green.
 
 ## 4.2.0
 
@@ -7347,8 +7361,8 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 453ad2d: SE43 — system-design audit fixes (public-surface changes).
 
-  - **`@getloopscale/loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `@getloopscale/loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `@getloopscale/loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
-  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `@getloopscale/loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
+  - **`loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
+  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
 
 ## 4.1.0
 
@@ -7380,7 +7394,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
   - Session metadata (SE4): the `Session` namespace (`renameSession` / `tagSession` / capability listing) and the `SessionMeta` / `SessionMetaPatch` types.
   - Durable objectives (SE33): `agent.setObjective` / `getObjective` / `updateObjectiveOptions` / `clearObjective`, the `ObjectiveRecord` / `DurableGoalOptions` / `AgentGoalConfig` types, `AgentOptions.goal`, and the SE34 `<current-objective>` projection. `agent.runUntil(goal, options)` is now exclusively the ephemeral, explicit-goal judge loop (a call with no goal pauses).
   - `buildReplayHistory` / `ReplayHistoryOptions` (M1-3): the stateless continuation-history rebuild primitive (it consumed `StoredMessage[]`).
-  - `ClaudeCodeTranscriptWriter` (`@getloopscale/loopzero-sdk/persistence`) and its types (`ClaudeCodeRecord`, `ClaudeCodeTranscriptOptions`) + `claudeCodeRecords`. The SE39 read-only writer is superseded by this native format. `encodeProjectDir` / `transcriptPath` remain exported from `@getloopscale/loopzero-sdk/persistence`, now sourced from the native `session-transcript` module.
+  - `ClaudeCodeTranscriptWriter` (`loopzero-sdk/persistence`) and its types (`ClaudeCodeRecord`, `ClaudeCodeTranscriptOptions`) + `claudeCodeRecords`. The SE39 read-only writer is superseded by this native format. `encodeProjectDir` / `transcriptPath` remain exported from `loopzero-sdk/persistence`, now sourced from the native `session-transcript` module.
 
   Validated end-to-end against a real LLM (OpenRouter): write → read → `--continue` recalls context across a simulated restart, and the native transcript round-trips through the real `claude-code-log` parser.
 
@@ -7390,7 +7404,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 4a5ec72: SE39 — Claude Code transcript interop (read-only):
 
-  - **`ClaudeCodeTranscriptWriter` (`@getloopscale/loopzero-sdk/persistence`)** — emit a session as a
+  - **`ClaudeCodeTranscriptWriter` (`loopzero-sdk/persistence`)** — emit a session as a
     Claude-Code-compatible `.jsonl` so the ecosystem's read-side tools (`claude-code-log`,
     `ccusage`, transcript viewers) can parse it. Opt-in and additive (does NOT change
     `ConversationStorage`). Taps `onStep`, so tool calls survive as structured
@@ -7428,7 +7442,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- 2606c98: SE37 — Reasoning ergonomics. Ships `ReasoningTools.create()` (`think`/`analyze` scratchpad tools, from `@getloopscale/loopzero-sdk` core, re-exported by `@getloopscale/loopzero-sdk-tools`) and a lightweight `AgentOptions.reasoning?: boolean` flag. When `reasoning: true`, the agent gets a chain-of-thought preamble prepended to its system prompt AND the reasoning tools auto-attached, turning a non-reasoning model into a reason→act→observe loop using the SAME model (reuses the existing tool loop; no new runtime). Inert (with a one-time warn) when a native reasoning model is configured (`model.params: [{ id: "thinking" }]`) — native reasoning wins, no double-reasoning. Default off; byte-identical behaviour when unset. Validated REAL on OpenRouter: `reasoning: true` drove the `think` tool and answered the "9.11 vs 9.9" trap correctly (9.9).
+- 2606c98: SE37 — Reasoning ergonomics. Ships `ReasoningTools.create()` (`think`/`analyze` scratchpad tools, from `loopzero-sdk` core, re-exported by `loopzero-sdk-tools`) and a lightweight `AgentOptions.reasoning?: boolean` flag. When `reasoning: true`, the agent gets a chain-of-thought preamble prepended to its system prompt AND the reasoning tools auto-attached, turning a non-reasoning model into a reason→act→observe loop using the SAME model (reuses the existing tool loop; no new runtime). Inert (with a one-time warn) when a native reasoning model is configured (`model.params: [{ id: "thinking" }]`) — native reasoning wins, no double-reasoning. Default off; byte-identical behaviour when unset. Validated REAL on OpenRouter: `reasoning: true` drove the `think` tool and answered the "9.11 vs 9.9" trap correctly (9.9).
 
 ## 3.5.0
 
@@ -7485,8 +7499,8 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 826bca0: Security (#56) — close two residual cross-tenant active-recall cache leaks found by adversarial review.
 
-  - `@getloopscale/loopzero-sdk-memory` (publishable) called `cache.get`/`cache.set` with no tenant context, so two callers with the same query text but different identity shared a cached recall — a cross-tenant leak for every consumer of the package. The cache read/write are now keyed by the `{namespace, userId, scope}` tenant tuple (the primitive already supported it).
-  - In `@getloopscale/loopzero-sdk` the production caller hardcoded `namespace: "default"` and dropped `memoryContext.tenantId`, so two tenants sharing a `userId` collided on one cache entry. The caller now threads `memoryContext.tenantId` into the tenant partition (`namespace`). `sessionId` is intentionally not a key dimension — recall is cross-session by design.
+  - `loopzero-sdk-memory` (publishable) called `cache.get`/`cache.set` with no tenant context, so two callers with the same query text but different identity shared a cached recall — a cross-tenant leak for every consumer of the package. The cache read/write are now keyed by the `{namespace, userId, scope}` tenant tuple (the primitive already supported it).
+  - In `loopzero-sdk` the production caller hardcoded `namespace: "default"` and dropped `memoryContext.tenantId`, so two tenants sharing a `userId` collided on one cache entry. The caller now threads `memoryContext.tenantId` into the tenant partition (`namespace`). `sessionId` is intentionally not a key dimension — recall is cross-session by design.
 
 - 7bcc872: Security/correctness (#59) — the HTTP MCP body read (`response.json()`) was outside the abort try/catch, so a server that returned headers then stalled the body surfaced a raw `DOMException(TimeoutError)` instead of the typed `NetworkError{code:"mcp_timeout"}`. The request was still bounded (no hang), but the typed-timeout contract now holds across both the header and body phases.
 
@@ -7524,7 +7538,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
   `defineTool`→`Tool.create`, `defineProvider`→`Provider.create`, `definePlugin`→`Plugin.create`, `defineSkillReadTool`→`SkillReadTool.create`, `defineSubAgent`→`SubAgent.create`, `createSquad`→`Squad.create`, `createSkill`→`Skill.create`, `createSessionManager`→`Session.create`, `createAgentFactory`→`AgentFactory.create`, `createNoopMemoryProvider`→`NoopMemoryProvider.create`, `createPermissionPlugin`→`PermissionPlugin.create`, `createTokenLimiter`→`TokenLimiter.create`, `createUnicodeNormalizer`→`UnicodeNormalizer.create`, `defineSubscription`→`Subscription.create`, `createSemaphore`→`Semaphore.create`, `defineAuth`→`Auth.create`, `withRetry`→`Retry.create`.
 
-  `Agent.create` / `Cron.create` / `Workflow.create` / `Budget.create` are unchanged. Run `npx @getloopscale/loopzero-codemod-sdk-3-0 --write` to migrate consumers. Reverses Unbreakable Rule 9 (ADR 0015 supersedes D431).
+  `Agent.create` / `Cron.create` / `Workflow.create` / `Budget.create` are unchanged. Run `npx loopzero-codemod-sdk-3-0 --write` to migrate consumers. Reverses Unbreakable Rule 9 (ADR 0015 supersedes D431).
 
 ## 2.30.0
 
@@ -7564,11 +7578,11 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- 3af329f: **SE31 — `Filesystem` provider seam (`@getloopscale/loopzero-sdk/filesystem`).**
+- 3af329f: **SE31 — `Filesystem` provider seam (`loopzero-sdk/filesystem`).**
 
-  A pluggable filesystem _storage_ provider, the storage-side twin of `@getloopscale/loopzero-sdk/sandbox`. `FilesystemBackend` is an abstract class with four methods (`readFile` / `writeFile` / `stat` / `list`), an `exists()` derived on the base, a boundary `basePath`, a `readOnly` flag, structured `stat().mtimeMs` (the read-before-write oracle for SE32), and typed errors (`FileNotFoundError` / `FilesystemSecurityError` / `FilesystemReadOnlyError` / `StaleFileError`). `LocalFilesystem` is the local-process implementation, boundary-enforced by reusing the core path-guard (traversal + symlink escape → `FilesystemSecurityError`). `FilesystemProvider` + `resolveFilesystem` support a per-request resolver `(ctx) => FilesystemBackend` for multi-tenant roots.
+  A pluggable filesystem _storage_ provider, the storage-side twin of `loopzero-sdk/sandbox`. `FilesystemBackend` is an abstract class with four methods (`readFile` / `writeFile` / `stat` / `list`), an `exists()` derived on the base, a boundary `basePath`, a `readOnly` flag, structured `stat().mtimeMs` (the read-before-write oracle for SE32), and typed errors (`FileNotFoundError` / `FilesystemSecurityError` / `FilesystemReadOnlyError` / `StaleFileError`). `LocalFilesystem` is the local-process implementation, boundary-enforced by reusing the core path-guard (traversal + symlink escape → `FilesystemSecurityError`). `FilesystemProvider` + `resolveFilesystem` support a per-request resolver `(ctx) => FilesystemBackend` for multi-tenant roots.
 
-  Unlike `SandboxBackend` (whose file ops shell out via `execute`, require command execution, and give no structured `stat`), a `FilesystemBackend` serves a filesystem-only workspace with no sandbox — see ADR 0011 for why file ops are NOT routed through `SandboxBackend`. `@getloopscale/loopzero-sdk-tools`' `createWriteFileTool` now accepts an optional `filesystem` backend (writes route through it; omitted ⇒ identical local-`projectRoot` behavior). This is the backend seam, NOT a bundled `Workspace` and NOT a new toolset — bring-your-own-tools stands; `mounts`/FUSE, S3/GCS, and LSP remain out of core. (SDK Evolution roadmap SE31.)
+  Unlike `SandboxBackend` (whose file ops shell out via `execute`, require command execution, and give no structured `stat`), a `FilesystemBackend` serves a filesystem-only workspace with no sandbox — see ADR 0011 for why file ops are NOT routed through `SandboxBackend`. `loopzero-sdk-tools`' `createWriteFileTool` now accepts an optional `filesystem` backend (writes route through it; omitted ⇒ identical local-`projectRoot` behavior). This is the backend seam, NOT a bundled `Workspace` and NOT a new toolset — bring-your-own-tools stands; `mounts`/FUSE, S3/GCS, and LSP remain out of core. (SDK Evolution roadmap SE31.)
 
 ## 2.27.0
 
@@ -7576,25 +7590,25 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - c2bdd87: **SE27 — workflow-level `inputSchema` / `outputSchema` (validate the whole-workflow I/O).**
 
-  `Workflow.create({ ..., inputSchema, outputSchema })` (from `@getloopscale/loopzero-sdk/workflow`) now validates the workflow's overall input and final output, closing the SE19 debt (a Workflow carried no top-level schema — only per-step `FnStep` schemas). When `inputSchema` is set, `run(input)` validates `input` BEFORE step 1; a mismatch fails fast with `status: "failed"` and a typed `WorkflowInputError` in `run.error` (no step executes, no silent coerce). When `outputSchema` is set, the terminal `completed` output is validated before `WorkflowRun.output` is populated; a mismatch yields `status: "failed"` with a typed `WorkflowOutputError` (only the `completed` path is checked — suspended/failed runs skip output validation).
+  `Workflow.create({ ..., inputSchema, outputSchema })` (from `loopzero-sdk/workflow`) now validates the workflow's overall input and final output, closing the SE19 debt (a Workflow carried no top-level schema — only per-step `FnStep` schemas). When `inputSchema` is set, `run(input)` validates `input` BEFORE step 1; a mismatch fails fast with `status: "failed"` and a typed `WorkflowInputError` in `run.error` (no step executes, no silent coerce). When `outputSchema` is set, the terminal `completed` output is validated before `WorkflowRun.output` is populated; a mismatch yields `status: "failed"` with a typed `WorkflowOutputError` (only the `completed` path is checked — suspended/failed runs skip output validation).
 
   Both surface as `status: "failed"` (never a throw — consistent with the executor's non-throwing step-error contract). Back-compat: absent schemas ⇒ unchanged. New exports `WorkflowInputError` / `WorkflowOutputError`. `workflowAsTool` (SE19) keeps taking its own `inputSchema` to preserve its structural `{ run }` contract. (SDK Evolution roadmap SE27.)
 
 - 09b89ea: **SE28 — `Workflow.stream()` (step-event stream during execution).**
 
-  `workflow.stream(input, opts?)` (from `@getloopscale/loopzero-sdk/workflow`) runs the workflow and emits step-level events as they happen, instead of only the terminal result. It returns a `WorkflowStream` — an async iterator of `WorkflowEvent`s (`step_started` / `step_completed` (with `output`) / `step_failed` (with `error`) / `workflow_suspended` / `workflow_completed`) plus a `result` promise resolving to the SAME terminal `WorkflowRun` `run()` returns (the authoritative outcome — the stream ends when the run terminates).
+  `workflow.stream(input, opts?)` (from `loopzero-sdk/workflow`) runs the workflow and emits step-level events as they happen, instead of only the terminal result. It returns a `WorkflowStream` — an async iterator of `WorkflowEvent`s (`step_started` / `step_completed` (with `output`) / `step_failed` (with `error`) / `workflow_suspended` / `workflow_completed`) plus a `result` promise resolving to the SAME terminal `WorkflowRun` `run()` returns (the authoritative outcome — the stream ends when the run terminates).
 
   Events fire in execution order for top-level steps (nested `parallel`/`branch`/`foreach` emit as their single wrapping step — coarse-grained by design). This is a STEP-event stream, distinct from the token-delta agent stream deferred in SE24. `run()` is unchanged + authoritative. New public types `WorkflowEvent` + `WorkflowStream`. (SDK Evolution roadmap SE28.)
 
 - f13d499: **SE29 — workflow shared state (`stateSchema` + `state` / `setState`).**
 
-  Workflow steps can now share values without threading them through every step's input/output. `Workflow.create({ stateSchema, initialState })` (from `@getloopscale/loopzero-sdk/workflow`) seeds a shared state; every step's `StepContext` gains `state` (read the current value) and `setState(next)` (update it for subsequent steps). `setState` validates against `stateSchema` when set — a mismatch throws a typed `WorkflowStateError` that fails the step/run (Rule 8); an invalid `initialState` fails the run fast before step 1.
+  Workflow steps can now share values without threading them through every step's input/output. `Workflow.create({ stateSchema, initialState })` (from `loopzero-sdk/workflow`) seeds a shared state; every step's `StepContext` gains `state` (read the current value) and `setState(next)` (update it for subsequent steps). `setState` validates against `stateSchema` when set — a mismatch throws a typed `WorkflowStateError` that fails the step/run (Rule 8); an invalid `initialState` fails the run fast before step 1.
 
   State is captured in the `WorkflowSnapshot` (bumped to `_schemaVersion: 2`) and restored on `Workflow.resume` — it survives a suspend→resume round-trip. A pre-SE29 (`_schemaVersion: 1`) snapshot has no state and resumes with `initialState`. Back-compat: no `stateSchema`/`initialState` ⇒ `state` is `undefined` and `setState` is unvalidated. New export `WorkflowStateError`. (SDK Evolution roadmap SE29.)
 
 - 8ce8441: **SE30 — workflows-as-steps (`workflowStep`) + `cloneWorkflow`.**
 
-  `workflowStep(child, { id? })` (from `@getloopscale/loopzero-sdk/workflow`) uses a committed `Workflow` as a step inside another workflow: `.then(workflowStep(child))`. The child runs in its OWN executor (own runId, single-flight lock, and step-id space — so nested ids never collide with the parent's); its output becomes the step output. `cloneWorkflow(wf, { id })` returns a new independent `Workflow` with the same committed steps under a new name + a fresh workflowId (clones run independently, distinct observability identity).
+  `workflowStep(child, { id? })` (from `loopzero-sdk/workflow`) uses a committed `Workflow` as a step inside another workflow: `.then(workflowStep(child))`. The child runs in its OWN executor (own runId, single-flight lock, and step-id space — so nested ids never collide with the parent's); its output becomes the step output. `cloneWorkflow(wf, { id })` returns a new independent `Workflow` with the same committed steps under a new name + a fresh workflowId (clones run independently, distinct observability identity).
 
   A non-`completed` child fails the parent step with a typed `WorkflowNestedError`. **Nested suspend/resume is NOT supported in v1** (LoopZero's resume continues AFTER the suspended step, so a nested child would be skipped) — a nested `suspended` fails with a clear message pointing at a top-level suspend; re-running the child on resume (which would re-execute its side effects) is deliberately avoided. ADR 0010. New export `WorkflowNestedError`. (SDK Evolution roadmap SE30.)
 
@@ -7623,7 +7637,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 0685363: **SE26 — delegate LLM-classifier guardrail processors (ADR + recommendation + example).**
 
-  Records the decision (ADR 0009) to DELEGATE the LLM-classifier guardrail processors — moderation, PII, prompt-injection, language, prompt-scrubber — to specialist libraries / consumer code built ON the SE24 seam, rather than shipping concrete classifiers in `@getloopscale/loopzero-sdk` core (mirrors the AUTH-DELEGATION lock: constant churn — provider/model deltas, taxonomies, thresholds, jailbreak patterns — vs a stable seam a single-maintainer core can own). No classifier is added to core.
+  Records the decision (ADR 0009) to DELEGATE the LLM-classifier guardrail processors — moderation, PII, prompt-injection, language, prompt-scrubber — to specialist libraries / consumer code built ON the SE24 seam, rather than shipping concrete classifiers in `loopzero-sdk` core (mirrors the AUTH-DELEGATION lock: constant churn — provider/model deltas, taxonomies, thresholds, jailbreak patterns — vs a stable seam a single-maintainer core can own). No classifier is added to core.
 
   Ships the paved path: `docs/concepts/guardrails.md` (how to build moderation / PII / injection processors on the seam + recommended external classifiers) and `examples/guardrails/` (a runnable moderation + PII-redaction example over a pluggable classifier). No public API change. (SDK Evolution roadmap SE26.)
 
@@ -7661,13 +7675,13 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 7be1f18: **SE16 — `outputSchema` on `defineTool` (validate + infer the tool's return).**
 
-  `defineTool` (from `@getloopscale/loopzero-sdk`) gains an optional `outputSchema` (a Zod schema). When set, the handler returns the STRUCTURED output inferred from it (`z.infer<outputSchema>`), the value is validated against the schema, and the tool result becomes its serialization — a string stays as-is, an object is JSON-stringified. A validation failure raises `ZodError` (converted to a `tool_result(isError)`), so a malformed tool output fails loudly instead of silently reaching the model.
+  `defineTool` (from `loopzero-sdk`) gains an optional `outputSchema` (a Zod schema). When set, the handler returns the STRUCTURED output inferred from it (`z.infer<outputSchema>`), the value is validated against the schema, and the tool result becomes its serialization — a string stays as-is, an object is JSON-stringified. A validation failure raises `ZodError` (converted to a `tool_result(isError)`), so a malformed tool output fails loudly instead of silently reaching the model.
 
   Additive + fully backward-compatible: with no `outputSchema` the handler returns a plain `string` exactly as before (the handler return type is `string` when `outputSchema` is absent, `z.infer<outputSchema>` when present, via a conditional type). Pairs with SE17 (`toModelOutput`). (SDK Evolution roadmap SE16.)
 
 - f621734: **SE17 — `toModelOutput` on `defineTool` (model-facing vs app-facing output split).**
 
-  `defineTool` (from `@getloopscale/loopzero-sdk`) gains an optional `toModelOutput`. The handler returns the FULL result (validated by SE16's `outputSchema`); `toModelOutput(output)` maps it to the compact / multimodal representation the MODEL sees in the `tool_result` — so rich app-facing detail is not forced into model context. It returns a `string` OR SE7 `ToolResultContentBlock[]` (text + image). Absent ⇒ the tool result is the serialized handler output (SE16 / pre-SE17 behavior, unchanged).
+  `defineTool` (from `loopzero-sdk`) gains an optional `toModelOutput`. The handler returns the FULL result (validated by SE16's `outputSchema`); `toModelOutput(output)` maps it to the compact / multimodal representation the MODEL sees in the `tool_result` — so rich app-facing detail is not forced into model context. It returns a `string` OR SE7 `ToolResultContentBlock[]` (text + image). Absent ⇒ the tool result is the serialized handler output (SE16 / pre-SE17 behavior, unchanged).
 
   Additive + backward-compatible. (SDK Evolution roadmap SE17.)
 
@@ -7679,7 +7693,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - f92f720: **SE19 — `workflowAsTool` (expose a Workflow as an agent tool).**
 
-  `workflowAsTool(workflow, { name, description, inputSchema })` (from `@getloopscale/loopzero-sdk/workflow`) turns a `Workflow` into an agent `CustomTool`, completing the "X as tools" trio (tools; agents-as-tools via `defineSubAgent`; workflows-as-tools). The handler validates the model's args against `spec.inputSchema`, runs the workflow, and returns its output (a string as-is, else JSON). A run that does not reach `status: "completed"` raises a typed `WorkflowToolError` (workflow step errors do NOT throw — they surface via `run.status === "failed"`).
+  `workflowAsTool(workflow, { name, description, inputSchema })` (from `loopzero-sdk/workflow`) turns a `Workflow` into an agent `CustomTool`, completing the "X as tools" trio (tools; agents-as-tools via `defineSubAgent`; workflows-as-tools). The handler validates the model's args against `spec.inputSchema`, runs the workflow, and returns its output (a string as-is, else JSON). A run that does not reach `status: "completed"` raises a typed `WorkflowToolError` (workflow step errors do NOT throw — they surface via `run.status === "failed"`).
 
   Because a `Workflow` carries no top-level schema (`WorkflowOptions` is `name`/`persistence`/`workflowId`; schemas are per-step), the caller supplies the tool `inputSchema` in the spec (like `defineTool`). Accepts any `{ run }`-shaped workflow (structural), so it never imports the `Workflow` class. New exports: `workflowAsTool`, `WorkflowToolError`, `WorkflowAsToolSpec`. Additive. (SDK Evolution roadmap SE19.)
 
@@ -7689,13 +7703,13 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 271f6e4: **SE13 — `modifiedMaxSteps` on `onDelegationStart` (cap the subagent's iterations).**
 
-  `DelegationStartDecision` (from `@getloopscale/loopzero-sdk/a2a`) gains `modifiedMaxSteps?: number`. When an `onDelegationStart` hook returns it (and does not reject), `defineSubAgent` forwards it as `SendOptions.maxIterations` to the child `agent.send`, capping how many tool-loop rounds the subagent may run. Composes with SE10 (`signal`) and SE12 (`messageFilter` preamble) onto a single child `send`. Absent ⇒ the child uses its default iteration ceiling (unchanged).
+  `DelegationStartDecision` (from `loopzero-sdk/a2a`) gains `modifiedMaxSteps?: number`. When an `onDelegationStart` hook returns it (and does not reject), `defineSubAgent` forwards it as `SendOptions.maxIterations` to the child `agent.send`, capping how many tool-loop rounds the subagent may run. Composes with SE10 (`signal`) and SE12 (`messageFilter` preamble) onto a single child `send`. Absent ⇒ the child uses its default iteration ceiling (unchanged).
 
   Completes the SE11 `onDelegationStart` decision contract (the deferred `modifiedMaxSteps` — the `SendOptions.maxIterations` plumbing already existed). Additive + backward-compatible. (SDK Evolution roadmap SE13.)
 
 - b51dc6a: **SE14 — subagent result-context control (`SubAgentSpec.includeToolResults`).**
 
-  `defineSubAgent()` (from `@getloopscale/loopzero-sdk/a2a`) gains an opt-in `includeToolResults`. When `true`, the child's completed tool-call results (name + result) are appended to the delegation payload returned to the supervisor, inside a delimited `<subagent-tool-results>` block; when absent/`false` the delegation returns the child's final text only — **text-only stays the default** (the scoped-context posture).
+  `defineSubAgent()` (from `loopzero-sdk/a2a`) gains an opt-in `includeToolResults`. When `true`, the child's completed tool-call results (name + result) are appended to the delegation payload returned to the supervisor, inside a delimited `<subagent-tool-results>` block; when absent/`false` the delegation returns the child's final text only — **text-only stays the default** (the scoped-context posture).
 
   Implemented as a `run.stream()` replay after `run.wait()` (a proven, safe idiom — the run buffers events and `stream()` replays them) collecting `tool_call` events with `status: "completed"`. **No `RunResult` change** — reads the existing public stream surface; tool _args_ are never surfaced (only completed results). Rationale + the `RunResult`-field alternative are recorded in ADR 0006.
 
@@ -7703,7 +7717,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 30e02d9: **SE15 — `iteration` count on the delegation-hook context (reject-after-N).**
 
-  `DelegationStartContext` and `DelegationCompleteContext` (from `@getloopscale/loopzero-sdk/a2a`) gain `iteration: number` — a 1-based per-`defineSubAgent`-instance invocation counter, incremented before `onDelegationStart` runs (a rejected delegation still counts). This enables a reject-after-N-iterations pattern: `onDelegationStart: (ctx) => ctx.iteration > 8 ? { proceed: false, rejectionReason } : { proceed: true }`. `onDelegationComplete` sees the same iteration its `onDelegationStart` did.
+  `DelegationStartContext` and `DelegationCompleteContext` (from `loopzero-sdk/a2a`) gain `iteration: number` — a 1-based per-`defineSubAgent`-instance invocation counter, incremented before `onDelegationStart` runs (a rejected delegation still counts). This enables a reject-after-N-iterations pattern: `onDelegationStart: (ctx) => ctx.iteration > 8 ? { proceed: false, rejectionReason } : { proceed: true }`. `onDelegationComplete` sees the same iteration its `onDelegationStart` did.
 
   Also fixes a delegation-hook DX regression: `onDelegationStart` / `onDelegationComplete` now accept a **side-effect-only (void-returning) callback** (e.g. `(ctx) => { log(ctx) }`) — the common case, for `async ctx => { … }` hooks — via a shared `DelegationHookResult<T>` return type. Additive + backward-compatible. (SDK Evolution roadmap SE15.)
 
@@ -7713,7 +7727,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 12cb30d: **SE10 — subagent delegation forwards the parent's `AbortSignal` (cancellation propagation).**
 
-  `defineSubAgent()` (from `@getloopscale/loopzero-sdk/a2a`) now threads the run's cancellation into the child agent. When the agent loop dispatches the subagent tool it already passes the run's `AbortSignal` as the handler's `ctx.signal`; the subagent handler now forwards that signal to the child `agent.send(input, { signal })`. Aborting the parent run cancels the in-flight subagent at its next step instead of letting it run to completion (and burn tokens).
+  `defineSubAgent()` (from `loopzero-sdk/a2a`) now threads the run's cancellation into the child agent. When the agent loop dispatches the subagent tool it already passes the run's `AbortSignal` as the handler's `ctx.signal`; the subagent handler now forwards that signal to the child `agent.send(input, { signal })`. Aborting the parent run cancels the in-flight subagent at its next step instead of letting it run to completion (and burn tokens).
 
   - Additive + backward-compatible: a handler invoked with no `ctx` (single-arg call sites) behaves exactly as before — no signal, no cancellation.
   - The child agent is still disposed in `finally`, including on cancel.
@@ -7722,7 +7736,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 8e3249d: **SE11 — delegation lifecycle hooks on `defineSubAgent` (`onDelegationStart` / `onDelegationComplete`).**
 
-  `SubAgentSpec` (from `@getloopscale/loopzero-sdk/a2a`) gains two optional hooks that let the caller intercept a delegation as it happens:
+  `SubAgentSpec` (from `loopzero-sdk/a2a`) gains two optional hooks that let the caller intercept a delegation as it happens:
 
   - `onDelegationStart({ input, name })` — return `{ proceed: false, rejectionReason }` to reject the delegation (the child never runs; `rejectionReason` becomes the tool result), or `{ modifiedInput }` to rewrite the prompt sent to the child.
   - `onDelegationComplete({ input, name, result?, error? })` — runs after the delegation settles; on success an optional `{ feedback }` is appended to the child's result, and on failure `ctx.error` is set (the error is still re-thrown — never swallowed, Unbreakable Rule 8).
@@ -7733,7 +7747,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - d2d0d16: **SE12 — opt-in parent-context forwarding for subagents (`messageFilter`).**
 
-  `SubAgentSpec` (from `@getloopscale/loopzero-sdk/a2a`) gains an optional `messageFilter`. When set, `defineSubAgent` forwards a filtered view of the supervisor's conversation to the child; when absent, the child runs input-only — **memory isolation stays the default**.
+  `SubAgentSpec` (from `loopzero-sdk/a2a`) gains an optional `messageFilter`. When set, `defineSubAgent` forwards a filtered view of the supervisor's conversation to the child; when absent, the child runs input-only — **memory isolation stays the default**.
 
   - New `ctx.messages` on the custom-tool handler `ToolContext`: a **read-only, text-only** projection of the current turn's transcript (`ToolContextMessage[]`), threaded by the agent loop the same way `ctx.signal` (#65) and `ctx.context` (M7) are. Non-text parts (tool calls / results) are dropped — a tool never sees raw wire parts or nested tool args.
   - `messageFilter({ messages, input, name })` returns the subset to forward; `defineSubAgent` prepends it to the delegated input as a role-tagged context preamble. A filter returning `[]` forwards nothing. A filter that drops sensitive turns (e.g. anything `confidential`) provably keeps them out of the child context.
@@ -7841,15 +7855,15 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 - d07ae2e: Dead-code cleanup (evidence-based review, 2026-07-09).
 
   - Removed 8 dead files: 6 unused barrels (`internal/{error-mappers,tool-dispatch,tool-registry,workflow}/index.ts`, `server/adapter/index.ts`, `internal/observability/index.ts`) whose members are reached via direct imports, plus `internal/runtime/hooks/hooks-loader.ts` (`loadProjectHooks` had zero callers) and `internal/observability/context.ts` (only reachable via the now-removed barrel). The live `internal/observability/tracer-loader.ts` is untouched (3 direct importers).
-  - Removed two dead public sub-path exports: `@getloopscale/loopzero-sdk/internal/plugins` and `@getloopscale/loopzero-sdk/internal/observability` (both `@internal`, semver-exempt, zero consumers across the monorepo). The plugin contract (`definePlugin`/`Plugin`) remains exported from the main entry — the sub-path was superseded (see `src/index.ts`); `internal/plugins/index.ts` stays as an internal relative import.
+  - Removed two dead public sub-path exports: `loopzero-sdk/internal/plugins` and `loopzero-sdk/internal/observability` (both `@internal`, semver-exempt, zero consumers across the monorepo). The plugin contract (`definePlugin`/`Plugin`) remains exported from the main entry — the sub-path was superseded (see `src/index.ts`); `internal/plugins/index.ts` stays as an internal relative import.
 
   No behavior change — typecheck + build green; full test suite delta neutral (pre-existing flaky init-claude/oauth failures unchanged). See `DEAD-CODE-REVIEW-2026-07-09.md` for the full 3-layer review and the remaining phased plan.
 
-- e462318: Deprecate the `@getloopscale/loopzero-sdk/client` sub-path (`LoopZeroClient`).
+- e462318: Deprecate the `loopzero-sdk/client` sub-path (`LoopZeroClient`).
 
   `LoopZeroClient` consumes a legacy server-adapter HTTP contract (`POST /agent/send`, `GET /agent/stream`) that the ecosystem no longer produces — the framework (`loopzero`) exposes agents at `POST /api/agents/<name>` over a `UIMessageStream` with its own typed client, and the SDK's own in-process path is the `Agent` façade. The sub-path has zero consumers across the monorepo (evidence-based dead-code review, 2026-07-09).
 
-  Marked `@deprecated` (class + barrel + types). No behavior change — the sub-path still works this major. It will be **removed in the next major**. Migrate to `Agent` (`@getloopscale/loopzero-sdk`) for in-process runs, or the framework's `/api/agents/<name>` typed client for HTTP.
+  Marked `@deprecated` (class + barrel + types). No behavior change — the sub-path still works this major. It will be **removed in the next major**. Migrate to `Agent` (`loopzero-sdk`) for in-process runs, or the framework's `/api/agents/<name>` typed client for HTTP.
 
 - b4f165c: Remove 3 orphaned internal helpers (dead code, 0 references monorepo-wide): `buildRequestId` (a wrapper around `generateRequestId`, no callers), `isCloudAgentId` (`internal/ids.ts`, no callers), and `deleteTokens` (`internal/mcp/token-storage.ts`, no callers). All `@internal`, not part of the public API. Verified: typecheck + build green, full test suite unchanged (181 pre-existing flaky failures, 3042 pass — identical to baseline).
 
@@ -7981,7 +7995,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- 6ee4217: Add a public, isolated tool-input **sanitization** primitive on the new `@getloopscale/loopzero-sdk/sanitize` subpath, plus a declarative `defineTool({ sanitize })` opt-in. Custom tools can now clean the raw arguments a model emits before they reach the tool schema: `sanitizeToolInput(input, options?)` trims whitespace by default and — opt-in — coerces string values toward their expected type (`"5"`→`5`, `"true"`→`true`, JSON-encoded strings→arrays/objects) and repairs malformed JSON (via `jsonrepair`). Coercion is guarded against silent corruption: numeric coercion round-trips and stays finite, so ID-like strings (`"12345678901234567890"`, `"007"`) and `NaN`/`Infinity` are left as strings; JSON repair only runs on JSON-looking values; a non-object input is returned untouched (the primitive is total — it never throws). When a Zod object schema is passed, coercion is schema-aware (a `z.string()` field keeps `"5"` a string). `defineTool({ sanitize: true })` trims the raw args before validation; `defineTool({ sanitize: { coerce: true } })` additionally coerces toward the tool's own schema — absent, `defineTool` behaviour is unchanged. Internally, the leaked-dialect recovery (`hermes-tool-extract`) now reuses the same primitive, so the public surface and the internal path never diverge. Grounded in a survey of state-of-the-art agent runtimes.
+- 6ee4217: Add a public, isolated tool-input **sanitization** primitive on the new `loopzero-sdk/sanitize` subpath, plus a declarative `defineTool({ sanitize })` opt-in. Custom tools can now clean the raw arguments a model emits before they reach the tool schema: `sanitizeToolInput(input, options?)` trims whitespace by default and — opt-in — coerces string values toward their expected type (`"5"`→`5`, `"true"`→`true`, JSON-encoded strings→arrays/objects) and repairs malformed JSON (via `jsonrepair`). Coercion is guarded against silent corruption: numeric coercion round-trips and stays finite, so ID-like strings (`"12345678901234567890"`, `"007"`) and `NaN`/`Infinity` are left as strings; JSON repair only runs on JSON-looking values; a non-object input is returned untouched (the primitive is total — it never throws). When a Zod object schema is passed, coercion is schema-aware (a `z.string()` field keeps `"5"` a string). `defineTool({ sanitize: true })` trims the raw args before validation; `defineTool({ sanitize: { coerce: true } })` additionally coerces toward the tool's own schema — absent, `defineTool` behaviour is unchanged. Internally, the leaked-dialect recovery (`hermes-tool-extract`) now reuses the same primitive, so the public surface and the internal path never diverge. Grounded in a survey of state-of-the-art agent runtimes.
 
 ## 2.13.1
 
@@ -7993,7 +8007,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- 958a81f: Add per-route opt-in for leaked-dialect safe-parse (`ProviderRoute.extractToolCallsFromContent`, default off). The 2.12.0 release exposed the recovery flag only on a static `ProviderProfile`; enabling it required redeclaring a provider profile. This adds the same flag at the routing layer, so a consumer can opt a single chat route into recovery without cloning the built-in provider: `providers: { routes: [{ capability: "chat", provider: "openrouter", extractToolCallsFromContent: true }] }`. The router clones the resolved profile with the flag for that run (built-in profiles still ship the flag off), so the OpenAI-compatible transport recovers the Hermes `<function=…></tool_call>` dialect leaked as text by models like qwen3-coder. Derived from `routes[0]` (mirrors how the primary provider is derived) and applied to the resolved chat chain; fail-open and default-off, so a non-leaking route is unaffected. This is the enablement path consumed by `@getloopscale/loopzero-agents`' `recoverLeakedToolCalls` knob.
+- 958a81f: Add per-route opt-in for leaked-dialect safe-parse (`ProviderRoute.extractToolCallsFromContent`, default off). The 2.12.0 release exposed the recovery flag only on a static `ProviderProfile`; enabling it required redeclaring a provider profile. This adds the same flag at the routing layer, so a consumer can opt a single chat route into recovery without cloning the built-in provider: `providers: { routes: [{ capability: "chat", provider: "openrouter", extractToolCallsFromContent: true }] }`. The router clones the resolved profile with the flag for that run (built-in profiles still ship the flag off), so the OpenAI-compatible transport recovers the Hermes `<function=…></tool_call>` dialect leaked as text by models like qwen3-coder. Derived from `routes[0]` (mirrors how the primary provider is derived) and applied to the resolved chat chain; fail-open and default-off, so a non-leaking route is unaffected. This is the enablement path consumed by `loopzero-agents`' `recoverLeakedToolCalls` knob.
 
 ## 2.12.0
 
@@ -8023,13 +8037,13 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- ac3f77d: @getloopscale/loopzero-sdk: resolveModelCapabilities catalog gains cheap OpenRouter slugs (qwen3-coder, deepseek v4-flash/v3.2, glm-4.7-flash, gemini-2.5-flash-lite/pro) so they resolve real context windows instead of the 4096 default. @getloopscale/loopzero-sdk-tools: new createGenericHttpSearchAdapter (env-keyed generic HTTP WebSearchCallback alongside Brave); buildEnvContext gains git-branch detection + an injectable clock. @getloopscale/loopzero-sdk-cache: ships createLexicalEmbedder (zero-dependency token-hash lexical embedder built-in).
+- ac3f77d: loopzero-sdk: resolveModelCapabilities catalog gains cheap OpenRouter slugs (qwen3-coder, deepseek v4-flash/v3.2, glm-4.7-flash, gemini-2.5-flash-lite/pro) so they resolve real context windows instead of the 4096 default. loopzero-sdk-tools: new createGenericHttpSearchAdapter (env-keyed generic HTTP WebSearchCallback alongside Brave); buildEnvContext gains git-branch detection + an injectable clock. loopzero-sdk-cache: ships createLexicalEmbedder (zero-dependency token-hash lexical embedder built-in).
 
 ## 2.10.0
 
 ### Minor Changes
 
-- 5bd2f9c: @getloopscale/loopzero-sdk: `shouldCompact`/`ShouldCompactInput` gains an optional `maxOutput` output-reserve term (`estimated >= contextWindow - buffer - (maxOutput ?? 0)`), defaulting to today's behavior. `AgentOptions.plugins` now also accepts an array of code `Plugin` objects (matching the runtime + docs), not only `{ enabled }`. @getloopscale/loopzero-sdk-tools: `renderToolList` gains an optional `{ mode: "full" | "summary" | "names" }` — `"full"` (default) is the existing `<tools>` XML; `"summary"` renders `- name: <first sentence>`; `"names"` renders `- name`.
+- 5bd2f9c: loopzero-sdk: `shouldCompact`/`ShouldCompactInput` gains an optional `maxOutput` output-reserve term (`estimated >= contextWindow - buffer - (maxOutput ?? 0)`), defaulting to today's behavior. `AgentOptions.plugins` now also accepts an array of code `Plugin` objects (matching the runtime + docs), not only `{ enabled }`. loopzero-sdk-tools: `renderToolList` gains an optional `{ mode: "full" | "summary" | "names" }` — `"full"` (default) is the existing `<tools>` XML; `"summary"` renders `- name: <first sentence>`; `"names"` renders `- name`.
 
 ## 2.9.0
 
@@ -8046,7 +8060,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- f2203ed: V3-3 — add a **token-budget mode** + **configurable marker** + **template-driven summarizer** + **opt-in fail-safe** to `@getloopscale/loopzero-sdk/compaction`, reaching behavioral parity with loopcode's compaction so it can adopt the SDK helper. All additive and default-preserving — no existing `keepRecent` caller, persisted `[[loopzero:checkpoint]]` marker, or propagate-on-throw contract changes.
+- f2203ed: V3-3 — add a **token-budget mode** + **configurable marker** + **template-driven summarizer** + **opt-in fail-safe** to `loopzero-sdk/compaction`, reaching behavioral parity with loopcode's compaction so it can adopt the SDK helper. All additive and default-preserving — no existing `keepRecent` caller, persisted `[[loopzero:checkpoint]]` marker, or propagate-on-throw contract changes.
 
   - `compactTranscript(messages, { keepTokens?, marker?, summaryTemplate?, failSafe?, … })`:
     - `keepTokens` selects the recent window by accumulated `estimateTokens` (loopcode `splitTranscript` semantics; always keeps ≥ 1 turn). Takes precedence over `keepRecent`; in this mode leading system prompts are not specially preserved.
@@ -8068,7 +8082,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- edbc3c2: Add the public `@getloopscale/loopzero-sdk/persistence` sub-path (V2-3 — LoopScale Harness Capability Map). Promotes the consumer-grade persistence helpers from the semver-exempt `internal/persistence` to a STABLE, semver-protected surface: `appendJsonl` / `readJsonlIds` / `loadJsonl` (durable JSONL persist + resume), `replaceFileAtomic` / `atomicWriteText` / `atomicWriteJson` (audited atomic write — fsync, 0o600, crypto-random temp), `withFileLock` (cross-process lock), and `openSqliteResilient` / `applyWalWithFallback` / `isCorruptionError` (resilient SQLite bootstrap). Several were extracted from a real consumer (the SWE-bench eval harness); this sub-path lets consumers adopt them without coupling to `internal/`.
+- edbc3c2: Add the public `loopzero-sdk/persistence` sub-path (V2-3 — LoopScale Harness Capability Map). Promotes the consumer-grade persistence helpers from the semver-exempt `internal/persistence` to a STABLE, semver-protected surface: `appendJsonl` / `readJsonlIds` / `loadJsonl` (durable JSONL persist + resume), `replaceFileAtomic` / `atomicWriteText` / `atomicWriteJson` (audited atomic write — fsync, 0o600, crypto-random temp), `withFileLock` (cross-process lock), and `openSqliteResilient` / `applyWalWithFallback` / `isCorruptionError` (resilient SQLite bootstrap). Several were extracted from a real consumer (the SWE-bench eval harness); this sub-path lets consumers adopt them without coupling to `internal/`.
 
 ## 2.5.0
 
@@ -8076,7 +8090,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 301d4a3: Eval harness (M6, Tema E): first-party SWE-bench-style primitives over the existing `Eval`/`Scorers`/`SandboxBackend` surface, with zero new runtime dependencies.
 
-  - `loadJsonl(path, { map? })` from `@getloopscale/loopzero-sdk/eval` — generic JSONL dataset loader with line-numbered `JsonlParseError`; the dataset schema is the caller's via `map`.
+  - `loadJsonl(path, { map? })` from `loopzero-sdk/eval` — generic JSONL dataset loader with line-numbered `JsonlParseError`; the dataset schema is the caller's via `map`.
   - Durable batch: `Eval.run({ persist: { path, key, resume }, classify })` flushes each row the instant it completes and resumes a crashed run by skipping already-persisted rows.
   - `provisionRepo(sandbox, { repoUrl, ref, instanceId })` + `RepoProvisionError` — portable git clone+checkout over `SandboxBackend.execute`.
   - `Scorers.verifyGate({ failToPass, passToPass })` — grades a patch by test exit-code via the sandbox; `EvalRowResult.artifact` carries `{ diff, applies }`.
@@ -8090,7 +8104,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Minor Changes
 
-- a21949f: M1-5 — `@getloopscale/loopzero-sdk/messages`: pure readers over the `SDKMessage` stream (plan `m1-sdkmessage-readers`).
+- a21949f: M1-5 — `loopzero-sdk/messages`: pure readers over the `SDKMessage` stream (plan `m1-sdkmessage-readers`).
 
   Consumers reading the `SDKMessage` stream had to hand-roll a wire-event mapper. The SDK now ships three pure readers on a dedicated sub-path, promoting the proven first-party hand-roll onto the SDK's own types:
 
@@ -8104,7 +8118,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
   The `HookEvent "stop"` was declared but never dispatched. A local agent now fires `stop` once when it finishes a turn cleanly (not on an errored run or an iteration-ceiling truncation). A `stop` hook returning `{"decision":"feedback","feedback":"…"}` re-prompts the agent with that text and the loop continues — a bounded reflection ladder capped at `MAX_STOP_FEEDBACK_ATTEMPTS` (2), mirroring the existing nudge ceiling, so a hook cannot loop forever. `allow`/no-hook finish normally; `deny` at `stop` finishes (the answer already exists). Reuses the existing `HooksExecutor` — zero new dependencies. Hooks remain file-based (no programmatic callback).
 
-- 5b8c9e7: M2-1 — `@getloopscale/loopzero-sdk/compaction`: public compaction / context-management helpers (plan `m2-compaction-public-api`).
+- 5b8c9e7: M2-1 — `loopzero-sdk/compaction`: public compaction / context-management helpers (plan `m2-compaction-public-api`).
 
   Promotes the SDK's compaction capability to a public sub-path so consumers can manage the context window without reaching into `internal/`:
 
@@ -8116,14 +8130,14 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 1cf9c16: M2-4 — per-model capability catalog public + OpenRouter slug-suffix fix (plan `m2-model-capabilities`).
 
-  - **New `@getloopscale/loopzero-sdk/models` subpath.** `resolveModelCapabilities(modelId): ModelCapabilities` (previously dead `@internal`) is now public — returns a model's capability flags + `maxContextTokens`/`maxOutputTokens` from a static, OFFLINE catalog (pure, sync, no network). Pair `maxContextTokens` with `@getloopscale/loopzero-sdk/compaction`'s `shouldCompact`.
+  - **New `loopzero-sdk/models` subpath.** `resolveModelCapabilities(modelId): ModelCapabilities` (previously dead `@internal`) is now public — returns a model's capability flags + `maxContextTokens`/`maxOutputTokens` from a static, OFFLINE catalog (pure, sync, no network). Pair `maxContextTokens` with `loopzero-sdk/compaction`'s `shouldCompact`.
   - **Fix:** OpenRouter `:variant` suffixes (`:free`/`:nitro`/`:floor`/`:beta`) were not stripped before the catalog lookup, so `openrouter/openai/gpt-4o:free` fell back to conservative defaults (4096) instead of the real 128k window. The suffix is now stripped (alongside the existing routing-prefix strip); unknown models still get conservative defaults.
 
   Zero new dependencies.
 
 - b31283c: M2-2 — pre-call token estimate + compaction decision (plan `m2-token-estimate`).
 
-  Two pure, zero-dependency helpers on the `@getloopscale/loopzero-sdk/compaction` subpath (siblings of `compactTranscript`/`isContextOverflowError`):
+  Two pure, zero-dependency helpers on the `loopzero-sdk/compaction` subpath (siblings of `compactTranscript`/`isContextOverflowError`):
 
   - `estimateTokens(text)` — a tokenizer-free token estimate via the ~4-chars-per-token heuristic (`ceil(text.length / 4)`): `""` → 0, any non-empty text → ≥ 1. A cheap PRE-CALL gate, not exact tokenization.
   - `shouldCompact({ estimated, contextWindow, buffer })` — decide BEFORE sending whether to compact: `true` when `estimated >= contextWindow - buffer`. Pure; the caller supplies the window (e.g. from `resolveModelCapabilities`), keeping it decoupled from any per-model catalog.
@@ -8132,7 +8146,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 29b1c8c: M4-2 — hierarchical project-instruction reader/writer (plan `m4-project-instructions`).
 
-  New `@getloopscale/loopzero-sdk/project` subpath:
+  New `loopzero-sdk/project` subpath:
 
   - `readProjectInstructions(cwd, options?)` — walk up from `cwd` collecting `<dir>/<filename>` (default `LOOPZERO.md`; configurable) up to the filesystem root (or `options.stopDir`). Returns `{ files, content }`: `files` are the found files nearest-first (`{ path, content }[]`, read in full), `content` is a reduction chosen by `options.scope` — `"nearest"` (innermost) or `"merged"` (all joined root-first, nearest text last). NEVER throws — missing/unreadable/non-file paths are skipped.
   - `writeProjectInstructions(cwd, content, options?)` — write `<cwd>/<filename>` atomically (temp + fsync + rename). Fails loud on write errors (unlike the best-effort reader).
@@ -8141,9 +8155,9 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - f9be17a: M4-1 — first-party skill discovery + `<skills>` block (plan `m4-skills-discovery`).
 
-  New `@getloopscale/loopzero-sdk/skills` subpath exposing two pure first-party primitives the SDK runtime already uses internally:
+  New `loopzero-sdk/skills` subpath exposing two pure first-party primitives the SDK runtime already uses internally:
 
-  - `discoverSkills(dir, options?)` — discover `<dir>/<name>/SKILL.md` files under an ARBITRARY directory (not a hardcoded `.loopzero/skills` root), parsing strict YAML frontmatter (`name`/`description` required; `category`/`dependencies` optional) and returning `Skill[]` (the skill BODY is never included). A subdirectory whose realpath escapes `dir` via symlink is skipped (symlink-escape guard, reusing `@getloopscale/loopzero-sdk/path-safety`). NEVER throws — a missing/unreadable/non-directory path yields `[]`. A `SKILL.md` with malformed frontmatter is excluded and optionally reported via `options.onInvalidSkill`; a directory WITHOUT a `SKILL.md` is silently skipped.
+  - `discoverSkills(dir, options?)` — discover `<dir>/<name>/SKILL.md` files under an ARBITRARY directory (not a hardcoded `.loopzero/skills` root), parsing strict YAML frontmatter (`name`/`description` required; `category`/`dependencies` optional) and returning `Skill[]` (the skill BODY is never included). A subdirectory whose realpath escapes `dir` via symlink is skipped (symlink-escape guard, reusing `loopzero-sdk/path-safety`). NEVER throws — a missing/unreadable/non-directory path yields `[]`. A `SKILL.md` with malformed frontmatter is excluded and optionally reported via `options.onInvalidSkill`; a directory WITHOUT a `SKILL.md` is silently skipped.
   - `buildSkillsBlock(skills)` — render the prompt-injection-safe `<skills>` system-prompt block (name + description XML-escaped); returns `undefined` for an empty list.
 
   The internal `SkillsManager` (`.loopzero/skills` discovery) and `SkillsPromptProvider` (`<skills>` injection) now delegate to these primitives — single source of truth, behavior preserved (golden + contract tests unchanged). Zero new dependencies.
@@ -8152,17 +8166,17 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
   - `AgentDefinition` gains an optional `tools?: string[]` — a tool-name whitelist. When set, the sub-agent may ONLY call tools whose canonical (post-repair, lowercase) name is in the list; any other call is vetoed at dispatch. Absent/empty → unscoped (inherits the parent's full toolset). Backward-compatible.
   - `.loopzero/agents/*.md` subagents can declare it as a comma/space-separated frontmatter field (`tools: read_file, list_dir`).
-  - New `@getloopscale/loopzero-sdk/subagents` subpath: `subagentToolWhitelist(definition): Set<string> | undefined` + `withSubagentToolScope(definition, fn)` enforce the whitelist via the SDK's existing `withToolWhitelist` dispatch veto — the same enforcement `Agent.fork`'s `allowedTools` uses, NOT `PermissionEngine`. A `tools: ["read_file"]` sub-agent provably cannot call `write_file`/`shell_exec`.
+  - New `loopzero-sdk/subagents` subpath: `subagentToolWhitelist(definition): Set<string> | undefined` + `withSubagentToolScope(definition, fn)` enforce the whitelist via the SDK's existing `withToolWhitelist` dispatch veto — the same enforcement `Agent.fork`'s `allowedTools` uses, NOT `PermissionEngine`. A `tools: ["read_file"]` sub-agent provably cannot call `write_file`/`shell_exec`.
 
   Zero new dependencies.
 
-- f1de451: M5-8 — public `parseModelId` + `humanizeModelName` + `toModelOption` on `@getloopscale/loopzero-sdk/models` (plan `m5-model-option`).
+- f1de451: M5-8 — public `parseModelId` + `humanizeModelName` + `toModelOption` on `loopzero-sdk/models` (plan `m5-model-option`).
 
   - `parseModelId(modelId): { provider, name }` is now public (promoted from `@internal`) — splits the provider prefix from the model name, OpenRouter-routing + tag-suffix aware.
   - `humanizeModelName(modelId): string` — a best-effort, deterministic human label: strips the routing/vendor prefix, title-cases the core model segment (known acronyms upper-cased), and appends an OpenRouter `:variant` in parens (`"openrouter/openai/gpt-4o:free"` → `"GPT 4o (free)"`). Not vendor-canonical marketing names.
   - `toModelOption(modelId): { value, label, provider }` — a dropdown-ready entry composing the two.
 
-  Lets `@getloopscale/loopzero-ui` model selectors + the `create-loopzero` template stop hand-rolling slug→label. Zero new dependencies.
+  Lets `loopzero-ui` model selectors + the `create-loopzero` template stop hand-rolling slug→label. Zero new dependencies.
 
 ### Patch Changes
 
@@ -8185,7 +8199,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
   - truncates an oversized single turn (reusing the SDK's `truncateWithMarker`) rather than dropping it;
   - pure, synchronous, dependency-free; a non-finite `contextWindowTokens` collapses to budget 0 (never returns an unbounded history).
 
-  Exported from `@getloopscale/loopzero-sdk` with `ReplayHistoryOptions`. Replaces the outer-loop history rebuild a code-assistant server otherwise hand-rolls.
+  Exported from `loopzero-sdk` with `ReplayHistoryOptions`. Replaces the outer-loop history rebuild a code-assistant server otherwise hand-rolls.
 
 - f218630: M1 Phase 3 — `agent.runToCompletion()` continuation driver (plan `m1-run-to-completion`).
 
@@ -8213,17 +8227,17 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - 7d53632: Custom LLM providers via the public Plugin protocol (plan `dev-friendly-custom-provider`).
 
-  - **Added** `defineProvider(profile, opts?)` — canonical factory (mirrors `defineTool`/`definePlugin`, Inviolable Rule 9) that wraps a data-only `ProviderProfile` into a `kind: "model-provider"` `Plugin`. Register any OpenAI-/Anthropic-compatible endpoint (Groq, Together, Fireworks, DeepInfra, a private gateway) with `Agent.create({ model: { id: "myprov/model" }, plugins: [defineProvider(profile)] })`, routed via the `provider/model` id prefix. Exported from `@getloopscale/loopzero-sdk`.
+  - **Added** `defineProvider(profile, opts?)` — canonical factory (mirrors `defineTool`/`definePlugin`, Inviolable Rule 9) that wraps a data-only `ProviderProfile` into a `kind: "model-provider"` `Plugin`. Register any OpenAI-/Anthropic-compatible endpoint (Groq, Together, Fireworks, DeepInfra, a private gateway) with `Agent.create({ model: { id: "myprov/model" }, plugins: [defineProvider(profile)] })`, routed via the `provider/model` id prefix. Exported from `loopzero-sdk`.
   - **Fixed** half-wired `kind: "model-provider"` plugin path: `PluginManager` aggregated provider profiles but nothing registered them, so `getProviderProfile`/`resolveProviderChain` never saw a plugin-contributed provider — a programmatic `model-provider` plugin was silently dropped. The local-agent run now registers plugin-contributed profiles before provider-chain resolution, so custom providers actually route.
   - **Docs** new "Custom providers (`defineProvider`)" section in `docs.md` (field reference + `apiMode` table) and a worked `examples/custom-provider/`.
 
 - 872c89e: M0 Foundation — expose already-existing internal primitives as public surfaces (plan `m0-foundation-expose-primitives`), so agent/code-assistant builders reuse battle-tested plumbing instead of re-implementing it.
 
   - `isTransientError(err)` — public retryability predicate delegating to `LoopZeroAgentError.isRetryable` (T1.1).
-  - `safeFilenameForId(id, { maxLen })` — total id→filename helper via `@getloopscale/loopzero-sdk/path-safety` (passthrough when safe, deterministic sha256 token otherwise); `sanitizeRunId` migrated to it (T2.1).
-  - `@getloopscale/loopzero-sdk/concurrency` — public `createSemaphore` + new ordered, fail-fast `mapWithConcurrency`; two internal pooling clones deduplicated onto it (T3.1).
-  - `@getloopscale/loopzero-sdk/retry` — generic `withRetry(fn, options)` (exponential backoff + full jitter, injectable sleep/rng, default `isRetryable = isTransientError`) (T4.1).
-  - `openSqliteResilient` (`@getloopscale/loopzero-sdk/internal/persistence`, semver-exempt) — shared driver-load + WAL + corruption-recovery; both memory `index-db` copies deduplicated onto it (T5.1).
+  - `safeFilenameForId(id, { maxLen })` — total id→filename helper via `loopzero-sdk/path-safety` (passthrough when safe, deterministic sha256 token otherwise); `sanitizeRunId` migrated to it (T2.1).
+  - `loopzero-sdk/concurrency` — public `createSemaphore` + new ordered, fail-fast `mapWithConcurrency`; two internal pooling clones deduplicated onto it (T3.1).
+  - `loopzero-sdk/retry` — generic `withRetry(fn, options)` (exponential backoff + full jitter, injectable sleep/rng, default `isRetryable = isTransientError`) (T4.1).
+  - `openSqliteResilient` (`loopzero-sdk/internal/persistence`, semver-exempt) — shared driver-load + WAL + corruption-recovery; both memory `index-db` copies deduplicated onto it (T5.1).
 
 ## 2.0.1
 
@@ -8231,7 +8245,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 - aac62bc: Internal architecture cleanup (arch-review Groups A–D) — no public API or behavior change.
 
-  - **Group A:** widen the internal `agent-factory-registry` inversion seam from `create()` to a full `AgentFacadePort` (`create`/`prompt`/`get`/`resume`/`batch`); route `internal/{eval,scorers,cron}` through `getAgentFacade()` instead of importing the public `Agent` facade upward. A `internal-must-not-import-facade` dependency-cruiser rule now enforces the boundary. `cron.ts`/`eval.ts` gained an `import "./agent.js"` bootstrap (kept out of tree-shaking via the `sideEffects` allowlist) so the `@getloopscale/loopzero-sdk/cron` and `@getloopscale/loopzero-sdk/eval` sub-path entries still register the facade at load time.
+  - **Group A:** widen the internal `agent-factory-registry` inversion seam from `create()` to a full `AgentFacadePort` (`create`/`prompt`/`get`/`resume`/`batch`); route `internal/{eval,scorers,cron}` through `getAgentFacade()` instead of importing the public `Agent` facade upward. A `internal-must-not-import-facade` dependency-cruiser rule now enforces the boundary. `cron.ts`/`eval.ts` gained an `import "./agent.js"` bootstrap (kept out of tree-shaking via the `sideEffects` allowlist) so the `loopzero-sdk/cron` and `loopzero-sdk/eval` sub-path entries still register the facade at load time.
   - **Group B:** relocated the 17 loose `internal/runtime/*.ts` modules into cohesive sub-folders (`lifecycle/`, `validation/`, `concurrency/`, `tools/`, `config/`, plus folding `system-prompt.ts`/`yaml-frontmatter.ts` into existing dirs); removed the dead `internal/runtime/mcp-tools.ts`.
   - **Group C:** removed the cargo-cult `LoopZeroContainer` (was `@public` but never exported; `run()` discarded registered tools/workflows); the `multi-agent` template now uses `Agent.create()`.
   - **Group D:** renamed `internal/errors/` → `internal/error-mappers/` (the directory holds only provider error-mappers, no error classes).
@@ -8242,14 +8256,14 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Major Changes
 
-- b9f30a6: Carve the non-Harness surface out of `@getloopscale/loopzero-sdk` (plan `monorepo-cohesion-split`). The SDK now ships only the Agent-AI Harness.
+- b9f30a6: Carve the non-Harness surface out of `loopzero-sdk` (plan `monorepo-cohesion-split`). The SDK now ships only the Agent-AI Harness.
 
   BREAKING (no retro-compat, authorized):
 
-  - Removed the `@getloopscale/loopzero-sdk/rag` sub-path export and the embedded `voice` module — they moved to standalone `@getloopscale/loopzero-rag` / `@getloopscale/loopzero-voice` packages (repos `loopzero-rag` / `loopzero-voice`). Import those packages instead.
-  - Decorator-first DX is no longer required of Harness features (ADR D431). `@getloopscale/loopzero-di` / `@getloopscale/loopzero-di-agent` / `@getloopscale/loopzero-orm` moved to `loopzero-backend-dx`, the gateway packages to `loopzero-gateways`, `@getloopscale/loopzero-react` to `loopzero-react`, and `@getloopscale/loopzero-skills-google-workspace` to the Skills pillar. Decorators remain available as an optional layer via the externally-published `@getloopscale/loopzero-di`.
+  - Removed the `loopzero-sdk/rag` sub-path export and the embedded `voice` module — they moved to standalone `loopzero-rag` / `loopzero-voice` packages (repos `loopzero-rag` / `loopzero-voice`). Import those packages instead.
+  - Decorator-first DX is no longer required of Harness features (ADR D431). `loopzero-di` / `loopzero-di-agent` / `loopzero-orm` moved to `loopzero-backend-dx`, the gateway packages to `loopzero-gateways`, `loopzero-react` to `loopzero-react`, and `loopzero-skills-google-workspace` to the Skills pillar. Decorators remain available as an optional layer via the externally-published `loopzero-di`.
 
-  The surviving `@getloopscale/loopzero-sdk-*` extension peer specifiers stay as semver ranges (`>=1.7.0`), satisfying the publish-readiness gate.
+  The surviving `loopzero-sdk-*` extension peer specifiers stay as semver ranges (`>=1.7.0`), satisfying the publish-readiness gate.
 
 ## 1.9.0
 
@@ -8270,18 +8284,18 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Added
 
-- **Pre-call token estimate + compaction decision (M2-2).** `estimateTokens(text)` (tokenizer-free ~4-chars/token; `""`→0, non-empty→≥1) + `shouldCompact({estimated,contextWindow,buffer})` (`true` when `estimated >= contextWindow - buffer`; pure, caller supplies the window) on the `@getloopscale/loopzero-sdk/compaction` subpath. No tokenizer dep.
-- **Per-model capability catalog public + OpenRouter slug-suffix fix (M2-4).** New `@getloopscale/loopzero-sdk/models` subpath: `resolveModelCapabilities(modelId)` (was `@internal`) — pure/sync/offline capability flags + `maxContextTokens`/`maxOutputTokens`. Fixes an OpenRouter `:variant` suffix lookup miss (fell back to 4096 instead of the real window).
+- **Pre-call token estimate + compaction decision (M2-2).** `estimateTokens(text)` (tokenizer-free ~4-chars/token; `""`→0, non-empty→≥1) + `shouldCompact({estimated,contextWindow,buffer})` (`true` when `estimated >= contextWindow - buffer`; pure, caller supplies the window) on the `loopzero-sdk/compaction` subpath. No tokenizer dep.
+- **Per-model capability catalog public + OpenRouter slug-suffix fix (M2-4).** New `loopzero-sdk/models` subpath: `resolveModelCapabilities(modelId)` (was `@internal`) — pure/sync/offline capability flags + `maxContextTokens`/`maxOutputTokens`. Fixes an OpenRouter `:variant` suffix lookup miss (fell back to 4096 instead of the real window).
 
 ### Added
 
-- `@getloopscale/loopzero-sdk/compaction` — public compaction / context-management helpers so you manage the context window without reaching into `internal/`. `compactTranscript(messages, { keepRecent = 6, summarize? })` keeps the last `keepRecent` turns, preserves leading system turns, and either summarizes the older window (via an optional callback wiring the internal LLM summarizer) or drops it — reusing the internal compaction window (no second algorithm), never mutating its input. `buildCheckpoint`/`filterFromLatestCheckpoint`/`CHECKPOINT_MARKER` give a string-sentinel checkpoint to bound replay to "since the last checkpoint". `isContextOverflowError(err)` is true for a `LoopZeroAgentError` reporting the typed `context_too_long` code (checks `code` + `metadata.code`; no message regex). Operates on the SDK's own `CompressibleMessage` (re-exported); zero new dependencies. (M2-1)
-- `@getloopscale/loopzero-sdk/messages` — pure readers over the `SDKMessage` stream so you stop hand-rolling a wire-event mapper. `assistantText(msg)` concatenates an assistant message's text (`""` for non-assistant), `extractToolUses(msg)` returns its tool-use blocks (`[]` for non-assistant; reads the assistant content blocks, not the separate `tool_call` lifecycle event), and `costAmountUsd(cost)` reads `RunResult.cost.amountUsd` preserving `number | undefined` verbatim — an unknown cost stays `undefined`, never silently coerced to `$0` (cost-honesty, ADR D377). Zero new dependencies. (#34)
-- `createSquad({ agents })` — a thin convenience for sequential agent teams. Runs agents in order, threading each output into the next agent's prompt; returns `{ result, status, steps }`. Composes `Workflow` + `agentStep` internally (no new orchestration engine). `process: "hierarchical"` throws a guiding `ConfigurationError` (use subagents / `@getloopscale/loopzero-sdk-handoff`); empty `agents` → `ConfigurationError(code: "invalid_squad")`.
+- `loopzero-sdk/compaction` — public compaction / context-management helpers so you manage the context window without reaching into `internal/`. `compactTranscript(messages, { keepRecent = 6, summarize? })` keeps the last `keepRecent` turns, preserves leading system turns, and either summarizes the older window (via an optional callback wiring the internal LLM summarizer) or drops it — reusing the internal compaction window (no second algorithm), never mutating its input. `buildCheckpoint`/`filterFromLatestCheckpoint`/`CHECKPOINT_MARKER` give a string-sentinel checkpoint to bound replay to "since the last checkpoint". `isContextOverflowError(err)` is true for a `LoopZeroAgentError` reporting the typed `context_too_long` code (checks `code` + `metadata.code`; no message regex). Operates on the SDK's own `CompressibleMessage` (re-exported); zero new dependencies. (M2-1)
+- `loopzero-sdk/messages` — pure readers over the `SDKMessage` stream so you stop hand-rolling a wire-event mapper. `assistantText(msg)` concatenates an assistant message's text (`""` for non-assistant), `extractToolUses(msg)` returns its tool-use blocks (`[]` for non-assistant; reads the assistant content blocks, not the separate `tool_call` lifecycle event), and `costAmountUsd(cost)` reads `RunResult.cost.amountUsd` preserving `number | undefined` verbatim — an unknown cost stays `undefined`, never silently coerced to `$0` (cost-honesty, ADR D377). Zero new dependencies. (#34)
+- `createSquad({ agents })` — a thin convenience for sequential agent teams. Runs agents in order, threading each output into the next agent's prompt; returns `{ result, status, steps }`. Composes `Workflow` + `agentStep` internally (no new orchestration engine). `process: "hierarchical"` throws a guiding `ConfigurationError` (use subagents / `loopzero-sdk-handoff`); empty `agents` → `ConfigurationError(code: "invalid_squad")`.
 
 ### Fixed
 
-- The Agent-facade bootstrap added in Group A (`import "./agent.js"` in `cron.ts`/`eval.ts`) was tree-shaken out of the built `cron.js`/`eval.js` bundles under `package.json "sideEffects": false` + tsup `treeshake: true`. SDK-source tests passed but real **dist** consumers (e.g. `@getloopscale/loopzero-cli` via `@getloopscale/loopzero-sdk/eval`) hit `internal: Agent facade not registered` at runtime. Declared `agent.{ts,js,cjs}` in the `sideEffects` allowlist so the bootstrap survives bundling while the rest of the package stays tree-shakeable. Bundle size unchanged from the pre-Group-A baseline. (arch-review Group A follow-up; caught by `pnpm validate`)
+- The Agent-facade bootstrap added in Group A (`import "./agent.js"` in `cron.ts`/`eval.ts`) was tree-shaken out of the built `cron.js`/`eval.js` bundles under `package.json "sideEffects": false` + tsup `treeshake: true`. SDK-source tests passed but real **dist** consumers (e.g. `loopzero-cli` via `loopzero-sdk/eval`) hit `internal: Agent facade not registered` at runtime. Declared `agent.{ts,js,cjs}` in the `sideEffects` allowlist so the bootstrap survives bundling while the rest of the package stays tree-shakeable. Bundle size unchanged from the pre-Group-A baseline. (arch-review Group A follow-up; caught by `pnpm validate`)
 - `Agent.batch` now validates its inputs at the boundary (fail-fast). Invalid `concurrency` (not a positive integer) throws `ConfigurationError(code: "invalid_concurrency")` with a user-facing message, and an empty/non-string prompt item throws `ConfigurationError(code: "invalid_batch_item")` — both BEFORE any credential pool is built or Task is registered. Previously invalid `concurrency` surfaced only deep inside the semaphore with a leaky "permits" message AND after task registration (a dangling Task could be registered with `task: true`), and empty-string prompts flowed silently to `agent.send`. New `validateBatchInput` pre-flight; whitespace-only prompts are intentionally still accepted (non-empty strings; the validator does not judge content). (arch-review cross-validation Gap 3)
 
 ### Changed
@@ -8289,7 +8303,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 - Renamed `src/internal/errors/` → `src/internal/error-mappers/`, collapsing the redundant `mappers/` nesting (arch-review Group D). The directory held only provider error-mapper implementations (anthropic, bedrock, ollama, openai-compatible, vertex, shared) and zero error classes — those live in `src/errors.ts` — so `errors/` was a misnomer. Pure rename + import-path fixups across importers, tests (moved to `tests/internal/error-mappers/`), and `docs/error-codes.md`; no API/behavior change.
 - Removed the cargo-cult `LoopZeroContainer` (`src/loopzero-container.ts`, arch-review Group C). It was `@public`-annotated but never exported from `index.ts` — no consumer could import it, so removal has zero real breaking impact — and its `run()` rebuilt a fresh `Agent.create` from only `model`/`apiKey`/`systemPrompt`, silently discarding the registered `tools`/`workflows` (dead, misleading surface that contradicts ADR D431's "factory functions are canonical; no in-SDK IoC container"). The `multi-agent` template + README now coordinate specialists via `Agent.create()`. The container's e2e error-propagation test was re-expressed as genuine coverage of the REAL `AgentDisposedError` thrown by `local-agent-send.ts` (the container had faked it with a string) — a net coverage gain. Deleted `tests/loopzero-container.test.ts` + `tests/e2e/container-multi-agent.e2e.test.ts` (pure container bookkeeping, no Agent-level coverage).
 - Completed the `internal/runtime/` root cleanup (arch-review Group B). The flat root previously held 18 loose modules (down from 62 after M4); relocated the remaining 17 into cohesive sub-folders — `lifecycle/` (run-until, fork-agent, post-run-lifecycle, spawn-collect, auto-summarize), `validation/` (validate-agent-options, validate-response), `concurrency/` (async-local-storage, async-semaphore, abort-utils), `tools/` (shell-tool, hitl-middleware), `config/` (default-model, workspace-dir, providers-manager) — plus folding `system-prompt.ts` into the existing `system-prompt/` dir and `yaml-frontmatter.ts` into `context/`. `internal/runtime/` root now holds zero loose `.ts`. Removed the dead `internal/runtime/mcp-tools.ts` (`buildToolList` had zero callers; survived prior gates because orphan detection excludes `internal/`). Pure `git mv` + import-path fixups (39 importer files), one dead-code deletion; no API/behavior change. Full suite GREEN (2616 pass); `madge --circular` unchanged (1 type-only cycle); depcruise clean.
-- Closed the last 3 wrong-direction imports where `internal/{eval,scorers,cron}` imported the public `Agent` facade directly (arch-review Group A). The `agent-factory-registry` inversion seam was widened from a single `create()` to a full `AgentFacadePort` (`create`/`prompt`/`get`/`resume`/`batch`); `eval/runner` (batch), `scorers/llm-judge` (prompt), and `cron/run-job` (get/resume/create) now resolve the facade via `getAgentFacade()` instead of inverting the public-api → internal dependency direction. A new `internal-must-not-import-facade` dependency-cruiser rule permanently enforces the boundary. The `cron.ts`/`eval.ts` facades gained an explicit `import "./agent.js"` bootstrap so the `@getloopscale/loopzero-sdk/cron` and `@getloopscale/loopzero-sdk/eval` sub-path entries still register the facade at load time (preserving the side effect the removed direct imports used to provide). Fully internal — no API/behavior change; full suite GREEN, `madge --circular` unchanged (1 intentional type-only cycle), depcruise clean.
+- Closed the last 3 wrong-direction imports where `internal/{eval,scorers,cron}` imported the public `Agent` facade directly (arch-review Group A). The `agent-factory-registry` inversion seam was widened from a single `create()` to a full `AgentFacadePort` (`create`/`prompt`/`get`/`resume`/`batch`); `eval/runner` (batch), `scorers/llm-judge` (prompt), and `cron/run-job` (get/resume/create) now resolve the facade via `getAgentFacade()` instead of inverting the public-api → internal dependency direction. A new `internal-must-not-import-facade` dependency-cruiser rule permanently enforces the boundary. The `cron.ts`/`eval.ts` facades gained an explicit `import "./agent.js"` bootstrap so the `loopzero-sdk/cron` and `loopzero-sdk/eval` sub-path entries still register the facade at load time (preserving the side effect the removed direct imports used to provide). Fully internal — no API/behavior change; full suite GREEN, `madge --circular` unchanged (1 intentional type-only cycle), depcruise clean.
 - Reorganized the flat 62-file `src/internal/runtime/` god folder into sub-concern folders (arch-review M4): `local-agent/` (15), `cloud/` (6), `compression/` (6), `hooks/` (4), `budget/` (3), `memory/` (4), `session/` (3), `skills/` (3) — alongside the pre-existing `registry/`, `system-prompt/`, `context/`, `fixtures/`, `plugins/`. 18 cross-cutting singletons (abort-utils, async-_, default-model, fork-agent, run-until, system-prompt, validate-_, etc.) remain at the `runtime/` root (down from 62). Pure file moves + import-path updates (44 files moved, ~100 import sites rewritten incl. 2 lint-allowlist path updates); `internal/runtime` is not an exported subpath and has no tsup entry, so the change is fully internal — no API/behavior change. Full SDK suite GREEN (2629 tests); `madge --circular` unchanged (1 intentional type-only `memory/memory-provider` cycle).
 - Broke 2 of 3 type-only dependency cycles in the public type barrel (arch-review ADR 0001). `ForkOptions`/`ForkResult` moved to a leaf `types/fork.ts`, so `types/agent.ts` no longer imports the `internal/runtime/fork-agent.ts` implementation (`fork-agent.ts` re-exports them for back-compat). Eliminates the `types/agent.ts → fork-agent.ts → {plugins/types,(self)}` cycles. No behavior/API change; `madge --circular` drops from 3 to 1 (the remaining `memory-provider` cycle is a genuine bidirectional type relationship, runtime-safe, left intentionally).
 
@@ -8338,7 +8352,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Added (SDK 2.0 — Stage 4 optional-peer routing — iter 76-80, 2026-06-09)
 
-- **Optional-peer routing through `@getloopscale/loopzero-sdk-memory`** (ADR 0002): the public `Memory` class (`Memory.openIndex`, `Memory.runDreamingSweep`) and the `migrateSqliteToLance` wrapper now delegate to the `@getloopscale/loopzero-sdk-memory` package when installed. When sdk-memory is absent, methods fall back to sdk-core's legacy `internal/memory/*` implementations — v1.x behavior preserved. No source-level API change for consumers; the routing is opaque. Foundation files: `src/internal/memory/sdk-memory-peer-loader.ts` (canonical loader with `SdkMemoryModule` structural mirror + memoized dynamic import + test escape hatches `resetSdkMemoryPeerCacheForTests` / `forceSdkMemoryPeerAbsentForTests`). Test coverage: 24 tests across 5 files in `tests/` — loader contract pin, Memory class routing for both methods, migrate wrapper routing, behavior parity gate (sdk-core ↔ sdk-memory produce byte-equivalent results for shape + error messages), legacy fallback branch coverage via force-absent flag. See `docs/adr/0002-sdk-memory-optional-peer-routing.md` for full architectural rationale + sunset condition.
+- **Optional-peer routing through `loopzero-sdk-memory`** (ADR 0002): the public `Memory` class (`Memory.openIndex`, `Memory.runDreamingSweep`) and the `migrateSqliteToLance` wrapper now delegate to the `loopzero-sdk-memory` package when installed. When sdk-memory is absent, methods fall back to sdk-core's legacy `internal/memory/*` implementations — v1.x behavior preserved. No source-level API change for consumers; the routing is opaque. Foundation files: `src/internal/memory/sdk-memory-peer-loader.ts` (canonical loader with `SdkMemoryModule` structural mirror + memoized dynamic import + test escape hatches `resetSdkMemoryPeerCacheForTests` / `forceSdkMemoryPeerAbsentForTests`). Test coverage: 24 tests across 5 files in `tests/` — loader contract pin, Memory class routing for both methods, migrate wrapper routing, behavior parity gate (sdk-core ↔ sdk-memory produce byte-equivalent results for shape + error messages), legacy fallback branch coverage via force-absent flag. See `docs/adr/0002-sdk-memory-optional-peer-routing.md` for full architectural rationale + sunset condition.
 
 ### Added
 
@@ -8375,7 +8389,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 ### Fixed
 
 - **5 LOW type-only cycles closed via 3 leaf extractions + self-ref drop (T4.1, ADR D438)**:
-  - `types/agent-prims.ts` (NEW leaf) holds `ModelParameterValue`, `ModelSelection`, `CustomTool`; `types/run.ts` + `types/messages.ts` now import these from the leaf (no longer from `types/agent.ts`). Re-exported via `types/agent.ts` barrel — `import type { ModelSelection, CustomTool } from "@getloopscale/loopzero-sdk"` keeps working.
+  - `types/agent-prims.ts` (NEW leaf) holds `ModelParameterValue`, `ModelSelection`, `CustomTool`; `types/run.ts` + `types/messages.ts` now import these from the leaf (no longer from `types/agent.ts`). Re-exported via `types/agent.ts` barrel — `import type { ModelSelection, CustomTool } from "loopzero-sdk"` keeps working.
   - `types/messages-base.ts` (NEW leaf) holds `UserMessage`; `types/updates.ts` imports from the leaf. Re-exported via `types/conversation.ts`.
   - `internal/memory/active-memory-types.ts` (NEW leaf) holds `ActiveMemoryQueryMode`, `ActiveMemoryStatus`, `ActiveMemoryResult`; `active-memory-cache.ts` imports from leaf. Re-exported via `active-memory.ts`.
   - Self-cycle on `types/agent.ts` (audit #3) closed by replacing the inline `import("./agent.js").SDKAgent` in `AgentOptions.handoffs?` with a direct forward-reference to the locally-defined `SDKAgent` interface.
@@ -8430,11 +8444,11 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Fixed
 
-- **`safeListTools` no longer silently swallows MCP failures** (PV#6, plan `arch-review-fixes-2026-06-06` T8.1). When `client.listTools()` throws (MCP server unreachable, auth refused, etc.), the agent loop now emits a structured `[loopzero-sdk] mcp listTools failed (server=<name>): <error>` line to stderr **while preserving the empty-list fallback** that consumers depend on for graceful degradation. The previous behaviour violated Unbreakable Rule 8 (`FAIL loud, FAIL early, FAIL clear`). `safeListTools` is now `export`ed from `internal/agent-loop/loop.ts` to enable unit-test access to the catch path — NOT promoted to the public `@getloopscale/loopzero-sdk` API surface.
+- **`safeListTools` no longer silently swallows MCP failures** (PV#6, plan `arch-review-fixes-2026-06-06` T8.1). When `client.listTools()` throws (MCP server unreachable, auth refused, etc.), the agent loop now emits a structured `[loopzero-sdk] mcp listTools failed (server=<name>): <error>` line to stderr **while preserving the empty-list fallback** that consumers depend on for graceful degradation. The previous behaviour violated Unbreakable Rule 8 (`FAIL loud, FAIL early, FAIL clear`). `safeListTools` is now `export`ed from `internal/agent-loop/loop.ts` to enable unit-test access to the catch path — NOT promoted to the public `loopzero-sdk` API surface.
 
 ### Notes
 
-- **Cycles #1, #2 (type-only, ADR D428 acknowledged):** the 2026-06-06 architecture audit (`/loop-architecture-review`) found 2 type-only dependency cycles in `packages/sdk/src/types/agent.ts ↔ internal/runtime/fork-agent.ts` that manifest in the rollup-dts bundle. Per ADR D428 (subscribe-at-sub-path) these are intentional: keeping `subscribe` at the `@getloopscale/loopzero-sdk/subscription` sub-path avoids promoting types through the cycle. They are NOT runtime cycles (JS-erased at build time) and are not breakable without regressing D428. Plan `arch-review-fixes-2026-06-06` T11.1 documents this rationale.
+- **Cycles #1, #2 (type-only, ADR D428 acknowledged):** the 2026-06-06 architecture audit (`/loop-architecture-review`) found 2 type-only dependency cycles in `packages/sdk/src/types/agent.ts ↔ internal/runtime/fork-agent.ts` that manifest in the rollup-dts bundle. Per ADR D428 (subscribe-at-sub-path) these are intentional: keeping `subscribe` at the `loopzero-sdk/subscription` sub-path avoids promoting types through the cycle. They are NOT runtime cycles (JS-erased at build time) and are not breakable without regressing D428. Plan `arch-review-fixes-2026-06-06` T11.1 documents this rationale.
 - **PV#8 — ISP / SDKAgent bundles local + cloud methods (ADR D122 acknowledged):** the 2026-06-06 architecture audit flagged the `SDKAgent` public interface as bundling local-only and cloud-only methods (ISP marginal). Per ADR D122 (`run-until-cloud-unsupported`), `CloudAgent` throws `UnsupportedRunOperationError` for runtime ops it cannot service while sharing the same TypeScript surface — the bundled shape is intentional cross-runtime API parity, not a design defect. Splitting `SDKAgent` into local/cloud interfaces would force consumers to branch on runtime at call sites, contradicting D122's "single typed surface" decision. Plan `arch-review-fixes-2026-06-06` T11.1 documents this rationale.
 
 ### Fixed
@@ -8445,8 +8459,8 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Added
 
-- **`@getloopscale/loopzero-sdk/subscription` sub-path** (per blueprint G8 SHIPPABLE 98.3) — typed subscription primitive with WS + W3C SSE transports + opaque resume tokens (`lastEventId`). Form 4 Hybrid (D423): low-level adapters (`createNodeWsAdapter`, `encodeSseChunk`, `parseSseW3C`) + high-level DSL (`defineSubscription`, `subscribe`, `tracked`).
-- **8 exports** at `@getloopscale/loopzero-sdk/subscription`:
+- **`loopzero-sdk/subscription` sub-path** (per blueprint G8 SHIPPABLE 98.3) — typed subscription primitive with WS + W3C SSE transports + opaque resume tokens (`lastEventId`). Form 4 Hybrid (D423): low-level adapters (`createNodeWsAdapter`, `encodeSseChunk`, `parseSseW3C`) + high-level DSL (`defineSubscription`, `subscribe`, `tracked`).
+- **8 exports** at `loopzero-sdk/subscription`:
   - `defineSubscription<TInput, TOutput>({input, output, handler})` — server-side typed RPC factory (D427)
   - `subscribe<TInput, TOutput>(name, input, opts)` — client-side AsyncGenerator with transparent reconnect + lastEventId propagation (D428)
   - `tracked(id, payload)` + `isTrackedEnvelope(value)` — resume token envelope helpers
@@ -8464,7 +8478,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 - **D425** — Transport selection `'ws' | 'sse' | 'auto'` (default `'auto'` = WS-preferred)
 - **D426** — `ws` Node canonical (optional peer); CF Workers / Bun / Deno deferred to v1.8.x as separate packages
 - **D427** — `defineSubscription` AsyncGenerator + Zod input/output
-- **D428** — `subscribe` lives at `@getloopscale/loopzero-sdk/subscription` sub-path only (NOT promoted to `LoopZero.subscribe` due to pre-existing `agent.ts ↔ fork-agent.ts` rollup-dts cycle; same isolation pattern as `path-safety`)
+- **D428** — `subscribe` lives at `loopzero-sdk/subscription` sub-path only (NOT promoted to `LoopZero.subscribe` due to pre-existing `agent.ts ↔ fork-agent.ts` rollup-dts cycle; same isolation pattern as `path-safety`)
 - **D429** — W3C SSE wire format (independent of the D38 Data Stream)
 - **D430** — Server auto-route via `loopzero.subscriptions` scanner (cross-repo follow-up for loopzero-side wiring)
 
@@ -8484,9 +8498,9 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 | Runtime            | v1.7.0                    | v1.8.x (planned)                   |
 | ------------------ | ------------------------- | ---------------------------------- |
 | Node 22+           | yes (canonical `ws` peer) | yes                                |
-| Cloudflare Workers | consumer adapter only     | yes (`@getloopscale/loopzero-sdk-ws-cloudflare`) |
-| Bun                | consumer adapter only     | yes (`@getloopscale/loopzero-sdk-ws-bun`)        |
-| Deno               | consumer adapter only     | yes (`@getloopscale/loopzero-sdk-ws-deno`)       |
+| Cloudflare Workers | consumer adapter only     | yes (`loopzero-sdk-ws-cloudflare`) |
+| Bun                | consumer adapter only     | yes (`loopzero-sdk-ws-bun`)        |
+| Deno               | consumer adapter only     | yes (`loopzero-sdk-ws-deno`)       |
 
 ### Notes
 
@@ -8498,8 +8512,8 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Added
 
-- **`@getloopscale/loopzero-sdk/server/auth` sub-path** (per ADR D6 of plan g11-auth-architecture-implementation v1.4) — orchestrator-only auth surface ships `defineAuth<TSession>(opts)` factory + 5 supporting types. Implements **Path C (Hybrid)** from discovery blueprint `g11-auth-architecture-decision` (SHIPPABLE 97.9). Providers ship as opt-in `@getloopscale/loopzero-auth-*` packages (Tier 1: Google + GitHub + Magic Link — separate packages, semver-independent). Aligned with `AUTH-DELEGATION` lock in `loopzero/CLAUDE.md:217-225` (lock's own escape-hatch clause "If we do adopt later: ship providers as separate optional packages under `@getloopscale/loopzero-auth-*`, NEVER in the framework core").
-- **6 type exports** at `@getloopscale/loopzero-sdk/server/auth`:
+- **`loopzero-sdk/server/auth` sub-path** (per ADR D6 of plan g11-auth-architecture-implementation v1.4) — orchestrator-only auth surface ships `defineAuth<TSession>(opts)` factory + 5 supporting types. Implements **Path C (Hybrid)** from discovery blueprint `g11-auth-architecture-decision` (SHIPPABLE 97.9). Providers ship as opt-in `loopzero-auth-*` packages (Tier 1: Google + GitHub + Magic Link — separate packages, semver-independent). Aligned with `AUTH-DELEGATION` lock in `loopzero/CLAUDE.md:217-225` (lock's own escape-hatch clause "If we do adopt later: ship providers as separate optional packages under `loopzero-auth-*`, NEVER in the framework core").
+- **6 type exports** at `loopzero-sdk/server/auth`:
   - `defineAuth<TSession>(opts): AuthOrchestrator<TSession>` factory
   - `DefineAuthOptions<TSession>` config shape
   - `AuthOrchestrator<TSession>` 5-method surface (`startSignIn`, `finishSignIn`, `signIn`, `signOut`, `getSession`)
@@ -8520,7 +8534,7 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 ### Notes
 
 - v1.6.0 is **additive** — no breaking changes. Existing consumers of `createSessionManager` (from `loopzero/server/auth`) unaffected.
-- Providers (`@getloopscale/loopzero-auth-google`, `@getloopscale/loopzero-auth-github`, `@getloopscale/loopzero-auth-magic-link`) ship in separate npm packages (Phase 2-4 of plan G11). They will publish to `@next` tag first per ADR D3 (4-6 week telemetry observation window before promote to `@latest`).
+- Providers (`loopzero-auth-google`, `loopzero-auth-github`, `loopzero-auth-magic-link`) ship in separate npm packages (Phase 2-4 of plan G11). They will publish to `@next` tag first per ADR D3 (4-6 week telemetry observation window before promote to `@latest`).
 - Tests: 16/16 GREEN in `tests/server-auth.test.ts` covering config validation, EC-1, EC-2, EC-10, Path A signIn, expired transaction, unknown provider.
 
 ## 1.5.0
@@ -8531,33 +8545,33 @@ cwd })` previously compiled and was silently ignored — it hydrated the process
 
 ### Breaking Changes
 
-- **`Workflow` and `Eval` moved out of the main barrel into dedicated sub-paths.** The migration is mechanical (rewrite the `from` string); no behavior changes. `@getloopscale/loopzero-sdk` main barrel no longer exports:
+- **`Workflow` and `Eval` moved out of the main barrel into dedicated sub-paths.** The migration is mechanical (rewrite the `from` string); no behavior changes. `loopzero-sdk` main barrel no longer exports:
 
-  - From workflow: `Workflow`, `WorkflowBuilder`, `agentStep`, `fn`, `WorkflowAlreadyRunningError`, `WorkflowCompensateNotImplementedError`, `WorkflowDuplicateStepIdError`, `WorkflowMaxIterationsExceededError`, `WorkflowNotSerializableError`, `WorkflowParallelError`, `WorkflowResumeStepNotFoundError`, `WorkflowSnapshotNotFoundError` — **import from `@getloopscale/loopzero-sdk/workflow` instead**.
-  - From eval: `Eval`, `EvalAlreadyRunningError`, `Scorers` — **import from `@getloopscale/loopzero-sdk/eval` instead**.
+  - From workflow: `Workflow`, `WorkflowBuilder`, `agentStep`, `fn`, `WorkflowAlreadyRunningError`, `WorkflowCompensateNotImplementedError`, `WorkflowDuplicateStepIdError`, `WorkflowMaxIterationsExceededError`, `WorkflowNotSerializableError`, `WorkflowParallelError`, `WorkflowResumeStepNotFoundError`, `WorkflowSnapshotNotFoundError` — **import from `loopzero-sdk/workflow` instead**.
+  - From eval: `Eval`, `EvalAlreadyRunningError`, `Scorers` — **import from `loopzero-sdk/eval` instead**.
   - From `types/*`: type aliases for workflow + eval (e.g., `EvalRun`, `Scorer`, `Score`, `EvalOptions`, `EvalAggregate`, `Step`, `FnStep`, etc.) no longer reach the main barrel via `types/index.ts`; surface only through the new sub-paths.
 
-  Rationale: Interface Segregation. The barrel exported 17+ feature areas, forcing consumers to pay the DTS cost of `Workflow`+`Eval` even if they only used `Agent`+`Memory`. Sub-paths reduce DTS surface and align with the existing pattern (`@getloopscale/loopzero-sdk/cron`, `/tools`, `/path-safety`, `/task-store`, `/errors`).
+  Rationale: Interface Segregation. The barrel exported 17+ feature areas, forcing consumers to pay the DTS cost of `Workflow`+`Eval` even if they only used `Agent`+`Memory`. Sub-paths reduce DTS surface and align with the existing pattern (`loopzero-sdk/cron`, `/tools`, `/path-safety`, `/task-store`, `/errors`).
 
   **Migration:**
 
   ```ts
   // Before
-  import { Workflow, Eval, Scorers } from "@getloopscale/loopzero-sdk";
+  import { Workflow, Eval, Scorers } from "loopzero-sdk";
 
   // After
-  import { Workflow } from "@getloopscale/loopzero-sdk/workflow";
-  import { Eval, Scorers } from "@getloopscale/loopzero-sdk/eval";
+  import { Workflow } from "loopzero-sdk/workflow";
+  import { Eval, Scorers } from "loopzero-sdk/eval";
   ```
 
 ### Added
 
-- `@getloopscale/loopzero-sdk/workflow` sub-path entry (with full ESM + CJS conditions, `.d.ts` + `.d.cts` mirror for attw compliance).
-- `@getloopscale/loopzero-sdk/eval` sub-path entry (same shape; `Scorers` co-located here per locality of reference).
+- `loopzero-sdk/workflow` sub-path entry (with full ESM + CJS conditions, `.d.ts` + `.d.cts` mirror for attw compliance).
+- `loopzero-sdk/eval` sub-path entry (same shape; `Scorers` co-located here per locality of reference).
 
 ## 1.4.1 (workspace-only — NOT published to npm)
 
-> **Drift note (2026-06-02):** versions 1.4.0 and 1.4.1 landed in workspace and were merged to develop, but never reached the `@latest` npm dist-tag. npm `@getloopscale/loopzero-sdk@latest` remains at **1.3.0** (last shipped 2026-05-30). The 1.4.x patch chain will be consolidated into the next published release (1.5.0 or higher) — consumers who need the LanceDB wiring fix (1.4.0) or the zod v3/v4 universal converter (1.4.1) must install `@getloopscale/loopzero-sdk@1.5.0-next.X` (when published on `next`) or wait for the consolidated `latest` cut. Drift root cause: 1.4.0 sub-paths extraction work changed the publish requirements (workspace `pnpm changeset version` chain was bumped but `pnpm changeset publish` was deferred while 1.5.0 sub-path API surface stabilized). All entries below reflect REAL code changes that DID land on develop.
+> **Drift note (2026-06-02):** versions 1.4.0 and 1.4.1 landed in workspace and were merged to develop, but never reached the `@latest` npm dist-tag. npm `loopzero-sdk@latest` remains at **1.3.0** (last shipped 2026-05-30). The 1.4.x patch chain will be consolidated into the next published release (1.5.0 or higher) — consumers who need the LanceDB wiring fix (1.4.0) or the zod v3/v4 universal converter (1.4.1) must install `loopzero-sdk@1.5.0-next.X` (when published on `next`) or wait for the consolidated `latest` cut. Drift root cause: 1.4.0 sub-paths extraction work changed the publish requirements (workspace `pnpm changeset version` chain was bumped but `pnpm changeset publish` was deferred while 1.5.0 sub-path API surface stabilized). All entries below reflect REAL code changes that DID land on develop.
 
 ### Patch Changes
 
@@ -8770,14 +8784,14 @@ FAIL before the fix).
 
 ### Added — Task observability registry (ADRs D361-D374, Adoption Roadmap gap #2)
 
-- `Task` namespace (`@getloopscale/loopzero-sdk`) exposing static methods `submit`, `list`,
+- `Task` namespace (`loopzero-sdk`) exposing static methods `submit`, `list`,
   `get`, `cancel`, `subscribe`, `configure`. Closed 5-state lifecycle
   (`queued | running | finished | error | cancelled`).
 - Pluggable `TaskStore` interface + 2 backends — `InMemoryTaskStore` (default,
   transient) and `JsonFileTaskStore` (opt-in, one JSON file per task,
   single-process invariant documented). SQLite backend deferred to v0.2.
-- New sub-export `@getloopscale/loopzero-sdk/task-store` for cross-process readers
-  (the `loopzero tasks` CLI consumes this).
+- New sub-export `loopzero-sdk/task-store` for cross-process readers
+  (the `loopzero-sdk tasks` CLI consumes this).
 - Ring buffer (cap 64) per task for late-attach `subscribe` replay (D372).
 - Idempotent cancel — `Task.cancel(id, reason?)` returns
   `{ cancelled, alreadyTerminal }`, never throws.
@@ -8869,7 +8883,7 @@ Closes Gap 3 of the LoopZero cross-repo handoff. Makes `AgentRunError` consumer-
 
 **Added:**
 
-- **`AgentRunErrorCode`** discriminated union (16 codes) exported from `@getloopscale/loopzero-sdk`. Supersets `ErrorCode` with non-HTTP origins (`quota_exceeded`, `tool_runtime_error`, `aborted`, `invalid_model`, `safety_blocked`, `provider_unreachable`). Trailing `(string & {})` keeps autocomplete + accepts legacy provider-prefixed strings.
+- **`AgentRunErrorCode`** discriminated union (16 codes) exported from `loopzero-sdk`. Supersets `ErrorCode` with non-HTTP origins (`quota_exceeded`, `tool_runtime_error`, `aborted`, `invalid_model`, `safety_blocked`, `provider_unreachable`). Trailing `(string & {})` keeps autocomplete + accepts legacy provider-prefixed strings.
 - **`AgentRunError.requestId`** + **`AgentRunError.conversationId`** fields. Provider's `x-request-id` / `request-id` header parsed via `parseRequestId` helper in `internal/errors/mappers/shared.ts`. `conversationId` settable by caller for log correlation.
 - **`AgentRunError.retriable`** getter — alias for `isRetryable` (handoff contract; future v2 deprecates `isRetryable`).
 - **`AgentRunError.retryAfterMs`** computed getter — `metadata.retryAfter * 1000` so callers compose with `Date.now()` / `setTimeout` directly. Returns `0` (not `undefined`) when provider sent `Retry-After: 0` (EC-11).
@@ -8908,7 +8922,7 @@ Closes Gap 2 of the LoopZero cross-repo handoff. Eliminates OOM in 24/7 Node dep
 
 Closes Gap 1 of the LoopZero cross-repo production-readiness handoff (`docs/handoffs/from-loopzero/2026-05-25-production-readiness.md`). Unblocks serverless (Cloudflare Workers, AWS Lambda) and multi-host (K8s replicas, LoopScaleCloud canary) deploys that cannot use the default `<cwd>/.loopzero/agents/<id>/messages.jsonl` filesystem persistence.
 
-- **`ConversationStorageAdapter`** interface exported from `@getloopscale/loopzero-sdk`. 5 methods (`getMessages`, `appendMessage`, `deleteConversation`, optional `listConversationIds`, optional `compact`, optional `dispose`). Implementations return `Promise<>` uniformly for adapter polymorphism (ADR D306).
+- **`ConversationStorageAdapter`** interface exported from `loopzero-sdk`. 5 methods (`getMessages`, `appendMessage`, `deleteConversation`, optional `listConversationIds`, optional `compact`, optional `dispose`). Implementations return `Promise<>` uniformly for adapter polymorphism (ADR D306).
 - **`FileSystemConversationStorage`** exported. Default when `AgentOptions.conversationStorage` is unset (zero migration — existing apps unaffected). Wraps the pre-D303 byte-identical behavior including redaction (D68) + compaction every 50 appends (D18). Path-traversal guard re-applied in `deleteConversation` (EC-1, ADR D304); ENOENT swallowed in `listConversationIds` for first-run deploys (EC-2).
 - **`InMemoryConversationStorage`** exported. `Map<conversationId, StoredMessage[]>` for tests + ephemeral dev. Returns defensive copies from `getMessages`.
 - **`StoredMessage`** widened from `user|assistant` to 5 roles (`user|assistant|system|tool_call|tool_result`) for forward compat with tool-shaped messages flowing through the adapter (EC-10, ADR D304). Legacy JSONL files continue to parse — `readSessionFile` filters defensively.
@@ -8934,22 +8948,22 @@ Closes Gap 1 of the LoopZero cross-repo production-readiness handoff (`docs/hand
 
 - **Intermediate-symlink escape closed.** Previous implementation called `lstatSync(path)` only on the **terminal** component. If an intermediate directory in the path was itself a symlink to a location outside `base` (`/project/inner → /outside`), accessing `/project/inner/file.txt` would physically read `/outside/file.txt` and the guard would NOT detect the escape — `lstat` followed the intermediate symlink and reported a regular file. **Fix:** walk to the deepest existing ancestor, `realpathSync` it, then re-attach the lexical suffix; compare against the canonical base. Two new tests pin the fix (terminal-not-yet-created variant included). All 27 existing consumer tests (`agent-session-store`, `persistence/paths`, `lint/no-unguarded-path-input`) remain green.
 
-### Added (`@getloopscale/loopzero-sdk/tools` sub-export — built-in tools for coding agents)
+### Added (`loopzero-sdk/tools` sub-export — built-in tools for coding agents)
 
-**Drop-in toolkit any coding agent on top of `@getloopscale/loopzero-sdk` needs without reimplementing: read, list, search, diff, test.**
+**Drop-in toolkit any coding agent on top of `loopzero-sdk` needs without reimplementing: read, list, search, diff, test.**
 
 - **`createReadFileTool({ projectRoot })`** — read a project-relative file as UTF-8. Refuses traversal, sensitive files (`.env*` / `.git/` / `node_modules/` / `.loopscale/` / lock files), binary files (null-byte detection in first 8 KB; EC-5), and files larger than 5 MB. Returns `{ ok, content, size }` or `{ ok: false, error }`. 12 tests.
 - **`createListDirTool({ projectRoot, max? })`** — list direct entries of a project-relative directory. Defaults to a 500-entry cap (EC-6: avoid 5 MB JSON payloads in 10k-file projects). Each entry exposes `{ name, type: 'file' | 'directory' }`. Result includes `{ truncated, totalCount }` so the agent can refine. 8 tests.
 - **`createSearchTextTool({ projectRoot, maxMatches?, maxFileSize? })`** — recursive literal-text search. Skips sensitive dirs, binary files, and files larger than 1 MB. Defaults to a 100-match cap. Returns `{ matches: [{ file, line, preview }], truncated, totalMatches }`. 8 tests.
 - **`createGitDiffTool({ projectRoot, timeoutMs?, maxStdoutBytes? })`** — `git diff` wrapper. Supports `{ path, cached }` scoping. 30s timeout (kills the whole process group on expiry; EC-7). 5 MB stdout cap. Returns `{ diff, truncated }` or `{ ok: false, error: 'not_a_repo' | 'timeout' | 'git_failed' }`. 7 tests.
 - **`createRunVitestTool({ projectRoot, timeoutMs?, maxStdoutBytes? })`** — vitest runner via `npx --no-install vitest`. **EC-12** fix: parser walks stdout bottom-up to extract the last valid JSON line — skips node deprecation warnings that vitest prepends. 120s timeout + process-group kill. Returns `{ ok, summary }` with `{ numTotalTests, numPassedTests, numFailedTests, success }`. Helper `extractTrailingJson` exported for direct testing. 6 tests.
-- **Public surface** at `@getloopscale/loopzero-sdk/tools`. Tsup entry `tools: "src/tools/index.ts"` produces `dist/tools.js` + `.d.ts`; package.json `exports["./tools"]` resolves both ESM + CJS + types. Sub-export smoke test (`tests/tools/sub-export-smoke.test.ts`) pins the 5 named exports.
+- **Public surface** at `loopzero-sdk/tools`. Tsup entry `tools: "src/tools/index.ts"` produces `dist/tools.js` + `.d.ts`; package.json `exports["./tools"]` resolves both ESM + CJS + types. Sub-export smoke test (`tests/tools/sub-export-smoke.test.ts`) pins the 5 named exports.
 
 44 tests total in `tests/tools/` (12 + 8 + 8 + 7 + 6 + 5 smoke).
 
-### Added (`@getloopscale/loopzero-sdk/path-safety` sub-export — path-traversal primitives go public)
+### Added (`loopzero-sdk/path-safety` sub-export — path-traversal primitives go public)
 
-- **`safePathJoin`, `assertNoSymlinkEscape`, `PathTraversalError`** now exported from `@getloopscale/loopzero-sdk/path-safety`. Previously `@internal`; promoted so consumer agents (LoopZero Studio, cli-bot, future coding agents) can validate user-supplied paths without reinventing the guard. Wire shape is unchanged — same signatures, same `ConfigurationError` code (`path_traversal`).
+- **`safePathJoin`, `assertNoSymlinkEscape`, `PathTraversalError`** now exported from `loopzero-sdk/path-safety`. Previously `@internal`; promoted so consumer agents (LoopZero Studio, cli-bot, future coding agents) can validate user-supplied paths without reinventing the guard. Wire shape is unchanged — same signatures, same `ConfigurationError` code (`path_traversal`).
 - **`isForbiddenPath(input)`** — new public primitive shipping the universal sensitive-file blocklist (`.env*` except `.env.example`, `.git/**`, `node_modules/**`, `.loopscale/**`, lock files). Cross-platform path normalisation (backslashes folded to forward slashes). 15-case test suite covering each blocklist family. Companion error `ForbiddenPathError` (extends `ConfigurationError`, code `forbidden_path`).
 - **Dedicated sub-export** (`./path-safety` in package.json `exports`, separate from the main barrel). Architectural choice: the path-guard module reaches into `internal/runtime` via `errors.js`, which participates in a known import cycle `types/agent.ts ↔ fork-agent.ts`. The dedicated sub-export keeps DTS bundling decoupled — without it, rollup-plugin-dts surfaces a fatal "ForkOptions not exported" false positive on the main bundle.
 - **Public-API smoke test** (`tests/path-safety-public-api.test.ts`) pins the sub-export so a refactor cannot silently revert these to `@internal`.
@@ -9012,7 +9026,7 @@ and llama.cpp sibling profiles. 100% local, zero remote API keys required.**
   Returns the resolved `PersonalityPreset` (or `null` when cleared).
   Cloud agents reject with `UnsupportedRunOperationError` (D169).
 - **`PersonalityRegistry`** + **`PersonalityPreset`** re-exported from
-  `@getloopscale/loopzero-sdk` (read-only). Reads from `<cwd>/.loopzero/personalities/*.md`
+  `loopzero-sdk` (read-only). Reads from `<cwd>/.loopzero/personalities/*.md`
   (project) + `~/.loopzero/personalities/*.md` (user) with project-wins-on-
   collision (D162).
 - **Markdown + Zod frontmatter shape** (D161) — `name` (lowercase-only
@@ -9151,13 +9165,13 @@ context.json` loads CONTENT and emits one-time deprecation warning
 
 ### New workspace packages
 
-- **`@getloopscale/loopzero-memory-supermemory@0.1.0`** — Supermemory wrapper
+- **`loopzero-memory-supermemory@0.1.0`** — Supermemory wrapper
   (`supermemory@^4.21`, zero-dep MIT). EC-C identifier sanitization
   on every containerTag component.
-- **`@getloopscale/loopzero-memory-honcho@0.1.0`** — Honcho wrapper
+- **`loopzero-memory-honcho@0.1.0`** — Honcho wrapper
   (`@honcho-ai/sdk@^2.1`). EC-D session namespaced under userId to
   prevent cross-user leak. AGPL self-host disclosure in README.
-- **`@getloopscale/loopzero-memory-mem0@0.1.0`** — Mem0 cloud-only wrapper (D148:
+- **`loopzero-memory-mem0@0.1.0`** — Mem0 cloud-only wrapper (D148:
   no OSS local mode). Unique `history(id)` capability. Circuit
   breaker (EC-K: 429 does NOT trip). CVSS 8.1 disclosure in README.
 
@@ -9676,7 +9690,7 @@ tool-call-failure-recovery.md` (Hermes v0.2 #444, v0.3 #1300,
 ### Added (v1.2 features)
 
 - **`Agent.streamObject<T>({ schema, prompt, ... })`** — typed structured output WITH partial-object streaming via synthetic forced tool (ADR D39). Returns `AsyncIterator<StreamObjectEvent<T>>` emitting zero or more `{ type: "partial", partial: DeepPartial<T>, attempt }` events plus exactly one `{ type: "complete", object: z.infer<T>, ... }` at the end. Reuses 80% of `generateObject` infrastructure. EC-4 (cancellation cleanup), EC-5 (refine/transform fallback), EC-6 (parallel tool-use dedup) covered by tests.
-- **`@getloopscale/loopzero-react` v1.2.0 — family of 3 hooks** (ADR D40): `useLoopZeroChat` (multi-turn, existing) + `useLoopZeroCompletion` (single-shot text gen) + `useLoopZeroAssistant<T>` (object-shaped streaming, wraps `Agent.streamObject`). Each hook has a matching server-side handler: `streamLoopZeroChat`, `streamCompletion`, `streamAssistant`. Shared SSE parser in `internal/sse-parser.ts` handles all wire codes including new `o:`/`O:` for object streaming (ADR D45).
+- **`loopzero-react` v1.2.0 — family of 3 hooks** (ADR D40): `useLoopZeroChat` (multi-turn, existing) + `useLoopZeroCompletion` (single-shot text gen) + `useLoopZeroAssistant<T>` (object-shaped streaming, wraps `Agent.streamObject`). Each hook has a matching server-side handler: `streamLoopZeroChat`, `streamCompletion`, `streamAssistant`. Shared SSE parser in `internal/sse-parser.ts` handles all wire codes including new `o:`/`O:` for object streaming (ADR D45).
 - **OAuth 2.1 PKCE for MCP HTTP servers** (ADR D41). `McpAuthConfig.oauth` opts into the flow. Two modes: `manual` (paste callback URL via stdin, SSH-friendly) and `localhost` (auto-spawned http.createServer on a free port). Token storage prefers OS keychain (`keytar`, optional peer dep) with `~/.loopzero/mcp-tokens.json` (chmod 600) fallback. EC-2 (state CSRF validation), EC-9 (concurrent refresh serialization), EC-10 (default expires_in 3600s) covered.
 - **Auto-instrumentation of telemetry vendors** (ADR D42). `tracer.ts` feature-detects `@langfuse/node` v3+, `@sentry/node`, and `posthog-node` via `createRequire`. When present + `telemetry.enabled: true`, registers OTel exporter automatically. Opt-out via `telemetry.autoDetect: false` OR `telemetry.disable: ["langfuse"]`. EC-12 (double-billing prevention) covered.
 - **LanceDB backend for Memory.index** (ADR D43). `Memory.create({ index: { backend: "lance" } })` activates `@lancedb/lancedb` (optional peer dep). SQLite remains default. Lance scales to 100k+ facts. Filters use Lance's structured filter API — NO string interpolation, EC-1 MUST FIX. EC-8 (embedding dim mismatch) typed error.
@@ -9701,7 +9715,7 @@ tool-call-failure-recovery.md` (Hermes v0.2 #444, v0.3 #1300,
 
 - **`Agent.generateObject<T>({ schema, prompt })`** — typed structured output via synthetic forced tool (ADR D33). Returns `{ object: z.infer<T>, raw, usage, finishReason }`. Retry-on-parse-fail with `maxRetries` (default 1). Transient agent disposed AND hard-deleted from registry across retries (EC-3 no leak). Same provider routing/fallback as `agent.send`.
 - **`AgentOptions.telemetry`** — opt-in OpenTelemetry spans for `agent.send`, `llm.call`, `tool.call` (ADR D34). Privacy-by-default: NO content logged unless `includeContent: true`. `@opentelemetry/api` is OPTIONAL peer dep loaded via `createRequire`. All OTel calls wrapped in `safe()` so exporter errors NEVER propagate to `agent.send` (EC-1).
-- **`@getloopscale/loopzero-react` v1.0.0** — new workspace package (ADR D32). `useLoopZeroChat` React hook (HTTP fetch + SSE parser, AbortController on unmount, EC-6 5xx handling, EC-8 graceful close). `streamLoopZeroChat` Next.js-compatible SSE handler (EC-2 pre-stream typed errors return HTTP 400/401). Wire format = Data Stream v1 (drop-in `useChat` migration; no `ai` package runtime dep). React peer dep `^18 || ^19`.
+- **`loopzero-react` v1.0.0** — new workspace package (ADR D32). `useLoopZeroChat` React hook (HTTP fetch + SSE parser, AbortController on unmount, EC-6 5xx handling, EC-8 graceful close). `streamLoopZeroChat` Next.js-compatible SSE handler (EC-2 pre-stream typed errors return HTTP 400/401). Wire format = Data Stream v1 (drop-in `useChat` migration; no `ai` package runtime dep). React peer dep `^18 || ^19`.
 
 ### Validations (v1.1 pillar audits)
 
@@ -9780,7 +9794,7 @@ tool-call-failure-recovery.md` (Hermes v0.2 #444, v0.3 #1300,
 
   Pre-release. `Agent.getRun({ runtime: "cloud" })`, `agent.listArtifacts()`, `agent.downloadArtifact()` throw `ConfigurationError(code: "cloud_runtime_pre_release")` when invoked with non-fixture API keys. Fixture mode (`loopzero_test_*` keys) remains the documented test seam.
 
-All notable changes to `@getloopscale/loopzero-sdk` are documented here.
+All notable changes to `loopzero-sdk` are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -9788,7 +9802,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added (multimodal demo `examples/telegram-pro`)
 
-- **New `examples/telegram-pro/`** — ~600 LoC Telegram bot demonstrating the 5 highest-value Telegram integration patterns on top of `@getloopscale/loopzero-sdk` 1.0.0:
+- **New `examples/telegram-pro/`** — ~600 LoC Telegram bot demonstrating the 5 highest-value Telegram integration patterns on top of `loopzero-sdk` 1.0.0:
   - **Voice transcription** ([`src/transcribe.ts`](../../examples/telegram-pro/src/transcribe.ts)) — downloads the OGG/Opus from Telegram, POSTs multipart to Whisper. Provider order: `OPENAI_API_KEY` → `GROQ_API_KEY` → graceful "voice not configured" reply. Transcript is injected into the agent loop as `[voice transcript: ...]`.
   - **Vision** ([`src/vision.ts`](../../examples/telegram-pro/src/vision.ts)) — photo and sticker descriptions via `google/gemini-2.0-flash-001` multimodal on OpenRouter. Disk-cached at `.loopzero/cache/vision/<sha256>.txt` keyed by Telegram's `file_unique_id`, so repeated stickers (common in groups) skip the LLM roundtrip.
   - **Inline buttons** ([`src/buttons.ts`](../../examples/telegram-pro/src/buttons.ts)) — agent emits `[BUTTONS: A | B | C]` at end of reply; example strips the marker, renders a grammy `InlineKeyboard`, and routes button taps back to the agent as `[user tapped button: A]` so conversation history stays consistent.
@@ -9799,7 +9813,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added (chat assistant readiness — flagship demo `examples/telegram-assistant`)
 
-- **New `examples/telegram-assistant/`** — ~300 LoC Personal Assistant Telegram bot built on `@getloopscale/loopzero-sdk` 1.0.0. Demonstrates the full chat-assistant surface end-to-end against a real LLM:
+- **New `examples/telegram-assistant/`** — ~300 LoC Personal Assistant Telegram bot built on `loopzero-sdk` 1.0.0. Demonstrates the full chat-assistant surface end-to-end against a real LLM:
   - **Commands**: `/start /help /me /remember /forget /recall /summary /reset` — covers explicit fact write, fact removal by substring, past-conversation search via `corpus="sessions"`, dreaming consolidation via `Memory.runDreamingSweep`, and conversation reset.
   - **Per-user isolation** — agent id = `tg-assistant-<userId>`, memory namespace pinned to `ctx.from.id` so group chats keep each member's facts separated (EC-11 documented).
   - **Allow-list** — optional `TELEGRAM_ALLOWED_USERS` env var locks the bot to specific Telegram user-ids so a randomly-discovered bot can't burn the operator's LLM budget.
@@ -9822,7 +9836,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   3. **Real process restart** via `spawnSync("npx tsx ...", ...)` runs a fresh node process. The subprocess `Agent.resume`s both chats — pulling registry.json + messages.jsonl + MEMORY.md from disk. Both LLMs answer with the persisted facts ("Vitest + alpha-7", "PostgreSQL + project-beta") after the restart boundary. **PASS** post-restart recall.
   4. Concurrent burst: 5 parallel sends into one chat produce strictly-alternating user/assistant records (16 records total). **PASS** mutex serialization.
   5. Sessions corpus: 11+ `.md` summaries on disk after all runs. **PASS** corpus seeding.
-- **Result**: 10 PASS / 0 WARN / 0 FAIL against real LLM. The chat assistant pattern works end-to-end with `@getloopscale/loopzero-sdk` v1.0.0.
+- **Result**: 10 PASS / 0 WARN / 0 FAIL against real LLM. The chat assistant pattern works end-to-end with `loopzero-sdk` v1.0.0.
 
 ### Added (chat assistant readiness — Phase 4 / `examples/telegram-bot`)
 
@@ -9924,7 +9938,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added (memory-system parity, Increment C — Dogfood examples + Memory namespace)
 
-- **`Memory` public namespace** exported from `@getloopscale/loopzero-sdk` — `Memory.runDreamingSweep({ cwd, embedding })` lets users trigger consolidation outside of `agent.send()` (e.g. from a cron job handler).
+- **`Memory` public namespace** exported from `loopzero-sdk` — `Memory.runDreamingSweep({ cwd, embedding })` lets users trigger consolidation outside of `agent.send()` (e.g. from a cron job handler).
 - **`MemoryEmbeddingRuntime` public type** — `embedding` now accepts either a built-in provider id (`{ provider, model? }`) OR a BYO runtime (`{ runtime: MemoryEmbeddingRuntime }`). Enables self-hosted/local embedding models and self-contained demos without external API creds. Follows the `EmbeddingRuntime` shape from ADR D3.
 - **4 new example apps** under `examples/`:
   - **`memory-search`** — LLM uses `memory_search` to find facts in MEMORY.md.

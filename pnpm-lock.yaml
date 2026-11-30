@@ -63,9 +63,6 @@ importers:
       '@stryker-mutator/vitest-runner':
         specifier: '10'
         version: 10.0.0(@stryker-mutator/core@10.0.0(@types/node@22.19.19))(vitest@4.1.8)
-      '@getloopscale/loopzero-sdk':
-        specifier: workspace:*
-        version: link:packages/sdk
       '@types/node':
         specifier: ^22.10.0
         version: 22.19.19
@@ -81,6 +78,9 @@ importers:
       knip:
         specifier: ^5.39.0
         version: 5.88.1(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)(@types/node@22.19.19)(typescript@5.9.3)
+      loopzero-sdk:
+        specifier: workspace:*
+        version: link:packages/sdk
       madge:
         specifier: 8.0.0
         version: 8.0.0(typescript@5.9.3)
@@ -114,7 +114,7 @@ importers:
       '@agentclientprotocol/sdk':
         specifier: ~1.4.0
         version: 1.4.0(zod@4.6.7)
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
       tsup:
@@ -132,12 +132,12 @@ importers:
       '@clack/prompts':
         specifier: ^0.7.0
         version: 0.7.0
-      '@getloopscale/loopzero-sdk':
-        specifier: workspace:^
-        version: link:../sdk
       commander:
         specifier: ^12.1.0
         version: 12.1.0
+      loopzero-sdk:
+        specifier: workspace:^
+        version: link:../sdk
       picocolors:
         specifier: ^1.0.0
         version: 1.1.1
@@ -145,12 +145,12 @@ importers:
         specifier: ^4.19.0
         version: 4.22.0
     devDependencies:
-      '@getloopscale/loopzero-acp':
-        specifier: workspace:*
-        version: link:../acp
       '@types/node':
         specifier: ^22.10.0
         version: 22.19.19
+      loopzero-acp:
+        specifier: workspace:*
+        version: link:../acp
       tsup:
         specifier: ^8.5.0
         version: 8.5.1(@swc/core@1.15.40(@swc/helpers@0.5.23))(jiti@2.7.0)(postcss@8.5.25)(tsx@4.22.0)(typescript@5.9.3)(yaml@2.9.1)
@@ -174,7 +174,7 @@ importers:
       '@honcho-ai/sdk':
         specifier: ^2.1.1
         version: 2.4.0
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
       tsup:
@@ -189,7 +189,7 @@ importers:
 
   packages/memory-mem0:
     devDependencies:
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
       mem0ai:
@@ -207,7 +207,7 @@ importers:
 
   packages/memory-supermemory:
     devDependencies:
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
       supermemory:
@@ -265,9 +265,6 @@ importers:
       '@opentelemetry/sdk-trace-base':
         specifier: ^2.12.1
         version: 2.12.1(@opentelemetry/api@1.9.1)
-      '@getloopscale/loopzero-sdk-budget':
-        specifier: workspace:*
-        version: link:../sdk-budget
       '@types/better-sqlite3':
         specifier: ^7.6.13
         version: 7.6.13
@@ -283,6 +280,9 @@ importers:
       fast-check:
         specifier: ^4.8.0
         version: 4.9.0
+      loopzero-sdk-budget:
+        specifier: workspace:*
+        version: link:../sdk-budget
       proper-lockfile:
         specifier: ^4.1.2
         version: 4.1.2
@@ -298,7 +298,7 @@ importers:
 
   packages/sdk-budget:
     devDependencies:
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
       tsup:
@@ -316,7 +316,7 @@ importers:
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.9.1
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
       tsup:
@@ -337,7 +337,7 @@ importers:
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.9.1
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
       tsup:
@@ -359,15 +359,15 @@ importers:
         specifier: '>=0.20.0'
         version: 0.30.0(apache-arrow@21.1.0)
     devDependencies:
-      '@getloopscale/loopzero-sdk':
-        specifier: workspace:*
-        version: link:../sdk
       '@types/better-sqlite3':
         specifier: ^7.6.13
         version: 7.6.13
       better-sqlite3:
         specifier: ^12.10.0
         version: 12.10.0
+      loopzero-sdk:
+        specifier: workspace:*
+        version: link:../sdk
       sqlite-vec:
         specifier: ^0.1.6
         version: 0.1.9
@@ -383,18 +383,18 @@ importers:
 
   packages/sdk-peer-integration-tests:
     devDependencies:
-      '@getloopscale/loopzero-sdk':
-        specifier: workspace:*
-        version: link:../sdk
-      '@getloopscale/loopzero-sdk-memory':
-        specifier: workspace:*
-        version: link:../sdk-memory
       '@types/better-sqlite3':
         specifier: ^7.6.13
         version: 7.6.13
       better-sqlite3:
         specifier: ^12.10.0
         version: 12.10.0
+      loopzero-sdk:
+        specifier: workspace:*
+        version: link:../sdk
+      loopzero-sdk-memory:
+        specifier: workspace:*
+        version: link:../sdk-memory
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -404,7 +404,7 @@ importers:
 
   packages/sdk-pty:
     devDependencies:
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
       tsup:
@@ -427,13 +427,13 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
     devDependencies:
-      '@getloopscale/loopzero-sdk':
+      loopzero-sdk:
         specifier: workspace:*
         version: link:../sdk
-      '@getloopscale/loopzero-sdk-cache':
+      loopzero-sdk-cache:
         specifier: workspace:*
         version: link:../sdk-cache
-      '@getloopscale/loopzero-sdk-handoff':
+      loopzero-sdk-handoff:
         specifier: workspace:*
         version: link:../sdk-handoff
       mammoth:

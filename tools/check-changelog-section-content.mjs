@@ -3,7 +3,7 @@
  * Refuse a release that would publish a version with no record anywhere (#565).
  *
  * `5.0.0` shipped **ten of twelve packages with an empty CHANGELOG section**. A consumer who
- * installed `@getloopscale/loopzero-sdk-tools@0.27.4` and opened its CHANGELOG saw the version they had installed
+ * installed `loopzero-sdk-tools@0.27.4` and opened its CHANGELOG saw the version they had installed
  * with nothing under it, which reads as "nothing user-visible changed" — a claim nobody made.
  *
  * ## The check the issue asked for, and the one it warned against
@@ -26,7 +26,7 @@
  *
  * ## What it does NOT catch, and why that is deliberate
  *
- * #562 is a different axis and this check does not see it. `@getloopscale/loopzero-sdk-memory@0.5.2` had an empty
+ * #562 is a different axis and this check does not see it. `loopzero-sdk-memory@0.5.2` had an empty
  * stable section AND its `0.5.2-next.1` — measured while writing this — is full of
  * `Updated dependencies [...]` lines and nothing else. Content exists, so this reports RELOCATED,
  * which is the honest reading of what it looked at.

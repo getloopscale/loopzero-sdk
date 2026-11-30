@@ -1,5 +1,5 @@
 /**
- * Memory tools (`memory_search` + `memory_get`) — re-exported from `@getloopscale/loopzero-sdk`, not
+ * Memory tools (`memory_search` + `memory_get`) — re-exported from `loopzero-sdk`, not
  * reimplemented here (#1069).
  */
 export {
@@ -9,4 +9,4 @@ export {
   type MemorySearchToolOptions,
   type MemoryTool,
   type MemoryToolJson,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";

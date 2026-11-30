@@ -8,7 +8,7 @@ import { execSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LocalSandbox } from "@getloopscale/loopzero-sdk/sandbox";
+import { LocalSandbox } from "loopzero-sdk/sandbox";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createGitDiffTool } from "../src/git-diff.js";

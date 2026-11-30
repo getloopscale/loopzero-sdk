@@ -36,7 +36,7 @@
  * every URL it does not care about with a harmless 200 rather than asserting on them.
  */
 
-import { MemoryAdapterError } from "@getloopscale/loopzero-sdk";
+import { MemoryAdapterError } from "loopzero-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Mem0Adapter } from "../src/adapter.js";

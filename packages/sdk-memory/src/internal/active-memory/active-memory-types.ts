@@ -2,4 +2,4 @@ export type {
   ActiveMemoryQueryMode,
   ActiveMemoryResult,
   ActiveMemoryStatus,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";

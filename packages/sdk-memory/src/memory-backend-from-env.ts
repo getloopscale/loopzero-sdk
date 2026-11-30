@@ -6,8 +6,8 @@
  * {@link MemoryBackendChoice.agentOptions} is called, so this adds no hard dependency.
  */
 
-import type { AgentOptions, MemoryProvider, Plugin } from "@getloopscale/loopzero-sdk";
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import type { AgentOptions, MemoryProvider, Plugin } from "loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 
 import { createInMemoryMarkdownProvider } from "./in-memory-provider.js";
 
@@ -56,19 +56,19 @@ interface HostedAdapter {
 
 const HOSTED: Readonly<Record<"mem0" | "honcho" | "supermemory", HostedAdapter>> = {
   mem0: {
-    pkg: "@getloopscale/loopzero-memory-mem0",
+    pkg: "loopzero-memory-mem0",
     factory: "mem0Memory",
     keyVariable: "MEM0_API_KEY",
     peer: "mem0ai",
   },
   honcho: {
-    pkg: "@getloopscale/loopzero-memory-honcho",
+    pkg: "loopzero-memory-honcho",
     factory: "honchoMemory",
     keyVariable: "HONCHO_API_KEY",
     peer: "@honcho-ai/sdk",
   },
   supermemory: {
-    pkg: "@getloopscale/loopzero-memory-supermemory",
+    pkg: "loopzero-memory-supermemory",
     factory: "supermemoryMemory",
     keyVariable: "SUPERMEMORY_API_KEY",
     peer: "supermemory",

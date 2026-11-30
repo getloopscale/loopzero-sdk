@@ -1,7 +1,7 @@
 /**
  * Tests for scripts/check-subentry-consistency.mjs (B-101).
  *
- * A new `@getloopscale/loopzero-sdk` sub-entry needs four coordinated edits: `package.json`
+ * A new `loopzero-sdk` sub-entry needs four coordinated edits: `package.json`
  * `exports`, `tsup.config.ts` `entry`, `tsconfig.tools-dts.json` `include`, and
  * `scripts/mirror-dts-to-cts.mjs` `targets`. Measured 2026-08-19: only the tsup
  * entry fails fast when missing; the other two silently ship a broken CJS types

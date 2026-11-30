@@ -543,7 +543,7 @@ function defineSubAgent(spec: SubAgentSpec, _parentDepth = 0): CustomTool {
       const { input: parsed } = inputZod.parse(rawInput);
       // loopzero#148 — read the parent's credentials from the RUN's async scope, at dispatch time.
       // They used to be stashed on this tool object by the runtime, which meant any layer that
-      // rebuilt the object (e.g. `@getloopscale/loopzero-agents`' `toCompiledTool`) silently dropped them and the
+      // rebuilt the object (e.g. `loopzero-agents`' `toCompiledTool`) silently dropped them and the
       // child failed with `provider_unresolved`. The scope travels with the call, so nothing about
       // the object's shape matters — and two concurrent runs sharing one tool each read their own.
       const inherited = currentInheritedSubAgentCredentials();

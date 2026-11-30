@@ -25,7 +25,7 @@ interface RunnerOptions {
   /** Pass `--watch` to tsx. Default true (production). Tests use false. */
   watch?: boolean;
   /**
-   * How the child's streams are wired. Default `"inherit"` — `loopzero dev` MUST show the child's
+   * How the child's streams are wired. Default `"inherit"` — `loopzero-sdk dev` MUST show the child's
    * output, which is most of what the command is for.
    *
    * A test asserting the child's EXIT CODE does not want its output: with `inherit`, a deliberately
@@ -65,7 +65,7 @@ function resolveTsxBin(): string {
  * that in mind).
  *
  * @throws whatever `require.resolve("tsx/cli")` throws when tsx is missing from this package's
- * install — `loopzero dev` turns that into exit 1 with a "run pnpm install" hint.
+ * install — `loopzero-sdk dev` turns that into exit 1 with a "run pnpm install" hint.
  */
 export function startRunner(opts: RunnerOptions): RunnerHandle {
   const tsxBin = resolveTsxBin();

@@ -18,7 +18,7 @@ import { sessionsDir } from "./session-summary-writer.js";
  * the sentence now names the type the function actually returns. A docblock
  * asserting agreement between two shapes is worth no more than the agreement.
  *
- * Shared with `@getloopscale/loopzero-sdk-memory` through the semver-exempt `internal/memory-store`
+ * Shared with `loopzero-sdk-memory` through the semver-exempt `internal/memory-store`
  * sub-path, so it carries no internal-visibility tag. `stripInternal` matches that tag as TEXT
  * anywhere in the block, so naming it here — even in backticks, even to say it is absent — deletes
  * this symbol from the published declarations and forces the satellite back onto a copy. Measured:

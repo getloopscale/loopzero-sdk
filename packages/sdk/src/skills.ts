@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/skills` — first-party skill discovery + `<skills>` block.
+ * `loopzero-sdk/skills` — first-party skill discovery + `<skills>` block.
  *
  * `discoverSkills(dir, options?)` discovers `<dir>/<name>/SKILL.md` files under
  * an ARBITRARY directory (not a hardcoded `.loopzero/skills` root), parsing

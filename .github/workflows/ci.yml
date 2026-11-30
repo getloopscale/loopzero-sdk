@@ -94,7 +94,7 @@ jobs:
 
       - name: Build
         # Build SDK first so packages/react typecheck can resolve
-        # `@getloopscale/loopzero-sdk` types from `packages/sdk/dist/index.d.ts`.
+        # `loopzero-sdk` types from `packages/sdk/dist/index.d.ts`.
         # Mirrors the `pnpm validate` script order in package.json.
         run: pnpm build
 
@@ -211,7 +211,7 @@ jobs:
         run: pnpm test
 
       - name: E2E over a real socket (aimock)
-        # Consumes @getloopscale/loopzero-sdk through its `exports` map and drives it against a local
+        # Consumes loopzero-sdk through its `exports` map and drives it against a local
         # mock provider. Offline by construction: no key, no egress. Runs after Tests so
         # the build it needs is already present.
         run: pnpm run test:e2e
@@ -434,7 +434,7 @@ jobs:
   # could not see. `packages/sdk/vitest.config.ts` already emits lcov; what was missing was
   # anything reading it.
   #
-  # `quality:coverage` covers `@getloopscale/loopzero-sdk` only, which is where the floors are enforced. The
+  # `quality:coverage` covers `loopzero-sdk` only, which is where the floors are enforced. The
   # other fourteen packages are analysed for bugs and smells without a coverage figure, and
   # `sonar-project.properties` lists their lcov paths anyway — the scanner ignores a path it
   # cannot find, so each one starts reporting the day its package joins the coverage run.

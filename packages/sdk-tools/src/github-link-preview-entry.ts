@@ -1,5 +1,5 @@
 /**
- * Subpath entry `@getloopscale/loopzero-sdk-tools/github-link-preview` (plan ADR D4): the root bundle has no gzip
+ * Subpath entry `loopzero-sdk-tools/github-link-preview` (plan ADR D4): the root bundle has no gzip
  * headroom for this tool, so it ships from its own entry instead of `src/index.ts`.
  */
 export {

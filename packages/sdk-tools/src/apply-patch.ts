@@ -22,8 +22,8 @@
 
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, relative } from "node:path";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 import { anchorPath, resolveBaseDir } from "./internal/base-dir.js";
 import {

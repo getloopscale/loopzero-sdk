@@ -6,10 +6,10 @@
 // require something at module scope, never declare it as a dependency, and pass every gate here —
 // while failing on the first line of its own quickstart for anyone who installs it.
 //
-// Measured on `@getloopscale/loopzero-sdk@4.56.0`, live on npm as `latest` (#399):
+// Measured on `loopzero-sdk@4.56.0`, live on npm as `latest` (#399):
 //
-//     $ npm install @getloopscale/loopzero-sdk@4.56.0        # 3 packages: croner, jsonrepair, @getloopscale/loopzero-sdk
-//     $ node -e 'import("@getloopscale/loopzero-sdk")'
+//     $ npm install loopzero-sdk@4.56.0        # 3 packages: croner, jsonrepair, loopzero-sdk
+//     $ node -e 'import("loopzero-sdk")'
 //     Error: Cannot find package 'zod'
 //
 // `zod` was a peer dependency marked OPTIONAL, so npm correctly did not install it — while 28

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 import { dirname, resolve } from "node:path";
 /**
- * @getloopscale/loopzero-codemod-sdk-3-0 — CLI wrapper around the SE36 jscodeshift transform.
+ * loopzero-codemod-sdk-3-0 — CLI wrapper around the SE36 jscodeshift transform.
  *
  * Usage:
- *   npx @getloopscale/loopzero-codemod-sdk-3-0                 # dry-run on cwd
- *   npx @getloopscale/loopzero-codemod-sdk-3-0 --write         # apply in place
- *   npx @getloopscale/loopzero-codemod-sdk-3-0 --root src      # target a directory
+ *   npx loopzero-codemod-sdk-3-0                 # dry-run on cwd
+ *   npx loopzero-codemod-sdk-3-0 --write         # apply in place
+ *   npx loopzero-codemod-sdk-3-0 --root src      # target a directory
  *
  * Exit code: 0 clean run; 1 invocation/transform error.
  */

@@ -68,7 +68,9 @@ describe("local and cloud runtime contract", () => {
         }),
       ]),
     );
-    await expect(LoopZero.repositories.list({ apiKey: "loopzero_test_contract_key" })).resolves.toEqual(
+    await expect(
+      LoopZero.repositories.list({ apiKey: "loopzero_test_contract_key" }),
+    ).resolves.toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           url: expect.stringMatching(/^https:\/\/github\.com\//),

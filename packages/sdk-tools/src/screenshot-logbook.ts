@@ -29,8 +29,8 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, posix, relative, resolve, sep } from "node:path";
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 import { safePathJoin } from "./internal/path-guard.js";

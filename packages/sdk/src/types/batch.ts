@@ -74,7 +74,7 @@ export interface BatchOptions extends AgentOptions {
    * registry. The parent task transitions `finished` when every
    * prompt is resolved (success OR failure).
    *
-   * Use cases: surfacing a long-running batch in the `loopzero tasks
+   * Use cases: surfacing a long-running batch in the `loopzero-sdk tasks
    * list` CLI, programmatic `Task.cancel(id)` aborting the batch, or
    * binding a user-facing job dashboard. v1 does NOT yet emit one
    * task PER prompt (single parent only); per-prompt tasks land in

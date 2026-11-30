@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { PassThrough } from "node:stream";
-import type { AgentLike, RunLike } from "@getloopscale/loopzero-sdk";
+import type { AgentLike, RunLike } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 import { serveAcp } from "../src/serve.js";
 import type { AgentFactory } from "../src/types.js";

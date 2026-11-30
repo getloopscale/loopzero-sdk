@@ -32,7 +32,7 @@ import * as vecIndex from "../../src/internal/memory/vec-index.js";
 /*
  * The shared markdown store (#430).
  *
- * `@getloopscale/loopzero-sdk-memory` used to carry a full copy of this store, and `Memory.runDreamingSweep`
+ * `loopzero-sdk-memory` used to carry a full copy of this store, and `Memory.runDreamingSweep`
  * swaps this implementation for the peer's whenever the peer is installed — so the copy that ran
  * was not the copy anyone maintained. It stayed on the pre-#389 layout and stopped finding the
  * files this one writes; the symptom was `factsBefore: 0`, which reads exactly like an empty store.

@@ -1,5 +1,5 @@
 /**
- * Published as `@getloopscale/loopzero-sdk/providers`.
+ * Published as `loopzero-sdk/providers`.
  *
  * The provider registry, as public API.
  *

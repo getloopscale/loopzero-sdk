@@ -41,7 +41,7 @@ import { type FrontmatterSplit, parseSimpleYaml, splitFrontmatter } from "./cont
  * string `"false"`), never that an unexpected key was present.
  *
  * Exported because {@link RulesFrontmatter} is inferred from it and appears in the signature of
- * {@link shouldActivateRule}, which `@getloopscale/loopzero-sdk/context` publishes: the constant has to reach the
+ * {@link shouldActivateRule}, which `loopzero-sdk/context` publishes: the constant has to reach the
  * emitted declarations for that inferred type to resolve in a consumer's project.
  */
 export const RulesFrontmatterSchema = z.object({
@@ -77,7 +77,7 @@ export interface RulesParseResult {
  *
  * Nothing here decides whether the rule applies; that is `shouldActivateRule`.
  *
- * @public — re-exported from `@getloopscale/loopzero-sdk/context`, and therefore under semver.
+ * @public — re-exported from `loopzero-sdk/context`, and therefore under semver.
  */
 export function parseRules(content: string): RulesParseResult | undefined {
   let split: FrontmatterSplit;
@@ -122,7 +122,7 @@ export function parseRules(content: string): RulesParseResult | undefined {
  *
  * `description` is not consulted. It is a note for humans, not an activation condition.
  *
- * @public — re-exported from `@getloopscale/loopzero-sdk/context`, and therefore under semver.
+ * @public — re-exported from `loopzero-sdk/context`, and therefore under semver.
  */
 export function shouldActivateRule(
   fm: RulesFrontmatter,

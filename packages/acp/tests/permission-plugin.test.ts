@@ -6,7 +6,7 @@
  */
 
 import type * as acp from "@agentclientprotocol/sdk";
-import type { SDKAgent } from "@getloopscale/loopzero-sdk";
+import type { SDKAgent } from "loopzero-sdk";
 import { describe, expect, it, vi } from "vitest";
 import { installPermissionPlugin } from "../src/permission-plugin.js";
 

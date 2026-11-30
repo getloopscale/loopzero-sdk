@@ -1,5 +1,5 @@
 /**
- * Plugin discovery for `loopzero inspect`.
+ * Plugin discovery for `loopzero-sdk inspect`.
  *
  * Delegates to the SDK's `listWorkspacePlugins`, so the listing is exactly what an agent started in
  * the same `cwd` would load. Does NOT execute plugin code (safe to run in CI).
@@ -7,7 +7,7 @@
  * @internal
  */
 
-import { listWorkspacePlugins } from "@getloopscale/loopzero-sdk";
+import { listWorkspacePlugins } from "loopzero-sdk";
 
 /** One discovered plugin. `path` points at its manifest file, not at the plugin directory. */
 interface PluginInfo {

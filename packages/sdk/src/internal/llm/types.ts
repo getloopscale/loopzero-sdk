@@ -182,7 +182,7 @@ export interface LlmRequest {
  * (`loop-llm-stream.ts`) never read them, and the tool calls they carried were duplicates of what
  * `LlmFinish.toolCalls` already returned. So they were not a live tool channel — they were a
  * declaration of one, which is worse: it told implementers a provider-level channel existed and
- * cost `@getloopscale/loopzero-agents` a workaround (holding every `text_delta` until the stream drained, which
+ * cost `loopzero-agents` a workaround (holding every `text_delta` until the stream drained, which
  * broke live token streaming on text-only turns — issue #47).
  *
  * Wiring them instead of deleting them was rejected: `openai.ts` and `anthropic.ts` cannot produce

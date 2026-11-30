@@ -2,9 +2,9 @@ import {
   AuthenticationError,
   ConfigurationError,
   IntegrationNotConnectedError,
+  type LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  type LoopZeroAgentError,
   UnknownAgentError,
 } from "../errors.js";
 import { getConfiguredBaseUrl } from "./base-url.js";

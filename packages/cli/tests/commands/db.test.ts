@@ -7,7 +7,7 @@ import { runDbCheckSchemaDrift, runDbExportSchema, runDbGenerate } from "../../s
 let sandbox: string;
 
 function writeStubExporter(sandbox: string, behavior: "ok" | "throw"): void {
-  const stubDir = join(sandbox, "node_modules", "@getloopscale", "loopzero-orm", "dist");
+  const stubDir = join(sandbox, "node_modules", "loopzero-orm", "dist");
   mkdirSync(stubDir, { recursive: true });
   if (behavior === "throw") {
     writeFileSync(
@@ -41,14 +41,14 @@ afterEach(() => {
   rmSync(sandbox, { recursive: true, force: true });
 });
 
-describe("loopzero db generate (without drizzle-kit installed)", () => {
+describe("loopzero-sdk db generate (without drizzle-kit installed)", () => {
   it("returns exit code 2 with actionable message", () => {
     const code = runDbGenerate({ cwd: sandbox });
     expect(code).toBe(2);
   });
 });
 
-describe("loopzero db export-schema", () => {
+describe("loopzero-sdk db export-schema", () => {
   it("writes one .schema.json per entity", async () => {
     writeStubExporter(sandbox, "ok");
     writeConfig(sandbox, ["users", "posts"]);
@@ -74,7 +74,7 @@ describe("loopzero db export-schema", () => {
     expect(code).toBe(2);
   });
 
-  it("returns exit code 2 when @getloopscale/loopzero-orm is not installed", async () => {
+  it("returns exit code 2 when loopzero-orm is not installed", async () => {
     writeConfig(sandbox, ["users"]);
     const code = await runDbExportSchema({
       cwd: sandbox,
@@ -94,7 +94,7 @@ describe("loopzero db export-schema", () => {
   });
 });
 
-describe("loopzero db check-schema-drift", () => {
+describe("loopzero-sdk db check-schema-drift", () => {
   it("exits 0 when committed schemas match fresh schemas", async () => {
     writeStubExporter(sandbox, "ok");
     writeConfig(sandbox, ["users"]);

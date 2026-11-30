@@ -34,7 +34,7 @@
 
 ### Minor Changes
 
-- [#978](https://github.com/getloopscale/loopzero-sdk/pull/978) [`ae77f76`](https://github.com/getloopscale/loopzero-sdk/commit/ae77f768fbec735249422569e9cbba739b199893) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Image generation: `generateImage` (OpenAI-compatible `/images/generations` call) in `@getloopscale/loopzero-sdk`, and the `image_generate` tool (`createImageGenerateTool`) in `@getloopscale/loopzero-sdk-tools`, which writes the image into the workspace and returns its path for `view_image`.
+- [#978](https://github.com/getloopscale/loopzero-sdk/pull/978) [`ae77f76`](https://github.com/getloopscale/loopzero-sdk/commit/ae77f768fbec735249422569e9cbba739b199893) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Image generation: `generateImage` (OpenAI-compatible `/images/generations` call) in `loopzero-sdk`, and the `image_generate` tool (`createImageGenerateTool`) in `loopzero-sdk-tools`, which writes the image into the workspace and returns its path for `view_image`.
   
   `generateImage` also takes `route: "chatgpt"` to use the ChatGPT-subscription login through the Responses API `image_generation` tool.
 
@@ -42,13 +42,13 @@
 
 ### Minor Changes
 
-- [#880](https://github.com/getloopscale/loopzero-sdk/pull/880) [`66a88dc`](https://github.com/getloopscale/loopzero-sdk/commit/66a88dc67decaddf33e9d5eeb6b0fec4e5cb1605) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `createSecretsTool`, imported from the subpath `@getloopscale/loopzero-sdk-tools/secrets`: lists secret names and hands a secret to another tool by reference (`{{secret:NAME}}`) without the value reaching the model.
+- [#880](https://github.com/getloopscale/loopzero-sdk/pull/880) [`66a88dc`](https://github.com/getloopscale/loopzero-sdk/commit/66a88dc67decaddf33e9d5eeb6b0fec4e5cb1605) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `createSecretsTool`, imported from the subpath `loopzero-sdk-tools/secrets`: lists secret names and hands a secret to another tool by reference (`{{secret:NAME}}`) without the value reaching the model.
 
 ## 0.29.0
 
 ### Minor Changes
 
-- [#859](https://github.com/getloopscale/loopzero-sdk/pull/859) [`0b76797`](https://github.com/getloopscale/loopzero-sdk/commit/0b767975a8076a82c7834b5b11a032083fd06a51) Thanks [@getloopscale](https://github.com/getloopscale)! - `createGoalTool`, from the `@getloopscale/loopzero-sdk-tools/goal` subpath, adds a `goal` tool that keeps one
+- [#859](https://github.com/getloopscale/loopzero-sdk/pull/859) [`0b76797`](https://github.com/getloopscale/loopzero-sdk/commit/0b767975a8076a82c7834b5b11a032083fd06a51) Thanks [@getloopscale](https://github.com/getloopscale)! - `createGoalTool`, from the `loopzero-sdk-tools/goal` subpath, adds a `goal` tool that keeps one
   standing goal per session across turns, for an objective that outlives a single turn (a checklist
   stays with `todolist`). Its actions are `set`, `get`, `complete` and `clear`. `set` replaces an
   existing goal and returns the previous text; `complete` on a finished goal is refused. Goals are
@@ -59,7 +59,7 @@
   a throw. It ships from its own subpath rather than the package root, so the root bundle stays
   within its gzip budget.
 
-- [#859](https://github.com/getloopscale/loopzero-sdk/pull/859) [`9a4adbf`](https://github.com/getloopscale/loopzero-sdk/commit/9a4adbf4d751049d46ccd00dbfba1e3d02f7e0ab) Thanks [@getloopscale](https://github.com/getloopscale)! - `@getloopscale/loopzero-sdk-tools/web-search-adapters` adds two providers for `createWebSearchTool`:
+- [#859](https://github.com/getloopscale/loopzero-sdk/pull/859) [`9a4adbf`](https://github.com/getloopscale/loopzero-sdk/commit/9a4adbf4d751049d46ccd00dbfba1e3d02f7e0ab) Thanks [@getloopscale](https://github.com/getloopscale)! - `loopzero-sdk-tools/web-search-adapters` adds two providers for `createWebSearchTool`:
   `createTavilyWebSearchAdapter` (a bearer-key POST; the key comes from `{ apiKey }` or
   `TAVILY_API_KEY`) and `createSearxngWebSearchAdapter` (a keyless GET against your own instance;
   the base URL comes from `{ baseUrl }` or `SEARXNG_BASE_URL`, and the instance must have the json
@@ -70,13 +70,13 @@
 
 ### Patch Changes
 
-- [#859](https://github.com/getloopscale/loopzero-sdk/pull/859) [`9024a16`](https://github.com/getloopscale/loopzero-sdk/commit/9024a16627657411c8be0d5e367f665f3e07c9a6) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `structured_output`, a built-in tool that returns the model's object only when it validates against the consumer's zod schema, imported from the subpath `@getloopscale/loopzero-sdk-tools/structured-output` (`createStructuredOutputTool({ schema })`). A valid call returns `{ ok: true, output }` with the parsed value; an invalid or non-object call returns the typed `invalid_structured_output` result with up to `maxIssues` `{ path, message }` issues and the full `issue_count`, and never throws. A schema that is not an object, or a `maxIssues` that is not a positive integer, fails at construction. The tool does not end the agent turn: the host stops on `ok: true`.
+- [#859](https://github.com/getloopscale/loopzero-sdk/pull/859) [`9024a16`](https://github.com/getloopscale/loopzero-sdk/commit/9024a16627657411c8be0d5e367f665f3e07c9a6) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `structured_output`, a built-in tool that returns the model's object only when it validates against the consumer's zod schema, imported from the subpath `loopzero-sdk-tools/structured-output` (`createStructuredOutputTool({ schema })`). A valid call returns `{ ok: true, output }` with the parsed value; an invalid or non-object call returns the typed `invalid_structured_output` result with up to `maxIssues` `{ path, message }` issues and the full `issue_count`, and never throws. A schema that is not an object, or a `maxIssues` that is not a positive integer, fails at construction. The tool does not end the agent turn: the host stops on `ok: true`.
 
 ## 0.28.0
 
 ### Minor Changes
 
-- [#794](https://github.com/getloopscale/loopzero-sdk/pull/794) [`1c7ec5b`](https://github.com/getloopscale/loopzero-sdk/commit/1c7ec5ba2c717b3a8375e09d16614f084f5c68ef) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `createGithubLinkPreviewTool`, imported from `@getloopscale/loopzero-sdk-tools/github-link-preview`. It gives an
+- [#794](https://github.com/getloopscale/loopzero-sdk/pull/794) [`1c7ec5b`](https://github.com/getloopscale/loopzero-sdk/commit/1c7ec5ba2c717b3a8375e09d16614f084f5c68ef) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `createGithubLinkPreviewTool`, imported from `loopzero-sdk-tools/github-link-preview`. It gives an
   agent a `github_link_preview` tool that turns a github.com repository, issue or pull request URL into
   `{ ok, kind, url, title, state, summary }`: `open`, `closed` or `merged` for issues and pull requests,
   `active` or `archived` for repositories. The tool never requests the model's URL. It validates owner,
@@ -88,7 +88,7 @@
   `upstream_error`, `timeout`, `fetch_failed`, `invalid_response`), never a throw. The tool ships from its
   own subpath because the root bundle has no room in its size budget.
 
-- [#796](https://github.com/getloopscale/loopzero-sdk/pull/796) [`4264514`](https://github.com/getloopscale/loopzero-sdk/commit/4264514840471fcb836964b6dbbff9440fb0cbe5) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `screenshot_logbook`, a built-in tool that keeps a captioned log of images already inside the project root, imported from the subpath `@getloopscale/loopzero-sdk-tools/screenshot-logbook` (`createScreenshotLogbookTool`). Action `record` appends an entry (root-relative path, media type, size, caption, time) for a png, jpeg, gif or webp file; action `list` returns the latest entries and the total. The log is a JSON Lines file under the project root (`logbook/screenshots.jsonl` by default) that holds references, never image bytes, and is rewritten through a temp file and a rename. Recording the same image twice gives two entries. Captions default to at most 500 characters and a log to at most 1000 entries (`maxCaptionChars`, `maxEntries`). Records on one tool instance run one at a time; two processes or two instances writing one log are not serialised and can lose an entry. Paths outside the root or under a secret segment are refused, and every failure is a typed result (`invalid_input`, `path_traversal`, `caption_too_long`, `unsupported_image_type`, `image_not_found`, `empty_image`, `log_full`, `log_corrupt`, `write_failed`) that leaves the log unchanged.
+- [#796](https://github.com/getloopscale/loopzero-sdk/pull/796) [`4264514`](https://github.com/getloopscale/loopzero-sdk/commit/4264514840471fcb836964b6dbbff9440fb0cbe5) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `screenshot_logbook`, a built-in tool that keeps a captioned log of images already inside the project root, imported from the subpath `loopzero-sdk-tools/screenshot-logbook` (`createScreenshotLogbookTool`). Action `record` appends an entry (root-relative path, media type, size, caption, time) for a png, jpeg, gif or webp file; action `list` returns the latest entries and the total. The log is a JSON Lines file under the project root (`logbook/screenshots.jsonl` by default) that holds references, never image bytes, and is rewritten through a temp file and a rename. Recording the same image twice gives two entries. Captions default to at most 500 characters and a log to at most 1000 entries (`maxCaptionChars`, `maxEntries`). Records on one tool instance run one at a time; two processes or two instances writing one log are not serialised and can lose an entry. Paths outside the root or under a secret segment are refused, and every failure is a typed result (`invalid_input`, `path_traversal`, `caption_too_long`, `unsupported_image_type`, `image_not_found`, `empty_image`, `log_full`, `log_corrupt`, `write_failed`) that leaves the log unchanged.
 
 - [#787](https://github.com/getloopscale/loopzero-sdk/pull/787) [`e681e9d`](https://github.com/getloopscale/loopzero-sdk/commit/e681e9d98a8ff56d9bd92cf49f117b867311896c) Thanks [@getloopscale](https://github.com/getloopscale)! - `createTextToSpeechTool` adds a `text_to_speech` tool. The speech provider is the consumer's: the
   factory takes a `synthesize(text)` callback that returns the encoded clip and its mime type, and
@@ -101,9 +101,9 @@
 
 ### Patch Changes
 
-- [#789](https://github.com/getloopscale/loopzero-sdk/pull/789) [`87c5e88`](https://github.com/getloopscale/loopzero-sdk/commit/87c5e8832e37ab0cbbc33a4615096d1f3ec2dc6d) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `extract_document`, a built-in tool that returns the text of a `.docx` inside the project root, imported from the subpath `@getloopscale/loopzero-sdk-tools/extract-document` (`createExtractDocumentTool`). Paths outside the root, absolute paths and secret paths are refused before any file is opened, and failures are typed results (`unsupported_document_type`, `not_found`, `not_a_document`, `document_too_large`, `document_unreadable`, `document_engine_missing`). Text is cut at `maxChars` with `truncated` set. The engine is the optional peer `mammoth` (`npm install mammoth`), loaded on first call; pass `extractText` to use another engine.
+- [#789](https://github.com/getloopscale/loopzero-sdk/pull/789) [`87c5e88`](https://github.com/getloopscale/loopzero-sdk/commit/87c5e8832e37ab0cbbc33a4615096d1f3ec2dc6d) Thanks [@getloopscale](https://github.com/getloopscale)! - Add `extract_document`, a built-in tool that returns the text of a `.docx` inside the project root, imported from the subpath `loopzero-sdk-tools/extract-document` (`createExtractDocumentTool`). Paths outside the root, absolute paths and secret paths are refused before any file is opened, and failures are typed results (`unsupported_document_type`, `not_found`, `not_a_document`, `document_too_large`, `document_unreadable`, `document_engine_missing`). Text is cut at `maxChars` with `truncated` set. The engine is the optional peer `mammoth` (`npm install mammoth`), loaded on first call; pass `extractText` to use another engine.
 
-- [#793](https://github.com/getloopscale/loopzero-sdk/pull/793) [`8635229`](https://github.com/getloopscale/loopzero-sdk/commit/8635229e593b4eb6769d038934f918377b1c03e9) Thanks [@getloopscale](https://github.com/getloopscale)! - New `createReadPdfTool`, imported from the subpath `@getloopscale/loopzero-sdk-tools/read-pdf`: a `read_pdf` built-in that gives an agent the text of a PDF inside the
+- [#793](https://github.com/getloopscale/loopzero-sdk/pull/793) [`8635229`](https://github.com/getloopscale/loopzero-sdk/commit/8635229e593b4eb6769d038934f918377b1c03e9) Thanks [@getloopscale](https://github.com/getloopscale)! - New `createReadPdfTool`, imported from the subpath `loopzero-sdk-tools/read-pdf`: a `read_pdf` built-in that gives an agent the text of a PDF inside the
   project root, with its page count and character count. It refuses traversal, absolute paths outside
   the root, secret paths and symlinks that escape the root before opening a file, and returns typed
   `not_found`, `not_a_pdf`, `pdf_too_large`, `pdf_unreadable` and `pdf_engine_missing` results
@@ -115,8 +115,8 @@
   with that command and the load error. Pass `extractText` to use another engine. `unpdf` 2.x
   declares Node >=24 in its `engines`; the tool's tests pass with it on Node 22.12.
   
-  The tool ships from its own entry, not from the package root, so `@getloopscale/loopzero-sdk-tools` itself does
-  not grow: `import { createReadPdfTool } from "@getloopscale/loopzero-sdk-tools/read-pdf"`.
+  The tool ships from its own entry, not from the package root, so `loopzero-sdk-tools` itself does
+  not grow: `import { createReadPdfTool } from "loopzero-sdk-tools/read-pdf"`.
 
 ## 0.27.6
 
@@ -206,14 +206,14 @@
 - Updated dependencies [266ffc8]
 - Updated dependencies [e0a1ab9]
 - Updated dependencies [edfa59c]
-  - @getloopscale/loopzero-sdk@5.0.0-next.1
+  - loopzero-sdk@5.0.0-next.1
 
 ## 0.27.4-next.0
 
 ### Patch Changes
 
 - Updated dependencies [01630ec]
-  - @getloopscale/loopzero-sdk@4.63.4-next.0
+  - loopzero-sdk@4.63.4-next.0
 
 ## 0.27.3
 
@@ -231,7 +231,7 @@
 
 ### Patch Changes
 
-- 1a4bbcf: The declared `@getloopscale/loopzero-sdk` peer range stops promising a version the package does not compile against.
+- 1a4bbcf: The declared `loopzero-sdk` peer range stops promising a version the package does not compile against.
 
   It declared `>=4.19.3` and fails at exactly that floor, with `error TS2552: Cannot find name`. npm
   resolves the combination with no `ERESOLVE` and no peer warning, and the break surfaces in the build,
@@ -264,7 +264,7 @@
   - **`sdk-handoff`'s five error classes said "throw".** Under the plugin wiring the
     handler never throws; every failure becomes a tool result `{"ok":false,…}` handed
     back to the model. Each class now says where it is actually observable. The header
-    also told readers to `import { Handoff } from "@getloopscale/loopzero-sdk"`, from which it was
+    also told readers to `import { Handoff } from "loopzero-sdk"`, from which it was
     extracted.
   - **`sdk-budget`'s `charge()` claimed idempotency across concurrent calls.** The mutex
     serialises, it does not deduplicate: two identical calls record twice. Related, and
@@ -396,7 +396,7 @@
   No behaviour changes for any caller: the overflow path is still returned in the truncation trailer,
   and it is still unique per truncation.
 
-- f692988: The reference docs no longer ship inside the package. `node_modules/@getloopscale/loopzero-sdk/docs/` is gone, along with the `harness-capability-map.md` and `error-codes.md` files it carried — the `docs` entry was removed from the published `files` list and the build step that generated it was removed with it.
+- f692988: The reference docs no longer ship inside the package. `node_modules/loopzero-sdk/docs/` is gone, along with the `harness-capability-map.md` and `error-codes.md` files it carried — the `docs` entry was removed from the published `files` list and the build step that generated it was removed with it.
 
   The exported TypeScript types are now the only reference surface, and they remain the canonical contract: every public primitive carries its import path, signature and JSDoc example, surfaced by your editor. Nothing about the runtime API changed.
 
@@ -434,7 +434,7 @@
   unrelated investigation, two vitest pools alone were enough to reach load average 33.89 with the
   desktop unusable; a full fan-out is several times that.
 
-  `@getloopscale/loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
+  `loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
   block was 100% dead in Vitest 4, deleted it, and noted that `fileParallelism: false` was forcing
   `maxWorkers` to 1 unconditionally, so a fork-count knob could not act. B-059 then flipped
   `fileParallelism` to `true` on 2026-08-20, which made the knob able to act again — and nothing
@@ -468,7 +468,7 @@
 
   The tool was committed on 2026-08-14, three days after `0.26.3` went to the registry, and no version
   was cut — so the published `0.26.3` and the source at `0.26.3` were different packages. Anyone
-  resolving the range got a build without the image tool, and `@getloopscale/loopzero-agents` could not forward what
+  resolving the range got a build without the image tool, and `loopzero-agents` could not forward what
   its dependency did not ship.
 
   The measurable cost: LoopCode wrote `packages/agent/src/tools/view-image.ts` by hand — the only local
@@ -508,10 +508,10 @@
   `toErrorJson` matched `InteractiveUnavailableError` first, so `MaxSessionsError` — which extends it —
   took that branch and lost `max` and `liveSessionIds`. Those are the only actionable fields in the
   error: without them the model cannot tell a missing backend from a session cap it could clear by
-  reusing one of the open sessions, which is exactly what `@getloopscale/loopzero-sdk-pty`'s docblock says those
+  reusing one of the open sessions, which is exactly what `loopzero-sdk-pty`'s docblock says those
   fields exist for.
 
-  The check is structural rather than `instanceof`, because the class lives in `@getloopscale/loopzero-sdk-pty` and
+  The check is structural rather than `instanceof`, because the class lives in `loopzero-sdk-pty` and
   this package does not depend on it — and the tool takes an injected backend, so any provider
   reporting the same two fields gets the same treatment.
 
@@ -621,8 +621,8 @@
 
 - 453ad2d: SE43 — system-design audit fixes (public-surface changes).
 
-  - **`@getloopscale/loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `@getloopscale/loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `@getloopscale/loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
-  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `@getloopscale/loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
+  - **`loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
+  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
 
 ## 0.11.0
 
@@ -639,7 +639,7 @@
 
 ### Minor Changes
 
-- 2606c98: SE37 — Reasoning ergonomics. Ships `ReasoningTools.create()` (`think`/`analyze` scratchpad tools, from `@getloopscale/loopzero-sdk` core, re-exported by `@getloopscale/loopzero-sdk-tools`) and a lightweight `AgentOptions.reasoning?: boolean` flag. When `reasoning: true`, the agent gets a chain-of-thought preamble prepended to its system prompt AND the reasoning tools auto-attached, turning a non-reasoning model into a reason→act→observe loop using the SAME model (reuses the existing tool loop; no new runtime). Inert (with a one-time warn) when a native reasoning model is configured (`model.params: [{ id: "thinking" }]`) — native reasoning wins, no double-reasoning. Default off; byte-identical behaviour when unset. Validated REAL on OpenRouter: `reasoning: true` drove the `think` tool and answered the "9.11 vs 9.9" trap correctly (9.9).
+- 2606c98: SE37 — Reasoning ergonomics. Ships `ReasoningTools.create()` (`think`/`analyze` scratchpad tools, from `loopzero-sdk` core, re-exported by `loopzero-sdk-tools`) and a lightweight `AgentOptions.reasoning?: boolean` flag. When `reasoning: true`, the agent gets a chain-of-thought preamble prepended to its system prompt AND the reasoning tools auto-attached, turning a non-reasoning model into a reason→act→observe loop using the SAME model (reuses the existing tool loop; no new runtime). Inert (with a one-time warn) when a native reasoning model is configured (`model.params: [{ id: "thinking" }]`) — native reasoning wins, no double-reasoning. Default off; byte-identical behaviour when unset. Validated REAL on OpenRouter: `reasoning: true` drove the `think` tool and answered the "9.11 vs 9.9" trap correctly (9.9).
 
 ## 0.9.1
 
@@ -651,15 +651,15 @@
 
 ### Minor Changes
 
-- 3af329f: **SE31 — `Filesystem` provider seam (`@getloopscale/loopzero-sdk/filesystem`).**
+- 3af329f: **SE31 — `Filesystem` provider seam (`loopzero-sdk/filesystem`).**
 
-  A pluggable filesystem _storage_ provider, the storage-side twin of `@getloopscale/loopzero-sdk/sandbox`. `FilesystemBackend` is an abstract class with four methods (`readFile` / `writeFile` / `stat` / `list`), an `exists()` derived on the base, a boundary `basePath`, a `readOnly` flag, structured `stat().mtimeMs` (the read-before-write oracle for SE32), and typed errors (`FileNotFoundError` / `FilesystemSecurityError` / `FilesystemReadOnlyError` / `StaleFileError`). `LocalFilesystem` is the local-process implementation, boundary-enforced by reusing the core path-guard (traversal + symlink escape → `FilesystemSecurityError`). `FilesystemProvider` + `resolveFilesystem` support a per-request resolver `(ctx) => FilesystemBackend` for multi-tenant roots.
+  A pluggable filesystem _storage_ provider, the storage-side twin of `loopzero-sdk/sandbox`. `FilesystemBackend` is an abstract class with four methods (`readFile` / `writeFile` / `stat` / `list`), an `exists()` derived on the base, a boundary `basePath`, a `readOnly` flag, structured `stat().mtimeMs` (the read-before-write oracle for SE32), and typed errors (`FileNotFoundError` / `FilesystemSecurityError` / `FilesystemReadOnlyError` / `StaleFileError`). `LocalFilesystem` is the local-process implementation, boundary-enforced by reusing the core path-guard (traversal + symlink escape → `FilesystemSecurityError`). `FilesystemProvider` + `resolveFilesystem` support a per-request resolver `(ctx) => FilesystemBackend` for multi-tenant roots.
 
-  Unlike `SandboxBackend` (whose file ops shell out via `execute`, require command execution, and give no structured `stat`), a `FilesystemBackend` serves a filesystem-only workspace with no sandbox — see ADR 0011 for why file ops are NOT routed through `SandboxBackend`. `@getloopscale/loopzero-sdk-tools`' `createWriteFileTool` now accepts an optional `filesystem` backend (writes route through it; omitted ⇒ identical local-`projectRoot` behavior). This is the backend seam, NOT a bundled `Workspace` and NOT a new toolset — bring-your-own-tools stands; `mounts`/FUSE, S3/GCS, and LSP remain out of core. (SDK Evolution roadmap SE31.)
+  Unlike `SandboxBackend` (whose file ops shell out via `execute`, require command execution, and give no structured `stat`), a `FilesystemBackend` serves a filesystem-only workspace with no sandbox — see ADR 0011 for why file ops are NOT routed through `SandboxBackend`. `loopzero-sdk-tools`' `createWriteFileTool` now accepts an optional `filesystem` backend (writes route through it; omitted ⇒ identical local-`projectRoot` behavior). This is the backend seam, NOT a bundled `Workspace` and NOT a new toolset — bring-your-own-tools stands; `mounts`/FUSE, S3/GCS, and LSP remain out of core. (SDK Evolution roadmap SE31.)
 
 - 84df83a: **SE32 — read-before-write safety (`requireReadBeforeWrite` + `ReadTracker`).**
 
-  An opt-in guard on `createWriteFileTool` that refuses to blindly overwrite a file the agent has not seen. A per-run `ReadTracker` (exported from `@getloopscale/loopzero-sdk-tools`) records each file's mtime when `createReadFileTool` reads it; when `createWriteFileTool` is created with `{ requireReadBeforeWrite: true, readTracker }`, a write is refused with `read_required` if the existing file was never read, or `stale_file` if it changed on disk since it was read. A NEW file writes freely (nothing to clobber). Default OFF — omitting the flag preserves current behavior exactly.
+  An opt-in guard on `createWriteFileTool` that refuses to blindly overwrite a file the agent has not seen. A per-run `ReadTracker` (exported from `loopzero-sdk-tools`) records each file's mtime when `createReadFileTool` reads it; when `createWriteFileTool` is created with `{ requireReadBeforeWrite: true, readTracker }`, a write is refused with `read_required` if the existing file was never read, or `stale_file` if it changed on disk since it was read. A NEW file writes freely (nothing to clobber). Default OFF — omitting the flag preserves current behavior exactly.
 
   Works on both the local `projectRoot` path and the SE31 `filesystem` backend path (the backend also gets `expectedMtime` forwarded so it re-checks at write time — TOCTOU defense). The tracker is deliberately per-instance, not a global singleton, so state never leaks across runs. `edit_file` already has implicit read-before-write safety via `old_string` content matching, so the guard targets the blind-overwrite path (`write_file`). Refusals surface as `FileReadRequiredError` / `StaleFileError`. (SDK Evolution roadmap SE32.)
 
@@ -667,13 +667,13 @@
 
 ### Minor Changes
 
-- ac3f77d: @getloopscale/loopzero-sdk: resolveModelCapabilities catalog gains cheap OpenRouter slugs (qwen3-coder, deepseek v4-flash/v3.2, glm-4.7-flash, gemini-2.5-flash-lite/pro) so they resolve real context windows instead of the 4096 default. @getloopscale/loopzero-sdk-tools: new createGenericHttpSearchAdapter (env-keyed generic HTTP WebSearchCallback alongside Brave); buildEnvContext gains git-branch detection + an injectable clock. @getloopscale/loopzero-sdk-cache: ships createLexicalEmbedder (zero-dependency token-hash lexical embedder built-in).
+- ac3f77d: loopzero-sdk: resolveModelCapabilities catalog gains cheap OpenRouter slugs (qwen3-coder, deepseek v4-flash/v3.2, glm-4.7-flash, gemini-2.5-flash-lite/pro) so they resolve real context windows instead of the 4096 default. loopzero-sdk-tools: new createGenericHttpSearchAdapter (env-keyed generic HTTP WebSearchCallback alongside Brave); buildEnvContext gains git-branch detection + an injectable clock. loopzero-sdk-cache: ships createLexicalEmbedder (zero-dependency token-hash lexical embedder built-in).
 
 ## 0.7.0
 
 ### Minor Changes
 
-- 5bd2f9c: @getloopscale/loopzero-sdk: `shouldCompact`/`ShouldCompactInput` gains an optional `maxOutput` output-reserve term (`estimated >= contextWindow - buffer - (maxOutput ?? 0)`), defaulting to today's behavior. `AgentOptions.plugins` now also accepts an array of code `Plugin` objects (matching the runtime + docs), not only `{ enabled }`. @getloopscale/loopzero-sdk-tools: `renderToolList` gains an optional `{ mode: "full" | "summary" | "names" }` — `"full"` (default) is the existing `<tools>` XML; `"summary"` renders `- name: <first sentence>`; `"names"` renders `- name`.
+- 5bd2f9c: loopzero-sdk: `shouldCompact`/`ShouldCompactInput` gains an optional `maxOutput` output-reserve term (`estimated >= contextWindow - buffer - (maxOutput ?? 0)`), defaulting to today's behavior. `AgentOptions.plugins` now also accepts an array of code `Plugin` objects (matching the runtime + docs), not only `{ enabled }`. loopzero-sdk-tools: `renderToolList` gains an optional `{ mode: "full" | "summary" | "names" }` — `"full"` (default) is the existing `<tools>` XML; `"summary"` renders `- name: <first sentence>`; `"names"` renders `- name`.
 
 ## 0.6.0
 
@@ -715,7 +715,7 @@
 
 - b392b02: M3-5 — ACI description override + render `<tools>` (plan `m3-aci-tools`).
 
-  Two pure, zero-dependency ACI helpers in `@getloopscale/loopzero-sdk-tools`:
+  Two pure, zero-dependency ACI helpers in `loopzero-sdk-tools`:
 
   - `withDescription(tool, description)` — returns a new `CustomTool` with the LLM-facing description replaced (name/inputSchema/handler preserved); the original tool is not mutated. Tune a built-in tool's wording without re-implementing it.
   - `renderToolList(tools)` — renders a `<tools>` block (name + description per tool) from the SAME `CustomTool[]` the agent runs, so the list cannot drift from the real tools (single source of truth). XML-escaped, empty-safe (`<tools></tools>`), never throws. It is a system-prompt orientation aid — the provider schema stays each tool's `inputSchema`.
@@ -743,7 +743,7 @@
 
 - 6ef9eae: M3-3 — repo-map / env-context builders (plan `m3-repo-map`).
 
-  `@getloopscale/loopzero-sdk-tools` now exports two `node:fs`-only, char-bounded, **never-throw** string builders that orient an LLM coding agent in one call:
+  `loopzero-sdk-tools` now exports two `node:fs`-only, char-bounded, **never-throw** string builders that orient an LLM coding agent in one call:
 
   - `buildEnvContext(cwd)` — an `<env>` block: working directory, platform/arch, Node version, is-git (detected via the presence of `.git`, no `git` subprocess), today's date, project docs found (`AGENTS.md`/`CLAUDE.md`/`README.md` with a bounded head), and detected manifests.
   - `buildRepoMap(cwd, { budget, ignore, maxDepth })` — a depth-first directory tree bounded by `budget` (default 8000 chars, `… (truncated)` marker), `maxDepth` (default 4), and a per-directory cap. Default ignores (`node_modules`/`.git`/`dist`/`.loopscale`/`.next`/`build`/`coverage`/`target`/`out` + dot-entries) merge with the caller's `ignore`. Directory symlinks are listed as leaves (not followed) so symlink loops cannot hang the walk.
@@ -752,7 +752,7 @@
 
 - 5c40feb: M3-4 — rich tool errors / self-correction guidance (plan `m3-rich-errors`).
 
-  `@getloopscale/loopzero-sdk-tools` now exports a composable wrapper that adds an LLM-actionable `guidance` hint to a failing tool result so the model can self-correct:
+  `loopzero-sdk-tools` now exports a composable wrapper that adds an LLM-actionable `guidance` hint to a failing tool result so the model can self-correct:
 
   - `withToolResultGuidance(tool, guidance)` — wraps any `CustomTool`; on an `{ ok:false, error }` result it adds a `guidance` string from the `guidance` map (keyed by error code), preserving name/description/inputSchema.
   - `withDefaultGuidance(tool)` — pre-bound to `DEFAULT_TOOL_GUIDANCE`, a curated map for the common codes (`not_found`, `path_traversal`, `forbidden_path`, `no_match`, `timeout`, `invalid_url`, `ssrf_blocked`, `catastrophic_command`, `binary_file`, `too_large`).
@@ -770,7 +770,7 @@
 
 - 30ad16e: M3-7 — Brave web-search provider adapter (plan `m3-websearch-adapter`).
 
-  `createWebSearchTool` is provider-agnostic; `@getloopscale/loopzero-sdk-tools` now ships one concrete env-driven adapter:
+  `createWebSearchTool` is provider-agnostic; `loopzero-sdk-tools` now ships one concrete env-driven adapter:
 
   - `createBraveWebSearchAdapter({ apiKey?, fetchImpl?, endpoint? })` — a `WebSearchCallback` backed by the Brave Search API. The key defaults to `process.env.BRAVE_API_KEY` (throws a typed `ConfigurationError` code `no_api_key` at creation if absent — fail-early). `fetchImpl` is injectable (default `globalThis.fetch`) for offline testing. Maps Brave's `web.results[]` to `{ title, url, snippet }` (empty-safe); a non-ok HTTP response throws, which `createWebSearchTool` surfaces as `{ ok:false, error:"search_failed" }`.
 
@@ -788,7 +788,7 @@
 
   Zero new dependencies.
 
-All notable changes to `@getloopscale/loopzero-sdk-tools` are documented in this file.
+All notable changes to `loopzero-sdk-tools` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -801,7 +801,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial extraction from `@getloopscale/loopzero-sdk@1.7.0` `src/tools/` directory.
+- Initial extraction from `loopzero-sdk@1.7.0` `src/tools/` directory.
 - Public factories:
   - `createReadFileTool({ cwd })`
   - `createListDirTool({ cwd })`
@@ -810,11 +810,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `createRunVitestTool({ cwd })` — requires `vitest` peer
   - `createSubprocessTool({ cwd })`
 - Path-scope helpers: `checkPathScope`.
-- Security: inline `isForbiddenPath` blocklist primitive (avoid coupling to `@getloopscale/loopzero-sdk/internal/security`).
-- Peer-deps: `@getloopscale/loopzero-sdk@>=1.7.0`, optional `simple-git` and `vitest`, `zod@^3.25.0 || ^4.0.0`.
+- Security: inline `isForbiddenPath` blocklist primitive (avoid coupling to `loopzero-sdk/internal/security`).
+- Peer-deps: `loopzero-sdk@>=1.7.0`, optional `simple-git` and `vitest`, `zod@^3.25.0 || ^4.0.0`.
 
 ### Notes
 
-- `@getloopscale/loopzero-sdk/tools` sub-path is removed in `@getloopscale/loopzero-sdk@2.0.0`; consumers move to `@getloopscale/loopzero-sdk-tools`.
+- `loopzero-sdk/tools` sub-path is removed in `loopzero-sdk@2.0.0`; consumers move to `loopzero-sdk-tools`.
 - All 6 unit tests from `packages/sdk/tests/tools/{git-diff,list-dir,read-file,run-vitest,search-text,sub-export-smoke}.test.ts` migrated.
 - Sub-export smoke test rewritten to assert the new package barrel surface.

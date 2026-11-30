@@ -1,7 +1,7 @@
 /**
- * `@getloopscale/loopzero-sdk-handoff` — inter-agent dispatch for `@getloopscale/loopzero-sdk`.
+ * `loopzero-sdk-handoff` — inter-agent dispatch for `loopzero-sdk`.
  *
- * Extracted from `@getloopscale/loopzero-sdk@1.7.0` as part of the SDK 2.0 package split
+ * Extracted from `loopzero-sdk@1.7.0` as part of the SDK 2.0 package split
  * (Phase 4 / T4.1). Integrates with `Agent` via the Plugin protocol —
  * `Handoff.asPlugin({ targets })` returns a `Plugin` consumed by
  * `Agent.create({ plugins: [...] })`.

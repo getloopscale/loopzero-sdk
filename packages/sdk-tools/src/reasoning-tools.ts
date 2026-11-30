@@ -4,7 +4,7 @@
  * structured reasoning back as an observation, so the ReAct loop feeds it
  * forward). Mirrors Anthropic's "think" tool + a peer's `ReasoningTools`.
  *
- * Lives in `@getloopscale/loopzero-sdk-tools` (not core) so the full toolkit stays out of the
+ * Lives in `loopzero-sdk-tools` (not core) so the full toolkit stays out of the
  * core bundle. The `reasoning: true` agent flag auto-attaches an equivalent
  * lean `think` from core; add these explicitly (`tools: [...ReasoningTools.create()]`)
  * when you want the model to reason with a scratchpad on any model.
@@ -12,7 +12,7 @@
  * @public
  */
 
-import { type CustomTool, Tool } from "@getloopscale/loopzero-sdk";
+import { type CustomTool, Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 /** Reasoning scratchpad tools. `ReasoningTools.create()` → `[think, analyze]`. */

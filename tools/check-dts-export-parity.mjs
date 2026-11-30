@@ -8,10 +8,10 @@
 // reached the emit at all is invisible to both, and the emit compiles precisely because nothing
 // dangles.
 //
-// Measured 2026-08-20 on `@getloopscale/loopzero-sdk-memory`: `MemoryChunk`, `MemorySearchHit`, `LanceIndex` and
+// Measured 2026-08-20 on `loopzero-sdk-memory`: `MemoryChunk`, `MemorySearchHit`, `LanceIndex` and
 // `writeSessionSummary` are exported from `src/index.ts` and absent from `dist/index.d.ts`. The
 // typecheck gate reported that package ✓. A consumer writing
-// `import { MemoryChunk } from "@getloopscale/loopzero-sdk-memory"` gets TS2305 in THEIR project, against a name
+// `import { MemoryChunk } from "loopzero-sdk-memory"` gets TS2305 in THEIR project, against a name
 // the source, the README and the barrel all say exists.
 //
 // The mechanism is `stripInternal` (set in `tsconfig.base.json`): TypeScript deletes a declaration

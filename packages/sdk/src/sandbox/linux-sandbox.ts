@@ -443,7 +443,7 @@ let warnedUnavailable = false;
  * Test seam: reset the WARN-once latch.
  *
  * Named for what it is. It was `resetSandboxWarnLatch`, plain camelCase, re-exported from the public
- * `@getloopscale/loopzero-sdk/sandbox` barrel — indistinguishable from ordinary API, while 22 sibling test seams in
+ * `loopzero-sdk/sandbox` barrel — indistinguishable from ordinary API, while 22 sibling test seams in
  * this package carry an unmistakable `__…ForTests` marker and stay out of their barrels.
  *
  * Deliberately NOT tagged internal-visibility: the barrel still re-exports it under the old name as a

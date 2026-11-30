@@ -118,7 +118,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
   _resetDiscovery();
   // The manifest step keeps its once-per-folder diagnostic set under this key.
-  globalSingleton("loopzero-sdk.plugins.manifest-untrusted-warned", () => new Set<string>()).clear();
+  globalSingleton(
+    "loopzero-sdk.plugins.manifest-untrusted-warned",
+    () => new Set<string>(),
+  ).clear();
   rmSync(cwd, { recursive: true, force: true });
 });
 

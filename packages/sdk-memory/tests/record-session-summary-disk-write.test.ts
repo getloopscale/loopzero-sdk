@@ -10,14 +10,14 @@
  *   - runId sanitization (path-traversal patterns stripped).
  *   - Long text fields are truncated at 2000 chars.
  *   - Cross-package import works (sdk-memory imports
- *     `replaceFileAtomic` from `@getloopscale/loopzero-sdk/internal/persistence`).
+ *     `replaceFileAtomic` from `loopzero-sdk/internal/persistence`).
  */
 
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { createInMemoryMarkdownProvider, resolveMemoryRoot } from "@getloopscale/loopzero-sdk-memory";
+import { createInMemoryMarkdownProvider, resolveMemoryRoot } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("createInMemoryMarkdownProvider.recordSessionSummary (iter 33)", () => {

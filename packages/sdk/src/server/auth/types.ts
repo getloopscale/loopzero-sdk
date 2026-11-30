@@ -1,11 +1,11 @@
 /**
- * Orchestrator types (Path C Hybrid per G11) — `@getloopscale/loopzero-sdk/server/auth`.
+ * Orchestrator types (Path C Hybrid per G11) — `loopzero-sdk/server/auth`.
  *
  * Plan: g11-auth-architecture-implementation v1.4 (sha256 4d381020...)
  * Blueprint: g11-auth-architecture-decision v1.1 (SHIPPABLE 97.9)
  * AUTH-DELEGATION lock (loopzero/CLAUDE.md:217-225) — these types are the
  * orchestrator contract; concrete OAuth/email providers ship in opt-in
- * @getloopscale/loopzero-auth-* packages (adapters layer per ADR D11).
+ * loopzero-auth-* packages (adapters layer per ADR D11).
  */
 
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -59,7 +59,7 @@ export interface OAuthTransaction {
 
 /**
  * Per ADR D9 — provider profile types are provider-specific (not unified).
- * Each @getloopscale/loopzero-auth-* package exports its own profile shape.
+ * Each loopzero-auth-* package exports its own profile shape.
  * Generic param TProfile lets consumers narrow via discriminated unions on providerName.
  */
 export interface AuthResult<TProfile, TName extends string = string> {
@@ -74,7 +74,7 @@ export interface AuthResult<TProfile, TName extends string = string> {
 }
 
 /**
- * Provider contract — each @getloopscale/loopzero-auth-* package implements this.
+ * Provider contract — each loopzero-auth-* package implements this.
  * Per blueprint Q5 + ADR D11 (adapters layer).
  */
 export interface AuthProvider<TProfile, TName extends string = string> {

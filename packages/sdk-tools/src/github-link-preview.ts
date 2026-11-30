@@ -13,9 +13,9 @@
  *        'upstream_error' | 'timeout' | 'fetch_failed' | 'invalid_response', url, ... }`
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 
-import { Tool } from "@getloopscale/loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 const API_BASE = "https://api.github.com";

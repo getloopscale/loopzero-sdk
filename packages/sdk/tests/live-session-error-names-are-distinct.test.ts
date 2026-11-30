@@ -1,7 +1,7 @@
 /**
  * Two different public classes must not answer to the same name.
  *
- * `@getloopscale/loopzero-sdk` and `@getloopscale/loopzero-sdk/persistence` are both declared subpaths, so one consumer can hold
+ * `loopzero-sdk` and `loopzero-sdk/persistence` are both declared subpaths, so one consumer can hold
  * both. Each exported a class called `LiveSessionError`, both extending `LoopZeroAgentError`, both
  * setting `name = "LiveSessionError"`, with incompatible shapes:
  *

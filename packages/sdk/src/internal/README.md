@@ -45,7 +45,7 @@ it carries three distinct meanings, none of which was written down, which is the
 
 | # | Shape | What `internal` marks | Count |
 |---|---|---|---|
-| 1 | `src/index.ts` re-exports from `./internal/…` | the SYMBOL is public at a stable specifier (`@getloopscale/loopzero-sdk`); only its MODULE PATH is not an import contract | 12 |
+| 1 | `src/index.ts` re-exports from `./internal/…` | the SYMBOL is public at a stable specifier (`loopzero-sdk`); only its MODULE PATH is not an import contract | 12 |
 | 2 | a published `./internal/*` subpath | the surface is deliberately **semver-exempt** — the word `internal` in the specifier IS the warning | 3 |
 | 3 | everything else | genuinely private | the rest |
 
@@ -58,9 +58,9 @@ publish twelve module paths that are currently free to move; adding twelve one-l
 **(2) is an escape hatch, and the three are not alike.** `security` also has a
 STABLE facade at `src/security.ts` — the subpath is the raw channel and the
 facade is the semver-protected promotion of the parts consumers asked for. (`persistence` used to be a
-fourth; its `./internal/persistence` subpath was removed in the next major, and `@getloopscale/loopzero-sdk/persistence`
+fourth; its `./internal/persistence` subpath was removed in the next major, and `loopzero-sdk/persistence`
 is the supported replacement.) `memory-adapters` and
-`memory-store` deliberately have no facade: they are shared-kernel channels to `@getloopscale/loopzero-sdk-memory`,
+`memory-store` deliberately have no facade: they are shared-kernel channels to `loopzero-sdk-memory`,
 whose surface moves per release, and `tests/peer-range-floors.test.ts` pins the exact SDK floor each
 satellite needs precisely because there is no stable contract. A facade there would promise stability
 the design refuses to give.

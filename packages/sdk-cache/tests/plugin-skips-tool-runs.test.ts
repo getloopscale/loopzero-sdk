@@ -1,4 +1,4 @@
-import type { PluginContext, PostAssistantReplyContext } from "@getloopscale/loopzero-sdk";
+import type { PluginContext, PostAssistantReplyContext } from "loopzero-sdk";
 import { expect, it } from "vitest";
 import { Cache } from "../src/cache.js";
 

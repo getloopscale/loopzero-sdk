@@ -59,7 +59,7 @@ const targets = [
   join(DIST, "project.d.ts"),
   // M4-6: subagents sub-path.
   join(DIST, "subagents.d.ts"),
-  // tools — EXTRACTED to @getloopscale/loopzero-sdk-tools (SDK 2.0 split, Phase 5).
+  // tools — EXTRACTED to loopzero-sdk-tools (SDK 2.0 split, Phase 5).
   join(DIST, "path-safety.d.ts"),
   join(DIST, "task-store.d.ts"),
   join(DIST, "workflow.d.ts"),
@@ -95,9 +95,9 @@ const targets = [
   // comment above records — without a mirror, `exports["./context"].require.types`
   // points at a file that does not exist and attw + publint both flag it.
   join(DIST, "context"),
-  // loopzero#160: the embedding runtime shared with @getloopscale/loopzero-sdk-memory.
+  // loopzero#160: the embedding runtime shared with loopzero-sdk-memory.
   join(DIST, "internal", "memory", "adapters"),
-  // #430: the markdown memory store shared with @getloopscale/loopzero-sdk-memory, for the same reason.
+  // #430: the markdown memory store shared with loopzero-sdk-memory, for the same reason.
   join(DIST, "internal", "memory", "storage"),
   join(DIST, "internal", "plugins"),
   join(DIST, "internal", "observability"),

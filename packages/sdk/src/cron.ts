@@ -2,7 +2,7 @@
 // into the agent-factory-registry seam, because `internal/cron/run-job.ts`
 // resolves it via `getAgentFacade()` at runtime instead of importing `agent.ts`
 // directly (which would invert the public-api -> internal dependency
-// direction). The `@getloopscale/loopzero-sdk/cron` sub-path entry would otherwise throw
+// direction). The `loopzero-sdk/cron` sub-path entry would otherwise throw
 // "Agent facade not registered" at runtime.
 import "./agent.js";
 import { ConfigurationError, UnknownAgentError } from "./errors.js";
@@ -39,7 +39,7 @@ import type { Run } from "./types/run.js";
  *
  * @example
  * ```ts
- * import { validateCron } from "@getloopscale/loopzero-sdk/cron";
+ * import { validateCron } from "loopzero-sdk/cron";
  *
  * validateCron("*\/15 * * * *"); // ok
  * validateCron("61 * * * *"); // throws ConfigurationError (code "invalid_cron")
@@ -57,7 +57,7 @@ export function validateCron(expression: string): void {
  *
  * @example
  * ```ts
- * import { validateCronTimezone } from "@getloopscale/loopzero-sdk/cron";
+ * import { validateCronTimezone } from "loopzero-sdk/cron";
  *
  * validateCronTimezone("America/Sao_Paulo"); // ok
  * validateCronTimezone("Mars/Base"); // throws ConfigurationError (code "invalid_timezone")
@@ -173,7 +173,7 @@ export class Cron {
   static start(options: CronStartOptions = {}): Promise<void> {
     // Install the default fire handler so timer ticks actually drive a real
     // agent/workflow run. Users can override via `setCronFireHandler` from
-    // `@getloopscale/loopzero-sdk/internal` (test-mode hook). Handler body lives in
+    // `loopzero-sdk/internal` (test-mode hook). Handler body lives in
     // `internal/cron/fire-handler.ts` (testable + G8).
     setCronFireHandler(fireCronJobAsTask);
     startScheduler(options.cwd);

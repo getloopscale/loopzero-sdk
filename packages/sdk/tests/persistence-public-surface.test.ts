@@ -34,7 +34,7 @@ describe("SE43 DoD#2 — public ./persistence exposes the shared kernel", () => 
     it(`exports ${name}`, () => {
       expect(
         (persistence as Record<string, unknown>)[name],
-        `@getloopscale/loopzero-sdk/persistence must export ${name}`,
+        `loopzero-sdk/persistence must export ${name}`,
       ).toBeDefined();
     });
   }

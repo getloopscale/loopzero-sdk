@@ -1,5 +1,5 @@
 /**
- * G5 T2.2 boundary translation — `@getloopscale/loopzero-sdk/server/errors-envelope`.
+ * G5 T2.2 boundary translation — `loopzero-sdk/server/errors-envelope`.
  *
  * Per plan g5-error-envelope-cross-layer v1.0 § Phase 2 / T2.2.
  * Blueprint ADR D3 — SDK keeps the 15+ Error class hierarchy internally;
@@ -8,7 +8,7 @@
  * (so consumer code can keep using `instanceof RateLimitError` patterns).
  *
  * Structurally-compatible envelope shape: identical fields to loopzero/server
- * `LoopZeroErrorEnvelope`. Re-declared locally to keep `@getloopscale/loopzero-sdk` free of any
+ * `LoopZeroErrorEnvelope`. Re-declared locally to keep `loopzero-sdk` free of any
  * dependency on `loopzero`. Consumer code that uses both packages gets the
  * same shape via duck-typing.
  */
@@ -18,10 +18,10 @@ import {
   AuthenticationError,
   ConfigurationError,
   CredentialPoolExhaustedError,
+  LoopZeroAgentError,
   MemoryAdapterError,
   NetworkError,
   RateLimitError,
-  LoopZeroAgentError,
   UnknownAgentError,
 } from "../errors.js";
 
@@ -206,6 +206,6 @@ export function fromEnvelope(env: LoopZeroErrorEnvelope): LoopZeroAgentError {
 /**
  * Re-export of `MemoryAdapterError` for this subpath only.
  *
- * @deprecated Import `MemoryAdapterError` from `@getloopscale/loopzero-sdk` instead; this re-export goes away with the subpath in the next major.
+ * @deprecated Import `MemoryAdapterError` from `loopzero-sdk` instead; this re-export goes away with the subpath in the next major.
  */
 export { MemoryAdapterError };

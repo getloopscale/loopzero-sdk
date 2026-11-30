@@ -2,7 +2,7 @@
  * Tests for translate.ts — containerTag building + EC-C sanitization.
  */
 
-import { MemoryAdapterError } from "@getloopscale/loopzero-sdk";
+import { MemoryAdapterError } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 
 import { buildContainerTags, primaryContainerTag, sanitizeIdentifier } from "../src/translate.js";
@@ -29,7 +29,9 @@ describe("translate.ts (T3.2)", () => {
 
   // EC-C: identifier sanitizer rejects unsafe inputs
   it("EC-C: throws on userId containing colon (would corrupt tag scheme)", () => {
-    expect(() => buildContainerTags({ userId: "user:123" }, "loopzero")).toThrow(MemoryAdapterError);
+    expect(() => buildContainerTags({ userId: "user:123" }, "loopzero")).toThrow(
+      MemoryAdapterError,
+    );
     try {
       buildContainerTags({ userId: "user:123" }, "loopzero");
     } catch (err) {

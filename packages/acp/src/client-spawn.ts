@@ -7,7 +7,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, isAbsolute, join } from "node:path";
-import { LoopZeroAgentError } from "@getloopscale/loopzero-sdk";
+import { LoopZeroAgentError } from "loopzero-sdk";
 
 /** Number of trailing stderr lines kept for diagnostics. */
 const STDERR_MAX_LINES = 20;

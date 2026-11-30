@@ -2,7 +2,7 @@
  * Public generic retry primitive (plan m0-foundation-expose-primitives, M0-3).
  *
  * Split into its own top-level module so `tsup` builds a dedicated
- * `@getloopscale/loopzero-sdk/retry` sub-path entry, mirroring the `path-safety` pattern.
+ * `loopzero-sdk/retry` sub-path entry, mirroring the `path-safety` pattern.
  * The default retry predicate is `isTransientError`, so retries follow the
  * SDK's own error classification.
  */

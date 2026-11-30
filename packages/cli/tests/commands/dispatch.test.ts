@@ -17,7 +17,7 @@ let savedCwd: string;
 let scratch: string;
 beforeEach(() => {
   savedCwd = process.cwd();
-  scratch = mkdtempSync(join(tmpdir(), "tk-dispatch-"));
+  scratch = mkdtempSync(join(tmpdir(), "lz-dispatch-"));
   process.chdir(scratch);
 });
 afterEach(() => {
@@ -42,7 +42,7 @@ describe("commander dispatch (T1.1)", () => {
     const out = captureStdout();
     const code = await main([
       "node",
-      "loopzero",
+      "loopzero-sdk",
       "init",
       "my-bot",
       "--template",
@@ -60,7 +60,7 @@ describe("commander dispatch (T1.1)", () => {
     // scratch is empty → entry_not_found → exit 2. Proves dispatch reached
     // dev handler + entry-resolver logic without actually spawning tsx.
     const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-    const code = await main(["node", "loopzero", "dev", "--entry", "missing-bot.ts"]);
+    const code = await main(["node", "loopzero-sdk", "dev", "--entry", "missing-bot.ts"]);
     expect(code).toBe(2);
     stderrSpy.mockRestore();
   });
@@ -72,7 +72,7 @@ describe("commander dispatch (T1.1)", () => {
 
   it("dispatches `inspect` with --json flag", async () => {
     const out = captureStdout();
-    const code = await main(["node", "loopzero", "inspect", "--json"]);
+    const code = await main(["node", "loopzero-sdk", "inspect", "--json"]);
     expect(code).toBe(0);
     const joined = out.lines.join("");
     expect(() => JSON.parse(joined.trim())).not.toThrow();
@@ -83,7 +83,7 @@ describe("commander dispatch (T1.1)", () => {
     // scratch has no eval config → config_not_found → exit 2. Proves
     // dispatch reached eval handler + config-loader logic.
     const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-    const code = await main(["node", "loopzero", "eval", "--config", "my-eval.ts"]);
+    const code = await main(["node", "loopzero-sdk", "eval", "--config", "my-eval.ts"]);
     expect(code).toBe(2);
     const stderr = stderrSpy.mock.calls.map((c) => String(c[0])).join("");
     expect(stderr).toMatch(/config_not_found|not found/i);
@@ -92,7 +92,7 @@ describe("commander dispatch (T1.1)", () => {
 
   it("--version exits 0 with the CLI version", async () => {
     const out = captureStdout();
-    const code = await main(["node", "loopzero", "--version"]);
+    const code = await main(["node", "loopzero-sdk", "--version"]);
     expect(code).toBe(0);
     expect(out.lines.join("")).toMatch(/^\d+\.\d+\.\d+/);
     vi.restoreAllMocks();
@@ -100,7 +100,7 @@ describe("commander dispatch (T1.1)", () => {
 
   it("top-level --help lists 4 subcommands", async () => {
     const out = captureStdout();
-    const code = await main(["node", "loopzero", "--help"]);
+    const code = await main(["node", "loopzero-sdk", "--help"]);
     expect(code).toBe(0);
     const joined = out.lines.join("");
     for (const cmd of ["init", "dev", "inspect", "eval"]) {
@@ -113,7 +113,7 @@ describe("commander dispatch (T1.1)", () => {
     // commander writes to stderr; silence both streams.
     const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const stdoutSpy = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
-    const code = await main(["node", "loopzero", "does-not-exist"]);
+    const code = await main(["node", "loopzero-sdk", "does-not-exist"]);
     expect(code).toBe(2);
     stderrSpy.mockRestore();
     stdoutSpy.mockRestore();

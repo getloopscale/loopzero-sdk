@@ -1,4 +1,4 @@
-import type { SDKAgent } from "@getloopscale/loopzero-sdk";
+import type { SDKAgent } from "loopzero-sdk";
 import { vi } from "vitest";
 
 export const makeFakeAgent = (overrides: Partial<SDKAgent> = {}): SDKAgent =>

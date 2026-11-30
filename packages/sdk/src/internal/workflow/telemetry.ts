@@ -13,7 +13,7 @@
 
 import { getTracer, noopSpan, type SpanLike } from "../telemetry/tracer-loader.js";
 
-const TRACER_NAME = "@getloopscale/loopzero-sdk/workflow";
+const TRACER_NAME = "loopzero-sdk/workflow";
 
 export function startWorkflowRunSpan(info: { workflowName: string; runId: string }): SpanLike {
   const tracer = getTracer(TRACER_NAME);

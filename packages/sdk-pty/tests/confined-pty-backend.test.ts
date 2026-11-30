@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { InteractiveBackend, StartInteractiveOptions } from "@getloopscale/loopzero-sdk/interactive";
+import type { InteractiveBackend, StartInteractiveOptions } from "loopzero-sdk/interactive";
 import { describe, expect, it } from "vitest";
 
 import { createConfinedPtyBackend, probeConfinement } from "../src/confined-pty-backend.js";

@@ -1,5 +1,5 @@
 /**
- * Published as `@getloopscale/loopzero-sdk/persistence`.
+ * Published as `loopzero-sdk/persistence`.
  *
  * Public persistence primitives (V2-3 — LoopScale Harness Capability Map, Theme G).
  *
@@ -7,7 +7,7 @@
  * to a STABLE, semver-protected public sub-path so consumers (e.g. a code
  * assistant's eval harness or config store) adopt durable JSONL persist/resume,
  * audited atomic-write, and resilient-SQLite bootstrap WITHOUT coupling to the
- * semver-exempt `@getloopscale/loopzero-sdk/internal/persistence` path.
+ * semver-exempt `loopzero-sdk/internal/persistence` path.
  *
  * Several of these were extracted FROM a real consumer (loopcode's SWE-bench
  * harness — see the `reference:` comments in `internal/persistence/jsonl.ts`);
@@ -79,7 +79,7 @@ export {
 // holds both spellings, and a consumer matching only the new one reports old sessions as missing —
 // the same false absence, one rename later.
 //
-// Measured on `@getloopscale/loopzero-agents` 4.x against 5.0.1: 29 unit tests failing from this one cause, seen
+// Measured on `loopzero-agents` 4.x against 5.0.1: 29 unit tests failing from this one cause, seen
 // from four angles (listing, protection, GC, deletion).
 // #598 — the ENUMERATION. Every helper below maps forward; none listed, so two independent consumers
 // rebuilt the listing in opposite directions and both derived the id from the filename. One of them

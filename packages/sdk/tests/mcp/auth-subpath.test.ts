@@ -14,7 +14,7 @@
  * There IS precedent for publishing `internal/*` subpaths (`./internal/persistence`,
  * `./internal/security`). Measured, that precedent is being RETIRED: `internal/persistence/index.ts`
  * carries `@deprecated SE43 DoD#2 — … import from the sanctioned public barrel
- * '@getloopscale/loopzero-sdk/persistence' instead`. Adding a new one would extend a convention the package is
+ * 'loopzero-sdk/persistence' instead`. Adding a new one would extend a convention the package is
  * actively withdrawing, so this follows where it is going rather than where it has been.
  *
  * ## Why the export map and the build entry are asserted TOGETHER

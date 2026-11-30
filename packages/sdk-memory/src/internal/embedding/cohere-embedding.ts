@@ -2,4 +2,4 @@
 export {
   cohereMemoryEmbeddingProviderAdapter,
   DEFAULT_COHERE_EMBEDDING_MODEL,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

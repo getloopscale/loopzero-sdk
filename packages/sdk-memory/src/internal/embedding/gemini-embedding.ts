@@ -2,4 +2,4 @@
 export {
   DEFAULT_GEMINI_EMBEDDING_MODEL,
   geminiMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

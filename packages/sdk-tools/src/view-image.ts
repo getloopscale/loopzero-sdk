@@ -34,8 +34,8 @@
 import { closeSync, fstatSync, openSync, readFileSync } from "node:fs";
 import { extname } from "node:path";
 
-import type { CustomTool, ToolResultContentBlock } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool, ToolResultContentBlock } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 import { safePathJoin } from "./internal/path-guard.js";

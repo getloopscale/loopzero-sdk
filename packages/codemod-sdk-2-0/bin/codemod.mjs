@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * @getloopscale/loopzero-codemod-sdk-2-0 — downstream consumer migration tool.
+ * loopzero-codemod-sdk-2-0 — downstream consumer migration tool.
  *
- * Rewrites `@getloopscale/loopzero-sdk` → `@getloopscale/loopzero-sdk-core` in:
+ * Rewrites `loopzero-sdk` → `loopzero-sdk-core` in:
  *   - package.json (dep block keys + name field)
  *   - Source files (*.ts/.tsx/.mts/.cts/.js/.mjs/.cjs imports)
  *   - Markdown (*.md mentions)
  *
- * Negative-lookahead `@getloopscale/loopzero-sdk(?!-)` ensures sub-packages
- * (`@getloopscale/loopzero-sdk-memory`, `-budget`, `-cache`, `-handoff`, `-tools`)
+ * Negative-lookahead `loopzero-sdk(?!-)` ensures sub-packages
+ * (`loopzero-sdk-memory`, `-budget`, `-cache`, `-handoff`, `-tools`)
  * are NEVER touched.
  *
  * Usage:
- *   npx @getloopscale/loopzero-codemod-sdk-2-0                       # dry-run on cwd
- *   npx @getloopscale/loopzero-codemod-sdk-2-0 --write               # apply
- *   npx @getloopscale/loopzero-codemod-sdk-2-0 --write --backup      # apply + .bak
- *   npx @getloopscale/loopzero-codemod-sdk-2-0 --root path/to/proj   # target other dir
+ *   npx loopzero-codemod-sdk-2-0                       # dry-run on cwd
+ *   npx loopzero-codemod-sdk-2-0 --write               # apply
+ *   npx loopzero-codemod-sdk-2-0 --write --backup      # apply + .bak
+ *   npx loopzero-codemod-sdk-2-0 --root path/to/proj   # target other dir
  *
  * Exit code:
  *   0 — clean run; report printed
@@ -48,7 +48,7 @@ const SKIP_DIRS = new Set([
   "coverage",
 ]);
 
-const SDK_SPEC_RE = /@getloopscale\/loopzero-sdk(?!-)/g;
+const SDK_SPEC_RE = /loopzero-sdk(?!-)/g;
 
 const summary = {
   package_json: [],
@@ -110,8 +110,8 @@ async function process_file(path) {
       return;
     }
     const changes = [];
-    if (parsed.name === "@getloopscale/loopzero-sdk") {
-      parsed.name = "@getloopscale/loopzero-sdk-core";
+    if (parsed.name === "loopzero-sdk") {
+      parsed.name = "loopzero-sdk-core";
       changes.push("name renamed");
     }
     for (const block of [
@@ -121,17 +121,17 @@ async function process_file(path) {
       "optionalDependencies",
     ]) {
       const deps = parsed[block];
-      if (deps && typeof deps === "object" && deps["@getloopscale/loopzero-sdk"] !== undefined) {
-        const value = deps["@getloopscale/loopzero-sdk"];
-        delete deps["@getloopscale/loopzero-sdk"];
-        deps["@getloopscale/loopzero-sdk-core"] = value;
+      if (deps && typeof deps === "object" && deps["loopzero-sdk"] !== undefined) {
+        const value = deps["loopzero-sdk"];
+        delete deps["loopzero-sdk"];
+        deps["loopzero-sdk-core"] = value;
         changes.push(`${block} key renamed`);
       }
     }
-    if (parsed.peerDependenciesMeta?.["@getloopscale/loopzero-sdk"]) {
-      const v = parsed.peerDependenciesMeta["@getloopscale/loopzero-sdk"];
-      delete parsed.peerDependenciesMeta["@getloopscale/loopzero-sdk"];
-      parsed.peerDependenciesMeta["@getloopscale/loopzero-sdk-core"] = v;
+    if (parsed.peerDependenciesMeta?.["loopzero-sdk"]) {
+      const v = parsed.peerDependenciesMeta["loopzero-sdk"];
+      delete parsed.peerDependenciesMeta["loopzero-sdk"];
+      parsed.peerDependenciesMeta["loopzero-sdk-core"] = v;
       changes.push("peerDependenciesMeta key renamed");
     }
     if (changes.length > 0) {
@@ -146,7 +146,7 @@ async function process_file(path) {
 
   if (SDK_SPEC_RE.test(content)) {
     SDK_SPEC_RE.lastIndex = 0;
-    const next = content.replace(SDK_SPEC_RE, "@getloopscale/loopzero-sdk-core");
+    const next = content.replace(SDK_SPEC_RE, "loopzero-sdk-core");
     const hits = (content.match(SDK_SPEC_RE) ?? []).length;
     SDK_SPEC_RE.lastIndex = 0;
     const bucket = ext === ".md" ? summary.documentation : summary.source;
@@ -180,11 +180,11 @@ function printReport() {
     }
   };
 
-  console.log("# @getloopscale/loopzero-codemod-sdk-2-0");
+  console.log("# loopzero-codemod-sdk-2-0");
   console.log(`Root: ${ROOT}`);
   console.log(`Mode: ${WRITE_MODE ? "WRITE" : "DRY-RUN"}${BACKUP ? " (with .bak)" : ""}`);
-  console.log("Replacement: `@getloopscale/loopzero-sdk` → `@getloopscale/loopzero-sdk-core`");
-  console.log("(does NOT touch `@getloopscale/loopzero-sdk-memory`, `-budget`, etc.)");
+  console.log("Replacement: `loopzero-sdk` → `loopzero-sdk-core`");
+  console.log("(does NOT touch `loopzero-sdk-memory`, `-budget`, etc.)");
 
   section("package.json modifications", summary.package_json);
   section("source file modifications", summary.source);
@@ -214,7 +214,7 @@ main().catch((err) => {
  * `copyFile` follows symlinks, and `<path>.bak` is a name anyone who can write into the tree can
  * predict from a file they can see. This codemod runs on a CONSUMER's repository, so "someone
  * placed a file in the tree" is the ordinary situation rather than a privileged one — the same
- * defect, and the same fix, as `@getloopscale/loopzero-sdk-tools`' `edit_file` (CodeQL js/file-system-race,
+ * defect, and the same fix, as `loopzero-sdk-tools`' `edit_file` (CodeQL js/file-system-race,
  * fixed in 434b25fc).
  *
  * O_NOFOLLOW makes the kernel refuse a symlink outright, so nothing can go stale between deciding

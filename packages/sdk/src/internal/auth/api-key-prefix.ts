@@ -6,7 +6,7 @@
  * is its policy, not part of this answer, so it stays there and composes with this.
  *
  * Lives under `internal/` by FOLDER, and is PUBLIC by contract — re-exported from
- * `@getloopscale/loopzero-sdk/auth`.
+ * `loopzero-sdk/auth`.
  *
  * Deliberately NOT tagged `@internal`: `tsconfig.base.json` sets `stripInternal: true`, so that tag
  * deletes the declaration from every emitted `.d.ts`. The symbol then exists at runtime and cannot

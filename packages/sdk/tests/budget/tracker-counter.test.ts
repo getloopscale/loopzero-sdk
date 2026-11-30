@@ -3,7 +3,7 @@
  * (SDK 2.0 Phase 2 / T2.1 — ADR D1 reference implementation).
  */
 
-import { type BudgetTracker, createCounterBudgetTracker } from "@getloopscale/loopzero-sdk";
+import { type BudgetTracker, createCounterBudgetTracker } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 
 describe("createCounterBudgetTracker", () => {

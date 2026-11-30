@@ -5,7 +5,7 @@
  * workflow; this one is about handing a built workflow to an agent as a callable. The file-size gate
  * is what surfaced the seam, and the seam is real — nothing here runs while steps are composed.
  *
- * Re-exported from `workflow.ts`, so `@getloopscale/loopzero-sdk/workflow` is unchanged.
+ * Re-exported from `workflow.ts`, so `loopzero-sdk/workflow` is unchanged.
  *
  * NOTE ON THE MODULE TAG: this header deliberately carries no internal-visibility tag, and does not
  * even name one — TypeScript attaches a file-leading docblock to the FIRST declaration below it, and

@@ -96,7 +96,9 @@ describe("cloud HTTP protocol contract", () => {
     previousBaseUrl = process.env.LOOPZERO_API_BASE_URL;
     process.env.LOOPZERO_API_BASE_URL = server.url;
 
-    await expect(LoopZero.models.list({ apiKey: "loopzero_test_contract_key" })).rejects.toMatchObject({
+    await expect(
+      LoopZero.models.list({ apiKey: "loopzero_test_contract_key" }),
+    ).rejects.toMatchObject({
       name: "RateLimitError",
       message: "Rate limit exceeded",
       code: "rate_limit_error",

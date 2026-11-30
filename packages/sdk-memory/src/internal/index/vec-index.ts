@@ -14,4 +14,4 @@ export {
   type VectorHitRow,
   vectorSearch,
   writeEmbeddingIdentity,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";

@@ -8,7 +8,7 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FilesystemError, LocalFilesystem } from "@getloopscale/loopzero-sdk/filesystem";
+import { FilesystemError, LocalFilesystem } from "loopzero-sdk/filesystem";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createEditFileTool } from "../src/edit-file.js";

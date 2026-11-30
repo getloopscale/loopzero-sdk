@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs at the end of `@getloopscale/loopzero-sdk`'s build: writes the two generated references that ship in the
+// Runs at the end of `loopzero-sdk`'s build: writes the two generated references that ship in the
 // package (`docs/harness-capability-map.md`, `docs/error-codes.md`). Neither is committed.
 //
 // The capability map covers every published workspace package, and those build AFTER the SDK
@@ -24,7 +24,7 @@ const missing = new Set(
     .filter((e) => !existsSync(e.typesAbs))
     .map((e) => e.pkg),
 );
-missing.delete("@getloopscale/loopzero-sdk");
+missing.delete("loopzero-sdk");
 if (missing.size > 0) {
   run("pnpm", [
     "--workspace-concurrency=1",

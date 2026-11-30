@@ -268,7 +268,7 @@ const _extraPatterns: RegExp[] = [];
  * module load, `redactSecrets` returns its input untouched and extras never run.
  *
  * Also exposed publicly, and under semver, as `Security.addPattern` in `src/security.ts`; the
- * direct export here additionally reaches the semver-exempt `@getloopscale/loopzero-sdk/internal/security`
+ * direct export here additionally reaches the semver-exempt `loopzero-sdk/internal/security`
  * sub-path.
  */
 export function addPattern(re: RegExp): void {
@@ -280,7 +280,7 @@ export function addPattern(re: RegExp): void {
     //
     // The typed error lives at the surface a consumer touches: `Security.addPattern` in
     // `src/security.ts` validates first and throws ConfigurationError with a code. This throw is the
-    // backstop for the semver-exempt `@getloopscale/loopzero-sdk/internal/security` sub-path.
+    // backstop for the semver-exempt `loopzero-sdk/internal/security` sub-path.
     throw new Error("addPattern: regex must have /g flag for replace-all semantics");
   }
   _extraPatterns.push(re);
@@ -309,7 +309,7 @@ export function addPattern(re: RegExp): void {
  * match like `Bearer sk-ant-...` the first 6 characters retained are `Bearer`, not the key's
  * prefix.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/security` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/security` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function maskToken(token: string): string {

@@ -24,7 +24,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 // The sdk-memory dist d.ts omits some re-exports (tsup DTS rollup issue).
 // Runtime values exist — use a typed facade for the subset we need.
-import * as _sdkMemory from "@getloopscale/loopzero-sdk-memory";
+import * as _sdkMemory from "loopzero-sdk-memory";
 
 const sdkMemory = _sdkMemory as typeof _sdkMemory & {
   migrateSqliteToLance: (opts: { cwd: string; logger: () => undefined }) => Promise<
@@ -40,7 +40,7 @@ const sdkMemory = _sdkMemory as typeof _sdkMemory & {
   MEMORY_EMBEDDING_ADAPTERS: Record<string, unknown>;
 };
 
-import { Memory, migrateSqliteToLance, LoopZero } from "@getloopscale/loopzero-sdk";
+import { LoopZero, Memory, migrateSqliteToLance } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 
 async function makeCwd(prefix: string): Promise<string> {
@@ -211,7 +211,7 @@ describe("sdk-core ↔ sdk-memory behavior parity (iter 79, Phase 4 #4)", () => 
     /**
      * loopzero#128 — the peer must serve every embedding provider core ADVERTISES.
      *
-     * This is not a symmetry nicety. When `@getloopscale/loopzero-sdk-memory` is installed, the peer's catalog
+     * This is not a symmetry nicety. When `loopzero-sdk-memory` is installed, the peer's catalog
      * REPLACES core's in the routing path (`sdk/src/memory.ts` — `peer.MEMORY_EMBEDDING_ADAPTERS`),
      * while the public `LoopZero.inspect.embeddingAdapters()` keeps listing core's. So every id core
      * advertises but the peer lacks is a provider the SDK promises and then rejects at open time —

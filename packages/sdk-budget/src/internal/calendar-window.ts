@@ -14,7 +14,7 @@
  * @internal
  */
 
-import type { BudgetWindow } from "@getloopscale/loopzero-sdk";
+import type { BudgetWindow } from "loopzero-sdk";
 
 /**
  * Midnight UTC of `now`'s day — the start of a `1d` budget window.

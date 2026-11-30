@@ -5,7 +5,7 @@
  * Ported from getloopscale/loopzero's scripts/verify-release-published.mjs, per its own release.yml
  * comment claiming loopzero-sdk "already records" this guard — it did not. Measured here 2026-09-03:
  * `Release via Changesets (Harness)` reported success on run 33786821826 while
- * `@getloopscale/loopzero-sdk@5.0.0-next.2` never reached the registry (E404), git tag and GitHub release both
+ * `loopzero-sdk@5.0.0-next.2` never reached the registry (E404), git tag and GitHub release both
  * present. `verify-release-refs.mjs` in this same pipeline checks the tag; nothing checked npm.
  * Filed as getloopscale/loopzero-sdk#537.
  *
@@ -59,7 +59,7 @@ function publishablePackages() {
  * 30s window and reported a false "was NOT published" with the mitigation supposedly in place.
  *
  * The bare name resolves the published `latest`, which by definition exists. Its size is a proxy
- * for the version being published, and a good one: measured 2026-09-04 on @getloopscale/loopzero-sdk, `latest`
+ * for the version being published, and a good one: measured 2026-09-04 on loopzero-sdk, `latest`
  * was 12_369_860 bytes against the pending version's 12_940_376 — 4% apart, and both land on the
  * same multiplier. A package with no published version at all still yields `undefined`, which is
  * the honest answer: nothing was measured, so nothing is scaled.
@@ -137,10 +137,10 @@ if (packages.length === 0) {
  * "A few seconds" was the original estimate and it was wrong by an order of magnitude. Measured on
  * the `5.0.1` release, run 33971302112:
  *
- *   14:26:34  changeset: ◇ Successfully published @getloopscale/loopzero-sdk@5.0.1, @getloopscale/loopzero-sdk-memory@0.5.3
+ *   14:26:34  changeset: ◇ Successfully published loopzero-sdk@5.0.1, loopzero-sdk-memory@0.5.3
  *   14:28:03  this script: ✗ was NOT published, exit 1
- *   14:28:09  npm registers @getloopscale/loopzero-sdk-memory@0.5.3   ← 6 s after we gave up
- *   14:29:36  npm registers @getloopscale/loopzero-sdk@5.0.1          ← 93 s after we gave up
+ *   14:28:09  npm registers loopzero-sdk-memory@0.5.3   ← 6 s after we gave up
+ *   14:29:36  npm registers loopzero-sdk@5.0.1          ← 93 s after we gave up
  *
  * Both were on the registry; `latest` moved to `5.0.1`. The publish had worked and this script
  * called it failed. `5.0.0` failed the same way the day before, on four packages — two of the last
@@ -153,7 +153,7 @@ if (packages.length === 0) {
  * IT COSTS NOTHING ON A FAST RELEASE. Each step returns the moment the version appears, so the
  * extra rungs are only reached by a release that would otherwise have been reported as failed.
  *
- * 2026-11-19 (#1241): run 44432134014 published @getloopscale/loopzero-sdk@5.26.0 but the six-rung window (~6.3 min)
+ * 2026-11-19 (#1241): run 44432134014 published loopzero-sdk@5.26.0 but the six-rung window (~6.3 min)
  * ended before npm showed it. `128000` adds a seventh rung, roughly doubling the window to ~11 min.
  *
  * WHAT WAS DELIBERATELY NOT DONE: softening the verdict to a warning. The reason this script exists
@@ -187,7 +187,7 @@ for (const delay of RETRY_DELAYS_MS) {
   if (pending.length === 0) break;
 
   // Scale backoff for large packages: npm registry eventual consistency
-  // is slower for multi-megabyte tarballs. Observed: @getloopscale/loopzero-sdk (12.9MB)
+  // is slower for multi-megabyte tarballs. Observed: loopzero-sdk (12.9MB)
   // failed twice while smaller packages (276KB–1.25MB) succeeded in the same
   // batch. Backoff is scaled proportionally to dist.unpackedSize.
   let maxScaledDelay = delay;

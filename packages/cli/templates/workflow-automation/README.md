@@ -1,6 +1,6 @@
 # {{projectName}}
 
-A scheduled, multi-step pipeline, scaffolded by `loopzero init`.
+A scheduled, multi-step pipeline, scaffolded by `loopzero-sdk init`.
 
 ## Setup
 

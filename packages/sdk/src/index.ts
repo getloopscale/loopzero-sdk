@@ -1,4 +1,4 @@
-// Public API surface for @getloopscale/loopzero-sdk.
+// Public API surface for loopzero-sdk.
 //
 // Single source of truth for the contract: the exported types below.
 // Locked names: see CLAUDE.md.
@@ -96,6 +96,7 @@ export {
   IntegrationNotConnectedError,
   InvalidTaskIdError,
   isTransientError,
+  LoopZeroAgentError,
   MemoryAdapterError,
   type MemoryAdapterErrorCode,
   MemoryFactAmbiguousError,
@@ -107,7 +108,6 @@ export {
   RateLimitError,
   SessionPoolClosedError,
   TaskNotFoundError,
-  LoopZeroAgentError,
   ToolCallBlockedError,
   TrustRecordError,
   UnknownAgentError,
@@ -115,7 +115,7 @@ export {
   UnsupportedRunOperationError,
   UnsupportedTaskOperationError,
 } from "./errors.js";
-// Infrastructure building blocks (moved from @getloopscale/loopzero-loopcode — SDK LEGO pieces)
+// Infrastructure building blocks (moved from loopzero-loopcode — SDK LEGO pieces)
 export { EventBus } from "./event-bus.js";
 export {
   type GeneratedImage,
@@ -139,7 +139,7 @@ export type { ToolResultGuardOptions } from "./internal/agent-loop/tool-result-g
 export { UNTRUSTED_TOOL_OUTPUT_NOTICE } from "./internal/agent-loop/tool-result-guard.js";
 // BudgetTracker interface (SDK 2.0 Phase 2 / T2.1 foundation — ADR D1).
 // Kernel-facing contract for budget/usage tracking. Default impl lives in
-// internal/budget/ today; will move to @getloopscale/loopzero-sdk-budget in Phase 2.
+// internal/budget/ today; will move to loopzero-sdk-budget in Phase 2.
 // Consumers can supply a custom impl via `Agent.create({ budgetTracker })`;
 // the loop gates and tracks against it (internal/agent-loop/loop.ts:78, :110, :390).
 export type {
@@ -149,7 +149,7 @@ export type {
   BudgetUsageEvent,
 } from "./internal/budget/tracker/budget-tracker.js";
 // Reference impl — pure counter, no USD pricing. Consumers can use as a
-// fallback before @getloopscale/loopzero-sdk-budget ships or as a worked example.
+// fallback before loopzero-sdk-budget ships or as a worked example.
 export {
   type CounterBudgetTrackerOptions,
   createCounterBudgetTracker,
@@ -159,7 +159,7 @@ export {
 // reachable only via `src/internal/diagnostics.js`, so the reported blocker ("a TUI host has no way
 // to intercept these") survived a green suite. A host now writes:
 //
-//     import { setDiagnosticsSink } from "@getloopscale/loopzero-sdk";
+//     import { setDiagnosticsSink } from "loopzero-sdk";
 //     setDiagnosticsSink((message) => myStatusPanel.append(message));   // or `() => {}` for silence
 //
 // Libraries above the SDK emit through the same sink with `diag` and `diagFailure` (#1084).
@@ -172,14 +172,14 @@ export {
 // SE2 — typed runtime event stream (opt-in via SendOptions.onRunEvent).
 export { emitRunEvent } from "./internal/emit-run-event.js";
 export { JudgeCredentialError } from "./internal/judge/judge-call.js";
-// Handoffs — EXTRACTED to `@getloopscale/loopzero-sdk-handoff` (SDK 2.0 split, Phase 4 / T4.1).
-// Consumers: `import { Handoff, handoffTo, ... } from "@getloopscale/loopzero-sdk-handoff"`.
+// Handoffs — EXTRACTED to `loopzero-sdk-handoff` (SDK 2.0 split, Phase 4 / T4.1).
+// Consumers: `import { Handoff, handoffTo, ... } from "loopzero-sdk-handoff"`.
 // Transitional: `Agent.create({ handoffs: [...] })` still works while
-// @getloopscale/loopzero-sdk-handoff is installed (lazy-imported via optional peer model).
+// loopzero-sdk-handoff is installed (lazy-imported via optional peer model).
 // The preferred 2.x pattern is `plugins: [Handoff.asPlugin({ targets: [...] })]`.
 // Process-level keyed mutex (SDK 2.0 Phase 2 physical-survey unblock —
 // ADR-008). Public utility consumed by extracted packages
-// (@getloopscale/loopzero-sdk-budget, @getloopscale/loopzero-sdk-memory) to share the SAME mutex
+// (loopzero-sdk-budget, loopzero-sdk-memory) to share the SAME mutex
 // Map registry across package boundaries. Required for ledger.ts
 // (sdk-budget) + dreaming/run.ts (sdk-memory) to coordinate writes
 // without racing. Stability guarantee: signature stable until sdk-core
@@ -234,7 +234,7 @@ export type {
  * Crosses the barrel so a HOST can read the policy the runtime enforces rather than guessing at it —
  * showing which restrictions are in force, or refusing to start under one it cannot satisfy.
  *
- * It does NOT make this the only reader. `@getloopscale/loopzero-agents` ships from a separate repository against a
+ * It does NOT make this the only reader. `loopzero-agents` ships from a separate repository against a
  * PUBLISHED version of this package, so a symbol added here is not importable there until it is
  * released; it carries its own reader of the same file, and that file's docblock says why. One
  * FORMAT — Claude Code's path and key names — is the contract that must not drift. Two readers that
@@ -248,13 +248,13 @@ export {
   readManagedSettings,
   readManagedSettingsDocument,
 } from "./internal/runtime/compat/managed-settings.js";
-// M42 — auth subsystem (credential store + OAuth engine) is exposed at the dedicated `@getloopscale/loopzero-sdk/auth`
+// M42 — auth subsystem (credential store + OAuth engine) is exposed at the dedicated `loopzero-sdk/auth`
 // sub-entry (DTS built via tsc), NOT on this barrel: rollup-plugin-dts cannot bundle those modules into the
 // main `.d.ts` (same isolation the SDK uses for messages / subscription / sanitize). See `src/auth/index.ts`.
 // MemoryProvider port (SDK 2.0 Phase 1 / T1.1 foundation — Hexagonal
 // Architecture). Kernel-facing contract for the memory subsystem.
 // Default no-op impl ships with sdk; rich impl will ship in
-// @getloopscale/loopzero-sdk-memory. Consumers opt-in via Agent.create({ memoryProvider });
+// loopzero-sdk-memory. Consumers opt-in via Agent.create({ memoryProvider });
 // the loop drives its full lifecycle (internal/agent-loop/loop-context-init.ts:95,
 // :129, :166 and loop.ts:176, :204). Mirrors BudgetTracker pattern.
 export type {
@@ -267,7 +267,7 @@ export type {
   RecordSessionSummaryArgs,
 } from "./internal/runtime/memory-glue/memory-provider.js";
 // Reference impl — pure no-op, no recall, no tools. Consumers can use
-// as fallback before @getloopscale/loopzero-sdk-memory ships or as a worked example
+// as fallback before loopzero-sdk-memory ships or as a worked example
 // when authoring custom providers.
 export { NoopMemoryProvider } from "./internal/runtime/memory-glue/memory-provider-noop.js";
 // Live-agent registry (Production-Readiness #2; ADRs D307-D310) — type exports only,
@@ -288,13 +288,13 @@ export {
 export { isSecretEnvName, secretEnvValues } from "./internal/security/secret-env.js";
 // The bundled root `.d.ts` has always declared these two as VALUES, because the
 // DTS rollup hoists them out of `types/task.ts` along with the task types. The
-// runtime bundle emitted neither, so `import { isValidTaskId } from "@getloopscale/loopzero-sdk"`
+// runtime bundle emitted neither, so `import { isValidTaskId } from "loopzero-sdk"`
 // typechecked and was `undefined` at the call site (#279). Exported here so the
 // implementation keeps the promise the types were already making — validating a
 // task id before submitting one is a reasonable thing for a consumer to want.
 export { isValidTaskId, TASK_RESERVED_PREFIXES } from "./internal/task/task-id.js";
 // Telemetry contract (#295). `internal/telemetry/` was not public, so
-// @getloopscale/loopzero-sdk-memory inlined structural mirrors of these two types with a note
+// loopzero-sdk-memory inlined structural mirrors of these two types with a note
 // that they "MUST be replaced with the canonical imports" once sdk exposed them.
 // The mirrors had already drifted: theirs narrowed `setAttributes` to reject
 // `undefined` values the canonical type accepts, and declared `end()` without the
@@ -311,6 +311,14 @@ export {
   type LayerValues,
   verifyLayerOrdering,
 } from "./layer-fold.js";
+// Subscription primitives (G8 — ADRs D422-D429) live at the dedicated
+// `loopzero-sdk/subscription` sub-export to keep them off the main `index.ts`
+// DTS bundle (same isolation pattern as `path-safety` per tsup.config.ts
+// header comment — the agent.ts ↔ fork-agent.ts cycle trips rollup-plugin-dts
+// whenever a sub-entry reaches into `internal/runtime`).
+// Consumers: `import { Subscription, tracked, subscribe } from "loopzero-sdk/subscription"` (SE36 — Subscription.create).
+// LoopZero namespace
+export { LoopZero, type LoopZeroRequestOptions } from "./loopzero.js";
 // Memory subsystem (public surfaces)
 export {
   type DreamingSweepOptions,
@@ -367,8 +375,8 @@ export {
   type PermissionRuleSet,
   parsePermissionRules,
 } from "./permission-rules.js";
-// Semantic cache — EXTRACTED to `@getloopscale/loopzero-sdk-cache` (SDK 2.0 split, Phase 3 / T3.1).
-// Consumers: `import { Cache, CacheInvalidTtlError } from "@getloopscale/loopzero-sdk-cache"`.
+// Semantic cache — EXTRACTED to `loopzero-sdk-cache` (SDK 2.0 split, Phase 3 / T3.1).
+// Consumers: `import { Cache, CacheInvalidTtlError } from "loopzero-sdk-cache"`.
 // Read-only listing of the plugins an agent would load
 export { listWorkspacePlugins, type WorkspacePluginListing } from "./plugins-listing.js";
 export {
@@ -422,7 +430,7 @@ export {
 export { type SessionScope, scopedConversationId, sessionScopePrefix } from "./session-scope.js";
 // Squad — sequential multi-agent team (composes Workflow+agentStep; cross-val Gap 1)
 export { Squad, type SquadOptions, type SquadRun, type SquadRunOptions } from "./squad.js";
-// Path safety primitives (ADRs D79-D85) live at `@getloopscale/loopzero-sdk/path-safety`,
+// Path safety primitives (ADRs D79-D85) live at `loopzero-sdk/path-safety`,
 // not on the main barrel. That dedicated sub-export keeps the DTS bundle
 // for `index.ts` decoupled from the `internal/runtime` graph (which has
 // a known import cycle `types/agent.ts ↔ fork-agent.ts` that rollup-plugin-dts
@@ -435,14 +443,6 @@ export {
   type StreamObjectOptions,
 } from "./stream-object.js";
 export { Task, type TaskConfigureOptions, type TaskWorkContext, type TaskWorkFn } from "./task.js";
-// Subscription primitives (G8 — ADRs D422-D429) live at the dedicated
-// `@getloopscale/loopzero-sdk/subscription` sub-export to keep them off the main `index.ts`
-// DTS bundle (same isolation pattern as `path-safety` per tsup.config.ts
-// header comment — the agent.ts ↔ fork-agent.ts cycle trips rollup-plugin-dts
-// whenever a sub-entry reaches into `internal/runtime`).
-// Consumers: `import { Subscription, tracked, subscribe } from "@getloopscale/loopzero-sdk/subscription"` (SE36 — Subscription.create).
-// LoopZero namespace
-export { LoopZero, type LoopZeroRequestOptions } from "./loopzero.js";
 export {
   describeAction,
   type WithBlastRadius,
@@ -464,7 +464,7 @@ export {
 // CustomTool type — explicit re-export so rollup-dts surfaces it in the
 // bundled .d.ts (the `export type *` indirection through `./types/index.js`
 // does not propagate to the rollup-dts output reliably). Needed by extracted
-// packages that author custom tools (e.g., @getloopscale/loopzero-sdk-tools).
+// packages that author custom tools (e.g., loopzero-sdk-tools).
 // loopzero#123 — the shape `Agent.describe()` returns, so a reflection endpoint can name it.
 export type {
   AgentDescription,
@@ -548,13 +548,13 @@ export {
   type WiringRecordInput,
 } from "./wiring-record.js";
 /**
- * Workflow, exported from the ROOT and not only from `@getloopscale/loopzero-sdk/workflow`.
+ * Workflow, exported from the ROOT and not only from `loopzero-sdk/workflow`.
  *
- * Both this entry and `@getloopscale/loopzero-sdk/workflow` now resolve to ONE declaration, so the documented
+ * Both this entry and `loopzero-sdk/workflow` now resolve to ONE declaration, so the documented
  * combination typechecks:
  *
- *     import { Workflow } from "@getloopscale/loopzero-sdk/workflow";
- *     import { Cron } from "@getloopscale/loopzero-sdk";
+ *     import { Workflow } from "loopzero-sdk/workflow";
+ *     import { Cron } from "loopzero-sdk";
  *     await Cron.create({ cron: "@hourly", workflow: pipeline });
  *
  * It did not until #361. The two entries were built by different DTS pipelines and each emitted its

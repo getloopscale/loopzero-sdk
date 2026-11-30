@@ -14,7 +14,7 @@ import type { MigrateOptions, MigrateResult } from "../../src/migrate.js";
  * the fix.
  *
  * The cost is that the two copies can drift, and `src/index.ts:207-215` records what that costs —
- * `@getloopscale/loopzero-sdk-memory` had inlined mirrors of two telemetry types, they drifted, and the note there
+ * `loopzero-sdk-memory` had inlined mirrors of two telemetry types, they drifted, and the note there
  * calls a mirror "a stopgap and not a design". Inside this package the gap is bridged by `as any`
  * casts behind biome suppressions, so drift would surface at RUN time, in a consumer.
  *

@@ -18,7 +18,7 @@ import type {
   MemoryProviderHandle,
   MemoryProviderInitOptions,
   SDKAgent,
-} from "@getloopscale/loopzero-sdk";
+} from "loopzero-sdk";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { driveLoop } from "../helpers/agent-loop-driver.js";
 import { stubMemoryAdapter } from "../helpers/memory-stubs.js";

@@ -7,7 +7,7 @@ import type { ToolCall } from "./updates.js";
 
 // T4.1 / D438 — `UserMessage` moved to `./messages-base.ts` (leaf file) so
 // `./updates.ts` can reach it without cycling back through this module.
-// Re-exported here for back-compat with `import type { UserMessage } from "@getloopscale/loopzero-sdk"`.
+// Re-exported here for back-compat with `import type { UserMessage } from "loopzero-sdk"`.
 export type { UserMessage } from "./messages-base.js";
 
 import type { UserMessage } from "./messages-base.js";

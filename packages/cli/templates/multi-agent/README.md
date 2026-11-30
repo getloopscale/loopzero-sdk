@@ -1,6 +1,6 @@
 # {{projectName}}
 
-A router and two specialists, scaffolded by `loopzero init`.
+A router and two specialists, scaffolded by `loopzero-sdk init`.
 
 ## Setup
 

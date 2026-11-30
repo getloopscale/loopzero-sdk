@@ -1,13 +1,13 @@
 /**
  * Cross-package composition smoke test (SDK 2.0 split — Phases 3+4+5 integration).
  *
- * Validates that the three extracted packages (`@getloopscale/loopzero-sdk-cache`,
- * `@getloopscale/loopzero-sdk-tools`, `@getloopscale/loopzero-sdk-handoff`) compose with the kernel
- * (`@getloopscale/loopzero-sdk`) WITHOUT runtime conflicts and WITHOUT requiring
- * `@getloopscale/loopzero-sdk-budget` / `@getloopscale/loopzero-sdk-memory` to exist yet (those are
+ * Validates that the three extracted packages (`loopzero-sdk-cache`,
+ * `loopzero-sdk-tools`, `loopzero-sdk-handoff`) compose with the kernel
+ * (`loopzero-sdk`) WITHOUT runtime conflicts and WITHOUT requiring
+ * `loopzero-sdk-budget` / `loopzero-sdk-memory` to exist yet (those are
  * pending Phases 2 / 1).
  *
- * Lives in `@getloopscale/loopzero-sdk-tools` because:
+ * Lives in `loopzero-sdk-tools` because:
  *   - sdk-tools is already a leaf (no upstream sdk-* deps).
  *   - Adding sdk-cache + sdk-handoff as workspace devDeps here is the least
  *     invasive way to test cross-package wiring without inventing a new
@@ -16,15 +16,15 @@
  * No real LLM call — the test verifies that:
  *   1. Each extracted package can be imported standalone (no runtime errors).
  *   2. Plugin objects from sdk-cache + sdk-handoff are valid `Plugin` shapes
- *      that @getloopscale/loopzero-sdk's `definePlugin` accepts as input.
+ *      that loopzero-sdk's `definePlugin` accepts as input.
  *   3. Tools from sdk-tools satisfy the `CustomTool` contract.
  *   4. All three integrate into a single mock-shaped agent options object
  *      (Agent.create is NOT invoked — we test pure composition).
  */
 
-import { Plugin } from "@getloopscale/loopzero-sdk";
-import { Cache } from "@getloopscale/loopzero-sdk-cache";
-import { Handoff } from "@getloopscale/loopzero-sdk-handoff";
+import { Plugin } from "loopzero-sdk";
+import { Cache } from "loopzero-sdk-cache";
+import { Handoff } from "loopzero-sdk-handoff";
 import { describe, expect, it } from "vitest";
 
 import { createListDirTool, createReadFileTool } from "../src/index.js";

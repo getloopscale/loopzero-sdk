@@ -1,5 +1,5 @@
 /**
- * Markdown report emitter for `loopzero eval` (T5.1).
+ * Markdown report emitter for `loopzero-sdk eval` (T5.1).
  *
  * @internal
  */
@@ -7,7 +7,7 @@
 import type { EvalRunResult } from "./types.js";
 
 /**
- * Render an {@link EvalRunResult} as the markdown report `loopzero eval` writes.
+ * Render an {@link EvalRunResult} as the markdown report `loopzero-sdk eval` writes.
  *
  * Pure — no I/O, deterministic, safe to snapshot in a test.
  *

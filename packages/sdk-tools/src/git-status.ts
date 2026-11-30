@@ -17,10 +17,10 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
-import type { SandboxProvider } from "@getloopscale/loopzero-sdk/sandbox";
-import { resolveSandbox } from "@getloopscale/loopzero-sdk/sandbox";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
+import type { SandboxProvider } from "loopzero-sdk/sandbox";
+import { resolveSandbox } from "loopzero-sdk/sandbox";
 import { z } from "zod";
 import { formatGitResult, runGitProcess, shq } from "./internal/git-exec.js";
 
@@ -34,7 +34,7 @@ export interface CreateGitStatusToolOptions {
   /** Cap on captured stdout; excess sets `truncated: true`. Default 5 MB. */
   maxStdoutBytes?: number;
   /**
-   * Injected execution backend (`@getloopscale/loopzero-sdk/sandbox`) — when present, `git status` runs via
+   * Injected execution backend (`loopzero-sdk/sandbox`) — when present, `git status` runs via
    * `SandboxBackend.execute`; omitted ⇒ the local `git` (unchanged).
    *
    * Symmetry with `createGitDiffTool`, flagged by the M76 review: without it `git_diff` would run

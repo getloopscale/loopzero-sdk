@@ -1,10 +1,10 @@
 /**
- * @getloopscale/loopzero-codemod-sdk-3-0 — jscodeshift transform for the SE36 uniform `X.create()` API.
+ * loopzero-codemod-sdk-3-0 — jscodeshift transform for the SE36 uniform `X.create()` API.
  *
  * Rewrites every removed public factory to its `X.create` namespace form, in BOTH the import
- * specifiers (from `@getloopscale/loopzero-sdk` and its subpath entrypoints) and the call sites:
+ * specifiers (from `loopzero-sdk` and its subpath entrypoints) and the call sites:
  *
- *   import { defineTool } from "@getloopscale/loopzero-sdk";  ->  import { Tool } from "@getloopscale/loopzero-sdk";
+ *   import { defineTool } from "loopzero-sdk";  ->  import { Tool } from "loopzero-sdk";
  *   const t = defineTool({ ... });              ->  const t = Tool.create({ ... });
  *
  * Purely syntactic (no type info needed) — proven against the in-tree examples suite.
@@ -33,7 +33,7 @@ export const SE36_MAP = {
 };
 
 const isSdkSource = (v) =>
-  typeof v === "string" && (v === "@getloopscale/loopzero-sdk" || v.startsWith("@getloopscale/loopzero-sdk/"));
+  typeof v === "string" && (v === "loopzero-sdk" || v.startsWith("loopzero-sdk/"));
 
 // type-only marked on the specifier (`import { type X }`) OR the declaration (`import type { X }`)
 const isTypeSpec = (decl, s) => decl.importKind === "type" || s.importKind === "type";
@@ -63,7 +63,7 @@ function rewrittenSpecifiers(decl, j) {
   return [...kept.values()];
 }
 
-// Pass 1 — rewrite import specifiers from @getloopscale/loopzero-sdk[/subpath]; a produced class is a value import.
+// Pass 1 — rewrite import specifiers from loopzero-sdk[/subpath]; a produced class is a value import.
 function rewriteImports(root, j) {
   let changed = false;
   root.find(j.ImportDeclaration).forEach((p) => {

@@ -1,7 +1,7 @@
 {
-  "name": "@getloopscale/loopzero-sdk-tools",
-  "version": "0.35.0",
-  "description": "Built-in tools for @getloopscale/loopzero-sdk agents — file system, git, subprocess, search-text, vitest runner.",
+  "name": "loopzero-sdk-tools",
+  "version": "0.1.0",
+  "description": "Built-in tools for loopzero-sdk agents — file system, git, subprocess, search-text, vitest runner.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
   "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",
@@ -124,7 +124,7 @@
     "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
   },
   "peerDependencies": {
-    "@getloopscale/loopzero-sdk": ">=5.0.0-next.1",
+    "loopzero-sdk": ">=0.1.0 <1.0.0",
     "mammoth": "^1.13.0",
     "simple-git": "^4.0.1",
     "unpdf": "^2.1.0",
@@ -149,9 +149,9 @@
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
     "vitest": "^4.1.8",
-    "@getloopscale/loopzero-sdk": "workspace:*",
-    "@getloopscale/loopzero-sdk-cache": "workspace:*",
-    "@getloopscale/loopzero-sdk-handoff": "workspace:*",
+    "loopzero-sdk": "workspace:*",
+    "loopzero-sdk-cache": "workspace:*",
+    "loopzero-sdk-handoff": "workspace:*",
     "mammoth": "^1.13.0",
     "unpdf": "^2.1.0",
     "zod": "^4.0.0"

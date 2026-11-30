@@ -63,7 +63,7 @@ export interface SkillsExplanationReport {
  * frontmatter when `local.settingSources` includes `"project"`.
  *
  * Delegates the discovery loop to the shared `discoverSkills` primitive (M4-1,
- * single source of truth, also public via `@getloopscale/loopzero-sdk/skills`). Per the
+ * single source of truth, also public via `loopzero-sdk/skills`). Per the
  * strict-frontmatter ADR + EC-5, a malformed skill is excluded from `list()`
  * and emits a stderr warning; the agent run continues without it.
  *

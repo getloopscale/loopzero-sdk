@@ -8,7 +8,7 @@
  * arch-review-fixes-2026-06-06 § Phase 4 / T4.1 (D438).
  *
  * Public surface unchanged — `types/agent.ts` re-exports these from this
- * leaf so `import type { ModelSelection, CustomTool } from "@getloopscale/loopzero-sdk"`
+ * leaf so `import type { ModelSelection, CustomTool } from "loopzero-sdk"`
  * keeps resolving.
  *
  * @public
@@ -146,7 +146,7 @@ export interface CustomTool {
  * module. `types/agent.ts`, `types/run.ts` and `types/plugin.ts` all need the union, and each one
  * used to reach into the engine for it: three of the nine violations the `types-dont-import-runtime`
  * rule reported the moment it was able to see type-only edges at all. The engine re-exports it, so
- * `import type { PermissionMode } from "@getloopscale/loopzero-sdk"` is unchanged.
+ * `import type { PermissionMode } from "loopzero-sdk"` is unchanged.
  *
  * @public
  */

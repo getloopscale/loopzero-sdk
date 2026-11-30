@@ -1,4 +1,4 @@
-import { type FileStat, FilesystemBackend } from "@getloopscale/loopzero-sdk/filesystem";
+import { type FileStat, FilesystemBackend } from "loopzero-sdk/filesystem";
 import { describe, expect, it } from "vitest";
 
 import { createGlobTool } from "../src/glob-files.js";

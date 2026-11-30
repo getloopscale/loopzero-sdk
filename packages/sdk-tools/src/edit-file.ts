@@ -12,14 +12,14 @@
 
 import { constants as fsConstants } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 
-import { Tool } from "@getloopscale/loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import {
   FileNotFoundError,
   type FilesystemProvider,
   resolveFilesystem,
-} from "@getloopscale/loopzero-sdk/filesystem";
+} from "loopzero-sdk/filesystem";
 import { z } from "zod";
 import { anchorPath, resolveBaseDir } from "./internal/base-dir.js";
 import { ContextMatchError, replaceUnique } from "./internal/context-match.js";
@@ -51,7 +51,7 @@ export interface CreateEditFileToolOptions {
    * `projectRoot` stays the boundary every resolved path is checked against.
    */
   baseDir?: string;
-  /** Optional injected filesystem (`@getloopscale/loopzero-sdk/filesystem`) — when provided, the read + `.bak` backup +
+  /** Optional injected filesystem (`loopzero-sdk/filesystem`) — when provided, the read + `.bak` backup +
    *  write go through the backend (surface-agnostic); omitted ⇒ the local `fs` path (byte-identical). */
   filesystem?: FilesystemProvider;
 }

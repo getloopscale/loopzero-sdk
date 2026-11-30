@@ -1,4 +1,4 @@
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 
 import { memoryBackendFromEnv } from "../src/index.js";
@@ -35,13 +35,13 @@ describe("memoryBackendFromEnv", () => {
       { importer: () => Promise.reject(new Error("nope")) },
     );
     expect(choice?.mirrored).toBe(true);
-    await expect(choice?.agentOptions()).rejects.toThrow(/@getloopscale\/loopzero-memory-mem0.*mem0ai/);
+    await expect(choice?.agentOptions()).rejects.toThrow(/loopzero-memory-mem0.*mem0ai/);
   });
 
   it.each([
-    ["mem0", "MEM0_API_KEY", "@getloopscale/loopzero-memory-mem0", "mem0Memory"],
-    ["honcho", "HONCHO_API_KEY", "@getloopscale/loopzero-memory-honcho", "honchoMemory"],
-    ["supermemory", "SUPERMEMORY_API_KEY", "@getloopscale/loopzero-memory-supermemory", "supermemoryMemory"],
+    ["mem0", "MEM0_API_KEY", "loopzero-memory-mem0", "mem0Memory"],
+    ["honcho", "HONCHO_API_KEY", "loopzero-memory-honcho", "honchoMemory"],
+    ["supermemory", "SUPERMEMORY_API_KEY", "loopzero-memory-supermemory", "supermemoryMemory"],
   ])("wires %s as a plugin", async (name, key, pkg, factory) => {
     const seen: unknown[] = [];
     const choice = memoryBackendFromEnv(

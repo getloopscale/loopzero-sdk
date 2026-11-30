@@ -37,7 +37,10 @@ describe("SubAgent inheritance", () => {
     );
 
     expect(mockCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ apiKey: "loopzero_test_parent", model: { id: "openai/gpt-4o-mini" } }),
+      expect.objectContaining({
+        apiKey: "loopzero_test_parent",
+        model: { id: "openai/gpt-4o-mini" },
+      }),
     );
   });
 

@@ -1,6 +1,6 @@
-# @getloopscale/loopzero-codemod-sdk-3-0
+# loopzero-codemod-sdk-3-0
 
-Migrate a codebase from `@getloopscale/loopzero-sdk` **2.x** to **3.0** (SE36 — uniform `X.create()` API).
+Migrate a codebase from `loopzero-sdk` **2.x** to **3.0** (SE36 — uniform `X.create()` API).
 
 In 3.0 every public factory was removed in favor of a uniform static-namespace form:
 
@@ -31,15 +31,15 @@ already `X.create`).
 
 ```bash
 # dry-run (prints the diff, changes nothing)
-npx @getloopscale/loopzero-codemod-sdk-3-0 --root src
+npx loopzero-codemod-sdk-3-0 --root src
 
 # apply in place
-npx @getloopscale/loopzero-codemod-sdk-3-0 --root src --write
+npx loopzero-codemod-sdk-3-0 --root src --write
 ```
 
 The transform is purely syntactic (jscodeshift, TypeScript parser). It rewrites BOTH the import
-specifiers from `@getloopscale/loopzero-sdk` and its subpath entrypoints (`@getloopscale/loopzero-sdk/retry`,
-`@getloopscale/loopzero-sdk/subscription`, `@getloopscale/loopzero-sdk/server/auth`, `@getloopscale/loopzero-sdk/concurrency`, …) AND the
+specifiers from `loopzero-sdk` and its subpath entrypoints (`loopzero-sdk/retry`,
+`loopzero-sdk/subscription`, `loopzero-sdk/server/auth`, `loopzero-sdk/concurrency`, …) AND the
 call sites. Review the diff before committing — a codemod is a starting point, not a guarantee.
 
 ## What it does NOT do

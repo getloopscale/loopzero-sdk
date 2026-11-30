@@ -6,7 +6,7 @@
  * snippets and cites them.
  */
 
-import { Agent, Memory, type Run, Tool } from "@getloopscale/loopzero-sdk";
+import { Agent, Memory, type Run, Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 const API_KEY = process.env.LOOPZERO_API_KEY ?? "local";

@@ -13,8 +13,8 @@
 
 import { stat as fsStat, mkdir, open, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import {
   FileNotFoundError,
   type FilesystemBackend,
@@ -24,7 +24,7 @@ import {
   FilesystemSecurityError,
   resolveFilesystem,
   StaleFileError,
-} from "@getloopscale/loopzero-sdk/filesystem";
+} from "loopzero-sdk/filesystem";
 import { z } from "zod";
 import { anchorPath, resolveBaseDir } from "./internal/base-dir.js";
 import {
@@ -61,7 +61,7 @@ export interface CreateWriteFileToolOptions {
    */
   baseDir?: string;
   /**
-   * SE31 — optional pluggable filesystem backend (`@getloopscale/loopzero-sdk/filesystem`), or
+   * SE31 — optional pluggable filesystem backend (`loopzero-sdk/filesystem`), or
    * a per-request resolver `(ctx) => FilesystemBackend`. When provided, writes
    * route through it (its own boundary + `readOnly` + per-request root) instead
    * of the local project fs. Omitted ⇒ identical current behavior (local
@@ -180,7 +180,7 @@ async function writeViaLocalFs(
   // SE32 — read-before-write check against the current on-disk mtime. NOTE: the
   // local path detects a file that CHANGED between read and write, but the
   // window between this stat and the writeFile below is an accepted TOCTOU
-  // (same-user local context — matching @getloopscale/loopzero-sdk/filesystem's LocalFilesystem
+  // (same-user local context — matching loopzero-sdk/filesystem's LocalFilesystem
   // disclaimer). The `filesystem` backend path additionally forwards
   // `expectedMtime` for a tighter write-time re-check.
   const rbw = readBeforeWriteError(guard, path, await statMtimeOrNull(absolutePath));

@@ -25,13 +25,13 @@
 import type { Dirent } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { isAbsolute, join, relative as relativePath } from "node:path";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import {
   type FilesystemBackend,
   type FilesystemProvider,
   resolveFilesystem,
-} from "@getloopscale/loopzero-sdk/filesystem";
+} from "loopzero-sdk/filesystem";
 import { z } from "zod";
 import {
   assertNoSymlinkEscape,
@@ -70,7 +70,7 @@ export interface CreateSearchTextToolOptions {
   maxMatches?: number;
   /** Skip files larger than this (bytes). Default 1 MB. */
   maxFileSize?: number;
-  /** Optional injected filesystem (`@getloopscale/loopzero-sdk/filesystem`) — when provided, the recursive walk reads
+  /** Optional injected filesystem (`loopzero-sdk/filesystem`) — when provided, the recursive walk reads
    *  through the backend (surface-agnostic); omitted ⇒ the local `readdir`/`readFile` walk (unchanged). */
   filesystem?: FilesystemProvider;
   /** M17 — treat `query` as a JavaScript RegExp instead of a literal substring (grep semantics). An

@@ -1,10 +1,10 @@
 /**
- * `@getloopscale/loopzero-sdk/context` — context assembly, as a SANCTIONED PUBLIC surface.
+ * `loopzero-sdk/context` — context assembly, as a SANCTIONED PUBLIC surface.
  *
  * Everything re-exported here is under semver. That is the whole difference from the
  * `internal/*` subpaths (`internal/persistence`, `internal/security`, `internal/memory-adapters`),
  * which the package documents as "internal API — semver-exempt" and is retiring:
- * `internal/persistence` is `@deprecated` in favour of the sanctioned `@getloopscale/loopzero-sdk/persistence`,
+ * `internal/persistence` is `@deprecated` in favour of the sanctioned `loopzero-sdk/persistence`,
  * and `internal/plugins` + `internal/observability` were deleted as dead public surface in July.
  *
  * **The list is explicit and there is no `export *`.** The tree behind it holds 13 files, including

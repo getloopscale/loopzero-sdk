@@ -14,7 +14,7 @@ import { parseSimpleYaml } from "../../../src/internal/runtime/context/context-y
  * was never at the top level. Both are wrong, and neither throws.
  *
  * This matters now because Claude Code's memory files carry exactly that shape — `type` and
- * `modified` live under `metadata:` — and `@getloopscale/loopzero-sdk` writes the formats Claude Code reads.
+ * `modified` live under `metadata:` — and `loopzero-sdk` writes the formats Claude Code reads.
  */
 
 it("parses a nested map instead of flattening it", () => {

@@ -17,7 +17,7 @@
  * (single-session CLI usage) every call shares one default session — behavior unchanged.
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 
 export interface TodoItem {
   id: string;

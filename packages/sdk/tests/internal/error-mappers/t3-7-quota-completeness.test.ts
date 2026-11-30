@@ -16,7 +16,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { AuthenticationError, NetworkError, type LoopZeroAgentError } from "../../../src/errors.js";
+import { AuthenticationError, type LoopZeroAgentError, NetworkError } from "../../../src/errors.js";
 import { mapAnthropicError } from "../../../src/internal/error-mappers/anthropic.js";
 import { mapOpenAICompatibleError } from "../../../src/internal/error-mappers/openai-compatible.js";
 import { mapVertexError } from "../../../src/internal/error-mappers/vertex.js";

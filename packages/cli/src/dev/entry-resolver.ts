@@ -1,5 +1,5 @@
 /**
- * Resolve the entry file for `loopzero dev` (T4.1).
+ * Resolve the entry file for `loopzero-sdk dev` (T4.1).
  *
  * Priority:
  *  1. Explicit `--entry <path>` flag.
@@ -8,7 +8,7 @@
  *  4. `index.ts` at cwd root.
  *
  * Note the order: `package.json` `main` beats `src/index.ts`. In a project whose `main` points at a
- * BUILT file (`dist/index.js`), `loopzero dev` watches the build output rather than the source, which
+ * BUILT file (`dist/index.js`), `loopzero-sdk dev` watches the build output rather than the source, which
  * looks like hot-reload silently not working.
  *
  * Throws an `Error` whose `code` is `entry_not_found` when nothing matches.
@@ -65,7 +65,7 @@ function resolveFromCandidates(cwd: string): string | undefined {
 }
 
 /**
- * Resolve the file `loopzero dev` / `loopzero acp` should load, as an absolute path.
+ * Resolve the file `loopzero-sdk dev` / `loopzero-sdk acp` should load, as an absolute path.
  *
  * Existence is the only test — the file is not parsed and its extension is not checked, so a
  * `--entry` pointing at a `.json` resolves happily and fails later at import.

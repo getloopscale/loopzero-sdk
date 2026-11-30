@@ -14,24 +14,37 @@ function survivors(marker: string): string {
   }
 }
 
+/**
+ * A sleep command no other process on the machine is running. `survivors` reads the whole
+ * process table, so a bare `sleep 600` left by an unrelated shell failed these tests. The
+ * fraction is this worker's pid.
+ */
+function uniqueSleep(seconds: number): string {
+  return `sleep ${seconds}.${process.pid}`;
+}
+
 describe.skipIf(!posix)("runBounded", () => {
   it("kills the whole process tree on timeout", async () => {
     const r = await runBounded({
       command: "sh",
-      args: ["-c", "sleep 600 | cat"],
+      args: ["-c", `${uniqueSleep(600)} | cat`],
       cwd: process.cwd(),
       timeoutMs: 200,
     });
     expect(r.timedOut).toBe(true);
     await new Promise((res) => setTimeout(res, 300));
-    expect(survivors("sleep 600")).toBe("");
+    expect(survivors(uniqueSleep(600))).toBe("");
   });
 
   it("runShell timeout leaves no sleep 601", async () => {
-    const r = await runShell({ command: "sleep 601 | cat", cwd: process.cwd(), timeoutMs: 200 });
+    const r = await runShell({
+      command: `${uniqueSleep(601)} | cat`,
+      cwd: process.cwd(),
+      timeoutMs: 200,
+    });
     expect(r.timedOut).toBe(true);
     await new Promise((res) => setTimeout(res, 300));
-    expect(survivors("sleep 601")).toBe("");
+    expect(survivors(uniqueSleep(601))).toBe("");
   });
 
   it("caps output and flags truncation", async () => {
@@ -53,7 +66,7 @@ describe.skipIf(!posix)("runBounded", () => {
     setTimeout(() => ac.abort(), 150);
     const r = await runBounded({
       command: "sh",
-      args: ["-c", "sleep 602 | cat"],
+      args: ["-c", `${uniqueSleep(602)} | cat`],
       cwd: process.cwd(),
       timeoutMs: 20_000,
       signal: ac.signal,
@@ -61,7 +74,7 @@ describe.skipIf(!posix)("runBounded", () => {
     expect(r.timedOut).toBe(false);
     expect(r.exitCode === null || r.exitCode !== 0).toBe(true);
     await new Promise((res) => setTimeout(res, 300));
-    expect(survivors("sleep 602")).toBe("");
+    expect(survivors(uniqueSleep(602))).toBe("");
   });
 });
 

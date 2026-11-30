@@ -1,5 +1,5 @@
 /**
- * Typed error classes — `@getloopscale/loopzero-sdk/server/auth`.
+ * Typed error classes — `loopzero-sdk/server/auth`.
  *
  * Plan T1.2 + v1.1 EC-1 (AuthCancelledError for OAuth provider error response RFC 6749 §4.1.2.1).
  */

@@ -34,10 +34,10 @@ export default defineConfig({
   outDir: "dist",
   target: "node22",
   platform: "node",
-  // EC-2 absorbed (SDK 2.0 plan T5.1): mark @getloopscale/loopzero-* + optional peers as
-  // external. Without `^@getloopscale/loopzero-` regex, tsup bundles a copy of sdk-core
+  // EC-2 absorbed (SDK 2.0 plan T5.1): mark loopzero-* + optional peers as
+  // external. Without `^loopzero-` regex, tsup bundles a copy of sdk-core
   // primitives (defineTool, CustomTool types) into sdk-tools/dist.
-  external: [/^@getloopscale\/loopzero-/, "zod", "simple-git", "vitest"],
+  external: [/^loopzero-/, "zod", "simple-git", "vitest"],
   outExtension({ format }) {
     return { js: format === "esm" ? ".js" : ".cjs" };
   },

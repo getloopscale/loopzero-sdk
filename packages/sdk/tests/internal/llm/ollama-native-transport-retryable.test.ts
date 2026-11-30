@@ -18,7 +18,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { isTransientError, type NetworkError, LoopZeroAgentError } from "../../../src/errors.js";
+import { isTransientError, LoopZeroAgentError, type NetworkError } from "../../../src/errors.js";
 import { OllamaNativeClient } from "../../../src/internal/llm/ollama-native.js";
 import type { LlmRequest } from "../../../src/internal/llm/types.js";
 

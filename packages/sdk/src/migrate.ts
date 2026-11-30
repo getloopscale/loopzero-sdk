@@ -5,7 +5,7 @@
 // known rollup-dts resolution quirk with internal/ paths.
 //
 // Iter 78 (SDK 2.0 Phase 4 Stage 4 #3): routes through
-// `@getloopscale/loopzero-sdk-memory` when the peer is installed. Falls back to
+// `loopzero-sdk-memory` when the peer is installed. Falls back to
 // the legacy `internal/memory/migrate-sqlite-to-lance.js` when the
 // peer is absent. Both paths share byte-equivalent runtime behavior
 // because sdk-memory's copy is the iter 71 source-move (atomic

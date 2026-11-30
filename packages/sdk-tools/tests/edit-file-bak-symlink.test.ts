@@ -13,7 +13,7 @@ import { textHandler } from "./text-handler.js";
  * points — so an agent editing a file it is allowed to touch performs a write the caller never
  * authorised, outside the project root.
  *
- * This is a real capability escalation, not a lint: `@getloopscale/loopzero-sdk-tools` is the toolkit an agent
+ * This is a real capability escalation, not a lint: `loopzero-sdk-tools` is the toolkit an agent
  * uses on possibly-untrusted input, and the project-root guard that protects `path` does not look
  * at `<path>.bak` at all.
  */

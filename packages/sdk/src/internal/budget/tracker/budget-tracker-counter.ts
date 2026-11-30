@@ -6,7 +6,7 @@
  * optional `maxTokens` / `maxIterations` ceilings via `check()`.
  *
  * Does NOT compute USD cost — leaves that to richer impls in
- * `@getloopscale/loopzero-sdk-budget` (post-Phase-2). This file is intentionally
+ * `loopzero-sdk-budget` (post-Phase-2). This file is intentionally
  * minimal so consumers can:
  *   - use it as-is for simple guard-rails;
  *   - read it as a worked example before authoring a custom tracker;

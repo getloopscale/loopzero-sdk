@@ -1,5 +1,5 @@
 /**
- * `loopzero inspect` — discovery of bundled SDK assets + installed
+ * `loopzero-sdk inspect` — discovery of bundled SDK assets + installed
  * gateway adapters + user plugins (T3.1, ADR D198 + D201).
  *
  * Consumes `LoopZero.inspect.*` (D201) — the SDK's public introspection
@@ -9,7 +9,7 @@
  * @internal
  */
 
-import { LoopZero } from "@getloopscale/loopzero-sdk";
+import { LoopZero } from "loopzero-sdk";
 import pc from "picocolors";
 
 import { listGatewayAdapters } from "../inspect/gateway.js";
@@ -117,7 +117,7 @@ function formatHuman(r: InspectResult): string {
  *
  * Read-only and side-effect free — plugin code is never executed, only manifests are read, so it is
  * safe in CI. What it reports is INSTALL-dependent, not absolute: gateways are
- * probed by resolving `@getloopscale/loopzero-gateway-*` from THIS package's location, and plugins are the ones an agent
+ * probed by resolving `loopzero-gateway-*` from THIS package's location, and plugins are the ones an agent
  * started in the same cwd would load (the project's `.loopzero/plugins/`; no compat sources), so the
  * answer changes with the working directory.
  *

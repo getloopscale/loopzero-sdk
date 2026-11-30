@@ -6,7 +6,7 @@
  * agent loop (SDK 2.0 Phase 2 / T2.1 — ADR D1 interface inversion).
  *
  * This interface is the FOUNDATION for the eventual extraction of the
- * Budget subsystem to `@getloopscale/loopzero-sdk-budget`. The kernel depends on this
+ * Budget subsystem to `loopzero-sdk-budget`. The kernel depends on this
  * contract (not on `UsageAccumulator` / `IterationBudget` concrete classes)
  * so the implementation can move to a separate package without circular
  * imports.
@@ -60,7 +60,7 @@ export interface BudgetTotal {
 
 /**
  * The kernel-facing contract. Implementations live OUTSIDE the agent loop
- * (in `@getloopscale/loopzero-sdk-budget` after Phase 2 / in `internal/budget/` until then).
+ * (in `loopzero-sdk-budget` after Phase 2 / in `internal/budget/` until then).
  *
  * Implementations MUST be:
  *   - **Synchronous** — every method returns a value, never a Promise.

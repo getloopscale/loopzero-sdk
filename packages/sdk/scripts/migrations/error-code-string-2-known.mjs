@@ -7,7 +7,7 @@
  * which silently accepted any string. T1.1 closed the union; legacy callers
  * may need surgery in three shapes:
  *
- *   1. `import { AgentRunErrorCode } from '@getloopscale/loopzero-sdk'` — KEEP. The alias
+ *   1. `import { AgentRunErrorCode } from 'loopzero-sdk'` — KEEP. The alias
  *      is preserved as a re-export of `KnownAgentRunErrorCode`. No edit.
  *   2. Callers passing a raw arbitrary string for `code: ...` — UPDATE.
  *      Wrap the value with `coerceToKnownAgentRunErrorCode(raw)`.

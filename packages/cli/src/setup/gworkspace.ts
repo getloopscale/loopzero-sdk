@@ -1,5 +1,5 @@
 /**
- * `loopzero setup gworkspace` — Google Workspace credentials walkthrough.
+ * `loopzero-sdk setup gworkspace` — Google Workspace credentials walkthrough.
  *
  * Pre-flight (EC-1 + EC-2): validate `credentials.json` is a Desktop-type
  * OAuth client BEFORE shelling out to upstream `google-workspace-mcp setup`.
@@ -7,8 +7,8 @@
  * cryptic 401s during `accounts add` otherwise.
  *
  * After validation, this wraps `npx google-workspace-mcp setup` and
- * `accounts add` so the SDK-branded experience matches `loopzero init` /
- * `loopzero dev`.
+ * `accounts add` so the SDK-branded experience matches `loopzero-sdk init` /
+ * `loopzero-sdk dev`.
  *
  * Needs: a `credentials.json` for a Desktop-type OAuth client that YOU downloaded from Google Cloud
  * Console (this command never creates one), and network access to run `npx` against the upstream
@@ -268,7 +268,7 @@ export async function runGworkspaceSetup(opts: GworkspaceSetupOptions): Promise<
 
   process.stdout.write(
     `\n${pc.green("✓")} gworkspace setup complete.\n` +
-      `${pc.dim('  Next: import { googleWorkspace } from "@getloopscale/loopzero-skills-google-workspace".')}\n`,
+      `${pc.dim('  Next: import { googleWorkspace } from "loopzero-skills-google-workspace".')}\n`,
   );
   return 0;
 }

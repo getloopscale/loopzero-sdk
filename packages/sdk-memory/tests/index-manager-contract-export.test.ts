@@ -11,7 +11,7 @@ import type {
   MemoryBackend,
   OpenIndexOptions,
   SearchOptions,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("sdk-memory IndexManager contract types (iter 47)", () => {

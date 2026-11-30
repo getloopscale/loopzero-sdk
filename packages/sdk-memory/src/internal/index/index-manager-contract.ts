@@ -25,7 +25,7 @@ import type { EmbeddingRuntime } from "../embedding/embedding-adapter.js";
  * import (`EmbeddingRuntime` from `embedding-adapter.ts`) is itself a leaf
  * dependency outside the cluster — does not re-introduce a cycle.
  *
- * @internal — NOT part of the `@getloopscale/loopzero-sdk` public API.
+ * @internal — NOT part of the `loopzero-sdk` public API.
  */
 
 export interface MemorySearchHit {

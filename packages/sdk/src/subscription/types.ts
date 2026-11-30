@@ -1,5 +1,5 @@
 /**
- * Subscription type contract (G8 v1.7.0) — `@getloopscale/loopzero-sdk`.
+ * Subscription type contract (G8 v1.7.0) — `loopzero-sdk`.
  *
  * Per ADRs D423 (resume token opaque), D424 (transport selection),
  * D426 (defineSubscription DSL shape).
@@ -175,7 +175,7 @@ export interface SubscriptionDescriptor<TInput = unknown, TOutput = unknown> {
  * Mirrors the surface used by other SDK modules (e.g., `define-tool.ts`).
  *
  * Emitted rather than erased: it appears in the signature of `defineSubscription`, which
- * `@getloopscale/loopzero-sdk/subscription` publishes, so a consumer's type-aware lint has to be able to
+ * `loopzero-sdk/subscription` publishes, so a consumer's type-aware lint has to be able to
  * resolve it.
  */
 export interface ZodLike<T> {

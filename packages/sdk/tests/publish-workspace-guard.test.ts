@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from "vitest";
  * Regression harness for the `workspace:` publish guard (B-111).
  *
  * The defect it prevents is unrecoverable: a manifest that reaches npm still saying
- * `"@getloopscale/loopzero-sdk": "workspace:^"` breaks every install of that version, and a published version can
+ * `"loopzero-sdk": "workspace:^"` breaks every install of that version, and a published version can
  * only be deprecated, never corrected. So the guard's own correctness is worth pinning by PLANTING
  * the defect rather than by reading the code — the same discipline the sibling repo's script cites
  * as "measured, not reasoned".
@@ -35,15 +35,15 @@ function fixture(manifest: Record<string, unknown>): string {
 }
 
 const WITH_WORKSPACE = {
-  name: "@getloopscale/loopzero-probe-leaky",
+  name: "loopzero-probe-leaky",
   version: "0.0.0",
-  dependencies: { "@getloopscale/loopzero-sdk": "workspace:^" },
+  dependencies: { "loopzero-sdk": "workspace:^" },
 };
 
 const CLEAN = {
-  name: "@getloopscale/loopzero-probe-clean",
+  name: "loopzero-probe-clean",
   version: "0.0.0",
-  dependencies: { "@getloopscale/loopzero-sdk": "^4.42.0" },
+  dependencies: { "loopzero-sdk": "^4.42.0" },
 };
 
 describe("workspace: publish guard — rule 1, the publishing tool", () => {
@@ -54,7 +54,7 @@ describe("workspace: publish guard — rule 1, the publishing tool", () => {
     expect(problems[0]).toContain("REFUSING to publish with npm");
     // The message must name the offending range — a refusal that does not say WHICH dependency
     // sends the operator hunting through five manifests.
-    expect(problems[0]).toContain("dependencies.@getloopscale/loopzero-sdk = workspace:^");
+    expect(problems[0]).toContain("dependencies.loopzero-sdk = workspace:^");
   });
 
   it("test_publishing_with_pnpm_is_allowed_for_the_same_manifest", () => {

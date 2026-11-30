@@ -4,8 +4,8 @@
  *
  * Usage:
  *
- *   import { Agent } from "@getloopscale/loopzero-sdk";
- *   import { Handoff } from "@getloopscale/loopzero-sdk-handoff";
+ *   import { Agent } from "loopzero-sdk";
+ *   import { Handoff } from "loopzero-sdk-handoff";
  *
  *   const billing = await Agent.create({
  *     name: "billing",
@@ -28,7 +28,7 @@
  * @public
  */
 
-import { ConfigurationError, Plugin, type PluginContext, type SDKAgent } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError, Plugin, type PluginContext, type SDKAgent } from "loopzero-sdk";
 import type { ZodType } from "zod";
 import { slugifyAgentName } from "./internal/slugify-agent-name.js";
 import type { HandoffDescriptor, HandoffOptions } from "./types/handoff.js";

@@ -10,7 +10,7 @@ import { escapeBlockBody } from "../system-prompt/escape.js";
  *
  * Returns `undefined` for an empty list so the caller can omit the block.
  *
- * Public via `@getloopscale/loopzero-sdk/skills`.
+ * Public via `loopzero-sdk/skills`.
  *
  * @public
  */

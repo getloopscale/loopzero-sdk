@@ -117,7 +117,7 @@ describe("agent-helpers.ts — create-time refusals", () => {
   });
 
   it("test_handoffs_without_the_sdk_handoff_package_installed_are_refused_with_install_guidance", async () => {
-    // @getloopscale/loopzero-sdk-handoff is an optional peer, dynamically imported only when
+    // loopzero-sdk-handoff is an optional peer, dynamically imported only when
     // `handoffs` is non-empty. It is not built/installed in this test tree
     // (no packages/sdk-handoff/dist), so the import genuinely fails here —
     // this is not a mocked failure, it is the real "package absent" path.
@@ -132,7 +132,7 @@ describe("agent-helpers.ts — create-time refusals", () => {
     ).rejects.toMatchObject({
       name: "ConfigurationError",
       code: "handoff_package_missing",
-      message: expect.stringContaining("requires @getloopscale/loopzero-sdk-handoff"),
+      message: expect.stringContaining("requires loopzero-sdk-handoff"),
     });
   });
 });

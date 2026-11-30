@@ -17,7 +17,7 @@ import type { MemoryRoot } from "./memory-root.js";
  * EC-9: only `status === "finished"` runs trigger a write. Cancelled/errored
  * runs would otherwise pollute the recall corpus with partial transcripts.
  *
- * Shared with `@getloopscale/loopzero-sdk-memory` through the semver-exempt `internal/memory-store`
+ * Shared with `loopzero-sdk-memory` through the semver-exempt `internal/memory-store`
  * sub-path, so it carries no internal-visibility tag. `stripInternal` matches that tag as TEXT
  * anywhere in the block, so naming it here — even in backticks, even to say it is absent — deletes
  * this symbol from the published declarations and forces the satellite back onto a copy. Measured:
@@ -66,7 +66,7 @@ function truncate(text: string): string {
  * without touching disk. Secrets in both user and assistant text are
  * redacted via the shared `redactSecrets` pattern.
  *
- * Shared with `@getloopscale/loopzero-sdk-memory` through the semver-exempt `internal/memory-store`
+ * Shared with `loopzero-sdk-memory` through the semver-exempt `internal/memory-store`
  * sub-path, so it carries no internal-visibility tag. `stripInternal` matches that tag as TEXT
  * anywhere in the block, so naming it here — even in backticks, even to say it is absent — deletes
  * this symbol from the published declarations and forces the satellite back onto a copy. Measured:

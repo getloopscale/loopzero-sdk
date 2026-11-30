@@ -9,7 +9,7 @@
  *   `CLAUDE.md` makes the exported types the canonical public contract; a
  *   contract nobody outside this repo can read is not a contract.
  * - A Portuguese identifier in the public surface is worse still — one shipped
- *   in `@getloopscale/loopzero-sdk/compaction` for several releases before this gate existed,
+ *   in `loopzero-sdk/compaction` for several releases before this gate existed,
  *   and renaming it was a breaking change. The cost compounds with every
  *   release that carries it.
  * - Test names are executable documentation (`.claude/rules/testing.md` § 3).

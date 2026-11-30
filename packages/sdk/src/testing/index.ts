@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/testing` — helpers for testing an agent end to end without a credential.
+ * `loopzero-sdk/testing` — helpers for testing an agent end to end without a credential.
  *
  * Free of any test-runner import, so it works under any runner.
  */

@@ -2,4 +2,4 @@
 export {
   DEFAULT_VOYAGE_EMBEDDING_MODEL,
   voyageMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

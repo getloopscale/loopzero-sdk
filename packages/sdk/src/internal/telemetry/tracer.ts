@@ -39,7 +39,7 @@ interface OTelApi {
  * The subset of the OpenTelemetry `Span` API this SDK calls.
  *
  * Structural, not nominal: a real `@opentelemetry/api` span satisfies it, and so does a test double
- * or a no-op. That is why it is exported — `@getloopscale/loopzero-sdk-memory` previously kept a hand-written
+ * or a no-op. That is why it is exported — `loopzero-sdk-memory` previously kept a hand-written
  * mirror of this shape, and the two had already drifted (the mirror rejected `undefined` attribute
  * values this one accepts, and declared `end()` without its `endTime` parameter). Import this
  * instead of re-declaring it.

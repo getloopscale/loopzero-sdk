@@ -2,4 +2,4 @@
 export {
   DEFAULT_MISTRAL_EMBEDDING_MODEL,
   mistralMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

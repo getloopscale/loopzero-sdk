@@ -6,7 +6,7 @@
  * @internal
  */
 
-import type { AgentLike } from "@getloopscale/loopzero-sdk";
+import type { AgentLike } from "loopzero-sdk";
 
 /** One live ACP session: the agent serving it, its cwd, its abort handle, and access timestamps. */
 export interface AcpSession {

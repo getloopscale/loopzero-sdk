@@ -8,7 +8,7 @@
  * (`Agent.send`, `Agent.batch`, `Workflow.run`, `Cron` fires). They have
  * a closed 5-state lifecycle (D362), discriminated events (D366), and a
  * pluggable store (D364). The `Task` facade in `task.ts` is the public
- * surface; consumers import these types from `@getloopscale/loopzero-sdk`.
+ * surface; consumers import these types from `loopzero-sdk`.
  *
  * @public
  */
@@ -77,7 +77,7 @@ export interface TaskHandle {
   readonly meta?: Record<string, unknown>;
   /**
    * EC-7 — cross-process best-effort cancel flag. Set by CLI
-   * `loopzero tasks cancel` via JsonFileTaskStore. The owning process
+   * `loopzero-sdk tasks cancel` via JsonFileTaskStore. The owning process
    * polls at checkpoints and honors via AbortController. Always
    * `undefined` for in-process cancel paths (which go directly through
    * AbortController).
@@ -88,7 +88,7 @@ export interface TaskHandle {
    * `cancelledAt` for a `queued` task and alongside `cancelRequested` for a `running` one.
    *
    * Absent when no reason was given — an empty string is not a reason, and a default like
-   * "cancelled" would put words in the operator's mouth. `loopzero tasks cancel --reason` is what
+   * "cancelled" would put words in the operator's mouth. `loopzero-sdk tasks cancel --reason` is what
    * writes it (#351); nothing in the runtime reads it, because it exists for the human reading the
    * registry later.
    */

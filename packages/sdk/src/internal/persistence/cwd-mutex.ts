@@ -27,8 +27,8 @@ const tails = new Map<string, Promise<unknown>>();
  * gives both guarantees. Reach for `withCwdMutex` directly when the shared state is in memory, or
  * when the file is one only this process touches.
  *
- * Extracted packages (`@getloopscale/loopzero-sdk-budget`, `@getloopscale/loopzero-sdk-memory`) import this from
- * `@getloopscale/loopzero-sdk` rather than reimplementing it, precisely so the Map is the same one: a per-package
+ * Extracted packages (`loopzero-sdk-budget`, `loopzero-sdk-memory`) import this from
+ * `loopzero-sdk` rather than reimplementing it, precisely so the Map is the same one: a per-package
  * copy would give each package its own queue and let their writes race.
  *
  * The Map is module-scoped, so nothing survives a process restart or a fresh module instance.

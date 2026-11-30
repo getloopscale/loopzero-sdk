@@ -16,7 +16,7 @@ import { createExtractDocumentTool } from "../src/extract-document.js";
  */
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "hello.docx");
-const FIXTURE_BYTES = 928;
+const FIXTURE_BYTES = 927;
 const FIXTURE_TEXT = "Hello loopzero docx\n\nSecond paragraph";
 
 let projectRoot: string;
@@ -77,13 +77,13 @@ describe("extract_document reads a .docx inside the project root", () => {
 
     const result = await call(tool, "hello.docx");
 
-    expect(result).toMatchObject({ truncated: true, text: "Hello", chars: 36 });
+    expect(result).toMatchObject({ truncated: true, text: "Hello", chars: 37 });
     expect((result.text as string).length).toBe(5);
 
     // At exactly the limit nothing is cut.
     const atLimit = createExtractDocumentTool({
       projectRoot,
-      maxChars: 36,
+      maxChars: 37,
       extractText: engineSpy(),
     });
     expect(await call(atLimit, "hello.docx")).toMatchObject({

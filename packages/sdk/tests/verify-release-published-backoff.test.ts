@@ -2,7 +2,7 @@
  * Tests for the size-proportional backoff in tools/verify-release-published.mjs (#537).
  *
  * The mitigation added in 84624e2d scales the retry backoff by `dist.unpackedSize`, because
- * @getloopscale/loopzero-sdk (12.9 MB, 1141 files) propagates slower than the registry's default ~30s window
+ * loopzero-sdk (12.9 MB, 1141 files) propagates slower than the registry's default ~30s window
  * and had produced a false "was NOT published" three releases running.
  *
  * It never engaged. `getUnpackedSize` asked the registry for the size of the version being
@@ -28,7 +28,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..", "..", "..");
 const script = resolve(repoRoot, "tools", "verify-release-published.mjs");
 
-/** The real unpackedSize of @getloopscale/loopzero-sdk's published `latest` (4.63.4), measured 2026-09-04. */
+/** The real unpackedSize of loopzero-sdk's published `latest` (4.63.4), measured 2026-09-04. */
 const PUBLISHED_SIZE = 12_369_860;
 /** 12_369_860 / 5_000_000 = 2.47 -> a 10ms base becomes 25ms. */
 const EXPECTED_SCALED_WAIT = /waiting 2[0-9]ms/;
@@ -70,7 +70,7 @@ function writeFixture(): void {
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, "package.json"),
-    JSON.stringify({ name: "@getloopscale/loopzero-sdk", version: "5.0.0-next.9" }),
+    JSON.stringify({ name: "loopzero-sdk", version: "5.0.0-next.9" }),
     "utf8",
   );
 }
@@ -132,7 +132,7 @@ describe("#574 — the budget covers the lag that was actually measured", () => 
   //
   //   14:26:34  changeset reported the publish succeeded
   //   14:28:03  the verifier gave up and exited 1
-  //   14:29:36  npm registered @getloopscale/loopzero-sdk@5.0.1
+  //   14:29:36  npm registered loopzero-sdk@5.0.1
   //
   // 182 s from publish to registration for a 13 MB package, against a 78 s scaled budget. The
   // release had worked and the pipeline called it failed; 5.0.0 did the same the day before.
@@ -172,7 +172,7 @@ describe("#1241 — a version that shows up after the old window is still report
       mkdirSync(join(fx, "packages", "sdk"), { recursive: true });
       writeFileSync(
         join(fx, "packages", "sdk", "package.json"),
-        JSON.stringify({ name: "@getloopscale/loopzero-sdk", version: "5.26.0" }),
+        JSON.stringify({ name: "loopzero-sdk", version: "5.26.0" }),
         "utf8",
       );
       const counter = join(fx, "count");

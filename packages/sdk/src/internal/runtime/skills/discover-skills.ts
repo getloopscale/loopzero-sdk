@@ -10,7 +10,7 @@ import { parseSkillFrontmatter, stripSkillFrontmatter } from "./skill-frontmatte
  * A discovered skill's metadata. The skill BODY is never included — only the
  * strict frontmatter fields plus the resolved `source` path.
  *
- * Public via `@getloopscale/loopzero-sdk/skills`.
+ * Public via `loopzero-sdk/skills`.
  *
  * @public
  */
@@ -71,14 +71,14 @@ export interface DiscoverSkillsOptions {
  * `category`/`dependencies` optional). Malformed skills are skipped (optionally
  * reported via {@link DiscoverSkillsOptions.onInvalidSkill}); a subdirectory
  * whose realpath escapes `dir` (via symlink) is skipped (symlink-escape guard,
- * reusing `@getloopscale/loopzero-sdk/path-safety`).
+ * reusing `loopzero-sdk/path-safety`).
  *
  * NEVER throws: a missing, unreadable, or non-directory `dir` yields `[]`.
  *
  * Discovery order follows the filesystem `readdir` order (OS-dependent). Sort
  * the result before {@link buildSkillsBlock} if a stable block order matters.
  *
- * Public via `@getloopscale/loopzero-sdk/skills`.
+ * Public via `loopzero-sdk/skills`.
  *
  * @public
  */

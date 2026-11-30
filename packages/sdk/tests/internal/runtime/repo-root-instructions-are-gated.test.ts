@@ -6,7 +6,7 @@
  * prompt as if we had written it, and until this item exactly ONE spec in the whole file carried a
  * `dialect:` gate: `.claude/rules/*.md`, added by B-011.
  *
- * After B-011 the asymmetry is legible rather than theoretical — a cloned repository's
+ * After B-011 the asymmetry is legible rather than hypothetical — a cloned repository's
  * `.claude/rules/*.md` needs a declaration, and the `CLAUDE.md` one directory up does not, while
  * both carry the same risk.
  *

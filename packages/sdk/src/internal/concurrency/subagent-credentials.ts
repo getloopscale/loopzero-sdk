@@ -12,7 +12,7 @@
  *    module into each public entry, so the two copies disagreed on a unique `Symbol()` key. Fixed at
  *    the build level by M78's `splitting: true`, but the fragile contract remained.
  *  - **Object normalization** (#148): any layer that rebuilds the tool from its known fields drops
- *    the property. `@getloopscale/loopzero-agents`' `toCompiledTool` does exactly that, and had to add an explicit
+ *    the property. `loopzero-agents`' `toCompiledTool` does exactly that, and had to add an explicit
  *    `Object.getOwnPropertySymbols` copy loop to compensate — a band-aid the SDK's contract forced
  *    onto a consumer. A named field would have been dropped by the same four-field rebuild, which is
  *    why "make it a typed field" alone does not close this.

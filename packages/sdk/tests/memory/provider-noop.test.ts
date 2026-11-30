@@ -7,8 +7,8 @@
  * authoring custom providers.
  */
 
-import type { MemoryProvider, MemoryProviderHandle, SDKAgent } from "@getloopscale/loopzero-sdk";
-import { NoopMemoryProvider } from "@getloopscale/loopzero-sdk";
+import type { MemoryProvider, MemoryProviderHandle, SDKAgent } from "loopzero-sdk";
+import { NoopMemoryProvider } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 
 describe("NoopMemoryProvider (Phase 1 / T1.2)", () => {

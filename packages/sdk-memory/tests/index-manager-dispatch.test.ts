@@ -28,7 +28,7 @@ import {
   isLanceAvailable,
   openLanceIndex,
   VALID_BACKENDS,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("sdk-memory index-manager-dispatch (iter 70)", () => {

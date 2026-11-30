@@ -35,7 +35,7 @@ describe("Cron fire → Task (T3.5)", () => {
     // Cron.run is a direct invocation path (not via setCronFireHandler).
     // It returns a Run object directly, NOT through the task-wrapped
     // default fire handler. This test documents that distinction:
-    // `loopzero tasks list` only shows TIMER-driven fires after
+    // `loopzero-sdk tasks list` only shows TIMER-driven fires after
     // `Cron.start()`, not manual `Cron.run` invocations.
     const job = await Cron.create({
       cron: "*/1 * * * *",

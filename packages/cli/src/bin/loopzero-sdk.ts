@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * `loopzero` executable shim. Imports `main` from the package and
+ * `loopzero-sdk` executable shim. Imports `main` from the package and
  * forwards `process.argv`, then exits with the resolved code.
  *
  * This is the ONE place that calls `process.exit`; `main` itself only returns a code. An error that
  * escapes `main` is printed as `loopzero: unhandled error — <message>` and exits 1.
  *
  * Because it exits rather than returning, stdout is not guaranteed to have drained — the standard
- * Node caveat for large output written to a PIPE (`loopzero inspect --json`, `loopzero tasks list
+ * Node caveat for large output written to a PIPE (`loopzero-sdk inspect --json`, `loopzero-sdk tasks list
  * --json`). Prefer `--output`-style flags or a file redirect over a pipe for big payloads.
  *
  * The shebang above is preserved by tsup's banner config; a

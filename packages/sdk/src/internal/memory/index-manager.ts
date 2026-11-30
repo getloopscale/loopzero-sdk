@@ -84,7 +84,7 @@ import type {
  * scan and, for a non-CJK query, says so on the diagnostics sink. A CJK query that
  * FTS answers with zero rows falls back the same way, since FTS5 cannot segment CJK text.
  *
- * Shared with `@getloopscale/loopzero-sdk-memory`, which re-exports this class rather than
+ * Shared with `loopzero-sdk-memory`, which re-exports this class rather than
  * copying it (#1068): `Memory.openIndex` opens the index through that package
  * when it is installed, so a second copy there is the copy that runs.
  */

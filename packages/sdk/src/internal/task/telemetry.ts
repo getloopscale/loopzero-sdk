@@ -14,7 +14,7 @@
 
 import { getTracer, noopSpan, type SpanLike } from "../telemetry/tracer-loader.js";
 
-const TRACER_NAME = "@getloopscale/loopzero-sdk/task";
+const TRACER_NAME = "loopzero-sdk/task";
 
 export function startTaskSubmitSpan(info: { taskId: string; kind: string }): SpanLike {
   const tracer = getTracer(TRACER_NAME);

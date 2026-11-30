@@ -18,7 +18,7 @@ function readmeSection(): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   let current: string | undefined;
   for (const line of body.split("\n")) {
-    const h = /^### `@getloopscale\/loopzero-sdk(\/[^`]*)?`/.exec(line);
+    const h = /^### `loopzero-sdk(\/[^`]*)?`/.exec(line);
     if (h) {
       current = h[1] ? `.${h[1]}` : ".";
       out[current] = [];

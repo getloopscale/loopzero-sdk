@@ -9,7 +9,11 @@ import { LocalSandbox } from "../../src/sandbox/local-sandbox.js";
  * subprocess and inspects its environment.
  */
 describe("LocalSandbox env scrub (#54-c, e2e)", () => {
-  const injected = ["LOOPZERO_TEST_SECRET_KEY", "LOOPZERO_TEST_DATABASE_URL", "LOOPZERO_TEST_PLAIN"];
+  const injected = [
+    "LOOPZERO_TEST_SECRET_KEY",
+    "LOOPZERO_TEST_DATABASE_URL",
+    "LOOPZERO_TEST_PLAIN",
+  ];
   afterEach(() => {
     for (const k of injected) delete process.env[k];
   });

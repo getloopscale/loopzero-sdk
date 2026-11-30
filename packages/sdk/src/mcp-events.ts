@@ -1,5 +1,5 @@
 /**
- * Published as `@getloopscale/loopzero-sdk/mcp-events`.
+ * Published as `loopzero-sdk/mcp-events`.
  *
  * Subscribe to events from an MCP server that implements the events profile (`events/subscribe`,
  * Streamable HTTP). The client starts a local HTTP receiver, sends `events/subscribe` with a

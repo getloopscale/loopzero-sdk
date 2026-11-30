@@ -1,8 +1,8 @@
 /**
- * The shape of `eval.config.{ts,mjs}`, consumed by `loopzero eval` (T5.1, ADR D199).
+ * The shape of `eval.config.{ts,mjs}`, consumed by `loopzero-sdk eval` (T5.1, ADR D199).
  *
  * ```ts
- * import type { EvalConfig } from "@getloopscale/loopzero-cli";
+ * import type { EvalConfig } from "loopzero-cli";
  *
  * export default {
  *   agent: { model: "gpt-4o-mini" },
@@ -17,7 +17,7 @@
  * @public
  */
 
-import type { Agent } from "@getloopscale/loopzero-sdk";
+import type { Agent } from "loopzero-sdk";
 
 /**
  * Outcome of a single scoring decision.
@@ -54,7 +54,7 @@ export interface DatasetEntry {
 }
 
 /**
- * The `Agent.create()` options object, inferred from the installed `@getloopscale/loopzero-sdk` rather than
+ * The `Agent.create()` options object, inferred from the installed `loopzero-sdk` rather than
  * re-declared. Whatever that version accepts — model, tools, plugins — is accepted here.
  */
 export type EvalAgentOptions = Parameters<typeof Agent.create>[0];
@@ -62,7 +62,7 @@ export type EvalAgentOptions = Parameters<typeof Agent.create>[0];
 /**
  * The DEFAULT export of `eval.config.{ts,mjs}`. A named export is not read.
  *
- * `loopzero eval` checks only that `dataset` and `scorers` are arrays and `agent` is an object; every
+ * `loopzero-sdk eval` checks only that `dataset` and `scorers` are arrays and `agent` is an object; every
  * deeper mistake surfaces at run time, from the SDK, per row. An empty `dataset` is accepted and
  * short-circuits to a zero-row report — the run costs nothing and proves nothing.
  *

@@ -1,5 +1,5 @@
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { assistantText } from "@getloopscale/loopzero-sdk/messages";
+import { Agent } from "loopzero-sdk";
+import { assistantText } from "loopzero-sdk/messages";
 import { expect, it } from "vitest";
 import { AimockServer } from "./aimock-server.js";
 import { AlwaysFailingServer } from "./always-failing-server.js";

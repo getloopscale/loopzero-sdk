@@ -10,9 +10,9 @@
  *        'timeout' | 'too_large' | 'ssrf_blocked' | 'redirect_blocked' }`
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 
-import { Tool } from "@getloopscale/loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 import {

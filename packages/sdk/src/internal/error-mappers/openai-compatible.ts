@@ -22,9 +22,9 @@ import {
   AuthenticationError,
   ConfigurationError,
   type ErrorCode,
+  type LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  type LoopZeroAgentError,
   UnknownAgentError,
 } from "../../errors.js";
 import { redactSecrets } from "../security/index.js";

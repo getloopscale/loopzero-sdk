@@ -12,7 +12,7 @@
  * DB is opened. The corrupt file is renamed, NOT backed up — the timestamped
  * `.corrupt-*` file is kept for manual recovery.
  *
- * @internal — public via `@getloopscale/loopzero-sdk/internal/persistence` (semver-exempt)
+ * @internal — public via `loopzero-sdk/internal/persistence` (semver-exempt)
  */
 
 import { mkdir, rename } from "node:fs/promises";
@@ -39,7 +39,7 @@ export interface ResilientSqliteDb {
  * treats a resolved promise as "my data is here" is wrong exactly when it matters. Pass
  * `recoverCorrupt: false` to get the corruption error thrown instead.
  *
- * Semver-exempt: reachable via the '@getloopscale/loopzero-sdk/internal/persistence' sub-path, which the package
+ * Semver-exempt: reachable via the 'loopzero-sdk/internal/persistence' sub-path, which the package
  * declares in 'exports' but does NOT cover with its semver contract.
  *
  * @typeParam T - the concrete DB handle the driver returns; defaults to {@link ResilientSqliteDb}

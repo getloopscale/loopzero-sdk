@@ -1,6 +1,6 @@
 /**
- * `@getloopscale/loopzero-sdk-pty` — the LOCAL, node-pty-backed implementation of
- * `@getloopscale/loopzero-sdk`'s `InteractiveBackend`. Opt-in, terminal-surface only.
+ * `loopzero-sdk-pty` — the LOCAL, node-pty-backed implementation of
+ * `loopzero-sdk`'s `InteractiveBackend`. Opt-in, terminal-surface only.
  * Inject a `PtyInteractiveBackend` into an interactive shell tool to drive
  * REPLs / prompting commands via a real pseudo-terminal.
  *

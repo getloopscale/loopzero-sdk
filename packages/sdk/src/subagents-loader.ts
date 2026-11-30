@@ -1,5 +1,5 @@
 /**
- * Published as `@getloopscale/loopzero-sdk/subagents-loader`.
+ * Published as `loopzero-sdk/subagents-loader`.
  *
  * M81 — `.loopzero/agents` discovery, exposed so a consumer can read the on-disk subagent
  * definitions with one import instead of hand-rolling a second parser.
@@ -8,7 +8,7 @@
  *
  * `src/skills.ts` already exposed `discoverSkills` for the sibling domain. Subagents had the same
  * loader — `internal/runtime/skills/subagents-loader.ts` — with no public door. A consumer behind
- * the layer boundary (the agent-builder never imports `@getloopscale/loopzero-sdk*` directly) could not reach it,
+ * the layer boundary (the agent-builder never imports `loopzero-sdk*` directly) could not reach it,
  * so re-implementing was the only legal option. It re-implemented, and then wrote a test whose only
  * job was to watch the two parsers for drift. That test is the cleanest possible evidence that the
  * duplication should not exist.

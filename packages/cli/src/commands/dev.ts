@@ -1,9 +1,9 @@
 /**
- * `loopzero dev` — run the project's entry under `tsx --watch` with stdio
+ * `loopzero-sdk dev` — run the project's entry under `tsx --watch` with stdio
  * forwarding and graceful shutdown (T4.1, ADR D197).
  *
  * Exit codes: `2` when no entry file can be resolved; `1` when `tsx` cannot be spawned; otherwise
- * the CHILD process's exit code, so a crashing agent makes `loopzero dev` exit non-zero for reasons
+ * the CHILD process's exit code, so a crashing agent makes `loopzero-sdk dev` exit non-zero for reasons
  * that have nothing to do with the CLI.
  *
  * @internal
@@ -60,7 +60,7 @@ export async function runDev(opts: DevOptions): Promise<number> {
   } catch (err) {
     process.stderr.write(
       `${pc.red("error:")} could not spawn tsx — ${err instanceof Error ? err.message : String(err)}\n` +
-        `  ${pc.gray("Hint: try `pnpm install` to repair @getloopscale/loopzero-cli.")}\n`,
+        `  ${pc.gray("Hint: try `pnpm install` to repair loopzero-cli.")}\n`,
     );
     return 1;
   }

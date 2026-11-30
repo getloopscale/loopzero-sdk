@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { Agent, ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { Agent, ConfigurationError } from "loopzero-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 let cwd: string;

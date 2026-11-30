@@ -262,4 +262,38 @@ describe("memory.review", () => {
     await queue.idle();
     expect(seen[0]).toMatchObject({ apiKey: "k", providers, modelFallback });
   });
+
+  it("writes a reviewed fact to the memory mirror, as a direct save does", async () => {
+    const mirrored: string[] = [];
+    const seen: AgentOptions[] = [];
+    const queue = createTurnReviewQueue(
+      {
+        agentId: "a",
+        workspaceCwd: root,
+        options: { apiKey: "k", model: { id: "m" } } as unknown as AgentOptions,
+        create: async (o) => {
+          seen.push(o);
+          throw new Error("stop");
+        },
+      },
+      { after: "turn" },
+      { enabled: true },
+      {
+        write: async (text) => {
+          mirrored.push(text);
+        },
+        recall: async () => [],
+        recallFromAdapters: false,
+      },
+    );
+    queue.enqueue({ prompt: "p", reply: "r" });
+    await queue.idle();
+    const tool = seen[0]?.tools?.[0] as unknown as {
+      handler: (input: { fact: string }) => Promise<string>;
+    };
+
+    await expect(tool.handler({ fact: "works in UTC-3" })).resolves.toBe("saved");
+
+    expect(mirrored).toEqual(["works in UTC-3"]);
+  });
 });

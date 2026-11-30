@@ -1,5 +1,5 @@
 /**
- * #1068: `Memory.openIndex` searches the same way with `@getloopscale/loopzero-sdk-memory` installed and without.
+ * #1068: `Memory.openIndex` searches the same way with `loopzero-sdk-memory` installed and without.
  *
  * With the peer installed the index is opened through the peer's `IndexManager`. That used to be a
  * copy that had stopped following this package's: when the FTS statement threw, it returned `[]`

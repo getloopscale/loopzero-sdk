@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { ToolResultContentBlock } from "@getloopscale/loopzero-sdk";
+import type { ToolResultContentBlock } from "loopzero-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createViewImageTool } from "../src/view-image.js";

@@ -128,7 +128,7 @@ describe("createSessionArtifactStore (M4-4)", () => {
     });
   });
 
-  it("is exported from the @getloopscale/loopzero-sdk-tools barrel (wiring) and round-trips", async () => {
+  it("is exported from the loopzero-sdk-tools barrel (wiring) and round-trips", async () => {
     expect(typeof createFromBarrel).toBe("function");
     await withDir(async (dir) => {
       const store = createFromBarrel({ dir });

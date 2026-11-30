@@ -21,7 +21,7 @@ itself, and a maintainer will open the private thread.
 
 The same things any bug report needs, plus the reach of the problem:
 
-- Affected package and version (`@getloopscale/loopzero-sdk@4.53.0`, and whether other `@getloopscale/loopzero-*`
+- Affected package and version (`loopzero-sdk@4.53.0`, and whether other `loopzero-*`
   packages share the code path).
 - What an attacker can do, stated concretely — read a file outside the workspace,
   reach the network from a sandboxed tool, recover a credential from a log.
@@ -61,16 +61,16 @@ report — that changes the timeline and we will treat it accordingly.
 
 | Version | Supported |
 | --- | --- |
-| `@getloopscale/loopzero-sdk` 4.x (latest minor) | Yes |
-| `@getloopscale/loopzero-sdk` 4.x (older minors) | Upgrade to the latest 4.x |
-| `@getloopscale/loopzero-sdk` 3.x and earlier | No |
+| `loopzero-sdk` 4.x (latest minor) | Yes |
+| `loopzero-sdk` 4.x (older minors) | Upgrade to the latest 4.x |
+| `loopzero-sdk` 3.x and earlier | No |
 
 Fixes land on the latest minor. We do not backport to earlier minors — the codemods
-under `@getloopscale/loopzero-codemod-sdk-2-0` and `@getloopscale/loopzero-codemod-sdk-3-0` exist to make the
+under `loopzero-codemod-sdk-2-0` and `loopzero-codemod-sdk-3-0` exist to make the
 upgrade mechanical.
 
-The extension packages (`@getloopscale/loopzero-sdk-*`, `@getloopscale/loopzero-memory-*`, `@getloopscale/loopzero-acp`,
-`@getloopscale/loopzero-cli`) are supported at their latest published version.
+The extension packages (`loopzero-sdk-*`, `loopzero-memory-*`, `loopzero-acp`,
+`loopzero-cli`) are supported at their latest published version.
 
 ## Builtin shell tool
 

@@ -10,8 +10,8 @@
  * @internal
  */
 
-import type { MemoryContext } from "@getloopscale/loopzero-sdk";
-import { MemoryAdapterError } from "@getloopscale/loopzero-sdk";
+import type { MemoryContext } from "loopzero-sdk";
+import { MemoryAdapterError } from "loopzero-sdk";
 
 const SAFE_IDENT = /^[a-zA-Z0-9_-]+$/;
 const ADAPTER_ID = "supermemory";

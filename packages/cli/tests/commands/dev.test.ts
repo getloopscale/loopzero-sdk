@@ -1,5 +1,5 @@
 /**
- * T4.1 — `runDev` is the orchestration layer of `loopzero dev`: it resolves the
+ * T4.1 — `runDev` is the orchestration layer of `loopzero-sdk dev`: it resolves the
  * entry, announces it, spawns the watcher and translates every failure into an
  * exit code the shell can act on.
  *
@@ -224,7 +224,7 @@ describe("runDev — spawn failures", () => {
     await runDev({});
 
     expect(plain(err)).toContain("error: could not spawn tsx — spawn ENOENT");
-    expect(plain(err)).toContain("Hint: try `pnpm install` to repair @getloopscale/loopzero-cli.");
+    expect(plain(err)).toContain("Hint: try `pnpm install` to repair loopzero-cli.");
   });
 
   it("stringifies a non-Error thrown by the runner", async () => {

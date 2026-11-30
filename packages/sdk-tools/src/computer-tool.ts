@@ -14,8 +14,8 @@
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 import { readXwdHeader, xwdToPng } from "./xwd.js";

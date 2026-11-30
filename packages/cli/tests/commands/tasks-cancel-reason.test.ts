@@ -2,12 +2,12 @@ import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { JsonFileTaskStore } from "@getloopscale/loopzero-sdk/task-store";
+import { JsonFileTaskStore } from "loopzero-sdk/task-store";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runTasksCancel } from "../../src/commands/tasks.js";
 
 /*
- * #351 — `loopzero tasks cancel --reason <r>` was registered, described in `--help` as
+ * #351 — `loopzero-sdk tasks cancel --reason <r>` was registered, described in `--help` as
  * "Cancellation reason recorded in the registry", and read by nothing. The user got exit 0 and no
  * warning, and reasonably concluded the flag worked.
  */

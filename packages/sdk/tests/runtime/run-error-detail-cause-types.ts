@@ -1,5 +1,5 @@
 /**
- * B-498 type test, compiled by `pnpm --filter @getloopscale/loopzero-sdk typecheck` (the tsconfig includes
+ * B-498 type test, compiled by `pnpm --filter loopzero-sdk typecheck` (the tsconfig includes
  * `tests/**`). A failed run's `result.error.cause` is a `LoopZeroAgentError`, so a caller can
  * branch with `instanceof` without narrowing an `unknown` first.
  *

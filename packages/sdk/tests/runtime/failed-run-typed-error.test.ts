@@ -21,8 +21,8 @@ import {
   AgentRunError,
   AuthenticationError,
   isTransientError,
-  NetworkError,
   LoopZeroAgentError,
+  NetworkError,
   UnknownAgentError,
 } from "../../src/errors.js";
 import { HooksExecutor } from "../../src/internal/runtime/hooks/hooks-executor.js";

@@ -1,7 +1,7 @@
-// Public API surface for @getloopscale/loopzero-sdk-budget (SDK 2.0 Phase 2).
+// Public API surface for loopzero-sdk-budget (SDK 2.0 Phase 2).
 //
 // USD-cost-aware BudgetTracker impls consuming the kernel-facing port
-// from `@getloopscale/loopzero-sdk`. Today: a built-in pricing table covering common
+// from `loopzero-sdk`. Today: a built-in pricing table covering common
 // OpenAI / Anthropic / Google models, PLUS the physical extraction of
 // Budget facade internals (registry, ledger, enforcement, normalize-
 // usage, calendar-window) — ~568 LOC moved out of sdk-core into this

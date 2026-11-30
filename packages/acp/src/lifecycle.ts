@@ -20,7 +20,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import * as acp from "@agentclientprotocol/sdk";
-import { Agent, type AgentLike } from "@getloopscale/loopzero-sdk";
+import { Agent, type AgentLike } from "loopzero-sdk";
 import { assertPermissionEnforceable } from "./permission-plugin.js";
 import type { AcpSession, SessionStore } from "./session-store.js";
 import type { AcpAgentInfo, AcpCapabilities, AgentFactory, PermissionMode } from "./types.js";
@@ -308,7 +308,7 @@ export async function handleForkSession(
     error: {
       code: ACP_ERR.INVALID_REQUEST,
       message:
-        "session/fork is deferred to @getloopscale/loopzero-acp v0.2 — current SDK fork is a one-shot sub-run, not a session split",
+        "session/fork is deferred to loopzero-acp v0.2 — current SDK fork is a one-shot sub-run, not a session split",
     },
   };
 }

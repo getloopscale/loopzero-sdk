@@ -22,8 +22,8 @@ export const PACKAGES = join(ROOT, "packages");
  *
  * BOTH halves, deliberately. Reading `import.types` alone covered 45 entries while these packages
  * publish 90: every one also declares a `require.types` `.d.cts`. Measured 2026-08-20, the CJS half
- * carried 17 unresolved names — `@getloopscale/loopzero-sdk-handoff`'s `tool-injector.d.cts` still held the bare
- * `import '@getloopscale/loopzero-sdk';` that its `.d.ts` sibling had been repaired out of — while the gate over
+ * carried 17 unresolved names — `loopzero-sdk-handoff`'s `tool-injector.d.cts` still held the bare
+ * `import 'loopzero-sdk';` that its `.d.ts` sibling had been repaired out of — while the gate over
  * the ESM half printed PASS. A consumer resolving the `require` condition (a CJS package under
  * `node16`, ts-node, jest) meets that half and nothing was looking at it.
  *

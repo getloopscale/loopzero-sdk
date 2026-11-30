@@ -176,7 +176,7 @@ describe("main entry isolation", () => {
   }
 
   it.skipIf(!existsSync(new URL("index.js", dist)))(
-    "importing @getloopscale/loopzero-sdk loads no @opentelemetry/sdk-* module",
+    "importing loopzero-sdk loads no @opentelemetry/sdk-* module",
     () => {
       const files = staticGraph("index.js");
       expect(files.length).toBeGreaterThan(1);

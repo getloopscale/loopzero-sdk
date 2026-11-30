@@ -5,7 +5,7 @@
  * templates themselves. It also closes the hole that file had: it asserted directories, files and a
  * line count, and stayed green while four of the five templates it guarded imported symbols the SDK
  * does not export. Shape is not correctness — `tools/check-doc-api-drift.mjs` asks the compiler
- * whether the imports resolve, and this asks whether the thing `loopzero init` copies is complete.
+ * whether the imports resolve, and this asks whether the thing `loopzero-sdk init` copies is complete.
  *
  * The registry-vs-filesystem check is the one that would have caught the drift found on
  * 2026-08-20: a second templates directory existed under `packages/sdk`, holding five templates the
@@ -23,7 +23,7 @@ import { DEFAULT_TEMPLATE, TEMPLATES } from "../../src/init/templates.js";
 
 const TEMPLATES_DIR = join(dirname(fileURLToPath(import.meta.url)), "../../templates");
 
-/** Files `loopzero init` copies for every template; a missing one scaffolds a broken project. */
+/** Files `loopzero-sdk init` copies for every template; a missing one scaffolds a broken project. */
 const REQUIRED_FILES = ["package.json", "tsconfig.json", "README.md", "src/index.ts"];
 
 describe("template registry ↔ filesystem", () => {
@@ -64,10 +64,10 @@ describe.each(TEMPLATES.map((t) => t.name))("template: %s", (name) => {
     expect(manifest.name).toBe("{{projectName}}");
   });
 
-  it("pins only @getloopscale/loopzero-sdk to the substituted SDK version", () => {
+  it("pins only loopzero-sdk to the substituted SDK version", () => {
     // `{{sdkVersion}}` becomes the SDK's own semver. Applying it to any OTHER package asks the
     // registry for a version that does not exist — measured on `telegram-bot`, which pinned
-    // `@getloopscale/loopzero-gateway` to `^{{sdkVersion}}` (4.53.1) against a published 0.5.1, so a scaffolded
+    // `loopzero-gateway` to `^{{sdkVersion}}` (4.53.1) against a published 0.5.1, so a scaffolded
     // project could not install at all.
     const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
       dependencies?: Record<string, string>;
@@ -75,7 +75,7 @@ describe.each(TEMPLATES.map((t) => t.name))("template: %s", (name) => {
     };
     const deps = { ...manifest.dependencies, ...manifest.devDependencies };
     for (const [dep, range] of Object.entries(deps)) {
-      if (dep === "@getloopscale/loopzero-sdk") continue;
+      if (dep === "loopzero-sdk") continue;
       expect(range, `${name} pins ${dep}`).not.toContain("{{sdkVersion}}");
     }
   });

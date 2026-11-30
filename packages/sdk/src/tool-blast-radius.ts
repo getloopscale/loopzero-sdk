@@ -31,7 +31,7 @@ import type { DeclaredAction } from "./blast-radius.js";
  *
  * @public
  */
-export const DECLARED: unique symbol = Symbol.for("@getloopscale/loopzero-sdk.blastRadius") as typeof DECLARED;
+export const DECLARED: unique symbol = Symbol.for("loopzero-sdk.blastRadius") as typeof DECLARED;
 
 /**
  * A tool that may carry a blast-radius declaration under {@link DECLARED}.

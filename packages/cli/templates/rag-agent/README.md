@@ -1,6 +1,6 @@
 # {{projectName}}
 
-Retrieval-augmented generation over your own files, scaffolded by `loopzero init`.
+Retrieval-augmented generation over your own files, scaffolded by `loopzero-sdk init`.
 
 ## Setup
 

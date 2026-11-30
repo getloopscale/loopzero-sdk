@@ -22,7 +22,7 @@ import type {
   ActiveMemoryQueryMode,
   ActiveMemoryResult,
   ActiveMemoryStatus,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("sdk-memory active-memory-types (iter 48)", () => {

@@ -305,7 +305,10 @@ describe("spawnAndCollect — environment", () => {
   it("lets an explicit override win over the scrub policy", async () => {
     const result = await spawnAndCollect({
       command: NODE,
-      args: ["-e", "process.stdout.write(process.env.LOOPZERO_SPAWN_TEST_SECRET_KEY ?? 'scrubbed')"],
+      args: [
+        "-e",
+        "process.stdout.write(process.env.LOOPZERO_SPAWN_TEST_SECRET_KEY ?? 'scrubbed')",
+      ],
       cwd: process.cwd(),
       env: { LOOPZERO_SPAWN_TEST_SECRET_KEY: "explicit" },
     });

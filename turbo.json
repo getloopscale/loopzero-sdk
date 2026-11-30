@@ -14,8 +14,8 @@
       "outputs": ["dist/**"],
       "outputLogs": "errors-only"
     },
-    "@getloopscale/loopzero-sdk-memory#build": {
-      "dependsOn": ["@getloopscale/loopzero-sdk#build"],
+    "loopzero-sdk-memory#build": {
+      "dependsOn": ["loopzero-sdk#build"],
       "inputs": [
         "src/**",
         "tsup.config.ts",
@@ -26,7 +26,7 @@
       "outputs": ["dist/**"],
       "outputLogs": "errors-only"
     },
-    "@getloopscale/loopzero-sdk#build": {
+    "loopzero-sdk#build": {
       "dependsOn": [],
       "inputs": [
         "src/**",
@@ -53,13 +53,13 @@
       "outputs": [],
       "outputLogs": "new-only"
     },
-    "@getloopscale/loopzero-sdk#test": {
+    "loopzero-sdk#test": {
       "dependsOn": ["^build", "build"],
       "inputs": ["src/**", "tests/**", "vitest.config.ts", "package.json", "$TURBO_ROOT$/**"],
       "outputs": [],
       "outputLogs": "new-only"
     },
-    "@getloopscale/loopzero-cli#test": {
+    "loopzero-cli#test": {
       "dependsOn": ["^build", "build"],
       "inputs": [
         "src/**",

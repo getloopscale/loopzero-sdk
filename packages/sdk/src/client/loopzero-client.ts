@@ -8,9 +8,9 @@
  * @public
  * @deprecated since 2.x — consumes a legacy server-adapter HTTP contract
  * (`POST /agent/send`, `GET /agent/stream`) that the ecosystem no longer
- * produces. For in-process agent runs use the `Agent` façade (`@getloopscale/loopzero-sdk`);
+ * produces. For in-process agent runs use the `Agent` façade (`loopzero-sdk`);
  * for HTTP, the framework (`loopzero`) exposes agents at `POST /api/agents/<name>`
- * over a `UIMessageStream` with its own typed client. The `@getloopscale/loopzero-sdk/client`
+ * over a `UIMessageStream` with its own typed client. The `loopzero-sdk/client`
  * sub-path will be removed in the next major.
  */
 
@@ -25,7 +25,7 @@ import type { ClientOptions, SendResponse, StreamEvent } from "./types.js";
  *   const res = await client.send("hello");
  *   for await (const ev of client.stream("hello")) console.log(ev.type);
  *
- * Deprecated together with the `@getloopscale/loopzero-sdk/client` sub-path — the module note
+ * Deprecated together with the `loopzero-sdk/client` sub-path — the module note
  * above names the replacements.
  *
  * Needs a reachable `baseUrl` (a trailing `/` is stripped) and a server exposing

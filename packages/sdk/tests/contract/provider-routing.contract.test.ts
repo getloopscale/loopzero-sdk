@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Agent, type AgentOptions, type SDKAgent, LoopZero } from "../../src/index.js";
+import { Agent, type AgentOptions, LoopZero, type SDKAgent } from "../../src/index.js";
 import routesGolden from "../golden/providers/routes.json";
 import { normalizeForGolden } from "../helpers/normalize.js";
 import { createTempWorkspace, type TempWorkspace } from "../helpers/temp-workspace.js";

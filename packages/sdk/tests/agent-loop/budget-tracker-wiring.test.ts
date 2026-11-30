@@ -19,7 +19,7 @@
  * Measured mutants, in `loop.ts` `runIteration`, each killed by the case named next to it.
  *
  * Every import resolves to `src/`, deliberately. The first version of this file took
- * `createCounterBudgetTracker` from the `@getloopscale/loopzero-sdk` barrel — the BUILT bundle — while taking
+ * `createCounterBudgetTracker` from the `loopzero-sdk` barrel — the BUILT bundle — while taking
  * `runAgentLoop` from `src/`, which measured a possibly stale artefact against fresh source inside
  * one unit, and failed to resolve at all in a tree with no `dist/`. The tracker has a direct source
  * path, so there is no reason to route it through the build.
@@ -28,7 +28,7 @@
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createUsdBudgetTracker } from "@getloopscale/loopzero-sdk-budget";
+import { createUsdBudgetTracker } from "loopzero-sdk-budget";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { runAgentLoop } from "../../src/internal/agent-loop/loop.js";
 import { createCounterBudgetTracker } from "../../src/internal/budget/tracker/budget-tracker-counter.js";

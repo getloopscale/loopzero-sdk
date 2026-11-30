@@ -1,13 +1,13 @@
 /**
- * `loopzero acp` CLI subcommand — launches an ACP stdio server pointing at
+ * `loopzero-sdk acp` CLI subcommand — launches an ACP stdio server pointing at
  * the resolved entry file's default-exported `SDKAgent` or factory.
  *
- * Needs `@getloopscale/loopzero-acp` installed in the consuming project (optional peer dependency of this package)
+ * Needs `loopzero-acp` installed in the consuming project (optional peer dependency of this package)
  * and an entry module whose default export is an `SDKAgent` or `(sessionId) => SDKAgent`.
  *
  * Exit codes: `0` when the host disconnects cleanly; `2` for a user error (entry not found, entry
  * exports the wrong thing, bad `--permission` or `--permission-timeout-ms`); `1` when the entry
- * throws on import, `@getloopscale/loopzero-acp` is missing, or the server itself fails.
+ * throws on import, `loopzero-acp` is missing, or the server itself fails.
  *
  * ADRs D357 + EC-4 (CJS interop fallback).
  *
@@ -52,7 +52,7 @@ function isValidAgentShape(value: unknown): boolean {
 }
 
 function fail(msg: string, code = 1): number {
-  process.stderr.write(`loopzero acp: ${msg}\n`);
+  process.stderr.write(`loopzero-sdk acp: ${msg}\n`);
   return code;
 }
 
@@ -130,16 +130,16 @@ function parseFlags(opts: AcpOptions): ParseFlagsResult {
 }
 
 async function importServeAcp(): Promise<
-  { ok: true; serveAcp: typeof import("@getloopscale/loopzero-acp").serveAcp } | { ok: false; exitCode: number }
+  { ok: true; serveAcp: typeof import("loopzero-acp").serveAcp } | { ok: false; exitCode: number }
 > {
   try {
-    const mod = await import("@getloopscale/loopzero-acp");
+    const mod = await import("loopzero-acp");
     return { ok: true, serveAcp: mod.serveAcp };
   } catch (err) {
     return {
       ok: false,
       exitCode: fail(
-        `@getloopscale/loopzero-acp not installed. Run: npm i @getloopscale/loopzero-acp. (${err instanceof Error ? err.message : err})`,
+        `loopzero-acp not installed. Run: npm i loopzero-acp. (${err instanceof Error ? err.message : err})`,
         1,
       ),
     };

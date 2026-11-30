@@ -25,7 +25,7 @@ import {
   type MemorySearchHit,
   type RunActiveMemoryArgs,
   runActiveMemory,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 function stubIndex(hits: ReadonlyArray<MemorySearchHit>): MemoryIndex {

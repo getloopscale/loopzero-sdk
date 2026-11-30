@@ -13,7 +13,7 @@ import { makeLlmFinish } from "../../../src/internal/llm/finish.js";
  *   NaN / 1 / NaN              → usage  {0, 1, 1}                    ← already defended
  *
  * That last row is why the others read as gaps rather than as a deliberate "trust the provider"
- * stance. This is also the input that drives `@getloopscale/loopzero-sdk-budget`: a negative count moves a
+ * stance. This is also the input that drives `loopzero-sdk-budget`: a negative count moves a
  * budget gate DOWNWARD, and `"0100050"` is not a number in any useful sense.
  *
  * `makeLlmFinish` is the one funnel every transport converges on — openai, anthropic,

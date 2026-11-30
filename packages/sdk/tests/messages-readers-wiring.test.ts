@@ -10,7 +10,7 @@ import type { CostBreakdown } from "../src/types/usage.js";
 /**
  * M1-5 — integration: the readers work end-to-end on a realistic
  * `SDKAssistantMessage` + `CostBreakdown` (the boundary a consumer hits), and
- * the `@getloopscale/loopzero-sdk/messages` sub-path is declared so Node ESM can resolve it.
+ * the `loopzero-sdk/messages` sub-path is declared so Node ESM can resolve it.
  */
 
 describe("messages readers wiring (M1-5)", () => {

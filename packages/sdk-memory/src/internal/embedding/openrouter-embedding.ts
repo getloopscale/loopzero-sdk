@@ -2,4 +2,4 @@
 export {
   DEFAULT_OPENROUTER_EMBEDDING_MODEL,
   openRouterMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

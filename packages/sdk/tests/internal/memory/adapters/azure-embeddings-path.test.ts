@@ -1,7 +1,7 @@
 /**
  * loopzero#128 (RED-first) — the Azure OpenAI embedding endpoint carries the deployment IN THE PATH.
  *
- * Found while porting the four missing adapters into `@getloopscale/loopzero-sdk-memory` for the catalog-parity
+ * Found while porting the four missing adapters into `loopzero-sdk-memory` for the catalog-parity
  * fix: the Azure adapter declares
  * `embeddingsPath: "/openai/deployments/{model}/embeddings?api-version=..."`, but
  * `createOpenAiCompatibleRuntime` appends `embeddingsPath` verbatim. So every Azure request went to

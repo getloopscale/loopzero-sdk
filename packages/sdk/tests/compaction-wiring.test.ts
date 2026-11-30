@@ -17,7 +17,7 @@ import { LoopZeroAgentError } from "../src/errors.js";
 
 /**
  * M2-1 — integration: the public compaction helpers work end-to-end on a
- * realistic transcript + error, and the `@getloopscale/loopzero-sdk/compaction` sub-path is
+ * realistic transcript + error, and the `loopzero-sdk/compaction` sub-path is
  * declared so Node ESM can resolve it.
  */
 
@@ -60,7 +60,7 @@ describe("compaction wiring (M2-1)", () => {
   });
 
   it("test_summary_template_exported_from_subpath", () => {
-    // V3-3: SUMMARY_TEMPLATE is a new public export on the @getloopscale/loopzero-sdk/compaction subpath.
+    // V3-3: SUMMARY_TEMPLATE is a new public export on the loopzero-sdk/compaction subpath.
     expect(typeof SUMMARY_TEMPLATE).toBe("string");
     for (const h of ["Goal", "Constraints", "Progress", "Decisions", "Next", "Critical", "Files"]) {
       expect(SUMMARY_TEMPLATE).toContain(`## ${h}`);

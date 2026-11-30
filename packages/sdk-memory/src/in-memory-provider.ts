@@ -1,6 +1,6 @@
 /**
  * `createInMemoryMarkdownProvider` — first concrete `MemoryProvider`
- * impl shipped in `@getloopscale/loopzero-sdk-memory` (SDK 2.0 Phase 1 / T1.6).
+ * impl shipped in `loopzero-sdk-memory` (SDK 2.0 Phase 1 / T1.6).
  *
  * Goal: prove the contract works end-to-end with a real (non-no-op)
  * impl WITHOUT pulling LanceDB / embedding / circuit-breaker infrastructure.
@@ -15,7 +15,7 @@
  *     can call to persist a fact mid-conversation.
  *   - `recordSessionSummary()` writes a markdown summary to
  *     `${cwd}/.loopzero/memory/sessions/${runId}.md` (real disk write
- *     via `@getloopscale/loopzero-sdk/persistence` per ADR-008).
+ *     via `loopzero-sdk/persistence` per ADR-008).
  *   - `dispose()` clears the handle's per-agent map (releases memory).
  *
  * @public
@@ -38,10 +38,10 @@ import type {
   MemoryTurnMessage,
   RecordSessionSummaryArgs,
   SDKAgent,
-} from "@getloopscale/loopzero-sdk";
-import { ConfigurationError, Security } from "@getloopscale/loopzero-sdk";
-import { ceilingReachedError, resolveMaxFacts } from "@getloopscale/loopzero-sdk/internal/memory-store";
-import { replaceFileAtomic } from "@getloopscale/loopzero-sdk/persistence";
+} from "loopzero-sdk";
+import { ConfigurationError, Security } from "loopzero-sdk";
+import { ceilingReachedError, resolveMaxFacts } from "loopzero-sdk/internal/memory-store";
+import { replaceFileAtomic } from "loopzero-sdk/persistence";
 
 /** Adapter id prefix — namespaces minted MemoryIds so cross-adapter delete is safe (EC-B). */
 const ADAPTER_ID = "in-memory-md";
@@ -441,7 +441,7 @@ export function createInMemoryMarkdownProvider(
       return;
     },
     async recordSessionSummary(args: RecordSessionSummaryArgs): Promise<void> {
-      // Real filesystem write via `@getloopscale/loopzero-sdk/persistence`'s
+      // Real filesystem write via `loopzero-sdk/persistence`'s
       // `replaceFileAtomic`. ADR-008 sub-path resolution guarantees the
       // same process-level write lock as sdk-core's legacy
       // `writeSessionSummary`. Future LanceDB-backed impl additionally

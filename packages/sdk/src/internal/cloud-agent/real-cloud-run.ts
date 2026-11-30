@@ -1,4 +1,4 @@
-import { NetworkError, LoopZeroAgentError } from "../../errors.js";
+import { LoopZeroAgentError, NetworkError } from "../../errors.js";
 import type { AgentOptions, ModelSelection } from "../../types/agent.js";
 import type { SDKAssistantMessage, SDKMessage, SDKStatusMessage } from "../../types/messages.js";
 import type { Run, RunOperation, RunStatus, SDKUserMessage, SendOptions } from "../../types/run.js";

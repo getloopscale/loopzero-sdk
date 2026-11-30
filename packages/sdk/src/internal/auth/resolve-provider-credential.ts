@@ -11,7 +11,7 @@
  *  4. A key whose prefix names a different vendor than the provider it was found for is
  *     `credential_provider_mismatch`.
  *
- * Error messages name variables, never values. Public via `@getloopscale/loopzero-sdk/auth`.
+ * Error messages name variables, never values. Public via `loopzero-sdk/auth`.
  */
 
 import { ConfigurationError } from "../../errors.js";
@@ -48,7 +48,7 @@ export interface ResolvedProviderCredential {
 
 /**
  * The default order for a bare model id: openrouter, anthropic, openai. It matches the chain the
- * measured consumer (`@getloopscale/loopzero-agents`) already uses.
+ * measured consumer (`loopzero-agents`) already uses.
  */
 export const DEFAULT_PROVIDER_CANDIDATES: readonly ProviderCandidate[] = [
   { name: "openrouter", envVar: "OPENROUTER_API_KEY", priority: 1 },

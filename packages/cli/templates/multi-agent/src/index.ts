@@ -6,7 +6,7 @@
  * thing that varies per agent is its system prompt.
  */
 
-import { AgentFactory, type Run } from "@getloopscale/loopzero-sdk";
+import { AgentFactory, type Run } from "loopzero-sdk";
 
 const API_KEY = process.env.LOOPZERO_API_KEY ?? "local";
 const MODEL = process.env.AGENT_MODEL ?? "anthropic/claude-3-5-sonnet-latest";

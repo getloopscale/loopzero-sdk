@@ -16,7 +16,7 @@
 
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { atomicWriteText } from "@getloopscale/loopzero-sdk/persistence";
+import { atomicWriteText } from "loopzero-sdk/persistence";
 import type { CacheEntry, CacheStats } from "../types/cache.js";
 import { type CacheStore, InMemoryCacheStore } from "./store.js";
 

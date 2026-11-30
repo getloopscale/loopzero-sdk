@@ -174,7 +174,7 @@ jobs:
           # NODE_AUTH_TOKEN only if the caller supplied one — which, under OIDC,
           # nobody does. The job would publish with a config declaring a credential
           # that does not exist. registry.npmjs.org is already the default, and
-          # `publishConfig.access: public` in each manifest covers the scope.
+          # the packages are unscoped, so no access flag is needed to publish them public.
 
       # THE STEP WITHOUT WHICH THE OIDC CONFIGURATION IS CORRECT AND USELESS.
       # setup-node ships whatever npm the Node release bundles, and Node 22 bundles
@@ -413,7 +413,7 @@ jobs:
       #
       # The gate does not unblock the release; that is a repository-configuration decision (see the
       # script's failure message for the three options). It makes the stuck state say so, here,
-      # where a maintainer is already looking, instead of only in `npm view @getloopscale/loopzero-sdk version`.
+      # where a maintainer is already looking, instead of only in `npm view loopzero-sdk version`.
       - name: verify the version pull request can actually be merged
         # A snapshot run opens no version pull request, so `published` is empty there and
         # the bare `!= 'true'` would send this looking for a pull request that was never

@@ -1,5 +1,5 @@
 /**
- * `loopzero eval` — minimal v1 eval runner (T5.1, ADR D199).
+ * `loopzero-sdk eval` — minimal v1 eval runner (T5.1, ADR D199).
  *
  * Reads `eval.config.ts` from cwd, runs every dataset entry against a REAL provider (each entry
  * costs one agent turn and real tokens), and writes a markdown report.
@@ -18,7 +18,7 @@
 import { writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-import { PathTraversalError, safePathJoin } from "@getloopscale/loopzero-sdk/path-safety";
+import { PathTraversalError, safePathJoin } from "loopzero-sdk/path-safety";
 import pc from "picocolors";
 
 import { loadEvalConfig } from "../eval/config-loader.js";

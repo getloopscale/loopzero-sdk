@@ -132,9 +132,9 @@ describe("appendFactToMarkdown — the write boundary", () => {
     expect(files).toContain("MEMORY.md");
     const written = files.filter((f) => f !== "MEMORY.md");
     expect(written).toHaveLength(1);
-    expect(await readFile(join(dir, ".loopzero", "memory", written[0] as string), "utf8")).toContain(
-      "Never commit directly to develop",
-    );
+    expect(
+      await readFile(join(dir, ".loopzero", "memory", written[0] as string), "utf8"),
+    ).toContain("Never commit directly to develop");
   });
 });
 

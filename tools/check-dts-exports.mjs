@@ -5,7 +5,7 @@
 // line of code. Two ways that contract can lie, both of which shipped:
 //
 //   #279 — the type says a value exists and the runtime does not export it.
-//          `import { isValidTaskId } from "@getloopscale/loopzero-sdk"` typechecked clean and
+//          `import { isValidTaskId } from "loopzero-sdk"` typechecked clean and
 //          threw `is not a function` at the call site. The type system, the one
 //          thing a consumer trusts to know what exists, asserted the wrong answer.
 //
@@ -22,7 +22,7 @@
 //   declaration of anything tagged `@internal`, while a public barrel goes on
 //   naming it in `export { ... } from`. The tag and the re-export disagreed and
 //   nothing noticed. One of them even read `@internal — public via
-//   @getloopscale/loopzero-sdk/path-safety`, contradicting itself on one line.
+//   loopzero-sdk/path-safety`, contradicting itself on one line.
 //
 // DIRECTION 2 — a value exported by a `.d.ts` entry must exist on the `.js`.
 //   Root cause of #279: the DTS rollup hoists symbols out of the type graph and

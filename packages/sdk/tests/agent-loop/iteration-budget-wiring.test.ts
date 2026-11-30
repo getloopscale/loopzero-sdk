@@ -27,7 +27,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createCounterBudgetTracker } from "@getloopscale/loopzero-sdk";
+import { createCounterBudgetTracker } from "loopzero-sdk";
 import { afterAll, describe, expect, it, vi } from "vitest";
 // Type imported from src (not the dist barrel) so typecheck sees the new
 // optional `nextIteration` member before a rebuild — repo convention

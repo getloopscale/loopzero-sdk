@@ -4,9 +4,9 @@
 //
 // Every scaffold template, README and shipped SKILL.md tells a consumer to write an import. Nothing
 // checked that the names in those imports exist. Measured 2026-08-20: 13 did not, across 8 files,
-// including the template `loopzero init --template telegram-bot` scaffolds — it imported
+// including the template `loopzero-sdk init --template telegram-bot` scaffolds — it imported
 // `createAgentFactory`, which the SE36 rename replaced with `AgentFactory.create` in v3.0. The
-// project shipped a codemod for that rename (`@getloopscale/loopzero-codemod-sdk-3-0`) and wrote the rule into
+// project shipped a codemod for that rename (`loopzero-codemod-sdk-3-0`) and wrote the rule into
 // the scaffolded AGENTS.md ("NEVER author defineTool ... use Tool.create"), then left its own
 // templates on the old names. A published example that does not compile is a first impression.
 //
@@ -14,7 +14,7 @@
 // clauses and reported `RetryOptions` as missing when `retry.d.ts` plainly exports it — the parser
 // could not read the form it used. Matching names is precisely what fails here.
 //
-// Each `import { … } from "@getloopscale/loopzero-…"` becomes one line in a generated probe; one `tsc --noEmit`
+// Each `import { … } from "loopzero-…"` becomes one line in a generated probe; one `tsc --noEmit`
 // over the probes says which names do not resolve, and each diagnostic maps back to its artifact.
 //
 // Two things it deliberately does NOT report:
@@ -29,7 +29,7 @@
 // lists eleven of them in one sentence ("Other public subpaths: /messages, /models, …"), and no
 // check reaches them. All eleven were verified by hand on 2026-08-20 and all eleven resolve. A gate
 // was considered and NOT built: catching this means telling a sentence that names a subpath from one
-// that denies it exists ("There is **no** `@getloopscale/loopzero-sdk/rag` subpath", in that same paragraph), and
+// that denies it exists ("There is **no** `loopzero-sdk/rag` subpath", in that same paragraph), and
 // that is the same negation heuristic whose first version here hid a real finding behind the word
 // "before" in ordinary prose. With zero measured instances of the defect, the heuristic is the
 // larger risk. Re-open the decision when one appears.
@@ -162,7 +162,7 @@ for (const file of consumerFiles()) {
 }
 
 // Explicit `paths` for every workspace package + subpath. pnpm isolates `node_modules` per package,
-// so a probe at the repo root cannot resolve `@getloopscale/loopzero-sdk` by normal lookup — and a probe that
+// so a probe at the repo root cannot resolve `loopzero-sdk` by normal lookup — and a probe that
 // cannot resolve the MODULE reports every name as missing, which reads exactly like the defect being
 // looked for. Mapping each declared subpath to its built `.d.ts` is what makes the answer about the
 // SYMBOL rather than about where the probe happened to sit.
@@ -249,10 +249,10 @@ rmSync(OUT, { recursive: true, force: true });
 /**
  * A scaffold template must not pin a NON-SDK dependency to `{{sdkVersion}}`.
  *
- * Measured 2026-08-20: `telegram-bot` pinned `@getloopscale/loopzero-gateway` and
- * `@getloopscale/loopzero-gateway-telegram` to `^{{sdkVersion}}`, which the scaffolder substitutes with the SDK's
+ * Measured 2026-08-20: `telegram-bot` pinned `loopzero-gateway` and
+ * `loopzero-gateway-telegram` to `^{{sdkVersion}}`, which the scaffolder substitutes with the SDK's
  * own version — 4.53.1, against published gateway versions 0.5.1 and 0.1.2. A project scaffolded by
- * `loopzero init --template telegram-bot` could not `pnpm install` at all: it failed before any code
+ * `loopzero-sdk init --template telegram-bot` could not `pnpm install` at all: it failed before any code
  * ran, which is a worse first impression than code that fails to compile.
  *
  * Checked structurally rather than against the registry, so the gate needs no network: the defect is
@@ -278,7 +278,7 @@ function templateVersionPins() {
     const d = JSON.parse(readFileSync(manifest, "utf8"));
     const deps = { ...(d.dependencies ?? {}), ...(d.devDependencies ?? {}) };
     for (const [dep, range] of Object.entries(deps)) {
-      if (dep !== "@getloopscale/loopzero-sdk" && String(range).includes("{{sdkVersion}}")) {
+      if (dep !== "loopzero-sdk" && String(range).includes("{{sdkVersion}}")) {
         bad.push({ template: label, dep, range });
       }
     }

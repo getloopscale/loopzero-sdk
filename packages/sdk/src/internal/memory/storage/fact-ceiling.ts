@@ -2,7 +2,7 @@ import { ConfigurationError } from "../../../errors.js";
 
 /*
  * The declared fact ceiling of a memory store (B-380): one validator and one refusal, shared by
- * the markdown writer and by `@getloopscale/loopzero-sdk-memory`'s in-memory provider through the
+ * the markdown writer and by `loopzero-sdk-memory`'s in-memory provider through the
  * `internal/memory-store` barrel. Two write families refuse with the same code, so they refuse
  * with the same words; a second copy of either function is a second place for them to drift.
  */

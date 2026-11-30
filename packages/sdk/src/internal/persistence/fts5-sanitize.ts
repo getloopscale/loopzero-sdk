@@ -90,7 +90,7 @@ const CJK_RANGES: ReadonlyArray<readonly [number, number]> = [
  * should short-circuit to an empty result or a LIKE fallback instead of running the search and
  * reporting no matches.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function containsCjk(text: string): boolean {

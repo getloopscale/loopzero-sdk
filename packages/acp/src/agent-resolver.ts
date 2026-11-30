@@ -10,7 +10,7 @@
  * @internal
  */
 
-import type { AgentLike } from "@getloopscale/loopzero-sdk";
+import type { AgentLike } from "loopzero-sdk";
 import type { AgentFactory, AgentOrFactory } from "./types.js";
 
 function looksLikeSDKAgent(value: unknown): value is AgentLike {

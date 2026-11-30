@@ -11,7 +11,7 @@ import type { SDKMessage } from "../../types/messages.js";
  *
  * Two clocks, one of which does not start until the other has stopped. A consumer that wanted tool
  * calls interleaved with tokens in true order had to fuse both surfaces itself — which is exactly
- * what `@getloopscale/loopzero-agents` was doing, and the documented root of its ordering bug (loopzero#47), its
+ * what `loopzero-agents` was doing, and the documented root of its ordering bug (loopzero#47), its
  * namespace-dedup bug (loopzero#138) and its missing terminal frame (loopzero#142).
  *
  * ## Why a subclass, and not a callback threaded through nine call sites

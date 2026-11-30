@@ -64,7 +64,7 @@ done
 #                detector has no verifier at all.
 #
 # `unverified` carries most of the value, and leaving it out was measured to be a hole
-# rather than a theory: with `--results=verified,unknown` a staged `ghp_…` GitHub token
+# rather than a hypothesis: with `--results=verified,unknown` a staged `ghp_…` GitHub token
 # was scanned and the commit was ALLOWED (exit 0). With `unverified` added the same
 # content exits 183 and the commit is blocked. A gate that only stops credentials it can
 # prove are live misses every revoked, rotated, typo'd or not-yet-activated one — and a

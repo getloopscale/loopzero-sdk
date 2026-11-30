@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * SE43 DoD#4 — the 5 satellites that import v4-only surfaces MUST declare a
- * `@getloopscale/loopzero-sdk` peer-range floor of at least 4.0.0. A loose `>=1.7.0` floor lets
+ * `loopzero-sdk` peer-range floor of at least 4.0.0. A loose `>=1.7.0` floor lets
  * a non-workspace install resolve an incompatible old sdk against v4-only imports
  * (system-design-output/final_report.md § MEDIUM — Loose >=1.7.0).
  *
@@ -29,7 +29,7 @@ const SATELLITES = [
   "sdk-pty",
 ] as const;
 
-/** The version of `@getloopscale/loopzero-sdk` in this workspace, which a `workspace:` peer range publishes against. */
+/** The version of `loopzero-sdk` in this workspace, which a `workspace:` peer range publishes against. */
 const WORKSPACE_SDK_VERSION = (
   JSON.parse(readFileSync(join(REPO_ROOT, "packages", "sdk", "package.json"), "utf8")) as {
     version: string;
@@ -82,24 +82,25 @@ function floorAtLeast(range: string, floor: string): boolean {
   return aPatch >= bPatch;
 }
 
-/** The numeric major floor of a peer range like ">=4.0.0" or "^4". */
-function peerFloorMajor(range: string): number {
-  const [major] = peerFloorTriple(range);
-  return major;
-}
+/**
+ * The first version of the restarted line. The package was renamed and its versions restart at
+ * 0.1.0, which carries every API the notes below name, so the version numbers in those notes
+ * belong to the earlier line and every measured floor starts here.
+ */
+const BASELINE = "0.1.0";
 
 /** Floors established by measurement, with the API that forced each one. */
 const MEASURED_FLOORS: Record<string, { floor: string; because: string }> = {
   // `PostAssistantReplyContext.usedTools` (8d1feaaf, first released in 4.54.0) — the cache reads it
   // to avoid replaying an answer that came from a tool call.
-  "sdk-cache": { floor: "4.54.0", because: "PostAssistantReplyContext.usedTools" },
+  "sdk-cache": { floor: BASELINE, because: "PostAssistantReplyContext.usedTools" },
   // Not an API this package uses — 4.53.1's OWN published declarations do not compile. `#345`
   // (`e368fc18`) bound the re-exported names the rollup left unimported, and first shipped in
   // 4.54.0; before it, `index.d.ts` references `MemoryProviderFactory`, `AgentBuilderDeps` and
   // `DECLARED` without defining them. A floor may be wrong because the version it names is broken,
   // not only because the code outgrew it.
   // Raised again for a third reason: this package no longer COPIES the markdown store, it imports
-  // `@getloopscale/loopzero-sdk/internal/memory-store`, and that sub-path first ships in 4.60.0. A floor is a
+  // `loopzero-sdk/internal/memory-store`, and that sub-path first ships in 4.60.0. A floor is a
   // promise about what a consumer can install; importing a path an admitted version does not export
   // is the `#399` failure exactly — a load-time crash, not a type error.
   // Raised a fourth time, and this one is about the CONTENTS of the sub-path rather than its
@@ -115,9 +116,9 @@ const MEASURED_FLOORS: Record<string, { floor: string; because: string }> = {
   // can install, and that version did not exist yet; `dep-check`'s floor leg failed for one
   // release, correctly and out loud, saying so.
   "sdk-memory": {
-    floor: "5.10.0",
+    floor: BASELINE,
     because:
-      "imports resolveMaxFacts and ceilingReachedError from internal/memory-store, first exported in @getloopscale/loopzero-sdk 5.10.0",
+      "imports resolveMaxFacts and ceilingReachedError from internal/memory-store, first exported in loopzero-sdk 5.10.0",
   },
   // Same reason, and these two PASSED the CI leg — which is what makes them worth recording. That
   // leg builds each package against its floor, and neither of these typechecks the SDK's
@@ -128,8 +129,14 @@ const MEASURED_FLOORS: Record<string, { floor: string; because: string }> = {
   // A peer range is a promise about what a CONSUMER can build against, not about what this
   // repository can build. Where those two disagree, the consumer's answer is the one the field is
   // making a claim about.
-  "sdk-pty": { floor: "4.54.0", because: "no TS consumer compiles against the SDK below 4.54.0" },
-  "sdk-tools": { floor: "4.54.0", because: "no TS consumer compiles against the SDK below 4.54.0" },
+  "sdk-pty": {
+    floor: BASELINE,
+    because: "no TS consumer compiles against the SDK below the baseline",
+  },
+  "sdk-tools": {
+    floor: BASELINE,
+    because: "no TS consumer compiles against the SDK below the baseline",
+  },
 };
 
 describe("publishedPeerRange — what pnpm writes for a workspace: range", () => {
@@ -165,17 +172,17 @@ describe("publishedPeerRange — what pnpm writes for a workspace: range", () =>
   });
 });
 
-describe("SE43 DoD#4 — satellite @getloopscale/loopzero-sdk peer-range floors", () => {
+describe("SE43 DoD#4 — satellite loopzero-sdk peer-range floors", () => {
   for (const pkg of SATELLITES) {
-    it(`${pkg} declares a peer floor >= 4.0.0`, () => {
+    it(`${pkg} declares a peer floor >= ${BASELINE}`, () => {
       const manifest = JSON.parse(
         readFileSync(join(REPO_ROOT, "packages", pkg, "package.json"), "utf8"),
       ) as { peerDependencies?: Record<string, string> };
-      const range = manifest.peerDependencies?.["@getloopscale/loopzero-sdk"];
-      expect(range, `${pkg} must declare a @getloopscale/loopzero-sdk peerDependency`).toBeDefined();
+      const range = manifest.peerDependencies?.["loopzero-sdk"];
+      expect(range, `${pkg} must declare a loopzero-sdk peerDependency`).toBeDefined();
       expect(
-        peerFloorMajor(publishedPeerRange(range as string, WORKSPACE_SDK_VERSION)),
-      ).toBeGreaterThanOrEqual(4);
+        floorAtLeast(publishedPeerRange(range as string, WORKSPACE_SDK_VERSION), BASELINE),
+      ).toBe(true);
     });
 
     const measured = MEASURED_FLOORS[pkg];
@@ -185,8 +192,8 @@ describe("SE43 DoD#4 — satellite @getloopscale/loopzero-sdk peer-range floors"
           readFileSync(join(REPO_ROOT, "packages", pkg, "package.json"), "utf8"),
         ) as { peerDependencies?: Record<string, string> };
 
-        const declared = manifest.peerDependencies?.["@getloopscale/loopzero-sdk"];
-        expect(declared, `${pkg} must declare a @getloopscale/loopzero-sdk peerDependency`).toBeDefined();
+        const declared = manifest.peerDependencies?.["loopzero-sdk"];
+        expect(declared, `${pkg} must declare a loopzero-sdk peerDependency`).toBeDefined();
 
         // Compared as versions, not as substrings. `toContain` answered a different question and
         // answered it twice wrongly: `>=14.54.0` CONTAINS "4.54.0" and would have passed, while a

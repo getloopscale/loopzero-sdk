@@ -68,13 +68,13 @@ describe("SDK 2.0 docs (Phase 9 / T9.1)", () => {
   // NOTE: the docs/migration/1-x-to-2-0.md validation tests were removed when the
   // docs/ set was trimmed to 3 files (code is the documentation; the 1.x→2.0
   // migration lives in git history + CHANGELOG). The codemod itself
-  // (@getloopscale/loopzero-codemod-sdk-2-0) is still tested by its own package suite.
+  // (loopzero-codemod-sdk-2-0) is still tested by its own package suite.
 
   it("test_sdk_cache_readme_self_describes", () => {
     const readme = join(packagesDir, "sdk-cache", "README.md");
     expect(existsSync(readme)).toBe(true);
     const content = readFileSync(readme, "utf-8");
-    expect(content).toContain("@getloopscale/loopzero-sdk-cache");
+    expect(content).toContain("loopzero-sdk-cache");
     expect(content).toContain("Cache.semantic");
   });
 
@@ -82,7 +82,7 @@ describe("SDK 2.0 docs (Phase 9 / T9.1)", () => {
     const readme = join(packagesDir, "sdk-tools", "README.md");
     expect(existsSync(readme)).toBe(true);
     const content = readFileSync(readme, "utf-8");
-    expect(content).toContain("@getloopscale/loopzero-sdk-tools");
+    expect(content).toContain("loopzero-sdk-tools");
     expect(content).toContain("createReadFileTool");
   });
 });

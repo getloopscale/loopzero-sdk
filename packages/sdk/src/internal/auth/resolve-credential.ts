@@ -9,7 +9,7 @@
  * defaulting `fetch`/`now` to globals. This is the async surface an oauth provider's M41 `transform.fetch`
  * calls at stream time, so a mid-turn token expiry refreshes without rebuilding the agent.
  *
- * Re-exported from `@getloopscale/loopzero-sdk/auth`, and therefore PUBLIC, under semver.
+ * Re-exported from `loopzero-sdk/auth`, and therefore PUBLIC, under semver.
  *
  * NOTE — no internal-visibility tag in this block. `tsconfig.base.json` sets `stripInternal: true`,
  * and TypeScript scans EVERY leading comment range of the declaration that follows, including the
@@ -39,9 +39,9 @@ import type {
  * be renewed, and an api-key-only store needs it never.
  *
  * PUBLIC and under semver, despite the `internal/` directory: `src/auth/index.ts` re-exports this
- * type, and `package.json` publishes that barrel as the '@getloopscale/loopzero-sdk/auth' subpath. The directory
+ * type, and `package.json` publishes that barrel as the 'loopzero-sdk/auth' subpath. The directory
  * name is not the authority — the `exports` map is. The semver-exempt class is the sub-paths
- * declared under '@getloopscale/loopzero-sdk/internal/*' ('internal/persistence', 'internal/security',
+ * declared under 'loopzero-sdk/internal/*' ('internal/persistence', 'internal/security',
  * 'internal/memory-adapters'); no `exports` entry reaches this file that way.
  */
 export interface ResolveCredentialOptions {

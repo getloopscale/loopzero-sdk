@@ -1,5 +1,5 @@
 /**
- * `PtyInteractiveBackend` — the LOCAL implementation of `@getloopscale/loopzero-sdk`'s
+ * `PtyInteractiveBackend` — the LOCAL implementation of `loopzero-sdk`'s
  * `InteractiveBackend`, backed by `node-pty`. This is the terminal-surface
  * backend: it allocates a real pseudo-terminal so REPLs, `git rebase -i`, and
  * prompting commands can be driven to completion. Ported from the AgentBuilder
@@ -29,7 +29,7 @@ import {
   type StartInteractiveResult,
   type WriteStdinOptions,
   type WriteStdinResult,
-} from "@getloopscale/loopzero-sdk/interactive";
+} from "loopzero-sdk/interactive";
 
 const nodeRequire = createRequire(import.meta.url);
 

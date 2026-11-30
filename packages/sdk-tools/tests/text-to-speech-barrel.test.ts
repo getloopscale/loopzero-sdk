@@ -4,7 +4,7 @@ import * as barrel from "../src/index.js";
 import { createTextToSpeechTool } from "../src/text-to-speech.js";
 
 describe("package root export of the text-to-speech factory", () => {
-  it("re-exports the same createTextToSpeechTool a consumer such as @getloopscale/loopzero-agents/tools re-exports", () => {
+  it("re-exports the same createTextToSpeechTool a consumer such as loopzero-agents/tools re-exports", () => {
     expect(barrel.createTextToSpeechTool).toBe(createTextToSpeechTool);
   });
 });

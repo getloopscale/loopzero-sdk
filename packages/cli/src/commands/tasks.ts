@@ -1,5 +1,5 @@
 /**
- * `loopzero tasks {list|inspect|cancel}` — operator-facing observability
+ * `loopzero-sdk tasks {list|inspect|cancel}` — operator-facing observability
  * for the SDK Task registry (Adoption Roadmap gap #2; ADRs D361-D374).
  *
  * Reads from the JsonFileTaskStore at `$LOOPZERO_HOME/tasks/` (default
@@ -20,8 +20,8 @@
 
 import { join } from "node:path";
 
-import type { TaskFilter, TaskHandle, TaskState } from "@getloopscale/loopzero-sdk";
-import { JsonFileTaskStore, type TaskStore } from "@getloopscale/loopzero-sdk/task-store";
+import type { TaskFilter, TaskHandle, TaskState } from "loopzero-sdk";
+import { JsonFileTaskStore, type TaskStore } from "loopzero-sdk/task-store";
 
 // Local copy of the id grammar — keeps the CLI dependency surface minimal
 // and matches D368 (`^[a-z0-9][a-z0-9_-]*$`). Adapters use reserved

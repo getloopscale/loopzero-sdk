@@ -1,5 +1,5 @@
 /**
- * RED tests for G5 T2.2 — @getloopscale/loopzero-sdk/server/errors-envelope
+ * RED tests for G5 T2.2 — loopzero-sdk/server/errors-envelope
  *
  * Per plan g5-error-envelope-cross-layer v1.0 § Phase 2 / T2.2.
  * Blueprint ADR D3 — SDK keeps 15+ Error class hierarchy internally;
@@ -14,9 +14,9 @@ import {
   ConfigurationError,
   CredentialPoolExhaustedError,
   IntegrationNotConnectedError,
+  LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  LoopZeroAgentError,
   UnknownAgentError,
 } from "../../src/errors.js";
 import {

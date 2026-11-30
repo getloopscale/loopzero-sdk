@@ -52,7 +52,7 @@ export type DiscoveryParser = "plain-markdown" | "mdc" | "frontmatter-zod" | "ru
  * several directories, the runner suffixes it with the path relative to the git root to keep them
  * apart.
  *
- * @public — re-exported from `@getloopscale/loopzero-sdk/context`, and therefore under semver.
+ * @public — re-exported from `loopzero-sdk/context`, and therefore under semver.
  */
 export interface DiscoverySpec {
   /** Stable identifier — used as `<source name="">` and telemetry key. */
@@ -126,7 +126,7 @@ export interface DiscoverySpec {
  *   `.claude/rules/*.md` in its prompt.
  *
  * `@internal`, deliberately. The docblock claimed `@public — re-exported from
- * '@getloopscale/loopzero-sdk/context'` and the barrel exported no such name: a reach asserted and not given,
+ * 'loopzero-sdk/context'` and the barrel exported no such name: a reach asserted and not given,
  * which is the defect this whole change is about, committed in the fix for it. A consumer building
  * its own `specs` array does not need this function — it passes `declaredCompatKinds` to
  * `runDiscovery` and gets the same filtering, through a public option on a public interface. So the
@@ -184,7 +184,7 @@ export interface WithheldSpec {
  * dialect and withholds every gated spec — the distinction `declaredCompatKinds` already carries,
  * preserved here rather than re-decided.
  *
- * @public — re-exported from `@getloopscale/loopzero-sdk/context`, and therefore under semver.
+ * @public — re-exported from `loopzero-sdk/context`, and therefore under semver.
  */
 export function withheldSpecs(
   specs: ReadonlyArray<DiscoverySpec>,
@@ -212,7 +212,7 @@ export function withheldSpecs(
  * Frozen only by type: `ReadonlyArray` is a compile-time constraint, and the array and its
  * elements are not deep-frozen at runtime. Build a new array rather than mutating this one.
  *
- * @public — re-exported from `@getloopscale/loopzero-sdk/context`, and therefore under semver.
+ * @public — re-exported from `loopzero-sdk/context`, and therefore under semver.
  */
 export const DEFAULT_DISCOVERY_SPECS: ReadonlyArray<DiscoverySpec> = [
   {
@@ -344,7 +344,7 @@ export const DEFAULT_DISCOVERY_SPECS: ReadonlyArray<DiscoverySpec> = [
   // WHY THESE THREE AND NOT SIX. A private companion pairs with a public file THIS seam reads, and
   // the documented convention is LOOPZERO / AGENTS / CLAUDE. `GEMINI.local.md` and a private
   // `.cursor/rules` are not part of it, and inventing them would publish a convention nobody writes.
-  // Note the rule lands differently in `@getloopscale/loopzero-agents`' `DEFAULT_FILE_NAMES`, which has no
+  // Note the rule lands differently in `loopzero-agents`' `DEFAULT_FILE_NAMES`, which has no
   // `CLAUDE.md` and therefore gets no `CLAUDE.local.md` — same rule, two seams, stated at both ends.
   //
   // UNGATED, like the public repo-root files beside them. `CLAUDE.local.md` is a repo-root file, not

@@ -1,5 +1,5 @@
 /**
- * Published as `@getloopscale/loopzero-sdk/path-safety`.
+ * Published as `loopzero-sdk/path-safety`.
  *
  * Public path-safety primitives.
  *

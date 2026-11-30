@@ -2,7 +2,7 @@ import { type SpawnOptions, spawn } from "node:child_process";
 import { ConfigurationError } from "../../../errors.js";
 import { type EnvPolicy, resolveChildEnv } from "./env-policy.js";
 
-/** Default per-stream output cap: 5 MiB (the `@getloopscale/loopzero-sdk-tools` value). */
+/** Default per-stream output cap: 5 MiB (the `loopzero-sdk-tools` value). */
 const DEFAULT_MAX_OUTPUT_BYTES = 5 * 1024 * 1024;
 
 /**

@@ -1,5 +1,5 @@
 /**
- * DefineAuth orchestrator runtime (Path C Hybrid) — `@getloopscale/loopzero-sdk/server/auth`.
+ * DefineAuth orchestrator runtime (Path C Hybrid) — `loopzero-sdk/server/auth`.
  *
  * Plan T1.2 implementation per blueprint Q5 § Path C signatures.
  * Composes existing primitives + the v1.1 EC-1/EC-2/EC-10 fixes.

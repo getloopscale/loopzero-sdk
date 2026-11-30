@@ -1,5 +1,5 @@
 /**
- * The dreaming diary — re-exported from `@getloopscale/loopzero-sdk`, not reimplemented here.
+ * The dreaming diary — re-exported from `loopzero-sdk`, not reimplemented here.
  *
  * This was a copy: 39 lines across `diaryPath`, `renderDiaryEntry`, `entryHash` and
  * `appendDiaryEntry`, with zero diverging from the SDK's. `Memory.runDreamingSweep` routes through
@@ -12,4 +12,4 @@ export {
   diaryPath,
   entryHash,
   renderDiaryEntry,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";

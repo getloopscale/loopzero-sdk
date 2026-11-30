@@ -128,7 +128,7 @@ function applyFilter(values: Iterable<TaskHandle>, filter: TaskFilter): TaskHand
  * Default `TaskStore` — a plain `Map` living in the current process.
  *
  * Nothing reaches disk and nothing survives the process, so a task recorded here
- * is invisible to a reader in another process (`loopzero tasks`). Select it with
+ * is invisible to a reader in another process (`loopzero-sdk tasks`). Select it with
  * `getTaskStoreFor({ backend: "memory" })`.
  *
  * How it fails: every id-taking method validates against the task-id grammar

@@ -3,7 +3,7 @@
  *
  * Usage:
  *
- *   import { Eval, Scorers } from "@getloopscale/loopzero-sdk/eval";
+ *   import { Eval, Scorers } from "loopzero-sdk/eval";
  *   const run = await Eval.create({
  *     name: "qa-smoke",
  *     dataset: [{ input: "Say ok", expected: "ok" }],
@@ -19,7 +19,7 @@
 // into the agent-factory-registry seam, because `internal/eval/runner.ts` and
 // `internal/scorers/llm-judge.ts` resolve it via `getAgentFacade()` at runtime
 // instead of importing `agent.ts` directly (which would invert the
-// public-api -> internal dependency direction). The `@getloopscale/loopzero-sdk/eval`
+// public-api -> internal dependency direction). The `loopzero-sdk/eval`
 // sub-path entry would otherwise throw "Agent facade not registered".
 import "./agent.js";
 import { z } from "zod";
@@ -72,7 +72,7 @@ const EvalOptionsSchema = z.object({
  * `Eval.create(options)` validates and returns an instance; `.run()` executes it
  * and resolves an {@link EvalRun}.
  *
- *   import { Eval, Scorers } from "@getloopscale/loopzero-sdk/eval";
+ *   import { Eval, Scorers } from "loopzero-sdk/eval";
  *   const run = await Eval.create({
  *     name: "qa-smoke",
  *     dataset: [{ input: "Say ok", expected: "ok" }],
@@ -83,7 +83,7 @@ const EvalOptionsSchema = z.object({
  *
  * Needs a usable agent — an `SDKAgent`, an `AgentOptions` object, or a factory —
  * which in practice means live provider credentials. Import from
- * `@getloopscale/loopzero-sdk/eval`: loading that entry is also what registers the `Agent`
+ * `loopzero-sdk/eval`: loading that entry is also what registers the `Agent`
  * facade the runner resolves at call time.
  *
  * How it fails:

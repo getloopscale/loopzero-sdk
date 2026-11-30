@@ -2,7 +2,7 @@
  * Muse Code (`meta/<model>`, #976) against the real service (#1000).
  *
  * Opt-in: needs the `muse` CLI on PATH, signed in, on a Meta team with active billing,
- * plus LOOPZERO_REAL_MUSE=1 and LOOPBOT_MODEL=meta/<model>.
+ * plus LOOPZERO_REAL_MUSE=1 and LOOPCLAW_MODEL=meta/<model>.
  */
 
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ import { useTempCwd } from "../../helpers/temp-workspace.js";
 
 useTempCwd();
 
-const modelId = process.env.LOOPBOT_MODEL ?? "";
+const modelId = process.env.LOOPCLAW_MODEL ?? "";
 const enabled = process.env.LOOPZERO_REAL_MUSE === "1" && modelId.startsWith("meta/");
 
 describe.skipIf(!enabled)("real-llm: meta/ (Muse Code)", () => {

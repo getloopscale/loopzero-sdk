@@ -9,7 +9,7 @@
  * `tests/helpers/` already exists for this — `temp-workspace.ts` has 90-odd importers — and this is
  * the same move.
  */
-import type { MemoryAdapter } from "@getloopscale/loopzero-sdk";
+import type { MemoryAdapter } from "loopzero-sdk";
 
 /**
  * A `MemoryAdapter` that is available, declares no capability, and does nothing.

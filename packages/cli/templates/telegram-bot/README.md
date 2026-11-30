@@ -1,7 +1,7 @@
 # {{projectName}}
 
-A Telegram bot powered by `@getloopscale/loopzero-sdk` + `@getloopscale/loopzero-gateway` — scaffolded
-by `loopzero init --template telegram-bot`.
+A Telegram bot powered by `loopzero-sdk` + `loopzero-gateway` — scaffolded
+by `loopzero-sdk init --template telegram-bot`.
 
 ## Setup
 
@@ -30,6 +30,6 @@ Then DM your bot in Telegram. Every message gets streamed through the agent.
 
 - Switch model: `AGENT_MODEL=ollama/llama3.2:3b` for local Ollama.
 - Add custom tools: `Tool.create({ name, description, inputSchema, handler })`
-  from `@getloopscale/loopzero-sdk`, passed as `AgentFactory.create({ tools: [...] })`.
+  from `loopzero-sdk`, passed as `AgentFactory.create({ tools: [...] })`.
 - Slash commands: `runner.command("name", handler)` — see
-  `@getloopscale/loopzero-gateway` docs.
+  `loopzero-gateway` docs.

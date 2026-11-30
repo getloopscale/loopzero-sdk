@@ -1,6 +1,6 @@
 /**
  * `createUsdBudgetTracker` end-to-end tests (SDK 2.0 Phase 2 / T2.X —
- * first concrete BudgetTracker impl shipped in @getloopscale/loopzero-sdk-budget).
+ * first concrete BudgetTracker impl shipped in loopzero-sdk-budget).
  *
  * Mirrors `budget-tracker-counter.test.ts` (sdk-core iter 11) with
  * USD-cost semantics added:
@@ -10,14 +10,14 @@
  *   - pricing override merges onto BUILTIN_PRICING
  */
 
-import type { BudgetTracker } from "@getloopscale/loopzero-sdk";
+import type { BudgetTracker } from "loopzero-sdk";
 import {
   BUILTIN_PRICING,
   computeUsdCost,
   createUsdBudgetTracker,
   type ModelPricing,
   type UsdBudgetTrackerOptions,
-} from "@getloopscale/loopzero-sdk-budget";
+} from "loopzero-sdk-budget";
 import { describe, expect, it } from "vitest";
 
 describe("computeUsdCost (pure helper)", () => {

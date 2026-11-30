@@ -26,7 +26,7 @@ import {
   entryHash,
   renderDiaryEntry,
   resolveMemoryRoot,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 function sampleEntry(overrides: Partial<DiaryEntry> = {}): DiaryEntry {

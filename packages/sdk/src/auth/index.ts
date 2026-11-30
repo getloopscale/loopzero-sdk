@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/auth` — the M42 auth subsystem: a hardened credential store (`api|oauth` discriminated
+ * `loopzero-sdk/auth` — the M42 auth subsystem: a hardened credential store (`api|oauth` discriminated
  * union, atomic O_EXCL + rename + fsync write at 0600, 0700/0600 mode gates) plus an OAuth engine (RFC 8628
  * device grant, OpenAI two-step headless flow, token exchange + transparent refresh with in-flight-refresh
  * coalescing). Generalized to `provider: string` + a caller-supplied `CredentialStoreConfig` — no hardcoded

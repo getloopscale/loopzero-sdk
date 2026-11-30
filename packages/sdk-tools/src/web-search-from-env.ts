@@ -6,7 +6,7 @@
  * `LOOPZERO_SEARCH_API_KEY` pair. Blank values count as unset. Errors name variables, never values.
  */
 
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 import type { WebSearchCallback } from "./web-search.js";
 import { createBraveWebSearchAdapter } from "./web-search-brave.js";
 import { createGenericHttpSearchAdapter } from "./web-search-http.js";
@@ -117,7 +117,8 @@ export function resolveWebSearchAdapter(
 ): ResolvedWebSearch {
   const fetchImpl = options.fetchImpl as FetchLike | undefined;
   const choice = val(env, "LOOPZERO_SEARCH");
-  if (choice === "off") return { secrets: [], offReason: "web search is off: LOOPZERO_SEARCH=off." };
+  if (choice === "off")
+    return { secrets: [], offReason: "web search is off: LOOPZERO_SEARCH=off." };
   if (choice === undefined) {
     const provider = implicit(env);
     return provider ? build(provider, env, fetchImpl) : { secrets: [], offReason: OFF_REASON };

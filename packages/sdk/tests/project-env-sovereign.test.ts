@@ -65,7 +65,10 @@ describe("loadProjectEnv — a project .env cannot set a sovereign key", () => {
     // Anti-vacuity, and the reason the guard is a named set rather than a refusal to load at all:
     // a provider key in a project `.env` is the normal, intended use.
     const env: Record<string, string | undefined> = {};
-    loadProjectEnv(env, fakeLoad(env, { OPENROUTER_API_KEY: "sk-project", LOOPZERO_API_KEY: "tk" }));
+    loadProjectEnv(
+      env,
+      fakeLoad(env, { OPENROUTER_API_KEY: "sk-project", LOOPZERO_API_KEY: "tk" }),
+    );
 
     expect(env.OPENROUTER_API_KEY).toBe("sk-project");
     // LOOPZERO_API_KEY is deliberately NOT sovereign — a project supplying its own key is the

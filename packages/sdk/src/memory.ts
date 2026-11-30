@@ -118,7 +118,7 @@ export interface DreamingSweepResult {
    * after near-duplicates are removed; the rest wait for a later sweep, and this field is how many
    * that was. 0 on `"ok"` when nothing was left out and on `"skipped"`.
    *
-   * Absent when the sweep failed or when an older `@getloopscale/loopzero-sdk-memory` ran it without reporting
+   * Absent when the sweep failed or when an older `loopzero-sdk-memory` ran it without reporting
    * the count; never read absence as 0.
    */
   factsLeftOut?: number;
@@ -155,7 +155,7 @@ export interface OpenMemoryIndexOptions {
  * an index directly is how a CLI or a maintenance job inspects or rebuilds what the agent will
  * later read, and the dreaming sweep is maintenance that no `send()` triggers.
  *
- * Both operations route through the `@getloopscale/loopzero-sdk-memory` peer package when it is installed and
+ * Both operations route through the `loopzero-sdk-memory` peer package when it is installed and
  * fall back to the in-tree implementation when it is not. The fallback is not a degraded mode —
  * behaviour and thrown errors match — so consumers do not branch on which path ran.
  *
@@ -181,7 +181,7 @@ export const Memory = {
    * @public
    */
   async openIndex(opts: OpenMemoryIndexOptions): Promise<MemoryIndexHandle> {
-    // SDK 2.0 Phase 4 (Stage 4, iter 77): if @getloopscale/loopzero-sdk-memory is
+    // SDK 2.0 Phase 4 (Stage 4, iter 77): if loopzero-sdk-memory is
     // installed, route through it. Otherwise fall back to the legacy
     // internal path. Behavior + thrown errors are byte-equivalent
     // because sdk-memory's IndexManager + MEMORY_EMBEDDING_ADAPTERS

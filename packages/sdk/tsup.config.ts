@@ -25,7 +25,7 @@ export default defineConfig({
     project: "src/project.ts",
     // M4-6: subagent tool scoping — reaches internal/runtime/skills+concurrency; DTS via tsc.
     subagents: "src/subagents.ts",
-    // tools — EXTRACTED to @getloopscale/loopzero-sdk-tools (SDK 2.0 split, Phase 5).
+    // tools — EXTRACTED to loopzero-sdk-tools (SDK 2.0 split, Phase 5).
     "path-safety": "src/path-safety.ts",
     // M0-2: concurrency reaches into internal/runtime, so its DTS is generated
     // via tsc (tsconfig.tools-dts.json), NOT rollup-plugin-dts (cycle).
@@ -74,10 +74,10 @@ export default defineConfig({
     "mcp-auth": "src/mcp-auth.ts",
     "mcp-events": "src/mcp-events.ts",
     "internal/security/index": "src/internal/security/index.ts",
-    // loopzero#160 — the embedding runtime, shared with @getloopscale/loopzero-sdk-memory so the two packages stop
+    // loopzero#160 — the embedding runtime, shared with loopzero-sdk-memory so the two packages stop
     // carrying divergent copies of it. Same rationale and same semver-exempt status as the two above.
     "internal/memory/adapters/index": "src/internal/memory/adapters/index.ts",
-    // #430 — the markdown memory store, shared with @getloopscale/loopzero-sdk-memory for the same reason and
+    // #430 — the markdown memory store, shared with loopzero-sdk-memory for the same reason and
     // with the same semver-exempt status: the satellite's copy had drifted to a layout that could
     // not read what this one writes, and the peer's copy is the one that runs.
     "internal/memory/storage/index": "src/internal/memory/storage/index.ts",
@@ -132,8 +132,8 @@ export default defineConfig({
   // emit a shared chunk. `LoopZeroAgentError` ended up duplicated across `errors.js`, `auth/index.js`,
   // `compaction.js`, `subscription/index.js` — distinct classes with the same name. The consequence:
   //
-  //     import { LoopZeroAgentError } from "@getloopscale/loopzero-sdk/errors";
-  //     import { CredentialError }    from "@getloopscale/loopzero-sdk/auth";
+  //     import { LoopZeroAgentError } from "loopzero-sdk/errors";
+  //     import { CredentialError }    from "loopzero-sdk/auth";
   //     new CredentialError("x") instanceof LoopZeroAgentError  // => FALSE
   //
   // The prototype chain was right; it was the class object that differed. That nullifies the whole
@@ -163,6 +163,6 @@ export default defineConfig({
   // Generate tools/*.d.ts via tsc (rollup-plugin-dts limitation workaround).
   // Then mirror the resulting `.d.ts` into `.d.cts` so the CJS condition in
   // package.json `exports` resolves to a real `.d.cts` (eliminates attw's
-  // "Masquerading as ESM" warning for `@getloopscale/loopzero-sdk/tools` + `/path-safety`).
+  // "Masquerading as ESM" warning for `loopzero-sdk/tools` + `/path-safety`).
   onSuccess: "tsc --project tsconfig.tools-dts.json && node scripts/mirror-dts-to-cts.mjs",
 });

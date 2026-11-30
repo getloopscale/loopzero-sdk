@@ -20,8 +20,8 @@
  * surfaces as the tool error the SDK reports for any throwing handler.
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import type { z } from "zod";
 
 /** Default ceiling on the issues returned to the model. A default, not a measured limit. */

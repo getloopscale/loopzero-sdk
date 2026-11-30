@@ -10,9 +10,9 @@ import {
   ConfigurationError,
   type ErrorCode,
   type ErrorMetadata,
+  LoopZeroAgentError,
   NetworkError,
   RateLimitError,
-  LoopZeroAgentError,
 } from "../../src/errors.js";
 
 describe("ErrorMetadata + ErrorCode (T0.1, ADR D65/D66)", () => {

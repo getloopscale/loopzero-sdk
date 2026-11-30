@@ -1,12 +1,12 @@
 /**
- * T1.2 — the `@getloopscale/loopzero-sdk/sanitize` subpath barrel exposes exactly the public surface.
+ * T1.2 — the `loopzero-sdk/sanitize` subpath barrel exposes exactly the public surface.
  * Build-level proof (dual ESM+CJS + .d.ts/.d.cts artifacts, publint/attw) is in the task DoD
  * (`pnpm build` + `pnpm validate`); this asserts the source barrel contract.
  */
 import { describe, expect, it } from "vitest";
 import * as sanitizeBarrel from "../../src/sanitize/index.js";
 
-describe("@getloopscale/loopzero-sdk/sanitize barrel", () => {
+describe("loopzero-sdk/sanitize barrel", () => {
   it("test_barrel_exports_public_surface", () => {
     expect(typeof sanitizeBarrel.sanitizeToolInput).toBe("function");
   });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Standalone bin shim — `npx loopzero-acp` works without installing `@getloopscale/loopzero-cli`.
+ * Standalone bin shim — `npx loopzero-acp` works without installing `loopzero-cli`.
  *
  * Resolves entry, dynamic-imports, picks default export with CJS fallback
  * (EC-4), and calls `serveAcp`.
@@ -89,13 +89,13 @@ if (timeoutMs !== undefined && (!Number.isFinite(timeoutMs) || timeoutMs <= 0)) 
 
 let serveAcp;
 try {
-  ({ serveAcp } = await import("@getloopscale/loopzero-acp"));
+  ({ serveAcp } = await import("loopzero-acp"));
 } catch {
   // running from the package itself (link-time), fall back to local dist.
   try {
     ({ serveAcp } = await import("../dist/index.js"));
   } catch (err) {
-    process.stderr.write(`loopzero-acp: cannot resolve @getloopscale/loopzero-acp: ${err?.message ?? err}\n`);
+    process.stderr.write(`loopzero-acp: cannot resolve loopzero-acp: ${err?.message ?? err}\n`);
     process.exit(1);
   }
 }
