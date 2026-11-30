@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   chainCalls: [] as Array<{ primary: string; apiKeys?: Record<string, string[]> }>,
   compressCalls: [] as Array<{ model: string }>,
+  streamCalls: [] as Array<{ model: string }>,
 }));
 
 vi.mock("../../../src/internal/llm/router.js", async (importOriginal) => {
@@ -29,7 +30,8 @@ vi.mock("../../../src/internal/llm/router.js", async (importOriginal) => {
       h.chainCalls.push(o);
       return [
         {
-          stream: async function* () {
+          stream: async function* (request: { model: string }) {
+            h.streamCalls.push({ model: request.model });
             yield { type: "text_delta", text: "SUMMARY" };
           },
         },
@@ -75,6 +77,7 @@ async function route(opts: {
 }): Promise<{ provider: string; model: string; apiKeys: Record<string, string[]> | undefined }> {
   h.chainCalls.length = 0;
   h.compressCalls.length = 0;
+  h.streamCalls.length = 0;
   const { buildDefaultSummarizer } = await import(
     "../../../src/internal/session/compact-session.js"
   );
@@ -152,5 +155,33 @@ describe("buildDefaultSummarizer — compression-registry resolution on the dire
 
     expect(r.provider).toBe("openai");
     expect(r.model).toBe("openai/gpt-4o-unregistered-b016");
+  });
+});
+
+describe("buildDefaultSummarizer — the model id the provider is sent", () => {
+  // The run path strips a prefix that names its own provider (`real-local-run-provider.ts`); the
+  // summarizer sent the id whole, and OpenRouter answered 400 "not a valid model ID" to /compact.
+  it("drops the prefix that names the provider: openrouter/google/x is sent as google/x", async () => {
+    env({});
+
+    await route({ agentModel: "openrouter/google/gemini-2.5-flash-lite", apiKey: "sk-or-v1-b016" });
+
+    expect(h.streamCalls).toEqual([{ model: "google/gemini-2.5-flash-lite" }]);
+  });
+
+  it("drops it on a direct route too: the registry's openai/gpt-4o-mini is sent as gpt-4o-mini", async () => {
+    env({ openai: "sk-openai-env" });
+
+    await route({ agentModel: "openai/gpt-4o" });
+
+    expect(h.streamCalls).toEqual([{ model: "gpt-4o-mini" }]);
+  });
+
+  it("keeps the whole slug on an aggregator route, where the vendor segment is part of the id", async () => {
+    env({});
+
+    await route({ agentModel: "openai/gpt-4o", apiKey: "sk-or-v1-b016" });
+
+    expect(h.streamCalls).toEqual([{ model: "openai/gpt-4o" }]);
   });
 });

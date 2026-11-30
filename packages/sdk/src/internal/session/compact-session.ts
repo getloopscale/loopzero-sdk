@@ -321,8 +321,17 @@ export function buildDefaultSummarizer(opts: {
       if (client === undefined) throw new Error(`no LLM client for provider "${provider}"`);
       const controller = new AbortController();
       let text = "";
+      // A prefix that names the provider is routing, not part of the id the provider knows: the run
+      // path strips it (`real-local-run-provider.ts`), and so does this one. An aggregator's slug
+      // keeps its vendor segment, because there the prefix differs from the provider.
+      const ownPrefix = `${provider}/`;
+      const wireModel = m.startsWith(ownPrefix) ? m.slice(ownPrefix.length) : m;
       const stream = client.stream(
-        { model: m, system, messages: [{ role: "user", content: [{ type: "text", text: user }] }] },
+        {
+          model: wireModel,
+          system,
+          messages: [{ role: "user", content: [{ type: "text", text: user }] }],
+        },
         controller.signal,
       );
       for (;;) {
