@@ -31,7 +31,7 @@ import { atomicWriteJson } from "../persistence/atomic-write.js";
  * `scope` records what the token was granted, as the server returned it. It is stored for
  * inspection; nothing in this module enforces it.
  *
- * @public — re-exported from `@getloopscale/loopzero-sdk/mcp-auth`, and therefore under semver.
+ * @public — re-exported from `loopzero-sdk/mcp-auth`, and therefore under semver.
  */
 export interface OAuthTokens {
   accessToken: string;

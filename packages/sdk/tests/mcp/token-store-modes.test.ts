@@ -304,7 +304,7 @@ describe("assertSecureModes — a platform without POSIX modes is not an insecur
 
 /**
  * B-090 — the store used to ignore `LOOPZERO_HOME`, which is the variable this repo isolates tests
- * with. The consequence was not theoretical and not confined to tests: `vitest.setup.ts:74` backs
+ * with. The consequence was not hypothetical and not confined to tests: `vitest.setup.ts:74` backs
  * up `process.env.HOME` and never sets it, isolating only `LOOPZERO_HOME` — so a home-anchored
  * module that ignored that variable resolved to the developer's real `~`. A default-config run of
  * this package deposited four refresh-token entries (`test-srv`, `srv-2`, `srv-race`,

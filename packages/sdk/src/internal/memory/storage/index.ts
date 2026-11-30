@@ -1,10 +1,10 @@
 /**
- * #430 — the ONE markdown memory store, shared with `@getloopscale/loopzero-sdk-memory`.
+ * #430 — the ONE markdown memory store, shared with `loopzero-sdk-memory`.
  *
  * The satellite carried a full copy, and `Memory.runDreamingSweep` REPLACES this one with the
  * peer's whenever the peer is installed — so the copy that ran was not the copy most people read.
  * The copy stayed on the pre-#389 layout (bullets under `MEMORY.md ## Facts`) while this one moved
- * to a file per memory, which meant installing `@getloopscale/loopzero-sdk-memory` made every memory the SDK had
+ * to a file per memory, which meant installing `loopzero-sdk-memory` made every memory the SDK had
  * written unreadable. It reported `factsBefore: 0`, indistinguishable from an empty store.
  *
  * This is the same defect loopzero#160 fixed for the embedding runtime, in the same package pair,
@@ -12,11 +12,11 @@
  * the layout to drift, and the drift is silent by construction — nothing fails, facts just stop
  * being found.
  *
- * Semver-exempt: NOT part of the stable `@getloopscale/loopzero-sdk` API. The sub-path IS declared in
+ * Semver-exempt: NOT part of the stable `loopzero-sdk` API. The sub-path IS declared in
  * `package.json` `exports`, so the names below must survive into the published declarations.
  */
 
-// Recall and the memory tools, shared with `@getloopscale/loopzero-sdk-memory` for the same reason (#1069): both
+// Recall and the memory tools, shared with `loopzero-sdk-memory` for the same reason (#1069): both
 // packages carried copies with the same exported names, and a fix to one did not reach the other.
 export {
   type ActiveMemoryOptions,

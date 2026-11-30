@@ -1,6 +1,6 @@
 /**
  * B-444: the dreaming sweep has ONE implementation. `Memory.runDreamingSweep` must report the same
- * `factsBefore`, `duplicatesRemoved` and `factsLeftOut` with `@getloopscale/loopzero-sdk-memory` installed and
+ * `factsBefore`, `duplicatesRemoved` and `factsLeftOut` with `loopzero-sdk-memory` installed and
  * without it, over the same seeded facts. Offline: the embedding adapters are stubbed.
  *
  * From `packages/sdk` the loader cannot import the peer by name (no package link), so the peer is
@@ -75,7 +75,7 @@ afterEach(() => {
   resetSdkMemoryPeerCacheForTests();
 });
 
-describe("the dreaming sweep: with and without @getloopscale/loopzero-sdk-memory", () => {
+describe("the dreaming sweep: with and without loopzero-sdk-memory", () => {
   it("reports the same counts over the same seeded facts on both paths", async () => {
     const results: DreamingSweepResult[] = [];
     for (const withPeer of [true, false]) {

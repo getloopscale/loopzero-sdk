@@ -2,7 +2,7 @@
  * Public Handoff.create() factory + RECOMMENDED_HANDOFF_PROMPT_PREFIX.
  */
 
-import { ConfigurationError, type SDKAgent } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError, type SDKAgent } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { Handoff, RECOMMENDED_HANDOFF_PROMPT_PREFIX } from "../src/handoff.js";

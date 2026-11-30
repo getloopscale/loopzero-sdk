@@ -167,8 +167,8 @@ export function __TESTING__resetFileLockCache(): void {
  * 100–5000 ms, which the caller cannot change. Exhausting the retries rejects — it does not fall
  * through to running `fn` unlocked.
  *
- * @public — re-exported from the semver-protected `@getloopscale/loopzero-sdk/persistence` barrel, and (for
- * back-compat) from the semver-exempt `@getloopscale/loopzero-sdk/internal/persistence` alias.
+ * @public — re-exported from the semver-protected `loopzero-sdk/persistence` barrel, and (for
+ * back-compat) from the semver-exempt `loopzero-sdk/internal/persistence` alias.
  */
 export interface FileLockOptions {
   /** Stale lock timeout in ms. Default 30_000 (30s). */

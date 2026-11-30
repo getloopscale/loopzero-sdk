@@ -1,5 +1,5 @@
 {
-  "package": "@getloopscale/loopzero-sdk",
+  "package": "loopzero-sdk",
   "entries": {
     "./a2a#import": {
       "A2AIdentity": {

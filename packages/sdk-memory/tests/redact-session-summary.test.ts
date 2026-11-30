@@ -14,10 +14,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import {
-  createInMemoryMarkdownProvider,
-  resolveMemoryRoot,
-} from "@getloopscale/loopzero-sdk-memory";
+import { createInMemoryMarkdownProvider, resolveMemoryRoot } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("recordSessionSummary secret redaction (iter 42)", () => {

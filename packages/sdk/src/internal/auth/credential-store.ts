@@ -29,7 +29,7 @@ import { AuthenticationError } from "../../errors.js";
  * APP POLICY and deliberately stay UP in the consumer; this module owns only the on-disk store + the
  * `api|oauth` discriminated union. See {@link resolveCredential} (SDK) for the store-read + refresh path.
  *
- * Re-exported from `@getloopscale/loopzero-sdk/auth`, and therefore PUBLIC, under semver.
+ * Re-exported from `loopzero-sdk/auth`, and therefore PUBLIC, under semver.
  *
  * NOTE — no internal-visibility tag in this block. `tsconfig.base.json` sets `stripInternal: true`,
  * and TypeScript scans EVERY leading comment range of the declaration that follows, including the

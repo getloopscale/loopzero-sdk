@@ -17,14 +17,14 @@
 // This is not copy-paste, and it is not debt awaiting a cleanup. It is what the
 // optional-peer architecture costs, decided deliberately (#306).
 //
-// `@getloopscale/loopzero-sdk-budget` and `@getloopscale/loopzero-sdk-memory` are OPTIONAL peers. sdk-core has
+// `loopzero-sdk-budget` and `loopzero-sdk-memory` are OPTIONAL peers. sdk-core has
 // to run budgets and memory with neither installed, so it needs its own working
 // implementation — that is the fallback which makes the peer optional in the first
 // place. The satellite needs its own to be independently richer and replaceable
 // through the `BudgetTracker` / `MemoryProvider` ports.
 //
 // They are not collapsible by re-export, and this was tried rather than assumed:
-// deleting sdk-budget's copies and re-exporting the same symbols from `@getloopscale/loopzero-sdk`
+// deleting sdk-budget's copies and re-exporting the same symbols from `loopzero-sdk`
 // failed two tests immediately. The copies read identically and bind to DIFFERENT
 // module-level state — each imports its own package's `./ledger.js` and
 // `./registry.js`. Two ledgers, not one implementation written twice.
@@ -69,11 +69,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * B-444 consolidates the two copies and brings the budget back down.
  *
  * 2689 -> 2550 on 2026-11-07: B-444. `sdk-memory`'s dreaming phases and sweep now re-export the
- * SDK's (`@getloopscale/loopzero-sdk/internal/memory-store`) instead of copying them, as the diary already did.
+ * SDK's (`loopzero-sdk/internal/memory-store`) instead of copying them, as the diary already did.
  * jscpd over the two dreaming directories: 178 lines in 9 clones -> 0. Pinned in the same commit.
  *
  * 2550 -> 2084 on 2026-11-13: #1065. Eight index/store/active-memory leaf modules in `sdk-memory` now
- * re-export the SDK's (`@getloopscale/loopzero-sdk/internal/memory-store`) instead of copying them. `memory-index`
+ * re-export the SDK's (`loopzero-sdk/internal/memory-store`) instead of copying them. `memory-index`
  * and `index-manager-contract` still differ by required fields (`supported`, `countsExact`).
  *
  * 2084 -> 1396 on 2026-11-13: #1068. The index stack in `sdk-memory` (`IndexManager`, its dispatch,

@@ -12,7 +12,7 @@
  * each tool's `inputSchema`). Design: blueprint m3-aci-tools.
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 
 /**
  * Return a new `CustomTool` with `description` replaced. Preserves

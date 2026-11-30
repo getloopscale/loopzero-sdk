@@ -21,7 +21,7 @@ import { removeTempDirRobustSync } from "./helpers/temp-workspace.js";
  * if the operator had written nothing, which from the outside is indistinguishable from the
  * instructions being wrong.
  *
- * This is the SDK half. `@getloopscale/loopzero-agents`' `loadInstructionTree` is the other, and the item's
+ * This is the SDK half. `loopzero-agents`' `loadInstructionTree` is the other, and the item's
  * Definition of Done asks for both, because that primitive has a real consumer downstream while the
  * compiler path here is what an ordinary agent actually walks. Closing one would leave the operator
  * with a file that works through one door and not the other.

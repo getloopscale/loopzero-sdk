@@ -34,7 +34,7 @@ import {
   openAiMemoryEmbeddingProviderAdapter,
   openRouterMemoryEmbeddingProviderAdapter,
   voyageMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 describe("sdk-memory embedding-adapter cluster (iter 74)", () => {
@@ -128,7 +128,7 @@ describe("sdk-memory embedding-adapter cluster (iter 74)", () => {
   describe("MEMORY_EMBEDDING_ADAPTERS catalog", () => {
     it("test_catalog_contains_the_canonical_10_provider_ids", () => {
       // loopzero#128: was 6. The peer must serve everything core advertises — see the catalog
-      // docblock and the cross-package gate in @getloopscale/loopzero-sdk-peer-integration-tests.
+      // docblock and the cross-package gate in loopzero-sdk-peer-integration-tests.
       const ids = Object.keys(MEMORY_EMBEDDING_ADAPTERS).sort();
       expect(ids).toEqual([
         "azure-openai",

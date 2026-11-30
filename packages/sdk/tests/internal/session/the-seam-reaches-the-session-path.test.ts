@@ -7,7 +7,7 @@ import type { SessionStore } from "../../../src/types/session-store.js";
 /**
  * B-082 — the pre-compaction seam reaches the path a consumer actually calls.
  *
- * B-002 shipped `withPreCompaction` in `@getloopscale/loopzero-agents@14.1.0` and it covers ONE of three
+ * B-002 shipped `withPreCompaction` in `loopzero-agents@14.1.0` and it covers ONE of three
  * compaction paths. Measured 2026-09-14 with controls at every step:
  *
  *   1. `runner.compaction.compact(...)`        — the agents-layer strategy   → covered by B-002
@@ -27,7 +27,7 @@ import type { SessionStore } from "../../../src/types/session-store.js";
  * PROCEEDS. The last one is the load-bearing half: a pre-compaction hook that could block would turn
  * a consumer's bug into a runtime that cannot reclaim its context.
  *
- * The bound is re-implemented here rather than imported from `@getloopscale/loopzero-agents`, because the
+ * The bound is re-implemented here rather than imported from `loopzero-agents`, because the
  * dependency runs the other way and inverting it to save thirty lines would be the wrong trade. The
  * cost — two implementations of one contract — is paid by testing both against the same OBSERVABLE
  * behaviours, which is what a reader compares.

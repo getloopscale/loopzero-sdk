@@ -1,10 +1,10 @@
 /**
  * #1065: the index and store leaf modules have ONE copy. Every function, class and constant that
- * `@getloopscale/loopzero-sdk-memory` exports from them is the same reference as the SDK's.
+ * `loopzero-sdk-memory` exports from them is the same reference as the SDK's.
  * `pnpm build` must precede this file (it imports the built peer).
  */
 import { describe, expect, it } from "vitest";
-// The built SDK, not `src/`: the peer resolves `@getloopscale/loopzero-sdk` to `dist`, so that is the copy it shares.
+// The built SDK, not `src/`: the peer resolves `loopzero-sdk` to `dist`, so that is the copy it shares.
 import * as sdk from "../../dist/internal/memory/storage/index.js";
 
 describe("memory leaf modules: one copy shared by sdk and sdk-memory", () => {

@@ -12,7 +12,7 @@
  * Design: blueprint m3-rich-errors. Zero new dependencies (JSON transform).
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 
 /** Maps a tool error code to a short, LLM-actionable self-correction hint. */
 export type ToolGuidanceMap = Record<string, string>;

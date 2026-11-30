@@ -1,4 +1,4 @@
-import { type ExecuteResult, SandboxBackend } from "@getloopscale/loopzero-sdk/sandbox";
+import { type ExecuteResult, SandboxBackend } from "loopzero-sdk/sandbox";
 import { describe, expect, it } from "vitest";
 
 import { createGitDiffTool } from "../src/git-diff.js";

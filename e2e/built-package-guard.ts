@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 
 /**
- * Refuses to run when `@getloopscale/loopzero-sdk` does not resolve to its built output.
+ * Refuses to run when `loopzero-sdk` does not resolve to its built output.
  *
  * The whole point of this suite is to exercise what a consumer installs. Resolving to the
  * source tree instead would still go green while proving nothing about packaging — a
@@ -12,23 +12,23 @@ export function assertBuiltPackageResolves(): string {
   const require = createRequire(import.meta.url);
   let entry: string;
   try {
-    entry = require.resolve("@getloopscale/loopzero-sdk");
+    entry = require.resolve("loopzero-sdk");
   } catch (cause) {
     throw new Error(
-      "@getloopscale/loopzero-sdk does not resolve from the repository root. Run `pnpm install`, then " +
-        "`pnpm build --filter=@getloopscale/loopzero-sdk`.",
+      "loopzero-sdk does not resolve from the repository root. Run `pnpm install`, then " +
+        "`pnpm build --filter=loopzero-sdk`.",
       { cause },
     );
   }
   if (!entry.includes("/dist/")) {
     throw new Error(
-      `@getloopscale/loopzero-sdk resolved to ${entry}, which is not a built artifact. This suite must ` +
+      `loopzero-sdk resolved to ${entry}, which is not a built artifact. This suite must ` +
         "consume the package a consumer installs; refusing to run against source.",
     );
   }
   if (!existsSync(entry)) {
     throw new Error(
-      `@getloopscale/loopzero-sdk resolves to ${entry}, but that file does not exist — the build is stale.`,
+      `loopzero-sdk resolves to ${entry}, but that file does not exist — the build is stale.`,
     );
   }
   return entry;

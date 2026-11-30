@@ -18,7 +18,7 @@ import { parsePermissionRules } from "../src/permission-rules.js";
  * operator had no way to express the exception, because the concept was absent.
  *
  * **Critical paths** are destructive operations on `/`, `~`, the cwd and its parents. The nearest
- * analogue was `catastrophicShellReason` in `@getloopscale/loopzero-sdk-tools`, reached through an opt-in
+ * analogue was `catastrophicShellReason` in `loopzero-sdk-tools`, reached through an opt-in
  * `denyCatastrophicCommands()` — and an opt-in guard is not a floor. The whole point of this tier is
  * that nothing overrides it; a function a consumer may forget to call makes the guarantee a
  * convention.

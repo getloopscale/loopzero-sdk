@@ -12,7 +12,7 @@ import {
   type BudgetSnapshot,
   type BudgetWindow,
   ConfigurationError,
-} from "@getloopscale/loopzero-sdk";
+} from "loopzero-sdk";
 import { spentIn } from "./ledger.js";
 
 const NAME_GRAMMAR = /^[a-z0-9][a-z0-9_-]*$/;
@@ -123,7 +123,7 @@ export function snapshotAll(): readonly BudgetSnapshot[] {
         spentUsd: spent,
         limitUsd: lim.limitUsd,
         ratio: lim.limitUsd > 0 ? spent / lim.limitUsd : 0,
-        heldUsd: 0, // this ledger has no reservations (Budget.reserve lives in @getloopscale/loopzero-sdk)
+        heldUsd: 0, // this ledger has no reservations (Budget.reserve lives in loopzero-sdk)
       });
     }
   }

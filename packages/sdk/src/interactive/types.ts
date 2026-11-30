@@ -7,7 +7,7 @@
  *
  * Injected exactly like {@link FilesystemProvider} (SE31) — the tool depends on
  * the interface, the HOST supplies the implementation, so the SAME tool runs on
- * a local PTY (`@getloopscale/loopzero-sdk-pty`), a container/E2B backend (cluster/web), or a
+ * a local PTY (`loopzero-sdk-pty`), a container/E2B backend (cluster/web), or a
  * desktop backend (Tauri) with NO tool change and NO native dependency in core.
  *
  * @public

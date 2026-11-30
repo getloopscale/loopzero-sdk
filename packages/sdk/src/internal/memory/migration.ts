@@ -77,7 +77,7 @@ export interface MigrationResult {
  *
  * Guarded by a per-process set keyed on cwd, namespace, scope and user id, so
  * the second call for the same key returns `already-migrated` without touching
- * disk, including after a genuine failure. `@getloopscale/loopzero-sdk-memory` re-exports
+ * disk, including after a genuine failure. `loopzero-sdk-memory` re-exports
  * this function rather than copying it, so that set is one per process however
  * the function was imported (#1068).
  *

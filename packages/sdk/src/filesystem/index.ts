@@ -1,7 +1,7 @@
 /**
- * `@getloopscale/loopzero-sdk/filesystem` — pluggable filesystem provider seam (SE31).
+ * `loopzero-sdk/filesystem` — pluggable filesystem provider seam (SE31).
  *
- * The storage-side twin of `@getloopscale/loopzero-sdk/sandbox`. Ship a `FilesystemBackend`
+ * The storage-side twin of `loopzero-sdk/sandbox`. Ship a `FilesystemBackend`
  * (default `LocalFilesystem`) to give agent file tools a boundary-enforced,
  * optionally read-only, provider-swappable storage root — including a
  * per-request resolver for multi-tenant roots. See ADR 0011.

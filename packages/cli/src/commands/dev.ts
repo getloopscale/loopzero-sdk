@@ -60,7 +60,7 @@ export async function runDev(opts: DevOptions): Promise<number> {
   } catch (err) {
     process.stderr.write(
       `${pc.red("error:")} could not spawn tsx — ${err instanceof Error ? err.message : String(err)}\n` +
-        `  ${pc.gray("Hint: try `pnpm install` to repair @getloopscale/loopzero-cli.")}\n`,
+        `  ${pc.gray("Hint: try `pnpm install` to repair loopzero-cli.")}\n`,
     );
     return 1;
   }

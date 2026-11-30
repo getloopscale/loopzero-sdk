@@ -8,8 +8,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DOCS = ["docs/harness-capability-map.md", "docs/error-codes.md"];
 
 // The two references are produced by the SDK build and shipped in the package; nothing commits them.
-describe("@getloopscale/loopzero-sdk generated references", () => {
-  // Reads the output of `pnpm --filter @getloopscale/loopzero-sdk build`; it must not run that build itself,
+describe("loopzero-sdk generated references", () => {
+  // Reads the output of `pnpm --filter loopzero-sdk build`; it must not run that build itself,
   // because `pnpm quality` runs gates in parallel and a rebuild wipes `dist` under them.
   it("exist after the build and are listed in the packed tarball", { timeout: 120_000 }, () => {
     for (const rel of DOCS) {

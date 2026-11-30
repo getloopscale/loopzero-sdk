@@ -5,7 +5,7 @@
  *
  * `src/skills.ts:19` already exports `discoverSkills` for the sibling domain. Subagents had the same
  * loader — `internal/runtime/skills/subagents-loader.ts` — but **with no public port**. A consumer
- * behind the UNBREAKABLE boundary (`agent-builder` never imports `@getloopscale/loopzero-sdk*`) could not
+ * behind the UNBREAKABLE boundary (`agent-builder` never imports `loopzero-sdk*`) could not
  * reach it, and the only legal way out was to reimplement.
  *
  * That is what happened. `agents/subagents/roles.ts:13-16` documents the result, in writing:

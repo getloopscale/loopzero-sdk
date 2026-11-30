@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk-tools/goal` — the `goal` tool's own entry.
+ * `loopzero-sdk-tools/goal` — the `goal` tool's own entry.
  *
  * Kept out of the package barrel on purpose: the root `dist/index.js` has a gzip budget
  * (`.bundle-budget.json`) this module would exceed (32716 / 32000 bytes gzipped when exported

@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { getPricingEntry } from "../../../src/internal/budget/pricing-registry.js";
 
 /**
- * CodeQL `js/polynomial-redos` #5, and the one in this batch that is **not** theoretical.
+ * CodeQL `js/polynomial-redos` #5, and the one in this batch that is **not** hypothetical.
  *
  * `normalizeAnthropicDots` ran `/(\d+)\.(\d+)/g` over the model id. On a string of digits with no
  * dot, the engine consumes to the end at every start position and backtracks — quadratic, measured:

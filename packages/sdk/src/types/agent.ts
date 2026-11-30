@@ -14,7 +14,7 @@ import type { SendOptions } from "./run.js";
 // T4.1 / D438 — primitives now live in `./agent-prims.ts` (leaf file) so
 // `./run.ts` and `./messages.ts` can reach them without cycling through
 // `./agent.ts`. Re-exported here for back-compat with consumers that import
-// `ModelSelection` / `ModelParameterValue` / `CustomTool` from `@getloopscale/loopzero-sdk`.
+// `ModelSelection` / `ModelParameterValue` / `CustomTool` from `loopzero-sdk`.
 export type {
   CustomTool,
   ModelParameterValue,
@@ -333,11 +333,11 @@ export interface AgentDefinition {
    * The memory root this subagent declared, from `memory:` in its frontmatter.
    *
    * CARRIED, never acted on here. Resolving it means deciding which of three roots a note lives
-   * under, and those roots differ in who can see it — `@getloopscale/loopzero-agents` owns that decision, with
+   * under, and those roots differ in who can see it — `loopzero-agents` owns that decision, with
    * `resolveAgentMemory` and a refusal for any scope it does not recognise. A second copy of that
    * rule in this package is how the two drift into disagreeing about privacy.
    *
-   * The value is passed through unjudged for the same reason: a scope a newer `@getloopscale/loopzero-agents`
+   * The value is passed through unjudged for the same reason: a scope a newer `loopzero-agents`
    * has learned would otherwise be rejected here, by a list nobody remembered to update.
    */
   memory?: string;
@@ -662,7 +662,7 @@ export interface TelemetrySettings {
   includeContent?: boolean;
   /**
    * Not read by the SDK; setting it exports nothing. Spans go to whatever provider is registered
-   * globally: call `registerTelemetry` from `@getloopscale/loopzero-sdk/telemetry-node` to register OTLP providers.
+   * globally: call `registerTelemetry` from `loopzero-sdk/telemetry-node` to register OTLP providers.
    */
   exporter?: "console" | "otlp" | unknown;
   /** Service name on emitted spans. Default `"loopzero-sdk"`. */
@@ -876,7 +876,7 @@ export interface AgentOptions {
    * observe loop (same model; reuses the existing tool loop). Default `false` —
    * byte-identical behaviour when unset. Inert (with a one-time warn) when a
    * native reasoning model is configured (`model.params: [{ id: "thinking", value: "high" }]`),
-   * so native and prompt-based reasoning never stack. See `ReasoningTools` in `@getloopscale/loopzero-sdk-tools`.
+   * so native and prompt-based reasoning never stack. See `ReasoningTools` in `loopzero-sdk-tools`.
    */
   reasoning?: boolean;
   /**
@@ -923,11 +923,11 @@ export interface AgentOptions {
    *
    * @public
    */
-  // SDK 2.0 split (Phase 4): handoff-descriptor.ts moved to @getloopscale/loopzero-sdk-handoff.
+  // SDK 2.0 split (Phase 4): handoff-descriptor.ts moved to loopzero-sdk-handoff.
   // The handoffs field is TRANSITIONAL — preferred 2.x pattern is
   // `plugins: [Handoff.asPlugin({ targets: [...] })]` (see migration guide).
   // Type loosened to `unknown` here because the kernel must not import from
-  // an extension; consumers using this option must have @getloopscale/loopzero-sdk-handoff
+  // an extension; consumers using this option must have loopzero-sdk-handoff
   // installed (optional peer — see agent.ts maybeInjectHandoffTools).
   // EC-4 absorbed in plan v1.1 removes this field entirely in Phase 6 cohort.
   handoffs?: ReadonlyArray<SDKAgent | unknown>;
@@ -1043,10 +1043,10 @@ export interface AgentOptions {
    * not enforce their cost ceiling, so the rational response was to build a
    * second control outside it, or to stop trusting the option.
    *
-   * Default impls available today via `@getloopscale/loopzero-sdk`:
+   * Default impls available today via `loopzero-sdk`:
    *   - `createCounterBudgetTracker({ maxTokens, maxIterations })`
    *
-   * Future: post-Phase-2, `@getloopscale/loopzero-sdk-budget` ships a richer impl with
+   * Future: post-Phase-2, `loopzero-sdk-budget` ships a richer impl with
    * USD pricing.
    *
    * @public
@@ -1073,10 +1073,10 @@ export interface AgentOptions {
    * work it describes, and nothing in this repo compares such a claim against
    * the call graph.
    *
-   * Default impls available today via `@getloopscale/loopzero-sdk`:
+   * Default impls available today via `loopzero-sdk`:
    *   - `createNoopMemoryProvider()` — degenerate fallback / worked example
    *
-   * Future: post-Phase-1, `@getloopscale/loopzero-sdk-memory` ships a rich impl with
+   * Future: post-Phase-1, `loopzero-sdk-memory` ships a rich impl with
    * LanceDB / embeddings / circuit breaker / active-memory cache.
    *
    * @public

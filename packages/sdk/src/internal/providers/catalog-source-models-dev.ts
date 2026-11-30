@@ -22,7 +22,7 @@ import { getProviderProfile } from "./registry.js";
  * TTL 1h (not 5min — no background refresher to keep it warm); no cross-process flock v1 (atomic rename +
  * idempotent upstream content — at most one wasted fetch).
  *
- * @internal (the public surface is `refreshModelCatalog` re-exported via `@getloopscale/loopzero-sdk/models`)
+ * @internal (the public surface is `refreshModelCatalog` re-exported via `loopzero-sdk/models`)
  */
 
 const DEFAULT_URL = "https://models.dev/api.json";
@@ -349,7 +349,7 @@ function persistAndPatch(path: string, body: string): RefreshModelCatalogResult 
 export async function refreshModelCatalog(
   opts: RefreshModelCatalogOptions = {},
 ): Promise<RefreshModelCatalogResult> {
-  // M44 M4 fix — self-initialize provider registration so the `@getloopscale/loopzero-sdk/models` subpath works
+  // M44 M4 fix — self-initialize provider registration so the `loopzero-sdk/models` subpath works
   // standalone (without the consumer having built an Agent first).
   registerBuiltins();
   if (fetchDisabledByEnv()) return { source: "skipped", models: 0 };
@@ -370,7 +370,7 @@ export async function refreshModelCatalog(
   return persistAndPatch(path, body);
 }
 
-/** The enriched per-model view (public via `@getloopscale/loopzero-sdk/models`): index lookup by (possibly prefixed) id. */
+/** The enriched per-model view (public via `loopzero-sdk/models`): index lookup by (possibly prefixed) id. */
 export function getModelInfo(modelId: string): ReturnType<typeof getCatalogModelInfo> {
   return getCatalogModelInfo(modelId);
 }

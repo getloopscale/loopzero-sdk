@@ -35,8 +35,8 @@ interface PragmaCapable {
  * consequence is slower concurrent access, since DELETE mode does not allow readers alongside a
  * writer. Treat it as a signal about the storage, not about the database.
  *
- * @public — re-exported from the semver-protected `@getloopscale/loopzero-sdk/persistence` barrel, and (for
- * back-compat) from the semver-exempt `@getloopscale/loopzero-sdk/internal/persistence` alias.
+ * @public — re-exported from the semver-protected `loopzero-sdk/persistence` barrel, and (for
+ * back-compat) from the semver-exempt `loopzero-sdk/internal/persistence` alias.
  */
 export interface WalApplyResult {
   /** Final journal_mode actually in effect. */

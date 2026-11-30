@@ -3,12 +3,12 @@
 // specifier to import it from.
 //
 // WHY THIS EXISTS. `packages/sdk/README.md` told readers, in bold, that the capability map "ships
-// inside this package" and pointed at `node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md`.
+// inside this package" and pointed at `node_modules/loopzero-sdk/docs/harness-capability-map.md`.
 // That directory did not exist in the repository, and `docs` was not in the manifest's `files`, so
 // the path was empty after install twice over. The audience most harmed is the one the claim was
 // written for: an agent that looks for the canonical import map, finds nothing, and guesses — which
-// is how `import { Workflow } from "@getloopscale/loopzero-sdk"` gets written when `Workflow` also lives at
-// `@getloopscale/loopzero-sdk/workflow` under a DIFFERENT declaration.
+// is how `import { Workflow } from "loopzero-sdk"` gets written when `Workflow` also lives at
+// `loopzero-sdk/workflow` under a DIFFERENT declaration.
 //
 // GENERATED, never hand-written. The map's whole value is that it agrees with the package; a
 // hand-written one is a second copy of the export list, and the copy is the one that goes stale.

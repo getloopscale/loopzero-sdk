@@ -20,15 +20,15 @@
 import type { Dirent } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { isAbsolute } from "node:path";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import {
   FileNotFoundError,
   type FilesystemBackend,
   type FilesystemProvider,
   FilesystemSecurityError,
   resolveFilesystem,
-} from "@getloopscale/loopzero-sdk/filesystem";
+} from "loopzero-sdk/filesystem";
 import { z } from "zod";
 import {
   assertNoSymlinkEscape,
@@ -67,7 +67,7 @@ export interface CreateListDirToolOptions {
   /** Maximum number of entries returned per call. Default 500. */
   max?: number;
   /**
-   * SE31 — optional pluggable filesystem backend (`@getloopscale/loopzero-sdk/filesystem`), or
+   * SE31 — optional pluggable filesystem backend (`loopzero-sdk/filesystem`), or
    * a per-request resolver. When provided, listings route through the backend
    * (its own boundary + `basePath`) instead of the local `projectRoot`; omitted
    * ⇒ identical current behavior (multi-tenant / per-request roots).

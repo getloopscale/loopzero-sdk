@@ -1,4 +1,4 @@
-import { Tool } from "@getloopscale/loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 

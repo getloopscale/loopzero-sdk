@@ -69,7 +69,7 @@ export function mapOpenAIFinish(reason: string): LlmStopReason {
  *
  * MAGNITUDE IS DELIBERATELY NOT CHECKED. `9e15` tokens is absurd and yields an absurd cost, but any
  * ceiling here would be invented — it would reject a legitimate large batch while still passing
- * anything just under it. "How much is too much" is a budget policy, and `@getloopscale/loopzero-sdk-budget` is
+ * anything just under it. "How much is too much" is a budget policy, and `loopzero-sdk-budget` is
  * where a cap belongs and already lives.
  */
 function asTokenCount(value: unknown): number | undefined {
@@ -125,7 +125,7 @@ export function makeLlmFinish(state: {
     toolCalls: state.toolCalls,
   };
   // #372 — validate at the boundary (`error-handling.md` § 2). Everything below arrives from a
-  // provider's JSON and reaches `run.usage`, the cost calculation and `@getloopscale/loopzero-sdk-budget` with no
+  // provider's JSON and reaches `run.usage`, the cost calculation and `loopzero-sdk-budget` with no
   // check of its own further down.
   assign(finish, "inputTokens", state.inputTokens);
   assign(finish, "outputTokens", state.outputTokens);

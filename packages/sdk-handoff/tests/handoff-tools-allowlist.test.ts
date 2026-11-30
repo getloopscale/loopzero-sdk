@@ -1,4 +1,4 @@
-import type { SDKAgent } from "@getloopscale/loopzero-sdk";
+import type { SDKAgent } from "loopzero-sdk";
 import { expect, it, vi } from "vitest";
 import { Handoff } from "../src/handoff.js";
 import { dispatchHandoff } from "../src/internal/dispatcher.js";

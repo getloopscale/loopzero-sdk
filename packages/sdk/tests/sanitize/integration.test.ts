@@ -1,7 +1,7 @@
 /**
  * T4.1 — end-to-end wiring proof: a real `Tool.create({ sanitize })` custom tool fed loose,
  * model-shaped args (leading newlines + string-encoded number) delivers clean, typed input to the
- * handler. Exercises the public primitive (`@getloopscale/loopzero-sdk/sanitize`) + the `Tool` opt-in +
+ * handler. Exercises the public primitive (`loopzero-sdk/sanitize`) + the `Tool` opt-in +
  * schema-aware coercion together, the way an SDK consumer would use it.
  */
 import { describe, expect, it } from "vitest";

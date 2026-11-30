@@ -116,7 +116,7 @@ function unresolvedByFile(diagnostics) {
 /**
  * The second shape of the same defect (#345), seen on `sdk-budget`: the unresolved name comes from
  * an EXTERNAL package rather than a local chunk, so there is no re-export in the file to copy an
- * alias from. `sdk-budget/src` does `import { type BudgetWindow, … } from "@getloopscale/loopzero-sdk"`, and the
+ * alias from. `sdk-budget/src` does `import { type BudgetWindow, … } from "loopzero-sdk"`, and the
  * emitted declaration kept only the VALUE import (`BudgetTracker`) — the type-only names were
  * dropped while the declarations that use them were inlined.
  *
@@ -143,9 +143,9 @@ function bindExternalName(source, name, pkgDir) {
     );
   }
 
-  // The SIDE-EFFECT form: `import '@getloopscale/loopzero-sdk';` with no bindings at all. The rollup emits the
+  // The SIDE-EFFECT form: `import 'loopzero-sdk';` with no bindings at all. The rollup emits the
   // specifier and drops every name it was meant to carry, so there is no clause to append to and
-  // the loop above matches nothing. Measured on `@getloopscale/loopzero-sdk-handoff`'s `./internal` entry, where
+  // the loop above matches nothing. Measured on `loopzero-sdk-handoff`'s `./internal` entry, where
   // `SDKAgent` and `CustomTool` were unresolved through two builds — invisible until the typecheck
   // gate stopped reading only `exports["."]`.
   //
@@ -165,7 +165,7 @@ function bindExternalName(source, name, pkgDir) {
 }
 
 /**
- * The THIRD shape, measured 2026-09-01 on `@getloopscale/loopzero-sdk`: the unresolved name lives in a SIBLING
+ * The THIRD shape, measured 2026-09-01 on `loopzero-sdk`: the unresolved name lives in a SIBLING
  * declaration in the same `dist/`, and the emitted file names no module at all.
  *
  * `internal/eval/single-flight.d.ts` declares `class EvalAlreadyRunningError extends
@@ -209,9 +209,9 @@ function bindSiblingName(source, name, filePath, distDir) {
  * Does `specifier`'s published declaration EXPORT `name`, resolved from `pkgDir`?
  *
  * Asked of the compiler. The previous regex required only that the token sit between whitespace or
- * braces, which every word in a JSDoc paragraph satisfies — `moduleDeclares("@getloopscale/loopzero-sdk", "Codex")`
+ * braces, which every word in a JSDoc paragraph satisfies — `moduleDeclares("loopzero-sdk", "Codex")`
  * returned true against four prose mentions and no declaration. This is the one guard on the
- * bare-import rewrite, so a false positive writes `import { Codex } from '@getloopscale/loopzero-sdk';` into a
+ * bare-import rewrite, so a false positive writes `import { Codex } from 'loopzero-sdk';` into a
  * published declaration: a fabricated import, which is the single thing this tool must never do.
  */
 function moduleDeclares(specifier, name, pkgDir) {
@@ -255,7 +255,7 @@ function exportNamesOf(declPath) {
 }
 
 /**
- * The FOURTH shape, measured 2026-09-02 on `@getloopscale/loopzero-sdk`: the name IS imported — under an ALIAS the
+ * The FOURTH shape, measured 2026-09-02 on `loopzero-sdk`: the name IS imported — under an ALIAS the
  * rollup minted for the chunk (`d as RunEventSink$1`) — and a declaration it hoisted into the same
  * file still refers to the BARE name. The compiler's own message says so: TS2552, "Cannot find name
  * 'RunEventSink'. Did you mean 'RunEventSink$1'?".
@@ -284,7 +284,7 @@ function bindAliasedName(source, name) {
   //    public surface as `export { …, RunEventSink$1 as RunEventSink, … }`, and rewriting the bare
   //    name there produced `RunEventSink$1 as RunEventSink$1` — the PUBLIC NAME DISAPPEARED from the
   //    package. The declaration still compiled, so nothing downstream complained; the break landed
-  //    in a consumer's `import type { RunEventSink } from "@getloopscale/loopzero-sdk"`. Caught by
+  //    in a consumer's `import type { RunEventSink } from "loopzero-sdk"`. Caught by
   //    `pnpm quality:dts-parity`, whose entire job is that class of silent removal.
   const offLimits = [{ start: alias.index, end: alias.index + alias[0].length }];
   for (const clause of source.matchAll(/export\s*\{[^}]*\}/g)) {
@@ -424,14 +424,14 @@ const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
 // EVERY declared subpath, not just `exports["."]`. Until 2026-08-20 this read the root entry alone,
 // so a package repaired its main declaration and shipped every other one unrepaired —
-// `@getloopscale/loopzero-sdk-handoff`'s `./internal` entry still had `SDKAgent` and `CustomTool` unbound after a
+// `loopzero-sdk-handoff`'s `./internal` entry still had `SDKAgent` and `CustomTool` unbound after a
 // clean build, and no gate saw it because `check-dts-typechecks.mjs` had the SAME root-only bias.
 // Widening one without the other would have moved the blind spot rather than closed it.
 const declaredEntries = [];
 for (const [subpath, conditions] of Object.entries(manifest.exports ?? {})) {
   // BOTH conditions. The `.d.cts` is emitted separately from the `.d.ts` and needs the same
   // repair: measured 2026-08-20, `tool-injector.d.ts` carried the bound import while its `.d.cts`
-  // sibling still held the bare `import '@getloopscale/loopzero-sdk';` this tool exists to fix, because only the
+  // sibling still held the bare `import 'loopzero-sdk';` this tool exists to fix, because only the
   // `import` condition was ever enumerated. Ten packages published a CJS declaration that did not
   // compile while the ESM half read green.
   const esm = conditions?.import?.types ?? conditions?.types;

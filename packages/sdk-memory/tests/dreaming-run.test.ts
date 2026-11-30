@@ -19,14 +19,14 @@
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setDiagnosticsSink } from "@getloopscale/loopzero-sdk";
+import { setDiagnosticsSink } from "loopzero-sdk";
 import {
   appendFactToMarkdown,
   type DreamingResult,
   type EmbeddingRuntime,
   resolveMemoryRoot,
   runDreamingSweep,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 function stubEmbedding(textToVec: Record<string, ReadonlyArray<number>>): EmbeddingRuntime {

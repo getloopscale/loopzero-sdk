@@ -9,7 +9,7 @@ import {
 /*
  * The on-disk shape of ONE memory, converged with Claude Code's.
  *
- * `@getloopscale/loopzero-sdk` already writes native Claude Code `.jsonl` sessions — the README's own
+ * `loopzero-sdk` already writes native Claude Code `.jsonl` sessions — the README's own
  * differentiator is "point `local.sessionDir` at `~/.claude` and the Claude Code CLI can
  * `--continue` a session your agent wrote". Memory had no such convergence: #389 encoded a fact's
  * kind in an HTML comment on a `## Facts` bullet, which the Claude Code CLI reads as prose.

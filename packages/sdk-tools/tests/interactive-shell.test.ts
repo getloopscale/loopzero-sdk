@@ -4,7 +4,7 @@ import {
   NoSuchSessionError,
   type StartInteractiveResult,
   type WriteStdinResult,
-} from "@getloopscale/loopzero-sdk/interactive";
+} from "loopzero-sdk/interactive";
 import { describe, expect, it } from "vitest";
 
 import { createInteractiveShellTool, createWriteStdinTool } from "../src/interactive-shell.js";
@@ -79,10 +79,10 @@ describe("interactive_shell + write_stdin (injected InteractiveBackend)", () => 
  * `toErrorJson` matched `InteractiveUnavailableError` first, so `MaxSessionsError` — which extends
  * it — took that branch and lost `max` and `liveSessionIds`. Those are the only actionable fields
  * in the error: without them the model reads "interactive_unavailable" and cannot tell a missing
- * backend from a session cap it could clear by reusing an open session. `@getloopscale/loopzero-sdk-pty`'s own
+ * backend from a session cap it could clear by reusing an open session. `loopzero-sdk-pty`'s own
  * docblock says those fields exist so the caller can act.
  *
- * The check is STRUCTURAL, not `instanceof`: `MaxSessionsError` lives in `@getloopscale/loopzero-sdk-pty`, which
+ * The check is STRUCTURAL, not `instanceof`: `MaxSessionsError` lives in `loopzero-sdk-pty`, which
  * this package does not and should not depend on. A backend from any provider that reports the same
  * two fields gets the same treatment, which is the correct contract for a tool that accepts an
  * injected backend.

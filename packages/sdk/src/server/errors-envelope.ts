@@ -1,5 +1,5 @@
 /**
- * G5 T2.2 boundary translation — `@getloopscale/loopzero-sdk/server/errors-envelope`.
+ * G5 T2.2 boundary translation — `loopzero-sdk/server/errors-envelope`.
  *
  * Per plan g5-error-envelope-cross-layer v1.0 § Phase 2 / T2.2.
  * Blueprint ADR D3 — SDK keeps the 15+ Error class hierarchy internally;
@@ -7,8 +7,8 @@
  * edge, `fromEnvelope(env)` reconstructs class identity on the inbound edge
  * (so consumer code can keep using `instanceof RateLimitError` patterns).
  *
- * Structurally-compatible envelope shape: identical fields to @getloopscale/loopzero/server
- * `LoopZeroErrorEnvelope`. Re-declared locally to keep `@getloopscale/loopzero-sdk` free of any
+ * Structurally-compatible envelope shape: identical fields to loopzero/server
+ * `LoopZeroErrorEnvelope`. Re-declared locally to keep `loopzero-sdk` free of any
  * dependency on `loopzero`. Consumer code that uses both packages gets the
  * same shape via duck-typing.
  */
@@ -27,12 +27,12 @@ import {
 
 /**
  * Canonical envelope code union for cross-layer SDK boundary. Subset of the
- * full `LoopZeroErrorCode` (@getloopscale/loopzero/server) covering codes the SDK actually emits.
- * Other layers (@getloopscale/loopzero/server, @getloopscale/loopzero/client, loopzero/ui) handle the broader
+ * full `LoopZeroErrorCode` (loopzero/server) covering codes the SDK actually emits.
+ * Other layers (loopzero/server, loopzero/client, loopzero/ui) handle the broader
  * union; the SDK never needs the HTTP-only codes (PRECONDITION_FAILED, etc.).
  *
  *
- * @deprecated Will be removed in the next major. Build the envelope from the error itself: read `name`, `isRetryable` and `metadata` from the `LoopZeroAgentError`. LoopZero apps get the envelope from `@getloopscale/loopzero/server`.
+ * @deprecated Will be removed in the next major. Build the envelope from the error itself: read `name`, `isRetryable` and `metadata` from the `LoopZeroAgentError`. LoopZero apps get the envelope from `loopzero/server`.
  * @public
  */
 export type LoopZeroErrorCode =
@@ -48,10 +48,10 @@ export type LoopZeroErrorCode =
   | "CREDENTIAL_POOL_EXHAUSTED";
 
 /**
- * Envelope shape — structurally identical to @getloopscale/loopzero/server `LoopZeroErrorEnvelope`.
+ * Envelope shape — structurally identical to loopzero/server `LoopZeroErrorEnvelope`.
  *
  *
- * @deprecated Will be removed in the next major. Build the envelope from the error itself: read `name`, `isRetryable` and `metadata` from the `LoopZeroAgentError`. LoopZero apps get the envelope from `@getloopscale/loopzero/server`.
+ * @deprecated Will be removed in the next major. Build the envelope from the error itself: read `name`, `isRetryable` and `metadata` from the `LoopZeroAgentError`. LoopZero apps get the envelope from `loopzero/server`.
  * @public
  */
 export interface LoopZeroErrorEnvelope<TExt = unknown> {
@@ -97,7 +97,7 @@ const NAME_TO_CODE: ReadonlyMap<string, LoopZeroErrorCode> = new Map<string, Loo
  * `RetryableExt`-shaped ext when `metadata.retryAfter` (seconds) is set.
  *
  *
- * @deprecated Will be removed in the next major. Build the envelope from the error itself: read `name`, `isRetryable` and `metadata` from the `LoopZeroAgentError`. LoopZero apps get the envelope from `@getloopscale/loopzero/server`.
+ * @deprecated Will be removed in the next major. Build the envelope from the error itself: read `name`, `isRetryable` and `metadata` from the `LoopZeroAgentError`. LoopZero apps get the envelope from `loopzero/server`.
  * @public
  */
 export function toEnvelope(value: unknown): LoopZeroErrorEnvelope {
@@ -191,7 +191,7 @@ const CODE_TO_RECONSTRUCTOR: ReadonlyMap<
  * process via IPC, or on a client deserializing a `RunResult.error`).
  *
  *
- * @deprecated Will be removed in the next major. Build the envelope from the error itself: read `name`, `isRetryable` and `metadata` from the `LoopZeroAgentError`. LoopZero apps get the envelope from `@getloopscale/loopzero/server`.
+ * @deprecated Will be removed in the next major. Build the envelope from the error itself: read `name`, `isRetryable` and `metadata` from the `LoopZeroAgentError`. LoopZero apps get the envelope from `loopzero/server`.
  * @public
  */
 export function fromEnvelope(env: LoopZeroErrorEnvelope): LoopZeroAgentError {
@@ -206,6 +206,6 @@ export function fromEnvelope(env: LoopZeroErrorEnvelope): LoopZeroAgentError {
 /**
  * Re-export of `MemoryAdapterError` for this subpath only.
  *
- * @deprecated Import `MemoryAdapterError` from `@getloopscale/loopzero-sdk` instead; this re-export goes away with the subpath in the next major.
+ * @deprecated Import `MemoryAdapterError` from `loopzero-sdk` instead; this re-export goes away with the subpath in the next major.
  */
 export { MemoryAdapterError };

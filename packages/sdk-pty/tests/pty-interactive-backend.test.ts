@@ -1,10 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import {
-  InteractiveUnavailableError,
-  NoSuchSessionError,
-} from "@getloopscale/loopzero-sdk/interactive";
+import { InteractiveUnavailableError, NoSuchSessionError } from "loopzero-sdk/interactive";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {

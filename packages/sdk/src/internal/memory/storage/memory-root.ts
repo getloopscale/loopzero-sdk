@@ -44,7 +44,7 @@ const DEFAULT_SUBPATH = [".loopzero", "memory"] as const;
  * directory that did not come from here.
  *
  * STRUCTURAL, not a `unique symbol`. A `unique symbol` brand is identity-based, and the d.ts
- * bundler inlines the declaration into each package that re-exports it — so `@getloopscale/loopzero-sdk-memory`
+ * bundler inlines the declaration into each package that re-exports it — so `loopzero-sdk-memory`
  * ended up with a `MemoryRoot` its own compiler considered incompatible with the SDK's, on values
  * that were the same string. A structural tag refuses a bare `string` exactly as well and survives
  * the package boundary, which is where this type has to work.
@@ -105,7 +105,7 @@ export function projectMemoryDir(cwd: string): MemoryRoot {
  * This reads the directory the Claude Code CLI writes its auto-memory into. It does not implement
  * the CLI's auto-memory BEHAVIOUR: `autoMemoryEnabled`, `autoMemoryDirectory`,
  * `CLAUDE_CODE_DISABLE_AUTO_MEMORY`, `cleanupPeriodDays` and the documented 200-line / 25 KB read
- * cap have no counterpart — measured 0 files across this package and `@getloopscale/loopzero-agents`.
+ * cap have no counterpart — measured 0 files across this package and `loopzero-agents`.
  *
  * Interop in one direction is the decision, not an oversight: a memory the CLI recorded stays
  * visible, and this runtime does not start writing into a store another product owns the lifecycle

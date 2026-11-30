@@ -1,20 +1,20 @@
-# @getloopscale/loopzero-sdk-cache
+# loopzero-sdk-cache
 
-Semantic LLM response cache for `@getloopscale/loopzero-sdk`. Vector + FTS hybrid lookup, in-memory + JSON file stores. Integrates with `Agent` via the Plugin protocol — zero coupling to the agent kernel.
+Semantic LLM response cache for `loopzero-sdk`. Vector + FTS hybrid lookup, in-memory + JSON file stores. Integrates with `Agent` via the Plugin protocol — zero coupling to the agent kernel.
 
-Extracted from `@getloopscale/loopzero-sdk@1.7.0` as part of the SDK 2.0 package split (ADRs D249-D266).
+Extracted from `loopzero-sdk@1.7.0` as part of the SDK 2.0 package split (ADRs D249-D266).
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-sdk @getloopscale/loopzero-sdk-cache
+pnpm add loopzero-sdk loopzero-sdk-cache
 ```
 
 ## Quick start
 
 ```typescript
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { Cache } from "@getloopscale/loopzero-sdk-cache";
+import { Agent } from "loopzero-sdk";
+import { Cache } from "loopzero-sdk-cache";
 
 const cache = Cache.semantic({
   embedder: myEmbedderRuntime,    // EmbeddingRuntime (D11)
@@ -53,7 +53,7 @@ Constructs a semantic cache instance with vector similarity + FTS hybrid lookup.
 A built-in, zero-dependency embedder so you can use `Cache.semantic` without wiring an LLM embedding API. It produces a deterministic token-hash frequency vector, L2-normalized (id `loopzero-lexical-v1-d{dimension}`, model `loopzero-lexical-hash`). Identical text yields identical vectors (exact-repeat hits) and lexically similar text yields nearby vectors (cosine-similar hits). It carries no semantic understanding — for that, supply an LLM-backed `CacheEmbedderRuntime`. Empty/whitespace text maps to the zero vector.
 
 ```ts
-import { Cache, createLexicalEmbedder } from "@getloopscale/loopzero-sdk-cache";
+import { Cache, createLexicalEmbedder } from "loopzero-sdk-cache";
 
 const cache = Cache.semantic({ embedder: createLexicalEmbedder() });
 ```
@@ -75,25 +75,25 @@ Clears the in-memory state. For the JSON file store, deletes the persisted state
 An embedder failure never surfaces as an error: every path degrades to a cache miss or a skipped write, warns on stderr, and increments `CacheStats.embedderFailures`. That counter is how you detect a broken embedder.
 - `CacheInvalidTtlError` — TTL string failed parse (e.g., `"-5m"` or `"abc"`). Thrown pre-construction.
 
-## How it fits with `@getloopscale/loopzero-sdk`
+## How it fits with `loopzero-sdk`
 
-- **Foundation:** `definePlugin` + `Plugin` types come from `@getloopscale/loopzero-sdk`.
-- **Persistence primitives:** `atomicWriteText`, `PersistenceSchema` come from `@getloopscale/loopzero-sdk/internal/persistence` (semver-exempt internal API).
-- **No kernel coupling:** the cache subsystem never imports from `@getloopscale/loopzero-sdk/internal/runtime` or the agent loop. Integration is exclusively through the plugin hooks.
+- **Foundation:** `definePlugin` + `Plugin` types come from `loopzero-sdk`.
+- **Persistence primitives:** `atomicWriteText`, `PersistenceSchema` come from `loopzero-sdk/internal/persistence` (semver-exempt internal API).
+- **No kernel coupling:** the cache subsystem never imports from `loopzero-sdk/internal/runtime` or the agent loop. Integration is exclusively through the plugin hooks.
 
-## Migration from `@getloopscale/loopzero-sdk@1.x`
+## Migration from `loopzero-sdk@1.x`
 
 Before (1.x):
 
 ```typescript
-import { Cache, Agent } from "@getloopscale/loopzero-sdk";
+import { Cache, Agent } from "loopzero-sdk";
 ```
 
 After (2.x):
 
 ```typescript
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { Cache } from "@getloopscale/loopzero-sdk-cache";
+import { Agent } from "loopzero-sdk";
+import { Cache } from "loopzero-sdk-cache";
 ```
 
 See the monorepo `CHANGELOG.md` for the 1.x → 2.0 package-split migration notes.
@@ -101,11 +101,11 @@ See the monorepo `CHANGELOG.md` for the 1.x → 2.0 package-split migration note
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed

@@ -2,13 +2,13 @@
 
 <img src="./assets/banner.svg" alt="LoopZero SDK — the open-source agent runtime for TypeScript" width="840" />
 
-**`@getloopscale/loopzero-sdk` is the modern TypeScript SDK for AI-powered apps and agents — on an open, Apache-2.0 runtime you own end to end.**
+**`loopzero-sdk` is the modern TypeScript SDK for AI-powered apps and agents — on an open, Apache-2.0 runtime you own end to end.**
 
 `Agent.create` · `prompt` · `stream` · `resume` — one TypeScript SDK, 43 LLM providers, your keys.
 Local-first. Opt-in cloud. Zero walk-away cost.
 
-[![npm version](https://img.shields.io/npm/v/@getloopscale/loopzero-sdk?style=flat-square&color=CB3837&logo=npm&logoColor=white)](https://www.npmjs.com/package/@getloopscale/loopzero-sdk)
-[![npm downloads](https://img.shields.io/npm/dm/@getloopscale/loopzero-sdk?style=flat-square&color=CB3837)](https://www.npmjs.com/package/@getloopscale/loopzero-sdk)
+[![npm version](https://img.shields.io/npm/v/loopzero-sdk?style=flat-square&color=CB3837&logo=npm&logoColor=white)](https://www.npmjs.com/package/loopzero-sdk)
+[![npm downloads](https://img.shields.io/npm/dm/loopzero-sdk?style=flat-square&color=CB3837)](https://www.npmjs.com/package/loopzero-sdk)
 [![CI](https://img.shields.io/github/actions/workflow/status/getloopscale/loopzero-sdk/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/getloopscale/loopzero-sdk/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/getloopscale/loopzero-sdk?style=flat-square&label=scorecard)](https://scorecard.dev/viewer/?uri=github.com/getloopscale/loopzero-sdk)
 [![License](https://img.shields.io/badge/license-Apache--2.0-DE2329?style=flat-square)](./LICENSE)
@@ -17,9 +17,9 @@ Local-first. Opt-in cloud. Zero walk-away cost.
 [![Providers](https://img.shields.io/badge/LLM%20providers-43-DE2329?style=flat-square)](#configuration-reference)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.getloopscale.com/)
 
-[**getloopscale.com**](https://getloopscale.com) · [Discord](https://discord.getloopscale.com/) · [npm](https://www.npmjs.com/package/@getloopscale/loopzero-sdk)
+[**getloopscale.com**](https://getloopscale.com) · [Discord](https://discord.getloopscale.com/) · [npm](https://www.npmjs.com/package/loopzero-sdk)
 
-**Part of [LoopScale](https://getloopscale.com) — the open platform for AI agents.** `@getloopscale/loopzero-sdk` is its **Harness** pillar.
+**Part of [LoopScale](https://getloopscale.com) — the open platform for AI agents.** `loopzero-sdk` is its **Harness** pillar.
 
 </div>
 
@@ -28,15 +28,15 @@ Local-first. Opt-in cloud. Zero walk-away cost.
 ## Quick start
 
 ```bash
-npm install @getloopscale/loopzero-sdk
+npm install loopzero-sdk
 ```
 
 A local agent against your current working tree, streaming events as they arrive. Set
 `LOOPZERO_API_KEY` first (see [Authentication](#authentication)):
 
 ```typescript
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { assistantText } from "@getloopscale/loopzero-sdk/messages";
+import { Agent } from "loopzero-sdk";
+import { assistantText } from "loopzero-sdk/messages";
 
 const agent = await Agent.create({
   apiKey: process.env.LOOPZERO_API_KEY!,
@@ -80,12 +80,12 @@ sibling package in this repository — none of it is a roadmap item.
 | | |
 | --- | --- |
 | **43 LLM providers** | Counted in `packages/sdk/src/internal/providers/provider-catalog.json`. The provider is the model id's prefix, so `openai/…` → `anthropic/…` → a local `ollama/…` is a string change |
-| **A coding agent's toolkit** | `@getloopscale/loopzero-sdk-tools`: read · edit · apply-patch · glob · search · git status/diff · shell · interactive PTY · run-vitest · plan · todolist · think · web fetch and search · images |
+| **A coding agent's toolkit** | `loopzero-sdk-tools`: read · edit · apply-patch · glob · search · git status/diff · shell · interactive PTY · run-vitest · plan · todolist · think · web fetch and search · images |
 | **A kernel sandbox** | bubblewrap + a seccomp filter around every shell command — see below |
-| **Orchestration** | `Workflow` with branch, parallel and foreach · `createSquad` · subagents · `@getloopscale/loopzero-sdk-handoff` · `defineCron` · job queue · `runUntil` with a judge and a token budget |
+| **Orchestration** | `Workflow` with branch, parallel and foreach · `createSquad` · subagents · `loopzero-sdk-handoff` · `defineCron` · job queue · `runUntil` with a judge and a token budget |
 | **Evaluation** | `Eval` + `Scorers` over a dataset, with `meanScore` per run |
 | **Memory and context** | Local markdown, or Mem0, Honcho and Supermemory adapters · transcript compaction · skills discovered from `SKILL.md` |
-| **Cost control** | `@getloopscale/loopzero-sdk-budget` tracks spend in USD · `@getloopscale/loopzero-sdk-cache` is a semantic response cache (vector + full-text hybrid) |
+| **Cost control** | `loopzero-sdk-budget` tracks spend in USD · `loopzero-sdk-cache` is a semantic response cache (vector + full-text hybrid) |
 | **Interop** | MCP with OAuth 2.1 + PKCE · [ACP](https://agentclientprotocol.com) so your agent runs inside an editor · A2A mailbox and message bus |
 | **Two runtime dependencies** | `croner` and `jsonrepair`. That is the whole tree |
 
@@ -130,7 +130,7 @@ and MCP servers included.
 
 ---
 
-## Why @getloopscale/loopzero-sdk
+## Why loopzero-sdk
 
 - **Apache-2.0 local runtime** — run agents end-to-end, no vendor in the loop.
 - **43 built-in LLM providers** — Anthropic, OpenAI, Google, and 40 more, on your own keys.
@@ -182,7 +182,7 @@ Runtime is picked by which key you pass to `Agent.create()` (`local` or `cloud`)
 
 The SDK shape — `Agent` / `Run` / streaming events — is converging across the ecosystem by design. The difference is what runs *underneath*:
 
-| Layer | `@getloopscale/loopzero-sdk` | Closed-runtime alternatives |
+| Layer | `loopzero-sdk` | Closed-runtime alternatives |
 | --- | --- | --- |
 | SDK source | Apache-2.0, this repo | Often OSS — table stakes |
 | Local agent harness | **Apache-2.0** — runs end-to-end without a vendor | Proprietary or source-available; tied to one vendor |
@@ -213,7 +213,7 @@ Below this line, full technical vocabulary is in play. Installation, authenticat
 ## Installation
 
 ```bash
-npm install @getloopscale/loopzero-sdk
+npm install loopzero-sdk
 ```
 
 ### Bundling
@@ -239,7 +239,7 @@ The `proper-lockfile` row is the one that fails quietly: the SDK degrades and ke
 Install the LoopZero agent skills so your AI coding tool writes correct SDK code out of the box.
 
 ```bash
-npx @getloopscale/loopzero-skills
+npx loopzero-skills
 ```
 
 It detects the tools your project already uses and writes 31 skills where each one reads them — `.agents/skills/` covers OpenAI Codex, Gemini CLI, GitHub Copilot, Zed and Devin Desktop; `.claude/skills/` covers Claude Code. Each skill carries a glob, so the one matching what you are editing loads on its own and the rest cost nothing. Then describe what you want:
@@ -249,7 +249,7 @@ Create an agent that monitors GitHub PRs and posts review comments
 Add a cron job that summarizes incidents every morning at 9 AM
 ```
 
-`npx @getloopscale/loopzero-skills --check` fails in CI when what is installed drifts from the package, which is what keeps a skill from teaching last year's API.
+`npx loopzero-skills --check` fails in CI when what is installed drifts from the package, which is what keeps a skill from teaching last year's API.
 
 <details>
 <summary>Bundled skill list</summary>
@@ -328,10 +328,10 @@ Each `agent.send()` returns a `Run`. The agent retains conversation context acro
 
 ### Streaming
 
-If all you want is the model's text, `assistantText` from `@getloopscale/loopzero-sdk/messages` is the whole loop — it returns `""` for every event that is not an assistant message:
+If all you want is the model's text, `assistantText` from `loopzero-sdk/messages` is the whole loop — it returns `""` for every event that is not an assistant message:
 
 ```typescript
-import { assistantText } from "@getloopscale/loopzero-sdk/messages";
+import { assistantText } from "loopzero-sdk/messages";
 
 for await (const event of run.stream()) {
   process.stdout.write(assistantText(event));
@@ -459,7 +459,7 @@ The callbacks are awaited before the next update is processed, so you can apply 
 
 Events from `run.stream()`. Discriminate on `type`. All events include `agent_id` and `run_id`.
 
-For the common case — you only want the model's text — skip the discrimination entirely: `assistantText(event)` from [`@getloopscale/loopzero-sdk/messages`](#streaming) returns the concatenated `TextBlock`s of an assistant message and `""` for everything else.
+For the common case — you only want the model's text — skip the discrimination entirely: `assistantText(event)` from [`loopzero-sdk/messages`](#streaming) returns the concatenated `TextBlock`s of an assistant message and `""` for everything else.
 
 ```typescript
 type SDKMessage =
@@ -565,7 +565,7 @@ where the confusion becomes a bug.
 
 | | Registered by | Extends |
 |---|---|---|
-| **Framework plugin** — `@getloopscale/loopzero-plugin-canvas`, `@getloopscale/loopzero-auth-github`, … | installed into a `loopzero` app and declared in its config | the application: routes, UI, devtools, CLI verbs |
+| **Framework plugin** — `loopzero-plugin-canvas`, `loopzero-auth-github`, … | installed into a `loopzero` app and declared in its config | the application: routes, UI, devtools, CLI verbs |
 | **SDK code plugin** — `PermissionPlugin.create(…)`, `Handoff.asPlugin(…)` | `Agent.create({ plugins: [ … ] })` — an array | the agent |
 | **SDK file-discovered plugin** | `Agent.create({ plugins: { enabled: ["name"] } })`, read from `.loopzero/plugins/` | the agent |
 
@@ -695,7 +695,7 @@ Schedule agent runs on a cron expression. Two runtimes:
 - **Cloud.** LoopScale PaaS schedules the job server-side. Fires regardless of any SDK process.
 
 ```typescript
-import { Cron } from "@getloopscale/loopzero-sdk";
+import { Cron } from "loopzero-sdk";
 
 const job = await Cron.create({
   cron: "0 9 * * *",                 // every day at 09:00
@@ -906,13 +906,13 @@ Honest claims only. Production-ready is not the same as "every feature shipped".
 
 ## Where this fits
 
-`@getloopscale/loopzero-sdk` is the **Harness** pillar of the LoopScale stack — four pillars that compose into one **open stack**:
+`loopzero-sdk` is the **Harness** pillar of the LoopScale stack — four pillars that compose into one **open stack**:
 
 | Pillar | Project | What it does | Status |
 | --- | --- | --- | --- |
-| UI | `@getloopscale/loopzero-ui` (`loopzero-ui`) | AI-native primitives for agent surfaces (coding-agent + chat) + the `useAgentStream` hook that renders a live agent stream. | shipped |
-| **Harness** | **`@getloopscale/loopzero-sdk`** (this) | **Agent runtime — local (fully tested) and cloud.** | shipped |
-| Skills | `@getloopscale/loopzero-*` plugins + `loopzero` | Auth providers, capability plugins, and the framework for shipping agent surfaces. | shipped (10 plugins on npm) |
+| UI | `loopzero-ui` (`loopzero-ui`) | AI-native primitives for agent surfaces (coding-agent + chat) + the `useAgentStream` hook that renders a live agent stream. | shipped |
+| **Harness** | **`loopzero-sdk`** (this) | **Agent runtime — local (fully tested) and cloud.** | shipped |
+| Skills | `loopzero-*` plugins + `loopzero` | Auth providers, capability plugins, and the framework for shipping agent surfaces. | shipped (10 plugins on npm) |
 | Runtime | LoopScale PaaS | Managed cloud deploy target. | **pre-release** |
 
 **How they compose (the open stack).** A developer creates an agent on the SDK's
@@ -938,7 +938,7 @@ The code is the documentation: the exported TypeScript types are the canonical c
 - The exported TypeScript types — every public primitive, its import path and its contract
 - The JSDoc on each export — signatures and examples, surfaced by your editor
 
-The agent skills live in [`@getloopscale/loopzero-skills`](https://www.npmjs.com/package/@getloopscale/loopzero-skills) — one authored home for the whole ecosystem, installed with `npx @getloopscale/loopzero-skills`.
+The agent skills live in [`loopzero-skills`](https://www.npmjs.com/package/loopzero-skills) — one authored home for the whole ecosystem, installed with `npx loopzero-skills`.
 
 **Building an agent that reads documentation?** The docs site publishes machine-readable corpora following the [llmstxt.org](https://llmstxt.org) convention — [`llms.txt`](https://docs.getloopscale.com/llms.txt) (curated index) and [`llms-full.txt`](https://docs.getloopscale.com/llms-full.txt) (every page inlined, code samples verbatim). Point your agent at those instead of crawling the site.
 

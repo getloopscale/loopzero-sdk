@@ -9,7 +9,7 @@
  *   - `dispose()` is a no-op.
  *
  * Why ship this:
- *   - Default safety net before `@getloopscale/loopzero-sdk-memory` is installed.
+ *   - Default safety net before `loopzero-sdk-memory` is installed.
  *   - Worked reference for authors of custom providers.
  *   - Enables `Agent.create({ memoryProvider: createNoopMemoryProvider() })`
  *     unit tests without pulling memory infrastructure.

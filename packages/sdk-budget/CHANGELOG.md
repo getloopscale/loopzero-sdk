@@ -1,4 +1,4 @@
-# Changelog — @getloopscale/loopzero-sdk-budget
+# Changelog — loopzero-sdk-budget
 
 ## 0.3.6
 
@@ -57,20 +57,20 @@
 - Updated dependencies [266ffc8]
 - Updated dependencies [e0a1ab9]
 - Updated dependencies [edfa59c]
-  - @getloopscale/loopzero-sdk@5.0.0-next.1
+  - loopzero-sdk@5.0.0-next.1
 
 ## 0.3.5-next.0
 
 ### Patch Changes
 
 - Updated dependencies [01630ec]
-  - @getloopscale/loopzero-sdk@4.63.4-next.0
+  - loopzero-sdk@4.63.4-next.0
 
 ## 0.3.4
 
 ### Patch Changes
 
-- 1a4bbcf: The declared `@getloopscale/loopzero-sdk` peer ranges stop promising versions the packages do not compile against.
+- 1a4bbcf: The declared `loopzero-sdk` peer ranges stop promising versions the packages do not compile against.
 
   All three declared `>=4.0.0`. `4.0.1` is the lowest published version that range admits — what a
   consumer pinning conservatively, or resolving under an older transitive constraint, lands on. npm
@@ -83,9 +83,9 @@
 
   | package                | floor      | evidence                        |
   | ---------------------- | ---------- | ------------------------------- |
-  | `@getloopscale/loopzero-sdk-budget`  | `>=4.54.0` | `4.53.1` fails, `4.54.0` passes |
-  | `@getloopscale/loopzero-sdk-handoff` | `>=4.54.0` | `4.53.1` fails, `4.54.0` passes |
-  | `@getloopscale/loopzero-sdk-memory`  | `>=4.53.1` | `4.53.0` fails, `4.53.1` passes |
+  | `loopzero-sdk-budget`  | `>=4.54.0` | `4.53.1` fails, `4.54.0` passes |
+  | `loopzero-sdk-handoff` | `>=4.54.0` | `4.53.1` fails, `4.54.0` passes |
+  | `loopzero-sdk-memory`  | `>=4.53.1` | `4.53.0` fails, `4.53.1` passes |
 
   `sdk-memory` sits one release below the other two: this is not one shared migration, it is three
   packages that each drifted past their own declared floor.
@@ -114,7 +114,7 @@
   - **`sdk-handoff`'s five error classes said "throw".** Under the plugin wiring the
     handler never throws; every failure becomes a tool result `{"ok":false,…}` handed
     back to the model. Each class now says where it is actually observable. The header
-    also told readers to `import { Handoff } from "@getloopscale/loopzero-sdk"`, from which it was
+    also told readers to `import { Handoff } from "loopzero-sdk"`, from which it was
     extracted.
   - **`sdk-budget`'s `charge()` claimed idempotency across concurrent calls.** The mutex
     serialises, it does not deduplicate: two identical calls record twice. Related, and
@@ -167,7 +167,7 @@
   unrelated investigation, two vitest pools alone were enough to reach load average 33.89 with the
   desktop unusable; a full fan-out is several times that.
 
-  `@getloopscale/loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
+  `loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
   block was 100% dead in Vitest 4, deleted it, and noted that `fileParallelism: false` was forcing
   `maxWorkers` to 1 unconditionally, so a fork-count knob could not act. B-059 then flipped
   `fileParallelism` to `true` on 2026-08-20, which made the knob able to act again — and nothing
@@ -208,8 +208,8 @@
 
 - 453ad2d: SE43 — system-design audit fixes (public-surface changes).
 
-  - **`@getloopscale/loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `@getloopscale/loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `@getloopscale/loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
-  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `@getloopscale/loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
+  - **`loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
+  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
 
 ## 0.3.0
 
@@ -225,7 +225,7 @@
 
   Fixes a cost-honesty bug: `computeUsdCost` returned `0` for an unknown model, so a per-round cost that is genuinely UNKNOWN was silently summed as `$0`, making `createUsdBudgetTracker.getTotalUsd()` report a dishonest cheap/complete total and a `maxUsd` cap evaluate against an under-counted spend.
 
-  - `computeUsdCost(...)` now returns `number | undefined` — `undefined` for an unknown model (a known model with zero tokens still returns a real `0`). Aligns with the cost contract (`D377-cost-status-closed-enum.md`: amount-unknown ≠ `$0`), matching `@getloopscale/loopzero-sdk/messages`' `costAmountUsd`.
+  - `computeUsdCost(...)` now returns `number | undefined` — `undefined` for an unknown model (a known model with zero tokens still returns a real `0`). Aligns with the cost contract (`D377-cost-status-closed-enum.md`: amount-unknown ≠ `$0`), matching `loopzero-sdk/messages`' `costAmountUsd`.
   - `createUsdBudgetTracker` POISONS the aggregate: once any round's cost is unknown, `getTotalUsd()` returns `undefined` (and stays undefined — a later known round does not resurrect it). Tokens are always known and still counted.
   - `check()` FAILS CLOSED on a `maxUsd` cap when cost is unknown (returns `cost_limit` — it cannot prove the run is under budget). The `maxTokens` cap is unaffected.
 
@@ -244,7 +244,7 @@
   - `enforcement` — `preflightCheck` + `chargeAndCheckThresholds` with
     onThreshold + onExceed dispatch.
   - `ledger` — `charge` + `spentIn` ledger ops (consumes the new public
-    `withCwdMutex` utility from `@getloopscale/loopzero-sdk` per ADR-008).
+    `withCwdMutex` utility from `loopzero-sdk` per ADR-008).
   - `normalize-usage` — `inferApiMode` + `normalizeUsage` (Anthropic /
     OpenAI Chat / OpenAI Responses shape detection).
   - `registry` — `createBudget` / `getBudget` / `listBudgets` /
@@ -259,14 +259,14 @@ windowStartMs, charge, spentIn`.
 
 - Package now ships ~568 LOC of canonical Budget logic (was 0 LOC pre-Stage-1).
 - Bundle size: 2.51 KB → 13.47 KB ESM (the extracted internals).
-- `peerDependency`: `@getloopscale/loopzero-sdk >= 1.7.0` confirmed (ADR-008's
+- `peerDependency`: `loopzero-sdk >= 1.7.0` confirmed (ADR-008's
   public `withCwdMutex` is required).
 
 ## [0.1.0] — 2026-06-08
 
 ### Added
 
-- Initial release. Consumes the `BudgetTracker` port from `@getloopscale/loopzero-sdk@>=1.7.0`
+- Initial release. Consumes the `BudgetTracker` port from `loopzero-sdk@>=1.7.0`
   (SDK 2.0 Phase 2 / T2.X).
 - `createUsdBudgetTracker({ maxTokens?, maxUsd?, pricing? })` — USD-cost-
   aware tracker extending sdk-core's counter-based reference.
@@ -280,4 +280,4 @@ windowStartMs, charge, spentIn`.
 - Live-rate fetching / ledger persistence / per-user aggregation deferred
   to future versions. This release ships the package foundation + a
   working USD impl so the SDK 2.0 cohort can publish (Phase 7).
-- `peerDependency`: `@getloopscale/loopzero-sdk >= 1.7.0` (where the port shipped).
+- `peerDependency`: `loopzero-sdk >= 1.7.0` (where the port shipped).

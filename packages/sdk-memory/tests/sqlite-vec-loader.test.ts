@@ -19,11 +19,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  isSqliteVecLoaded,
-  loadSqliteVecExtension,
-  openMemoryDb,
-} from "@getloopscale/loopzero-sdk-memory";
+import { isSqliteVecLoaded, loadSqliteVecExtension, openMemoryDb } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 async function hasNativeStack(): Promise<boolean> {

@@ -11,7 +11,7 @@ import {
 } from "../src/models.js";
 
 /**
- * M2-4 — integration: the public `@getloopscale/loopzero-sdk/models` capability resolver works
+ * M2-4 — integration: the public `loopzero-sdk/models` capability resolver works
  * offline/sync and the subpath is declared so Node ESM can resolve it.
  */
 describe("models wiring (M2-4)", () => {

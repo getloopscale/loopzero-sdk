@@ -5,7 +5,7 @@
 //
 // To measure (needs network + native build), from the repo root:
 //   pnpm install --frozen-lockfile
-//   pnpm --filter @getloopscale/loopzero-sdk exec stryker run --mutate 'src/internal/llm/**/*.ts'   # whole module, not changed lines
+//   pnpm --filter loopzero-sdk exec stryker run --mutate 'src/internal/llm/**/*.ts'   # whole module, not changed lines
 //   pnpm run mutation:redundancy                                                      # reads reports/mutation/mutation.json
 // Add one `--mutate` glob per changed module (default config covers only src/internal/llm/**).
 // Then fold each listed candidate into an existing it.each table and re-run both commands; the

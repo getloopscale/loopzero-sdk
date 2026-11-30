@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/telemetry-node` — registers OpenTelemetry OTLP providers for `AgentOptions.telemetry`.
+ * `loopzero-sdk/telemetry-node` — registers OpenTelemetry OTLP providers for `AgentOptions.telemetry`.
  *
  * `AgentOptions.telemetry` records spans through the global OpenTelemetry API, and nothing there
  * registers a tracer or meter provider. `registerTelemetry` does: a global `TracerProvider` (batch
@@ -144,7 +144,7 @@ async function setupLogs(
     resource,
     processors: [new logsSdk.BatchLogRecordProcessor({ exporter, exportTimeoutMillis: timeout })],
   });
-  const logger = provider.getLogger("@getloopscale/loopzero-sdk");
+  const logger = provider.getLogger("loopzero-sdk");
   return {
     provider,
     log(record) {

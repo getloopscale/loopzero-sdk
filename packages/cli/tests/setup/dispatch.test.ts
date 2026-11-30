@@ -15,7 +15,7 @@ import { main } from "../../src/index.js";
 
 let scratch: string;
 beforeEach(() => {
-  scratch = mkdtempSync(join(tmpdir(), "tk-setup-dispatch-"));
+  scratch = mkdtempSync(join(tmpdir(), "lz-setup-dispatch-"));
 });
 afterEach(() => {
   rmSync(scratch, { recursive: true, force: true });

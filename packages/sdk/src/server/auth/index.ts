@@ -1,8 +1,8 @@
 /**
- * Public barrel — `@getloopscale/loopzero-sdk/server/auth`.
+ * Public barrel — `loopzero-sdk/server/auth`.
  *
- * Per ADR D6 (sub-path export) — consumers import via `@getloopscale/loopzero-sdk/server/auth`
- * NOT main `@getloopscale/loopzero-sdk` barrel. Tree-shaking + allows breaking changes in
+ * Per ADR D6 (sub-path export) — consumers import via `loopzero-sdk/server/auth`
+ * NOT main `loopzero-sdk` barrel. Tree-shaking + allows breaking changes in
  * auth surface without affecting Agent runtime consumers.
  *
  * T1.1 shipped types-only.

@@ -9,7 +9,7 @@
  * had no way to express the exception because the concept was absent.
  *
  * **Critical paths** are destructive operations on `/`, the home directory, the working directory
- * and its parents. The nearest analogue was `catastrophicShellReason` in `@getloopscale/loopzero-sdk-tools`,
+ * and its parents. The nearest analogue was `catastrophicShellReason` in `loopzero-sdk-tools`,
  * reached through an opt-in `denyCatastrophicCommands()` — and an opt-in guard is not a floor. The
  * whole point of this tier is that nothing overrides it; a function a consumer may forget to call
  * makes the guarantee a convention.
@@ -92,7 +92,7 @@ const PROTECTED_FILES: readonly string[] = [
  * The reference's concept is an operator WIDENING what an agent may read beyond its working
  * directory — which presupposes a fence to widen. There is no fence, so there is nothing to widen,
  * and the absence of the key reads as permissive rather than as unimplemented. Measured 2026-09-11:
- * zero occurrences in this package and zero in `@getloopscale/loopzero-agents`.
+ * zero occurrences in this package and zero in `loopzero-agents`.
  *
  * ## Why a fence was not added here
  *

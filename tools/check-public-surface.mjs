@@ -89,7 +89,7 @@ function entries() {
     const types = typeof spec === "object" ? (spec.import?.types ?? spec.types) : undefined;
     // The absolute path to the entry's own .d.ts, NOT the bare specifier.
     //
-    // The first version imported from `@getloopscale/loopzero-sdk` and reported PASS on all 408 symbols. It was
+    // The first version imported from `loopzero-sdk` and reported PASS on all 408 symbols. It was
     // measuring nothing: the probe ran outside any node_modules that contains the package, so tsc
     // answered TS2307 ("cannot find module") — and the scan only looked for TS2305 ("no exported
     // member"). A gate that is green because the compiler never reached the question is worse than

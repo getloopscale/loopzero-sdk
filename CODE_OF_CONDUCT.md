@@ -68,7 +68,7 @@ All complaints will be reviewed and investigated promptly and fairly.
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.
 
-**A note on the size of this project.** `@getloopscale/loopzero-*` is maintained by a very
+**A note on the size of this project.** `loopzero-*` is maintained by a very
 small team. That means a report about a maintainer goes to a maintainer, and we
 would rather say so than imply an independence that does not exist. If that is
 a problem for the report you need to make, say so in the first line and we will

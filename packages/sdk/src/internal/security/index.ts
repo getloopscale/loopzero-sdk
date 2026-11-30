@@ -11,7 +11,7 @@
  * containment primitive. That primitive lives here now, so `security/` imports node builtins and
  * `../../errors.js` and nothing else.
  *
- * Semver-exempt: the `@getloopscale/loopzero-sdk/internal/security` sub-path exists for packages extracted out of
+ * Semver-exempt: the `loopzero-sdk/internal/security` sub-path exists for packages extracted out of
  * this one and is NOT covered by the package's semver contract. It IS declared in `package.json`
  * `exports`, so every name below must survive into the published declarations.
  */

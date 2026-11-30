@@ -4,7 +4,7 @@
  *
  * These tests pin the public interface SHAPE. They do NOT exercise the
  * eventual Agent.create wiring (lands in subsequent iteration). Goal:
- * lock the contract so impls (default no-op today; `@getloopscale/loopzero-sdk-memory`
+ * lock the contract so impls (default no-op today; `loopzero-sdk-memory`
  * after Phase 1) can conform without breaking changes.
  *
  * Mirrors `budget-tracker-interface.test.ts` (iter 10 — same FAANG-style
@@ -20,7 +20,7 @@ import type {
   MemoryProviderHandle,
   MemoryProviderInitOptions,
   SDKAgent,
-} from "@getloopscale/loopzero-sdk";
+} from "loopzero-sdk";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 /** Shared stub capabilities — all false, matches a strict no-op adapter. */

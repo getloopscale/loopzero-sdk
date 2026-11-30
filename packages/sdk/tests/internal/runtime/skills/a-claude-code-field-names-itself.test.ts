@@ -8,7 +8,7 @@ import { removeTempDirRobustSync } from "../../../helpers/temp-workspace.js";
 
 /**
  * `memory:` was this file's example until 2026-09-15, when it stopped being another runtime's field:
- * `@getloopscale/loopzero-agents` owns three memory roots and a reader for them, the loader now CARRIES the
+ * `loopzero-agents` owns three memory roots and a reader for them, the loader now CARRIES the
  * declaration, and a host applies it. The example moved to `permissionMode`, which is still theirs.
  * What the case tests is unchanged — a foreign key skips its own file and the siblings load.
  *

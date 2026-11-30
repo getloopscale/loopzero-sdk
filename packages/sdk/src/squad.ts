@@ -5,7 +5,7 @@
  * adds NO new orchestration logic. Agents run in array order; each agent's
  * output is threaded into the next agent's prompt. For branching/parallel/
  * foreach teams use `Workflow` directly; for manager→worker delegation use
- * subagents or `@getloopscale/loopzero-sdk-handoff`.
+ * subagents or `loopzero-sdk-handoff`.
  *
  * Mirrors the `createAgentFactory` composition-LEGO precedent (a factory over
  * existing primitives, not a new subsystem).
@@ -34,7 +34,7 @@ export interface SquadOptions {
    * team used to force the caller to materialize every member by hand first: resolve the credential,
    * assemble the options, call `Agent.create`, await. That is precisely the work this milestone moves
    * into the framework elsewhere, so leaving it here would be inconsistent — and with
-   * `discoverSubagents` now public (`@getloopscale/loopzero-sdk/subagents-loader`), the data that describes an
+   * `discoverSubagents` now public (`loopzero-sdk/subagents-loader`), the data that describes an
    * agent is reachable, which closes the loop: discover → build a team, with no manual step between.
    *
    * Mixing both forms in one list is supported on purpose: a real team usually has members from
@@ -44,7 +44,7 @@ export interface SquadOptions {
   /**
    * Orchestration process. Only `"sequential"` is supported (the default).
    * `"hierarchical"` is accepted by the type but rejected at runtime with
-   * guidance — use subagents or `@getloopscale/loopzero-sdk-handoff` for manager→worker
+   * guidance — use subagents or `loopzero-sdk-handoff` for manager→worker
    * delegation (those already cover it).
    */
   process?: "sequential" | "hierarchical";
@@ -177,7 +177,7 @@ function createSquad(options: SquadOptions): Squad {
   }
   if (options.process !== undefined && options.process !== "sequential") {
     throw new ConfigurationError(
-      `createSquad only supports process "sequential"; for manager→worker delegation use subagents or @getloopscale/loopzero-sdk-handoff`,
+      `createSquad only supports process "sequential"; for manager→worker delegation use subagents or loopzero-sdk-handoff`,
       { code: "squad_process_unsupported" },
     );
   }

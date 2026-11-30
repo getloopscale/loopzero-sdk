@@ -24,7 +24,7 @@ import {
   ConfigurationError,
   NetworkError,
   RateLimitError,
-} from "@getloopscale/loopzero-sdk/errors";
+} from "loopzero-sdk/errors";
 import {
   buildErrorMetadata,
   createOpenAiCompatibleRuntime,
@@ -32,7 +32,7 @@ import {
   type OpenAiCompatibleConfig,
   parseRetryAfter,
   truncateRaw,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 const CONFIG: OpenAiCompatibleConfig = {

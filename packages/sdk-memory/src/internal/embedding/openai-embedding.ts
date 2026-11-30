@@ -2,4 +2,4 @@
 export {
   DEFAULT_OPENAI_EMBEDDING_MODEL,
   openAiMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

@@ -20,7 +20,7 @@ import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promise
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { setDiagnosticsSink } from "@getloopscale/loopzero-sdk";
+import { setDiagnosticsSink } from "loopzero-sdk";
 import {
   legacyMemoryJsonPath,
   type MemoryConfig,
@@ -29,7 +29,7 @@ import {
   migrateLegacyJson,
   readFactsFromMarkdown,
   resolveMemoryRoot,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetMigrationStateForTests } from "../src/internal/index/migration.js";
 

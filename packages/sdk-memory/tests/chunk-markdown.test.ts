@@ -21,7 +21,7 @@
  *   - Hash stability (same text → same sha256)
  */
 
-import { chunkMarkdown } from "@getloopscale/loopzero-sdk-memory";
+import { chunkMarkdown } from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 describe("sdk-memory chunkMarkdown (iter 53)", () => {

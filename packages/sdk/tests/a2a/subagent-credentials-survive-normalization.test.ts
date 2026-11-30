@@ -5,7 +5,7 @@
  * property installed on the tool OBJECT. Any layer that rebuilds that object drops the property,
  * and the child then fails with `provider_unresolved` — surfacing to a user as "(no response)".
  *
- * That is not hypothetical. `@getloopscale/loopzero-agents` lowers every tool through `toCompiledTool`, which
+ * That is not hypothetical. `loopzero-agents` lowers every tool through `toCompiledTool`, which
  * constructs a fresh object from four known fields. It only works today because it also runs an
  * explicit `Object.getOwnPropertySymbols` copy loop — a band-aid the SDK's own contract forced on a
  * consumer, and one a NAMED field would defeat just as thoroughly as the symbol it rescues.
@@ -28,7 +28,7 @@ import { useTempCwd } from "../helpers/temp-workspace.js";
 useTempCwd();
 
 /**
- * Exactly what `@getloopscale/loopzero-agents`' `toCompiledTool` does, minus its symbol-copy band-aid: a fresh
+ * Exactly what `loopzero-agents`' `toCompiledTool` does, minus its symbol-copy band-aid: a fresh
  * object carrying the four public fields and nothing else.
  */
 function normalizeLikeAFramework(tool: CustomTool): CustomTool {

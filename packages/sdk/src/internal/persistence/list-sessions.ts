@@ -10,7 +10,7 @@
  *
  * | consumer | direction | what broke |
  * |---|---|---|
- * | `@getloopscale/loopzero-agents` | file → id | derived the id from the file STEM |
+ * | `loopzero-agents` | file → id | derived the id from the file STEM |
  * | a downstream agent runtime | id → file | compared session ids against filenames |
  *
  * The second measured, against 5.0.1: the protected set never matched, **so neither the registered

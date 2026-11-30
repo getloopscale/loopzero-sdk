@@ -25,7 +25,7 @@ import {
   type SessionFile,
   sessionsDir,
   writeSessionSummary,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("sdk-memory session-loader (iter 62)", () => {

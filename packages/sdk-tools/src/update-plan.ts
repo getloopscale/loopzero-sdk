@@ -12,8 +12,8 @@
  *   - `{ ok: true, explanation: string | null, steps: PlanStep[], warning?: string }`
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 const STATUS = ["pending", "in_progress", "completed"] as const;

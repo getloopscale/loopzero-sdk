@@ -5,15 +5,15 @@
  * It is an optional peer dependency: not installed for you, and under an isolated
  * node_modules layout a copy installed for some other package is not visible here.
  * When the require fails, `getTracer` caches `null` and every span becomes a no-op
- * — silently, with no warning, unlike `@getloopscale/loopzero-sdk`'s own tracer, which prints one
+ * — silently, with no warning, unlike `loopzero-sdk`'s own tracer, which prints one
  * when `telemetry.enabled = true` and OTel is absent.
  *
  * @internal
  */
 
-// Inline tracer-loader (same workaround as @getloopscale/loopzero-sdk-cache/internal/telemetry.ts):
+// Inline tracer-loader (same workaround as loopzero-sdk-cache/internal/telemetry.ts):
 // rollup-plugin-dts emits incomplete index.d.ts for newly-modified internal/ barrels
-// in @getloopscale/loopzero-sdk. Runtime via the sub-path works; TypeScript users hit TS2305.
+// in loopzero-sdk. Runtime via the sub-path works; TypeScript users hit TS2305.
 // Inlining keeps sdk-handoff self-contained for the (small) observability hook.
 import { createRequire } from "node:module";
 

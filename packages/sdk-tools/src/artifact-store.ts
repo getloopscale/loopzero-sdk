@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, stat } from "node:fs/promises";
-import { safeFilenameForId, safePathJoin } from "@getloopscale/loopzero-sdk/path-safety";
-import { replaceFileAtomic } from "@getloopscale/loopzero-sdk/persistence";
+import { safeFilenameForId, safePathJoin } from "loopzero-sdk/path-safety";
+import { replaceFileAtomic } from "loopzero-sdk/persistence";
 
 /**
  * Options for {@link createSessionArtifactStore}.

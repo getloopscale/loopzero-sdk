@@ -17,7 +17,7 @@ describe("safeRequire", () => {
   });
 
   it("returns undefined instead of throwing when the module is absent", () => {
-    const mod = safeRequire("@getloopscale/loopzero-definitely-not-installed-abcxyz");
+    const mod = safeRequire("loopzero-definitely-not-installed-abcxyz");
 
     expect(mod).toBeUndefined();
   });

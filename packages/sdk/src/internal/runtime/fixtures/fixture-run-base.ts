@@ -116,7 +116,7 @@ export abstract class FixtureRunBase implements Run {
    * `stream()`, which was batched and post-completion, and `SendOptions.onDelta`, which was live.
    * Neither was complete alone - `onDelta` has no `run_started`/`system`, and `stream()` had no
    * token granularity - so the entire reconciliation, including its dedup, lived in the consumer.
-   * `@getloopscale/loopzero-agents` carried ~200 lines of exactly that, and it is the documented root of its
+   * `loopzero-agents` carried ~200 lines of exactly that, and it is the documented root of its
    * ordering bug (loopzero#47), its namespace-dedup bug (#138) and its missing terminal frame (#142).
    *
    * The ordering is not reconstructed here. Both kinds are appended by the loop AS THEY HAPPEN, so

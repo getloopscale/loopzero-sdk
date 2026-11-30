@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { JsonFileTaskStore } from "@getloopscale/loopzero-sdk/task-store";
+import { JsonFileTaskStore } from "loopzero-sdk/task-store";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runTasksCancel } from "../../src/commands/tasks.js";
 

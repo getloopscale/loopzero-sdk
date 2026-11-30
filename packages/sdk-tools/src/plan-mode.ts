@@ -11,7 +11,7 @@
  * variant whose async handler persists the submitted `plan` on `exit`.
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 import type { SessionArtifactStore } from "./artifact-store.js";
 
 type Mode = "normal" | "plan";

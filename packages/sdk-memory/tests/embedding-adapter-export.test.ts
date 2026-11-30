@@ -20,7 +20,7 @@ import type {
   EmbeddingRuntime,
   EmbeddingRuntimeStats,
   MemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("sdk-memory embedding-adapter types (iter 45)", () => {

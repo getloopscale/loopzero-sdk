@@ -15,7 +15,7 @@ import { claudeProjectMemoryDir } from "../../../src/internal/memory/storage/mem
  * ## What the survey got wrong, corrected by measurement
  *
  * The item said `CLAUDE_CONFIG_DIR` returned 0 files and auto memory was absent. Measured across
- * BOTH packages: `CLAUDE_CONFIG_DIR` is 1 here and 0 in `@getloopscale/loopzero-agents`, and
+ * BOTH packages: `CLAUDE_CONFIG_DIR` is 1 here and 0 in `loopzero-agents`, and
  * `claudeProjectMemoryDir` is 2 here. The original grep ran only against `packages/agents/src`,
  * where it is indeed absent, and reported it absent everywhere.
  *

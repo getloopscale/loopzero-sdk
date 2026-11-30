@@ -155,7 +155,7 @@ export interface HandoffResult {
  *
  * Generic over `TAgent` so this leaf has no dependency on a concrete
  * agent type. Consumers typically import the convenience alias
- * `HandoffDescriptor<TInput>` from `@getloopscale/loopzero-sdk` which fixes `TAgent`
+ * `HandoffDescriptor<TInput>` from `loopzero-sdk` which fixes `TAgent`
  * to `SDKAgent`.
  *
  * @public

@@ -1,4 +1,4 @@
-# Contributing to `@getloopscale/loopzero-sdk`
+# Contributing to `loopzero-sdk`
 
 Thanks for helping build the LoopScale **Harness**. The essentials are inline below; the exported TypeScript types are the canonical API contract. The code is the documentation.
 
@@ -445,11 +445,11 @@ correct. The conclusion was false for five of the nine:
 
 | What the audit found | What was actually true |
 |---|---|
-| `applySecurityFloor`, `auditEnvReachability`, `foldLayers`, `verifyLayerOrdering` — 0 callers | re-exported in production by `@getloopscale/loopzero-agents` (`getloopscale/loopzero`), which **raised its dependency floor to `^4.49.0`** specifically to get them |
+| `applySecurityFloor`, `auditEnvReachability`, `foldLayers`, `verifyLayerOrdering` — 0 callers | re-exported in production by `loopzero-agents` (`getloopscale/loopzero`), which **raised its dependency floor to `^4.49.0`** specifically to get them |
 | `loadProjectEnv` — 0 callers | called from a shipped `create-loopzero` template, so **every scaffolded project** calls it |
 | the remaining four — 0 callers | true, and each already carries a recorded downstream verdict with an owner or a policy |
 
-**Seven repositories in the organisation depend on `@getloopscale/loopzero-sdk`** — `loopzero`, `loopzero-di`,
+**Seven repositories in the organisation depend on `loopzero-sdk`** — `loopzero`, `loopzero-di`,
 `loopzero-gateways`, `loopzero-plugins`, `loopzero-skills`, `loopzero-studio`, `loopzero-tui`. The audit
 measured none of them, and nothing about its output said so.
 
@@ -588,7 +588,7 @@ with a version floor read it as older and silently disabled the very feature the
 deliver:
 
 ```
-`compatSources` was declared, but @getloopscale/loopzero-sdk@0.0.0-compat-580-… does not know that option and
+`compatSources` was declared, but loopzero-sdk@0.0.0-compat-580-… does not know that option and
 will ignore it. It landed in 5.0.0.
 ```
 
@@ -655,7 +655,7 @@ CI adds a Node `22.12` / `22` matrix, CodeQL, dependency review on pull requests
 
 ## Where things live
 
-`loopzero-sdk` is a pnpm-workspaces + turbo monorepo of 12 publishable packages (flagship `@getloopscale/loopzero-sdk` at `packages/sdk/`). Layout and the contract-vs-implementation split: [`packages/README.md`](./packages/README.md).
+`loopzero-sdk` is a pnpm-workspaces + turbo monorepo of 12 publishable packages (flagship `loopzero-sdk` at `packages/sdk/`). Layout and the contract-vs-implementation split: [`packages/README.md`](./packages/README.md).
 
 ## Getting help
 

@@ -124,7 +124,7 @@ describe("M96 U3 — settingSources on the loader public port", () => {
   });
 
   it("test_the_definition_type_is_reachable_via_the_loader_subpath", async () => {
-    // D6: the `@getloopscale/loopzero-agents` layer will alias this type as `SubagentDefinition`, and the alias
+    // D6: the `loopzero-agents` layer will alias this type as `SubagentDefinition`, and the alias
     // needs a symbol to resolve from. `tsconfig.json` includes `tests/**/*`, so
     // `pnpm typecheck` is what executes this assertion — the runtime value only anchors it.
     const found: Record<string, AgentDefinition> = await discoverSubagents(cwd);

@@ -57,7 +57,7 @@ type DatabaseInstance = InstanceType<typeof Database>;
  * swap on — use `withFileLock` across processes, or `withCwdMutex` within one. When the goal is
  * to create something exactly once rather than update it, `createExclusive` is the primitive.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function casUpdate(

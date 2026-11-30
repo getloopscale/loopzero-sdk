@@ -12,7 +12,7 @@
  *   4. No match → conservative defaults (all false, minimum tokens).
  *
  * Module is internal, but `ModelCapabilities` + `resolveModelCapabilities` are
- * re-exported publicly via the `@getloopscale/loopzero-sdk/models` subpath (see their @public tags).
+ * re-exported publicly via the `loopzero-sdk/models` subpath (see their @public tags).
  */
 
 /**
@@ -62,7 +62,7 @@ function capsFromCatalog(m: CatalogModel): ModelCapabilities {
  * `maxContextTokens`/`maxOutputTokens`) for a model id. Pure, sync, offline (a
  * static catalog — no network). Strips routing prefixes (`openrouter/`/`vertex/`/
  * `bedrock/`) and OpenRouter `:variant` suffixes before lookup; unknown models get
- * conservative defaults. Public via `@getloopscale/loopzero-sdk/models`.
+ * conservative defaults. Public via `loopzero-sdk/models`.
  *
  * @public
  */

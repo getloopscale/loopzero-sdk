@@ -2,8 +2,8 @@
  * Public memory types (used by runtime + storage + migration + future index).
  *
  * Leaf module — depends only on `node:path` + the public
- * `@getloopscale/loopzero-sdk/path-safety` re-exports (`safePathJoin`,
- * `sanitizeIdentifier`) + `@getloopscale/loopzero-sdk`'s `Security` for the
+ * `loopzero-sdk/path-safety` re-exports (`safePathJoin`,
+ * `sanitizeIdentifier`) + `loopzero-sdk`'s `Security` for the
  * canonical `redactSecrets` 12-pattern list (ADR D68).
  *
  * Iter 52 (Stage 3 source-move #9): hybrid copy from sdk-core's
@@ -14,7 +14,7 @@
  * **Sub-path-import contract:** sdk-core copy imports
  * `safePathJoin`/`sanitizeIdentifier` from `../security/path-guard.js`
  * (internal path); sdk-memory copy imports them from
- * `@getloopscale/loopzero-sdk/path-safety` (public sub-path stable per this
+ * `loopzero-sdk/path-safety` (public sub-path stable per this
  * iter — sanitizeIdentifier was promoted to the public surface to
  * unblock this move). Same runtime, same grammar.
  *
@@ -22,8 +22,8 @@
  */
 import { resolve as resolvePath } from "node:path";
 
-import { Security } from "@getloopscale/loopzero-sdk";
-import { safePathJoin, sanitizeIdentifier } from "@getloopscale/loopzero-sdk/path-safety";
+import { Security } from "loopzero-sdk";
+import { safePathJoin, sanitizeIdentifier } from "loopzero-sdk/path-safety";
 
 /**
  * Per-agent memory configuration. `enabled` gates the configuration-aware
@@ -63,7 +63,7 @@ export interface MemoryFact {
  *
  * sdk-core's copy re-exports `redactSecrets` directly from
  * `../security/index.js` (internal path). sdk-core's PUBLIC surface
- * (`@getloopscale/loopzero-sdk`) doesn't expose a bare `redactSecrets` symbol —
+ * (`loopzero-sdk`) doesn't expose a bare `redactSecrets` symbol —
  * it ships `Security.redact()` instead (T2.1, by design — the
  * namespace also carries `Security.addPattern()`). sdk-memory's
  * canonical `redactSecrets` re-export wraps `Security.redact` 1-to-1

@@ -15,6 +15,6 @@ describe("errors-envelope deprecation", () => {
     expect(idx).toBeGreaterThan(-1);
     const doc = src.slice(src.lastIndexOf("/**", idx), idx);
     expect(doc).toContain("@deprecated");
-    expect(doc).toMatch(/isRetryable|@getloopscale\/loopzero\/server|from `@getloopscale\/loopzero-sdk`/);
+    expect(doc).toMatch(/isRetryable|loopzero\/server|from `loopzero-sdk`/);
   });
 });

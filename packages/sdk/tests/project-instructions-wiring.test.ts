@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { readProjectInstructions, writeProjectInstructions } from "../src/project.js";
 
 /**
- * M4-2 — integration: the public `@getloopscale/loopzero-sdk/project` subpath round-trips
+ * M4-2 — integration: the public `loopzero-sdk/project` subpath round-trips
  * (write then read) on a real directory, and the subpath is declared in
  * package.json so Node ESM/CJS can resolve it.
  */

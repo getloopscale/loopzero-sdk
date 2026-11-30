@@ -14,7 +14,7 @@
 import { lookup as dnsLookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 
 /** Thrown when a host/redirect resolves to a blocked (private/reserved) address. */
 export class SsrfBlockedError extends ConfigurationError {

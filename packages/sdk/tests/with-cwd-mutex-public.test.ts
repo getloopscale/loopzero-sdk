@@ -2,14 +2,14 @@
  * `withCwdMutex` public-utility surface tests (SDK 2.0 ADR-008).
  *
  * Pins the contract:
- *   - Exported from `@getloopscale/loopzero-sdk` main barrel.
+ *   - Exported from `loopzero-sdk` main barrel.
  *   - Same-key calls serialize.
  *   - Different-key calls do NOT serialize (independent).
  *   - Promise rejection from `fn` does not poison subsequent calls.
  *   - Type signature stable: `<T>(key, fn) => Promise<T>`.
  */
 
-import { withCwdMutex } from "@getloopscale/loopzero-sdk";
+import { withCwdMutex } from "loopzero-sdk";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("withCwdMutex public utility (ADR-008)", () => {

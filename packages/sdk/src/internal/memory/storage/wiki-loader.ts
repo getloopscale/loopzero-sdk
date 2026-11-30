@@ -9,7 +9,7 @@ import type { MemoryRoot } from "./memory-root.js";
  * the SDK never writes here. Each indexed chunk carries `source="wiki"` so
  * `memory_search { corpus: "wiki" }` and `corpus: "all"` can scope hits.
  *
- * Shared with `@getloopscale/loopzero-sdk-memory` through the semver-exempt `internal/memory-store`
+ * Shared with `loopzero-sdk-memory` through the semver-exempt `internal/memory-store`
  * sub-path, so it carries no internal-visibility tag. `stripInternal` matches that tag as TEXT
  * anywhere in the block, so naming it here — even in backticks, even to say it is absent — deletes
  * this symbol from the published declarations and forces the satellite back onto a copy. Measured:

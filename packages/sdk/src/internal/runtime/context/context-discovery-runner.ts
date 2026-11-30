@@ -44,7 +44,7 @@ import { parseRules, shouldActivateRule } from "./context-rules-frontmatter.js";
  * default for a document found by walking the repository — but it does mean an `@import` can pull
  * in any file the repo contains.
  *
- * @public — re-exported from '@getloopscale/loopzero-sdk/context', and therefore under semver.
+ * @public — re-exported from 'loopzero-sdk/context', and therefore under semver.
  */
 export interface DiscoveryRunnerOptions {
   /** Workspace root passed to all discovery scopes. */
@@ -110,7 +110,7 @@ export interface DiscoveryRunnerOptions {
  * `@import` resolution is bounded by `opts.importRoot`, defaulting to that same root — a document
  * cannot pull in a file from outside the repository.
  *
- * @public — re-exported from `@getloopscale/loopzero-sdk/context`, and therefore under semver.
+ * @public — re-exported from `loopzero-sdk/context`, and therefore under semver.
  */
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: per-spec dispatch ladder + cross-spec dedup is a flat orchestrator; splitting would obscure the priority-merge invariant.
 export async function runDiscovery(opts: DiscoveryRunnerOptions): Promise<AggregatorSource[]> {

@@ -37,7 +37,7 @@ export const REASONING_PREAMBLE =
 
 /**
  * The lean internal `think` scratchpad tool auto-attached by `reasoning: true`.
- * The richer public toolkit (`think` + `analyze`) ships from `@getloopscale/loopzero-sdk-tools`
+ * The richer public toolkit (`think` + `analyze`) ships from `loopzero-sdk-tools`
  * as `ReasoningTools.create()` — kept out of the core bundle. @internal
  */
 export function createThinkTool(): CustomTool {

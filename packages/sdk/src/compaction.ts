@@ -18,7 +18,7 @@
  * returns the ORIGINAL transcript + a structured warn (compaction is an
  * optimization, never a cause of data loss); without it, the error propagates.
  *
- * Public from the `@getloopscale/loopzero-sdk/compaction` sub-path.
+ * Public from the `loopzero-sdk/compaction` sub-path.
  */
 
 import { LoopZeroAgentError } from "./errors.js";

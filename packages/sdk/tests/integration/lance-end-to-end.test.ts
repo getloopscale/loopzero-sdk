@@ -16,7 +16,7 @@
  * `ollama-probe.ts` established one directory over.
  *
  * To run where the peer is absent:
- *   pnpm add @lancedb/lancedb --filter @getloopscale/loopzero-sdk
+ *   pnpm add @lancedb/lancedb --filter loopzero-sdk
  *
  * 13 test cases:
  *   1. addFacts then recall returns semantic match
@@ -52,7 +52,7 @@ const LANCE_ENABLED = isLanceAvailable();
 if (!LANCE_ENABLED) {
   console.warn(
     "[lance-end-to-end.test] SKIPPED — @lancedb/lancedb is not installed (it is an OPTIONAL peer). " +
-      "Run `pnpm add @lancedb/lancedb --filter @getloopscale/loopzero-sdk` to exercise the Lance backend.",
+      "Run `pnpm add @lancedb/lancedb --filter loopzero-sdk` to exercise the Lance backend.",
   );
 }
 

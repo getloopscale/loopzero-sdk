@@ -10,9 +10,9 @@
  */
 
 import { spawn } from "node:child_process";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
-import { resolveSandbox, type SandboxProvider } from "@getloopscale/loopzero-sdk/sandbox";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
+import { resolveSandbox, type SandboxProvider } from "loopzero-sdk/sandbox";
 import { z } from "zod";
 import { CatastrophicCommandError, catastrophicShellReason } from "./internal/shell-guard.js";
 import { armTimeoutKill, attachChildSettlers } from "./subprocess.js";
@@ -59,7 +59,7 @@ export interface CreateShellToolOptions {
    */
   allowCatastrophic?: boolean;
   /**
-   * Optional injected execution backend (`@getloopscale/loopzero-sdk/sandbox`) — a backend or a per-request resolver.
+   * Optional injected execution backend (`loopzero-sdk/sandbox`) — a backend or a per-request resolver.
    * When provided, the command runs via `SandboxBackend.execute` (Local/Docker/E2B) so the tool is
    * surface-agnostic (a cluster/desktop host runs it in the sandbox, not the local host); omitted ⇒ the
    * local `/bin/sh -c` child process (byte-identical to before). The catastrophic-command guard runs

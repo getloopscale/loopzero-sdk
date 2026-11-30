@@ -4,7 +4,7 @@
 - Date: 2026-11-12
 - Decided by: human/paulo, on 2026-11-12, as proposed
 - Applies to: every publishable package in `getloopscale/loopzero-sdk` and `getloopscale/loopzero`
-  (`@getloopscale/loopzero-sdk`, `sdk-*`, `acp`, `cli`, `memory-*`, `loopzero`, `@getloopscale/loopzero-agents`,
+  (`loopzero-sdk`, `sdk-*`, `acp`, `cli`, `memory-*`, `loopzero`, `loopzero-agents`,
   `agents-pty`, `http`, `presenter`, `tauri`, `create-loopzero`)
 
 ## Context
@@ -15,14 +15,14 @@ new major since 2026-05-12:
 
 | Package | Latest | Releases in 6 months | New majors in 6 months |
 | --- | --- | --- | --- |
-| `@getloopscale/loopzero-agents` | 16.5.0 | 179 | 16 (1.0.0 to 4.0.0 all on 2026-07-24) |
-| `@getloopscale/loopzero-sdk` | 5.17.0 | 213 | 5 (first release was 1.5.0) |
-| `@getloopscale/loopzero-acp`, `@getloopscale/loopzero-cli` | 4.0.2 | 9 each | 4 each |
-| `@getloopscale/loopzero-memory-*` (three packages) | 3.0.4 | 7 each | 3 each |
+| `loopzero-agents` | 16.5.0 | 179 | 16 (1.0.0 to 4.0.0 all on 2026-07-24) |
+| `loopzero-sdk` | 5.17.0 | 213 | 5 (first release was 1.5.0) |
+| `loopzero-acp`, `loopzero-cli` | 4.0.2 | 9 each | 4 each |
+| `loopzero-memory-*` (three packages) | 3.0.4 | 7 each | 3 each |
 | `create-loopzero` | 3.0.34 | 125 | 3 |
-| `@getloopscale/loopzero-http` | 2.4.0 | 19 | 2 |
+| `loopzero-http` | 2.4.0 | 19 | 2 |
 | `loopzero` | 0.80.0 | 172 | 0, but 75 distinct `0.Y` lines |
-| `@getloopscale/loopzero-sdk-tools` | 0.31.0 | 47 | 0, but 31 distinct `0.Y` lines |
+| `loopzero-sdk-tools` | 0.31.0 | 47 | 0, but 31 distinct `0.Y` lines |
 
 Under semver a `0.Y` bump may break, so `loopzero` and `sdk-tools` carry the same churn under a
 different number. The `loopzero` README says so in its Status section: "the surface still moves
@@ -34,24 +34,24 @@ fields and two types in one release, with no earlier release marking them deprec
 added since 2026-05-12 declare `major` 19 times in loopzero and 5 times in loopzero-sdk.
 
 The surface is large and its edges are blurred. Counting the names each `exports` entry resolves
-through the TypeScript checker gives 921 for `@getloopscale/loopzero-sdk@5.15.3`, 1184 for
-`@getloopscale/loopzero-agents@16.5.0` and 1267 for `@getloopscale/loopzero@0.80.0`. Some of those names exist only for this
+through the TypeScript checker gives 921 for `loopzero-sdk@5.15.3`, 1184 for
+`loopzero-agents@16.5.0` and 1267 for `loopzero@0.80.0`. Some of those names exist only for this
 repository's own tests:
 
-- `@getloopscale/loopzero/server` exports seven `_reset*` helpers (`_resetMiddlewareCacheForTests`,
+- `loopzero/server` exports seven `_reset*` helpers (`_resetMiddlewareCacheForTests`,
   `_resetRouteScanCacheForTests`, `_resetKeyCacheForTests`, `_resetWarnOnceForTests`,
   `_resetUninvocableWarningsForTests`, `_resetCacheEngine`, `_resetEnvCache`), and four narrower
-  `@getloopscale/loopzero/server/*` subpaths export some of them again.
-- `@getloopscale/loopzero-sdk/workflow` exports `__resetSnapshotStoresForTests`.
-- `@getloopscale/loopzero-sdk-memory` exports `resetMigrationStateForTests` from its root.
+  `loopzero/server/*` subpaths export some of them again.
+- `loopzero-sdk/workflow` exports `__resetSnapshotStoresForTests`.
+- `loopzero-sdk-memory` exports `resetMigrationStateForTests` from its root.
 
-`@getloopscale/loopzero-sdk` also publishes four `./internal/*` subpaths and `@getloopscale/loopzero-sdk-handoff` publishes
+`loopzero-sdk` also publishes four `./internal/*` subpaths and `loopzero-sdk-handoff` publishes
 `./internal/tool-injector`. `packages/sdk/src/internal/README.md` already records what the SDK four
 are for: `persistence` and `security` are raw channels behind a stable facade (`./persistence`,
 `./security`), and `memory-adapters` and `memory-store` are shared-kernel channels for
-`@getloopscale/loopzero-sdk-memory` that deliberately have no facade. `./internal/persistence` is already marked
+`loopzero-sdk-memory` that deliberately have no facade. `./internal/persistence` is already marked
 `@deprecated` in favour of `./persistence`. Outside the SDK repository, the only importers are two
-loopbot tests (`apps/loopbot/tests/instance-apply.test.ts` and `instance-resolve.test.ts`).
+loopclaw tests (`apps/loopclaw/tests/instance-apply.test.ts` and `instance-resolve.test.ts`).
 
 Several gates already read the emitted declarations, and none of them compares a release with the
 one before it:
@@ -70,7 +70,7 @@ one before it:
 So the integrity of each release is checked, and its compatibility with the previous release is
 not. A stable symbol can be deleted in a PR that every gate passes.
 
-The JSDoc tags survive into the published declarations: the `@getloopscale/loopzero-sdk@5.15.3` tarball's `.d.ts`
+The JSDoc tags survive into the published declarations: the `loopzero-sdk@5.15.3` tarball's `.d.ts`
 files carry `@public` 929 times and `@deprecated` 18 times. The SDK also sets `stripInternal: true`
 in `tsconfig.base.json`, so `@internal` already means "erase this declaration from the `.d.ts`".
 
@@ -133,7 +133,7 @@ A removal, rename or incompatible change to a stable export needs, in this order
    whichever ends later.
 3. The major that removes it.
 
-Paulo confirmed both numbers on 2026-11-12. The reasoning: at the current cadence (`@getloopscale/loopzero-agents` released 179 times in 6 months, roughly
+Paulo confirmed both numbers on 2026-11-12. The reasoning: at the current cadence (`loopzero-agents` released 179 times in 6 months, roughly
 one a day) a count of releases alone ends in days, so the window has to be measured in time. 90
 days lets a team that upgrades monthly see the warning in three upgrades before it becomes an
 error. 30 days would cover one such upgrade. 180 days would hold the beta-stage packages to a pace
@@ -156,18 +156,18 @@ reading of `0.Y` and keeps the release numbers of `loopzero` and `sdk-tools` mea
 - `./internal/*` subpaths are the internal tier. They stay published while a sibling package needs
   them, are excluded from the gate, and every package README that ships one states that it has no
   compatibility promise. `tests/lint/internal-subpaths-are-declared.test.ts` already requires a
-  written kind for each new one, and that rule extends to `@getloopscale/loopzero-sdk-handoff`.
+  written kind for each new one, and that rule extends to `loopzero-sdk-handoff`.
 - A satellite that imports an `./internal/*` subpath pins the SDK floor it needs, as
-  `tests/peer-range-floors.test.ts` already does for `@getloopscale/loopzero-sdk-memory`.
-- `@getloopscale/loopzero-sdk/internal/persistence` is removed in the next SDK major. It is already deprecated and
+  `tests/peer-range-floors.test.ts` already does for `loopzero-sdk-memory`.
+- `loopzero-sdk/internal/persistence` is removed in the next SDK major. It is already deprecated and
   `./persistence` replaces it.
 - Test-only helpers (`_reset*`, `*ForTests`) leave every published entry. This repository's own
-  tests import them from the source module instead. Removing them from `@getloopscale/loopzero/server`,
-  `@getloopscale/loopzero-sdk/workflow` and `@getloopscale/loopzero-sdk-memory` is a breaking change by the letter of this
+  tests import them from the source module instead. Removing them from `loopzero/server`,
+  `loopzero-sdk/workflow` and `loopzero-sdk-memory` is a breaking change by the letter of this
   policy, so it ships as a major (`0.Y` bump for `loopzero` and `sdk-memory`) without the deprecation
   window. No consumer has a supported use for them, and keeping them for 90 days would publish the
   same names for no one.
-- `@getloopscale/loopzero-agents/testing` is not test-only in that sense: it is a utility subpath for consumers'
+- `loopzero-agents/testing` is not test-only in that sense: it is a utility subpath for consumers'
   own tests and gets a tier like any other entry.
 
 ### CI gate
@@ -202,14 +202,14 @@ The gate builds on what exists rather than adding a tool: in loopzero-sdk on
   been measured here, and no spike to measure it is planned. If the in-repo gate turns out costly to
   keep, this is the alternative to reopen.
 - **An `/experimental` subpath per package.** Rejected for the promotion cost described above, and
-  because it doubles the entry count of packages that already have 26 (`@getloopscale/loopzero-agents`) and 36
-  (`@getloopscale/loopzero-sdk`) entries.
+  because it doubles the entry count of packages that already have 26 (`loopzero-agents`) and 36
+  (`loopzero-sdk`) entries.
 - **The `experimental_` name prefix (Vercel).** It is visible at the call site, which is its real
   advantage, but promotion renames the symbol, which is a breaking change for every early adopter.
-- **A policy without a gate.** ADR 0007 in loopzero already deprecated two `@getloopscale/loopzero-http` subpaths
+- **A policy without a gate.** ADR 0007 in loopzero already deprecated two `loopzero-http` subpaths
   instead of deleting them, so the practice exists, but nothing enforced it on the 16 majors of
-  `@getloopscale/loopzero-agents`.
-- **Deleting `./internal/*` outright.** `@getloopscale/loopzero-sdk-memory` imports `memory-store` ten times and
+  `loopzero-agents`.
+- **Deleting `./internal/*` outright.** `loopzero-sdk-memory` imports `memory-store` ten times and
   `memory-adapters` once, and the shared kernel exists to stop the two copies drifting apart (loopzero#160,
   #430). Removing the channel would bring the duplication back.
 
@@ -219,7 +219,7 @@ The gate builds on what exists rather than adding a tool: in loopzero-sdk on
   together ship in one major instead of one major per change.
 - The first tagging pass is a real cost. Every package needs a review of its exports to decide what
   is experimental, and until that pass ends every export counts as stable.
-- Removing the test-only helpers costs `loopzero`, `@getloopscale/loopzero-sdk` and `@getloopscale/loopzero-sdk-memory` one
+- Removing the test-only helpers costs `loopzero`, `loopzero-sdk` and `loopzero-sdk-memory` one
   breaking release each, ideally combined with the next one they make anyway.
 - The gate checks declaration text, so a stable type that gains an optional property passes while a
   formatting-only change in the emitted text fails until the baseline is regenerated. The second

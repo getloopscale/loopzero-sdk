@@ -1,7 +1,7 @@
 /**
  * Pure re-export of the canonical path-guard (#150).
  *
- * This module USED TO BE a vendored copy of `@getloopscale/loopzero-sdk`'s implementation, consumed by the 9 tools
+ * This module USED TO BE a vendored copy of `loopzero-sdk`'s implementation, consumed by the 9 tools
  * that touch paths. Duplicating a **security** primitive across packages meant the canonical one
  * has evolved — a credential blocklist (`.ssh` `.aws` `.kube` `.npmrc` `id_rsa` `authorized_keys`
  * `*.pem` `*.key` `*.p12`), case-insensitive normalization, NUL/control-char rejection (T5.5), the
@@ -11,8 +11,8 @@
  *
  * The file remains as a re-export point so the 9 consumers need not change their imports
  * (and so this comment sits in the path of anyone tempted to vendor again). It does NOT
- * host an implementation: `@getloopscale/loopzero-sdk` is already a peerDependency, and every symbol the consumers use
- * is public in `@getloopscale/loopzero-sdk/path-safety`.
+ * host an implementation: `loopzero-sdk` is already a peerDependency, and every symbol the consumers use
+ * is public in `loopzero-sdk/path-safety`.
  *
  * The regression is locked by `tests/path-guard-no-fork.test.ts`, which asserts PARITY with the canonical one — the
  * defect was the duplication, not its version, and reintroducing an up-to-date copy would only restart the
@@ -27,4 +27,4 @@ export {
   isForbiddenPath,
   PathTraversalError,
   safePathJoin,
-} from "@getloopscale/loopzero-sdk/path-safety";
+} from "loopzero-sdk/path-safety";

@@ -8,12 +8,12 @@
 // Nobody deleted the text; TypeScript filed it under a tag nobody reads.
 //
 // Measured on `server/auth/validate-return-to.ts`, whose block opened with
-// `@getloopscale/loopzero-sdk/server/auth — same-origin returnTo validator`. TypeScript invented a tag named
+// `loopzero-sdk/server/auth — same-origin returnTo validator`. TypeScript invented a tag named
 // `loopzero` and consumed the block as its comment; doc-coverage listed `validateReturnTo` as an
 // undocumented export of an entry point whose file plainly documents it. `tsc` and Biome both
 // accept the shape without a word, which is why it accumulates (#366).
 //
-// Only a LINE-INITIAL `@` does this. `Clamp a thing (`@getloopscale/loopzero-sdk/server/auth`)` on line 1 is fine,
+// Only a LINE-INITIAL `@` does this. `Clamp a thing (`loopzero-sdk/server/auth`)` on line 1 is fine,
 // which is the shape the fix takes: put a sentence first and the module path inside it.
 //
 // A KNOWN tag first is legitimate and must not be flagged: `@internal` / `@public` alone is how a
@@ -135,6 +135,6 @@ console.error(
 console.error("  so the whole block becomes that tag's value and the symbol ships undocumented");
 console.error("  while the source plainly documents it.");
 console.error("  Fix: open with a sentence and put the path inside it —");
-console.error("    `Same-origin returnTo validator for `@getloopscale/loopzero-sdk/server/auth`.`");
+console.error("    `Same-origin returnTo validator for `loopzero-sdk/server/auth`.`");
 console.error("  A mid-line `@` is safe; only a line-initial one is parsed as a tag.");
 process.exit(1);

@@ -63,13 +63,13 @@ describe("providerFromApiKeyPrefix", () => {
     // The whole point. Reachability is the fix; the function already existed.
     expect(
       (authBarrel as Record<string, unknown>).providerFromApiKeyPrefix,
-      "@getloopscale/loopzero-sdk/auth does not export it — the capability stays unreachable",
+      "loopzero-sdk/auth does not export it — the capability stays unreachable",
     ).toBe(providerFromApiKeyPrefix);
   });
 });
 
 /**
- * Every runtime export of `@getloopscale/loopzero-sdk/auth` has a TYPE declaration.
+ * Every runtime export of `loopzero-sdk/auth` has a TYPE declaration.
  *
  * `tsconfig.base.json` sets `stripInternal: true`, and TypeScript matches that tag anywhere in an
  * attached JSDoc — prose included. A docblock that merely NAMES the tag while explaining something

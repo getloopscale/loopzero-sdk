@@ -1,25 +1,25 @@
-# @getloopscale/loopzero-memory-mem0
+# loopzero-memory-mem0
 
-Mem0 **cloud** memory adapter for [`@getloopscale/loopzero-sdk`](../sdk).
+Mem0 **cloud** memory adapter for [`loopzero-sdk`](../sdk).
 
 Wraps [`mem0ai`](https://www.npmjs.com/package/mem0ai) `MemoryClient` with the
 `MemoryAdapter` contract from ADR D141. Cloud-only path per ADR D148 (the
-OSS local mode duplicates work already shipped in `@getloopscale/loopzero-sdk` Memory).
+OSS local mode duplicates work already shipped in `loopzero-sdk` Memory).
 
-**Unique among `@getloopscale/loopzero-memory-*` adapters:** Mem0 supports
+**Unique among `loopzero-memory-*` adapters:** Mem0 supports
 `history(id)` — version tracking per memory as facts evolve.
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-memory-mem0 mem0ai
+pnpm add loopzero-memory-mem0 mem0ai
 ```
 
 ## Usage
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { mem0Memory } from "@getloopscale/loopzero-memory-mem0";
+import { Agent } from "loopzero-sdk";
+import { mem0Memory } from "loopzero-memory-mem0";
 
 const agent = await Agent.create({
   apiKey: process.env.OPENROUTER_API_KEY,
@@ -55,7 +55,7 @@ unaffected by the disclosure.
   regardless — defense in depth.
 
 This adapter (D148) explicitly does NOT support the OSS local mode to
-avoid this surface entirely. For local persistence, use `@getloopscale/loopzero-sdk`'s
+avoid this surface entirely. For local persistence, use `loopzero-sdk`'s
 built-in Memory + Active Memory subsystems.
 
 ## Options
@@ -105,11 +105,11 @@ lands in `unknown` and leaves the breaker closed.
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed

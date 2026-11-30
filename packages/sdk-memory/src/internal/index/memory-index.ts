@@ -58,7 +58,7 @@ export interface SyncResult {
 // One implementation, shared with the SDK. The types stay local: the SDK's `SyncResult` and
 // `IndexStatus` carry required fields (`supported`, `countsExact`) these do not declare. The
 // SDK's `IndexManager` and Lance adapter, which this package re-exports (#1068), do set both.
-export { parseSearchOptions } from "@getloopscale/loopzero-sdk/internal/memory-store";
+export { parseSearchOptions } from "loopzero-sdk/internal/memory-store";
 
 /**
  * The four operations both backends implement, and the type every consumer

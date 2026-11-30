@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { buildSkillsBlock, discoverSkills } from "../src/skills.js";
 
 /**
- * M4-1 — integration: the public `@getloopscale/loopzero-sdk/skills` subpath discovers skills
+ * M4-1 — integration: the public `loopzero-sdk/skills` subpath discovers skills
  * from an arbitrary dir and renders the `<skills>` block, and the subpath is
  * declared in package.json so Node ESM/CJS can resolve it.
  */

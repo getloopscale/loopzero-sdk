@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/internal/persistence` sub-path export smoke test
+ * `loopzero-sdk/internal/persistence` sub-path export smoke test
  * (SDK 2.0 Phase 1 physical Stage 3 prep — iter 32).
  *
  * Per the plan's T1.1 EC-1: sdk-core MUST declare `./internal/persistence`
@@ -20,7 +20,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, expectTypeOf, it } from "vitest";
-// `@getloopscale/loopzero-sdk/internal/persistence` is no longer published; the supported primitives come from
+// `loopzero-sdk/internal/persistence` is no longer published; the supported primitives come from
 // the public `persistence` barrel and the internal-only ones from their source modules.
 import {
   atomicWriteJson,
@@ -115,6 +115,6 @@ describe("the published transcript helpers and the SessionStore port point at ea
   it("the port says it does not hide the layout, and where the layout is published", () => {
     const port = read("types/session-store.ts");
     expect(port).toContain("DOES NOT HIDE THE STORAGE");
-    expect(port).toContain("@getloopscale/loopzero-sdk/persistence");
+    expect(port).toContain("loopzero-sdk/persistence");
   });
 });

@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import * as Tools from "../src/index.js";
 
 /**
- * Smoke test pinning the public surface of the `@getloopscale/loopzero-sdk/tools` sub-export.
+ * Smoke test pinning the public surface of the `loopzero-sdk/tools` sub-export.
  *
  * When the published bundle ships, consumers import via:
  *
- *   import { createReadFileTool, createListDirTool, createSearchTextTool } from "@getloopscale/loopzero-sdk/tools";
+ *   import { createReadFileTool, createListDirTool, createSearchTextTool } from "loopzero-sdk/tools";
  *
  * This test guards against accidental rename / removal in `src/index.ts`.
  *
@@ -16,8 +16,8 @@ import * as Tools from "../src/index.js";
  * surface more thoroughly — does NOT hold for this package. Measured, not assumed:
  * renaming `createGitDiffTool` in `src/index.ts` and re-running all four gates left
  * every one green.
- *   - `validate:publint` / `validate:attw` are `pnpm --filter=@getloopscale/loopzero-sdk exec …`
- *     (package.json:21-22) — scoped to `@getloopscale/loopzero-sdk`; `@getloopscale/loopzero-sdk-tools` is a
+ *   - `validate:publint` / `validate:attw` are `pnpm --filter=loopzero-sdk exec …`
+ *     (package.json:21-22) — scoped to `loopzero-sdk`; `loopzero-sdk-tools` is a
  *     different package name and is never visited.
  *   - `quality:dts-exports` (tools/check-dts-exports.mjs:26) hardcodes
  *     `DIST = "../packages/sdk/dist"` — it cannot see `packages/sdk-tools` regardless
@@ -31,7 +31,7 @@ import * as Tools from "../src/index.js";
  * that the factory produces a working tool descriptor, not merely a defined symbol.
  */
 
-describe("@getloopscale/loopzero-sdk/tools — sub-export barrel", () => {
+describe("loopzero-sdk/tools — sub-export barrel", () => {
   it("exports createReadFileTool", () => {
     expect(typeof Tools.createReadFileTool).toBe("function");
   });
@@ -67,7 +67,7 @@ describe("@getloopscale/loopzero-sdk/tools — sub-export barrel", () => {
   });
 });
 
-describe("@getloopscale/loopzero-sdk-tools/github-link-preview — subpath entry (ADR D4)", () => {
+describe("loopzero-sdk-tools/github-link-preview — subpath entry (ADR D4)", () => {
   it("exports_createGithubLinkPreviewTool", async () => {
     const entry = await import("../src/github-link-preview-entry.js");
     expect(typeof entry.createGithubLinkPreviewTool).toBe("function");
@@ -79,7 +79,7 @@ describe("@getloopscale/loopzero-sdk-tools/github-link-preview — subpath entry
   });
 });
 
-describe("@getloopscale/loopzero-sdk-tools/structured-output — subpath entry (ADR D3)", () => {
+describe("loopzero-sdk-tools/structured-output — subpath entry (ADR D3)", () => {
   it("exports_createStructuredOutputTool", async () => {
     const entry = await import("../src/structured-output-entry.js");
     expect(typeof entry.createStructuredOutputTool).toBe("function");
@@ -90,7 +90,7 @@ describe("@getloopscale/loopzero-sdk-tools/structured-output — subpath entry (
   });
 });
 
-describe("@getloopscale/loopzero-sdk-tools/secrets — own entry, outside the barrel", () => {
+describe("loopzero-sdk-tools/secrets — own entry, outside the barrel", () => {
   it("exports createSecretsTool from its entry, not from the barrel", async () => {
     const entry = await import("../src/secrets-entry.js");
     expect(typeof entry.createSecretsTool).toBe("function");

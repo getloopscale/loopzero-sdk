@@ -4,7 +4,7 @@ import { mapWithConcurrency, Semaphore } from "../src/concurrency.js";
 import { ConfigurationError } from "../src/errors.js";
 
 /**
- * M0-2 (plan m0-foundation-expose-primitives, T3.1) — `@getloopscale/loopzero-sdk/concurrency`.
+ * M0-2 (plan m0-foundation-expose-primitives, T3.1) — `loopzero-sdk/concurrency`.
  *
  * Contract (sealed by these tests):
  *   - `Semaphore` re-exported from the public subpath

@@ -242,7 +242,7 @@ describe("custom inline tools (AgentOptions.tools)", () => {
   it("rejects cloud agents with non-empty tools", async () => {
     await expect(
       Agent.create({
-        apiKey: "tk_cloud_key",
+        apiKey: "lz_cloud_key",
         model: { id: "claude-sonnet-4-6" },
         cloud: {},
         tools: [
@@ -374,7 +374,7 @@ describe("custom inline tools (AgentOptions.tools)", () => {
 
   it("cloud agent rejects per-call tools at send time", async () => {
     const agent = await Agent.create({
-      apiKey: "tk_cloud_send_tools",
+      apiKey: "lz_cloud_send_tools",
       model: { id: "claude-sonnet-4-6" },
       cloud: {},
     });

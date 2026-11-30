@@ -10,9 +10,9 @@
 
 ### Patch Changes
 
-- [#763](https://github.com/getloopscale/loopzero-sdk/pull/763) [`473616d`](https://github.com/getloopscale/loopzero-sdk/commit/473616d2585f11c9c2878a47e17665111279388a) Thanks [@getloopscale](https://github.com/getloopscale)! - `@getloopscale/loopzero-acp` and `@getloopscale/loopzero-sdk-handoff` keep answering in their protocol when the consumer's agent was created with `throwOnError: true`. When a failed run's `run.wait()` rejects, the ACP handler picks the stop reason from the rejected error's own canonical code (`metadata.code`, else `code`), and the handoff dispatcher replies with `(Handoff target <id> returned status=error: <message>)` using the error's message. This is close to what a resolved error run produces, but not identical: when the run's detail code came from another writer (`agent_loop_failed`, for instance), the error's own code and message are used instead. Any rejection from a run whose status is not `"error"`, such as an abort or an output-processor failure on a finished run, propagates unchanged.
+- [#763](https://github.com/getloopscale/loopzero-sdk/pull/763) [`473616d`](https://github.com/getloopscale/loopzero-sdk/commit/473616d2585f11c9c2878a47e17665111279388a) Thanks [@getloopscale](https://github.com/getloopscale)! - `loopzero-acp` and `loopzero-sdk-handoff` keep answering in their protocol when the consumer's agent was created with `throwOnError: true`. When a failed run's `run.wait()` rejects, the ACP handler picks the stop reason from the rejected error's own canonical code (`metadata.code`, else `code`), and the handoff dispatcher replies with `(Handoff target <id> returned status=error: <message>)` using the error's message. This is close to what a resolved error run produces, but not identical: when the run's detail code came from another writer (`agent_loop_failed`, for instance), the error's own code and message are used instead. Any rejection from a run whose status is not `"error"`, such as an abort or an output-processor failure on a finished run, propagates unchanged.
   
-  `@getloopscale/loopzero-sdk`: a failed run's `result.error.cause` is now always a `LoopZeroAgentError`, and `RunErrorDetail.cause` is typed that way. A failure with no SDK error behind it (a budget denial, the iteration limit, a hook, a cloud run failure, a non-SDK exception) carries an `UnknownAgentError` with the run's message and code, holding the original value at its own `cause`. `result.error.message` and `result.error.code` are unchanged.
+  `loopzero-sdk`: a failed run's `result.error.cause` is now always a `LoopZeroAgentError`, and `RunErrorDetail.cause` is typed that way. A failure with no SDK error behind it (a budget denial, the iteration limit, a hook, a cloud run failure, a non-SDK exception) carries an `UnknownAgentError` with the run's message and code, holding the original value at its own `cause`. `result.error.message` and `result.error.code` are unchanged.
   
   `AgentOptions.throwOnError` now reaches the run itself, as its doc comment promised. `run.wait()` rejects with `result.error.cause`, and so do `agent.generate`, `agent.fork` and `agent.runToCompletion`. `agent.runUntil` and `agent.streamToCompletion` throw it from their iterator, and `Agent.batch` returns it as the failed item's `error`. A workflow `agentStep`, a cron task and an `Eval` row keep recording the failure, now with the typed error's class name, code or message. `Agent.prompt` still rejects with `AgentRunError`, whose `cause` is the typed error. Cancelled and finished runs still resolve, the `postRun` hook still fires on a failed run, and a run nobody awaits raises no unhandled rejection.
 
@@ -67,20 +67,20 @@
 - Updated dependencies [266ffc8]
 - Updated dependencies [e0a1ab9]
 - Updated dependencies [edfa59c]
-  - @getloopscale/loopzero-sdk@5.0.0-next.1
+  - loopzero-sdk@5.0.0-next.1
 
 ## 0.1.5-next.0
 
 ### Patch Changes
 
 - Updated dependencies [01630ec]
-  - @getloopscale/loopzero-sdk@4.63.4-next.0
+  - loopzero-sdk@4.63.4-next.0
 
 ## 0.1.4
 
 ### Patch Changes
 
-- 1a4bbcf: The declared `@getloopscale/loopzero-sdk` peer ranges stop promising versions the packages do not compile against.
+- 1a4bbcf: The declared `loopzero-sdk` peer ranges stop promising versions the packages do not compile against.
 
   All three declared `>=4.0.0`. `4.0.1` is the lowest published version that range admits — what a
   consumer pinning conservatively, or resolving under an older transitive constraint, lands on. npm
@@ -93,9 +93,9 @@
 
   | package                | floor      | evidence                        |
   | ---------------------- | ---------- | ------------------------------- |
-  | `@getloopscale/loopzero-sdk-budget`  | `>=4.54.0` | `4.53.1` fails, `4.54.0` passes |
-  | `@getloopscale/loopzero-sdk-handoff` | `>=4.54.0` | `4.53.1` fails, `4.54.0` passes |
-  | `@getloopscale/loopzero-sdk-memory`  | `>=4.53.1` | `4.53.0` fails, `4.53.1` passes |
+  | `loopzero-sdk-budget`  | `>=4.54.0` | `4.53.1` fails, `4.54.0` passes |
+  | `loopzero-sdk-handoff` | `>=4.54.0` | `4.53.1` fails, `4.54.0` passes |
+  | `loopzero-sdk-memory`  | `>=4.53.1` | `4.53.0` fails, `4.53.1` passes |
 
   `sdk-memory` sits one release below the other two: this is not one shared migration, it is three
   packages that each drifted past their own declared floor.
@@ -124,7 +124,7 @@
   - **`sdk-handoff`'s five error classes said "throw".** Under the plugin wiring the
     handler never throws; every failure becomes a tool result `{"ok":false,…}` handed
     back to the model. Each class now says where it is actually observable. The header
-    also told readers to `import { Handoff } from "@getloopscale/loopzero-sdk"`, from which it was
+    also told readers to `import { Handoff } from "loopzero-sdk"`, from which it was
     extracted.
   - **`sdk-budget`'s `charge()` claimed idempotency across concurrent calls.** The mutex
     serialises, it does not deduplicate: two identical calls record twice. Related, and
@@ -270,20 +270,20 @@ history.)` and answered from that plus its own system prompt. The handler now fo
   Both lazily `require("@opentelemetry/api")` from their own directory, but neither manifest
   declared it in any dependency field. Under an isolated `node_modules` layout the specifier is
   therefore not linked under the package, the require throws, the loader caches a `null` tracer,
-  and every span degrades to a no-op — silently, with no warning, unlike `@getloopscale/loopzero-sdk`, which
+  and every span degrades to a no-op — silently, with no warning, unlike `loopzero-sdk`, which
   prints one when telemetry is enabled and OTel is absent. For `sdk-cache` that covered both of
   its main paths (`cache.lookup` on every send, `cache.store` on every reply), so an operator
   reading a trace saw no cache activity at all and had no way to tell that from a cache that was
   never consulted.
 
-  The declaration matches `@getloopscale/loopzero-sdk`'s: `peerDependencies` plus `peerDependenciesMeta.optional`,
+  The declaration matches `loopzero-sdk`'s: `peerDependencies` plus `peerDependenciesMeta.optional`,
   so nothing is installed for anyone who does not want OTel, and users who do want it get their
   copy linked where the require can find it.
 
 - e3f2a82: Every symbol these packages declare in `exports` now reaches the `.d.ts` they publish.
 
   Sixty-six declarations across twenty-three published files did not compile, and four entry
-  points silently omitted names their own barrel exports — `@getloopscale/loopzero-sdk/internal/security`
+  points silently omitted names their own barrel exports — `loopzero-sdk/internal/security`
   dropped seven at once. Runtime was never affected; this is types-only. A consumer with
   `skipLibCheck` on saw nothing, and a consumer running type-aware lint saw every type reached
   through one of them degrade to `error`.
@@ -301,10 +301,10 @@ history.)` and answered from that plus its own system prompt. The handler now fo
   `Cannot find name`. Nothing was added to any `exports` map and no `export` line changed — a
   deleted import was never privacy, only a broken declaration.
 
-  `@getloopscale/loopzero-sdk-handoff`'s `./internal` entry left `SDKAgent` and `CustomTool` unbound, from a
+  `loopzero-sdk-handoff`'s `./internal` entry left `SDKAgent` and `CustomTool` unbound, from a
   different defect: the declaration repair only ever looked at `exports["."]`, so it fixed each
   package's main entry and shipped the rest unrepaired. It now covers every declared subpath, and
-  binds the side-effect import form (`import '@getloopscale/loopzero-sdk';`) the rollup emits with the names
+  binds the side-effect import form (`import 'loopzero-sdk';`) the rollup emits with the names
   stripped out.
 
   Three gates were widened or added so this cannot return silently: the declaration typecheck
@@ -329,7 +329,7 @@ history.)` and answered from that plus its own system prompt. The handler now fo
   unrelated investigation, two vitest pools alone were enough to reach load average 33.89 with the
   desktop unusable; a full fan-out is several times that.
 
-  `@getloopscale/loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
+  `loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
   block was 100% dead in Vitest 4, deleted it, and noted that `fileParallelism: false` was forcing
   `maxWorkers` to 1 unconditionally, so a fork-count knob could not act. B-059 then flipped
   `fileParallelism` to `true` on 2026-08-20, which made the knob able to act again — and nothing
@@ -370,10 +370,10 @@ history.)` and answered from that plus its own system prompt. The handler now fo
 
 - 453ad2d: SE43 — system-design audit fixes (public-surface changes).
 
-  - **`@getloopscale/loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `@getloopscale/loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `@getloopscale/loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
-  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `@getloopscale/loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
+  - **`loopzero-sdk` (minor):** the shared persistence kernel is now reachable from the sanctioned public `loopzero-sdk/persistence` barrel — `withCwdMutex`, `sanitizeFts5Query`, and `PersistenceSchema` are added (joining `replaceFileAtomic` / `openSqliteResilient` / `atomicWriteText` / `atomicWriteJson`). The `loopzero-sdk/internal/persistence` export is now **deprecated**: it re-exports its full surface unchanged for one release (back-compat) and is scheduled for removal in a future major. No breaking change; existing imports keep working.
+  - **Satellites (patch):** `sdk-tools` / `sdk-memory` / `sdk-cache` / `sdk-handoff` / `sdk-budget` tightened their `loopzero-sdk` peer-range floor from `>=1.7.0` to `>=4.0.0`, matching the v4-only surfaces they import (prevents a non-workspace install resolving an incompatible old sdk).
 
-All notable changes to `@getloopscale/loopzero-sdk-handoff` are documented in this file.
+All notable changes to `loopzero-sdk-handoff` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -386,13 +386,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial extraction from `@getloopscale/loopzero-sdk@1.7.0` `src/handoff.ts` + `internal/handoff/` + `types/handoff.ts`.
+- Initial extraction from `loopzero-sdk@1.7.0` `src/handoff.ts` + `internal/handoff/` + `types/handoff.ts`.
 - Public API: `Handoff.create(target, opts?)`, `Handoff.asPlugin({ targets, maxHandoffDepth? })`, `handoffTo(agent, opts?)`.
 - Errors (loop protection): `HandoffLoopError`, `HandoffPairLoopError`, `HandoffSelfReferenceError`, `HandoffReceiverDisposedError`, `HandoffNameCollisionError`.
-- Sub-path `@getloopscale/loopzero-sdk-handoff/internal/tool-injector` — used by `@getloopscale/loopzero-sdk` to lazy-load the dispatcher when consumers use the transitional `Agent.create({ handoffs: [...] })` option.
-- Peer-deps: `@getloopscale/loopzero-sdk@>=1.7.0`, `zod@^3.25.0 || ^4.0.0`.
+- Sub-path `loopzero-sdk-handoff/internal/tool-injector` — used by `loopzero-sdk` to lazy-load the dispatcher when consumers use the transitional `Agent.create({ handoffs: [...] })` option.
+- Peer-deps: `loopzero-sdk@>=1.7.0`, `zod@^3.25.0 || ^4.0.0`.
 
 ### Notes
 
-- The `Handoff.asPlugin()` factory is the **preferred** API in 2.x. The legacy `Agent.create({ handoffs: [...] })` option still works while `@getloopscale/loopzero-sdk-handoff` is installed (optional peer model), but the codemod marks every call site with a `CODEMOD` comment. Plan removes the option in the 2.0.0 cohort bump.
-- Inline `to-json-schema.ts`: sdk-handoff/src/internal/to-json-schema.ts is a 126-LOC duplicate of `@getloopscale/loopzero-sdk` `internal/zod/to-json-schema.ts`. Reason: rollup-plugin-dts emits incomplete declaration files for newly-added internal/ barrels in `@getloopscale/loopzero-sdk` (consistent bug — affected observability, security; would affect zod too). Inlining sidesteps the bug AND keeps sdk-handoff self-contained.
+- The `Handoff.asPlugin()` factory is the **preferred** API in 2.x. The legacy `Agent.create({ handoffs: [...] })` option still works while `loopzero-sdk-handoff` is installed (optional peer model), but the codemod marks every call site with a `CODEMOD` comment. Plan removes the option in the 2.0.0 cohort bump.
+- Inline `to-json-schema.ts`: sdk-handoff/src/internal/to-json-schema.ts is a 126-LOC duplicate of `loopzero-sdk` `internal/zod/to-json-schema.ts`. Reason: rollup-plugin-dts emits incomplete declaration files for newly-added internal/ barrels in `loopzero-sdk` (consistent bug — affected observability, security; would affect zod too). Inlining sidesteps the bug AND keeps sdk-handoff self-contained.

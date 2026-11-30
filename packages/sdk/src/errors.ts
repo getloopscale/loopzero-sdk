@@ -1,10 +1,10 @@
 /**
- * Published as `@getloopscale/loopzero-sdk/errors`.
+ * Published as `loopzero-sdk/errors`.
  */
 // The hierarchy ROOT lives in a leaf module so a sibling error module can extend it without
 // importing this catalogue — which is a cycle, since this file re-exports those siblings. Same
 // remedy as `types/messages-base.ts` for the same shape. Re-exported below, so
-// `@getloopscale/loopzero-sdk/errors` is unchanged.
+// `loopzero-sdk/errors` is unchanged.
 
 import { type ErrorCode, type ErrorMetadata, LoopZeroAgentError } from "./errors-base.js";
 
@@ -782,7 +782,7 @@ export class StructuredOutputError extends LoopZeroAgentError {
 }
 
 // The three Task-API errors live beside the API they belong to (`task-errors.ts`), and are
-// re-exported here so `@getloopscale/loopzero-sdk/errors` keeps naming every error in one place. They are one
+// re-exported here so `loopzero-sdk/errors` keeps naming every error in one place. They are one
 // ACTOR — the Task surface — not a slice cut to fit a line budget; the budget is what made the
 // grouping visible, and `StructuredOutputError` above shows the opposite case, a class that must
 // stay in this file because rollup-plugin-dts could not resolve it elsewhere.
@@ -838,7 +838,7 @@ export class ToolCallBlockedError extends LoopZeroAgentError {
 }
 
 /**
- * Thrown by `applyProfile` (`@getloopscale/loopzero-sdk/persistence`) when the environment already sets a
+ * Thrown by `applyProfile` (`loopzero-sdk/persistence`) when the environment already sets a
  * variable the profile owns. Lists variable NAMES only, never their values.
  *
  * @public

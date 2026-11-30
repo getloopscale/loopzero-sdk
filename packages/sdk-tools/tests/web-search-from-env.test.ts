@@ -1,4 +1,4 @@
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 import { describe, expect, it, vi } from "vitest";
 
 import * as root from "../src/index.js";

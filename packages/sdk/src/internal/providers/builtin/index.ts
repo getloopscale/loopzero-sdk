@@ -32,7 +32,7 @@ import { VERTEX } from "./vertex.js";
 import { XAI } from "./xai.js";
 
 // M45 review M2 — the guard lives on globalThis like the registry itself (M44 B1): a process importing both
-// bundle copies (`@getloopscale/loopzero-sdk` + `@getloopscale/loopzero-sdk/models`) must not re-register 19 builtins with bogus
+// bundle copies (`loopzero-sdk` + `loopzero-sdk/models`) must not re-register 19 builtins with bogus
 // "overridden by user plugin" WARNs.
 const _registeredState = globalSingleton("loopzero-sdk.providers.builtins-registered", () => ({
   done: false,

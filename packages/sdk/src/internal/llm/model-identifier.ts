@@ -19,7 +19,7 @@
  * (`OLLAMA_PROVIDER_ID = "ollama"`) and Hermes `hermes_cli/providers.py`
  * (ALIASES table, `normalize_provider`).
  *
- * Public via `@getloopscale/loopzero-sdk/models` (M5-8).
+ * Public via `loopzero-sdk/models` (M5-8).
  *
  * @public
  */

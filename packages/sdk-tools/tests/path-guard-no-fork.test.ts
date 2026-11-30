@@ -2,7 +2,7 @@
  * REGRESSION (#150) — this package's path-guard must NOT be a fork of the canonical one.
  *
  * `src/internal/path-guard.ts` was a vendored copy, consumed by the 9 tools that touch paths.
- * The canonical one (`@getloopscale/loopzero-sdk` -> `internal/security/path-guard.ts`) evolved — credential blocklist,
+ * The canonical one (`loopzero-sdk` -> `internal/security/path-guard.ts`) evolved — credential blocklist,
  * case-insensitive normalization, NUL/control-char rejection (T5.5), the root-base fix (#149) — and the
  * copy stood still. Nothing in CI compared the two, so the divergence grew with every fix
  * applied to only one side, and the agent read `.ssh/id_rsa`, `.aws/credentials` and `*.pem` through it.
@@ -14,7 +14,7 @@ import {
   isForbiddenPath as canonical,
   safePathJoin as joinCanonico,
   PathTraversalError,
-} from "@getloopscale/loopzero-sdk/path-safety";
+} from "loopzero-sdk/path-safety";
 import { describe, expect, it } from "vitest";
 
 import { isForbiddenPath, safePathJoin } from "../src/internal/path-guard.js";
@@ -57,7 +57,7 @@ describe("#150 — path-guard with no fork of the canonical one", () => {
     // T5.5 — present in the canonical guard at 6 call sites, absent in the fork.
     // B-079 — was bare `.toThrow()`. Both `joinCanonico` and this package's re-export
     // (`safePathJoin`, see `src/internal/path-guard.ts`) throw the SAME `PathTraversalError`
-    // (code "path_traversal") from `@getloopscale/loopzero-sdk/path-safety` — that identity IS the parity
+    // (code "path_traversal") from `loopzero-sdk/path-safety` — that identity IS the parity
     // this file exists to lock.
     const NUL = String.fromCharCode(0);
     const CONTROL = String.fromCharCode(0x1f);

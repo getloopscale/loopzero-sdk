@@ -1,16 +1,16 @@
-# @getloopscale/loopzero-cli — `loopzero-sdk`
+# loopzero-cli — `loopzero-sdk`
 
-Developer CLI for `@getloopscale/loopzero-sdk`. Four subcommands at v1: `init`, `dev`,
+Developer CLI for `loopzero-sdk`. Four subcommands at v1: `init`, `dev`,
 `inspect`, `eval`. Adoption Roadmap #1.
 
 ## Install
 
 ```bash
 # One-shot scaffold via npx (recommended for first use):
-npx @getloopscale/loopzero-cli init my-bot
+npx loopzero-cli init my-bot
 
 # Or install globally:
-pnpm add -g @getloopscale/loopzero-cli
+pnpm add -g loopzero-cli
 loopzero --help
 ```
 
@@ -28,7 +28,7 @@ loopzero-sdk init my-bot-tg --template telegram-bot
 
 - `minimal` — smallest possible Agent.create + send + stream.
 - `ollama-local` — 100% local via Ollama (no remote API key).
-- `telegram-bot` — Telegram bot via `@getloopscale/loopzero-gateway` + grammy.
+- `telegram-bot` — Telegram bot via `loopzero-gateway` + grammy.
 
 **Flags:**
 
@@ -71,7 +71,7 @@ loopzero-sdk eval --config my-eval.ts --output reports/run1.md
 **Example `eval.config.ts`:**
 
 ```ts
-import type { EvalConfig } from "@getloopscale/loopzero-cli";
+import type { EvalConfig } from "loopzero-cli";
 
 export default {
   dataset: [
@@ -129,11 +129,11 @@ See ADRs D193-D201 in `.claude/knowledge-base/adrs/`:
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed

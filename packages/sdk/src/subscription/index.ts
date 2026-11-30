@@ -1,7 +1,7 @@
 /**
- * Published as `@getloopscale/loopzero-sdk/subscription`.
+ * Published as `loopzero-sdk/subscription`.
  *
- * Subscription public barrel (G8 v1.7.0) — `@getloopscale/loopzero-sdk`.
+ * Subscription public barrel (G8 v1.7.0) — `loopzero-sdk`.
  *
  * Per ADRs D422-D429 (Form 4 Hybrid + DSL + transport + resume).
  *

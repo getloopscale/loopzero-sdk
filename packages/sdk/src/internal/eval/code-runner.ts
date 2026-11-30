@@ -12,7 +12,7 @@
  * (build prediction from captured diff), :157 (reverse apply-check on the
  * mutated tree).
  *
- * Re-exported from `@getloopscale/loopzero-sdk/eval` for consumers composing a code-eval
+ * Re-exported from `loopzero-sdk/eval` for consumers composing a code-eval
  * harness.
  *
  * @public

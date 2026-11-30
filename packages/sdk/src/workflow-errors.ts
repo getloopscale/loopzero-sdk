@@ -9,7 +9,7 @@
  * is what stops it recurring.
  *
  * The home mirrors `task-errors.ts`: errors for one public surface, next to it, at the src root.
- * Re-exported by name from `workflow.ts`, so `@getloopscale/loopzero-sdk/workflow` is unchanged.
+ * Re-exported by name from `workflow.ts`, so `loopzero-sdk/workflow` is unchanged.
  *
  * @public
  */

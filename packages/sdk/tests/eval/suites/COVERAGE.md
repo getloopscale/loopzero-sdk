@@ -38,7 +38,7 @@ on the key (never persisted).
 
 ## Eval framework itself (`tests/eval/`)
 
-The `@getloopscale/loopzero-sdk/eval` module is covered by unit tests alongside these suites:
+The `loopzero-sdk/eval` module is covered by unit tests alongside these suites:
 
 | Test | Covers |
 | --- | --- |

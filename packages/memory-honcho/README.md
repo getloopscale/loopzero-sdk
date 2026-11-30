@@ -1,6 +1,6 @@
-# @getloopscale/loopzero-memory-honcho
+# loopzero-memory-honcho
 
-Honcho memory adapter for [`@getloopscale/loopzero-sdk`](../sdk).
+Honcho memory adapter for [`loopzero-sdk`](../sdk).
 
 Wraps [`@honcho-ai/sdk@^2`](https://www.npmjs.com/package/@honcho-ai/sdk) (zod
 peer-dep) with the `MemoryAdapter` contract from ADR D141. Honcho's
@@ -10,14 +10,14 @@ answer about the user, not a list of raw facts.
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-memory-honcho @honcho-ai/sdk
+pnpm add loopzero-memory-honcho @honcho-ai/sdk
 ```
 
 ## Usage
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { honchoMemory } from "@getloopscale/loopzero-memory-honcho";
+import { Agent } from "loopzero-sdk";
+import { honchoMemory } from "loopzero-memory-honcho";
 
 const agent = await Agent.create({
   apiKey: process.env.OPENROUTER_API_KEY,
@@ -63,11 +63,11 @@ Two users without `sessionId` land in **distinct** sessions automatically.
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed

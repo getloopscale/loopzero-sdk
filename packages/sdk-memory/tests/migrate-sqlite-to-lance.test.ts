@@ -26,7 +26,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { type MigrateResult, migrateSqliteToLance } from "@getloopscale/loopzero-sdk-memory";
+import { type MigrateResult, migrateSqliteToLance } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("sdk-memory migrate-sqlite-to-lance (iter 71)", () => {

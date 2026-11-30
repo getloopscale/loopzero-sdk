@@ -24,7 +24,7 @@
  * production code.
  */
 
-import { MemoryAdapterError } from "@getloopscale/loopzero-sdk";
+import { MemoryAdapterError } from "loopzero-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { HonchoAdapter } from "../src/adapter.js";

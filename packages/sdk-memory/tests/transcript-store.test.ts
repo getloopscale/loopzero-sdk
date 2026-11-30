@@ -26,7 +26,7 @@ import {
   type ActiveMemoryTranscript,
   persistActiveMemoryTranscript,
   resolveMemoryRoot,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 function sampleTranscript(runId = "run-001"): ActiveMemoryTranscript {

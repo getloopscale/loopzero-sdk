@@ -25,7 +25,7 @@ to the end of the string from every `[` that never closes (CodeQL `js/polynomial
 
 ## What it does not cover
 
-A project that installs a published `@getloopscale/loopzero-*` package resolves `picomatch` from the registry, and
+A project that installs a published `loopzero-*` package resolves `picomatch` from the registry, and
 gets 4.0.7 until upstream releases a fix.
 
 ## When it goes

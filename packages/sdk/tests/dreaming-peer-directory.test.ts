@@ -1,5 +1,5 @@
 /**
- * B-442: with `@getloopscale/loopzero-sdk-memory` installed, `Memory.runDreamingSweep({ directory })` reads and
+ * B-442: with `loopzero-sdk-memory` installed, `Memory.runDreamingSweep({ directory })` reads and
  * writes the configured directory, not `<cwd>/.loopzero/memory`. Offline; `pnpm build` must precede it.
  */
 import { access, mkdtemp, readdir } from "node:fs/promises";

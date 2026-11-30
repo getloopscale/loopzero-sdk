@@ -1,14 +1,14 @@
 /**
- * {{projectName}} — a Telegram bot powered by @getloopscale/loopzero-sdk + @getloopscale/loopzero-gateway.
+ * {{projectName}} — a Telegram bot powered by loopzero-sdk + loopzero-gateway.
  *
  * Boots a grammy bot, routes every inbound message through Agent.send,
  * streams the reply back to Telegram.
  */
 
-import { GatewayRunner } from "@getloopscale/loopzero-gateway";
-import { TelegramAdapter } from "@getloopscale/loopzero-gateway-telegram";
-import { AgentFactory } from "@getloopscale/loopzero-sdk";
 import { Bot } from "grammy";
+import { GatewayRunner } from "loopzero-gateway";
+import { TelegramAdapter } from "loopzero-gateway-telegram";
+import { AgentFactory } from "loopzero-sdk";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 if (TELEGRAM_BOT_TOKEN === undefined || TELEGRAM_BOT_TOKEN.length === 0) {

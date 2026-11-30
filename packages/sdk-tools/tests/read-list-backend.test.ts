@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LocalFilesystem } from "@getloopscale/loopzero-sdk/filesystem";
+import { LocalFilesystem } from "loopzero-sdk/filesystem";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createListDirTool } from "../src/list-dir.js";

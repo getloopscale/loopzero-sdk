@@ -6,7 +6,7 @@
  *
  * Surfaces via `RunResult.usage` + `RunResult.cost` after every Run.
  * Re-exported through the package barrel; consumers import from
- * `@getloopscale/loopzero-sdk`.
+ * `loopzero-sdk`.
  *
  * @public
  */

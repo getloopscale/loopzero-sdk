@@ -10,7 +10,7 @@
  * It is an optional peer dependency: not installed for you, and under an isolated
  * node_modules layout a copy installed for some other package is not visible here.
  * When the require fails, `getTracer` caches `null` and every span becomes the
- * no-op below — silently, with no warning, unlike `@getloopscale/loopzero-sdk`'s own tracer,
+ * no-op below — silently, with no warning, unlike `loopzero-sdk`'s own tracer,
  * which prints one when `telemetry.enabled = true` and OTel is absent. So "no
  * cache spans in the trace" means the module is missing far more often than it
  * means the cache was never consulted.
@@ -18,7 +18,7 @@
  * @internal
  */
 
-// SDK 2.0 split: observability primitives live in @getloopscale/loopzero-sdk.
+// SDK 2.0 split: observability primitives live in loopzero-sdk.
 // The sub-path barrel was avoided due to a rollup-plugin-dts edge case
 // that emitted an empty index.d.ts for newly-added internal barrels;
 // re-exporting locally produces the same runtime behavior with stable types.
@@ -67,7 +67,7 @@ function getTracer(name: string, version = "1.0.0"): TracerLike | undefined {
   }
 }
 
-const TRACER_NAME = "@getloopscale/loopzero-sdk/cache";
+const TRACER_NAME = "loopzero-sdk/cache";
 
 export function startCacheLookupSpan(info: { namespace: string; embedderId: string }): SpanLike {
   const tracer = getTracer(TRACER_NAME);

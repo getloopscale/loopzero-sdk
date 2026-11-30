@@ -6,7 +6,7 @@
  * This matters more here than in a library: the codemod runs on a CONSUMER's repository, so
  * "someone placed a file in the tree" is the ordinary situation, not a privileged one.
  *
- * Same defect and same fix as `@getloopscale/loopzero-sdk-tools`' `edit_file` (434b25fc).
+ * Same defect and same fix as `loopzero-sdk-tools`' `edit_file` (434b25fc).
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -23,7 +23,7 @@ try {
   const victim = join(outside, "victim.txt");
   writeFileSync(victim, "PRISTINE", "utf8");
   const target = join(root, "app.ts");
-  writeFileSync(target, 'import { Agent } from "@getloopscale/loopzero-sdk";\n', "utf8");
+  writeFileSync(target, 'import { Agent } from "loopzero-sdk";\n', "utf8");
   // The attacker plants the backup path ahead of the run.
   symlinkSync(victim, `${target}.bak`);
 

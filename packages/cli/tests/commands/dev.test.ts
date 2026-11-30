@@ -224,7 +224,7 @@ describe("runDev — spawn failures", () => {
     await runDev({});
 
     expect(plain(err)).toContain("error: could not spawn tsx — spawn ENOENT");
-    expect(plain(err)).toContain("Hint: try `pnpm install` to repair @getloopscale/loopzero-cli.");
+    expect(plain(err)).toContain("Hint: try `pnpm install` to repair loopzero-cli.");
   });
 
   it("stringifies a non-Error thrown by the runner", async () => {

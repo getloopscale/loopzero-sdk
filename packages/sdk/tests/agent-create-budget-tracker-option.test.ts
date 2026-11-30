@@ -14,11 +14,7 @@
  * iteration without breaking the public type.
  */
 
-import {
-  type AgentOptions,
-  type BudgetTracker,
-  createCounterBudgetTracker,
-} from "@getloopscale/loopzero-sdk";
+import { type AgentOptions, type BudgetTracker, createCounterBudgetTracker } from "loopzero-sdk";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("Agent.create budgetTracker option (Phase 2 type wiring)", () => {

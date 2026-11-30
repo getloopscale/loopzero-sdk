@@ -20,7 +20,7 @@
  *
  * Everything below now calls `evaluateBudgetGate`, which is what `loop.ts:78-81` calls.
  */
-import { createCounterBudgetTracker } from "@getloopscale/loopzero-sdk";
+import { createCounterBudgetTracker } from "loopzero-sdk";
 import { describe, expect, it, vi } from "vitest";
 import { evaluateBudgetGate } from "../../src/internal/agent-loop/budget-gate.js";
 import type { BudgetTracker } from "../../src/types/budget-tracker.js";

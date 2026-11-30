@@ -1,4 +1,4 @@
-# `@getloopscale/loopzero-sdk` — `internal/security/`
+# `loopzero-sdk` — `internal/security/`
 
 Security primitives shared across the SDK: secret redaction at output boundaries (`redactSecrets`), path containment guards (`safePathJoin`, `sanitizeIdentifier`, `createExclusive`), and per-cwd CAS helpers. These primitives are wired at every leaky boundary — telemetry attrs, error `metadata.raw`, transcript appends, migration logger output, config persistence.
 

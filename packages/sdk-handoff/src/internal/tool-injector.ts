@@ -9,7 +9,7 @@
  * @internal
  */
 
-import type { CustomTool, SDKAgent } from "@getloopscale/loopzero-sdk";
+import type { CustomTool, SDKAgent } from "loopzero-sdk";
 import { z } from "zod";
 import {
   type HandoffDescriptor,

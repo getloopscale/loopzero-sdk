@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { listWorkspacePlugins } from "@getloopscale/loopzero-sdk";
+import { listWorkspacePlugins } from "loopzero-sdk";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -112,8 +112,8 @@ describe("listPlugins (T3.1)", () => {
   let prevHome: string | undefined;
   let prevProfile: string | undefined;
   beforeEach(() => {
-    workDir = mkdtempSync(join(tmpdir(), "tk-plugins-"));
-    homeDir = mkdtempSync(join(tmpdir(), "tk-home-"));
+    workDir = mkdtempSync(join(tmpdir(), "lz-plugins-"));
+    homeDir = mkdtempSync(join(tmpdir(), "lz-home-"));
     prevHome = process.env.HOME;
     prevProfile = process.env.USERPROFILE;
     process.env.HOME = homeDir;

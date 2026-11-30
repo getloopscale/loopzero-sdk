@@ -1,6 +1,6 @@
-# @getloopscale/loopzero-memory-supermemory
+# loopzero-memory-supermemory
 
-Supermemory memory adapter for [`@getloopscale/loopzero-sdk`](../sdk).
+Supermemory memory adapter for [`loopzero-sdk`](../sdk).
 
 Wraps [`supermemory@^4`](https://www.npmjs.com/package/supermemory) (zero-dep,
 MIT-licensed, native fetch) with the `MemoryAdapter` contract from ADR D141.
@@ -8,14 +8,14 @@ MIT-licensed, native fetch) with the `MemoryAdapter` contract from ADR D141.
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-memory-supermemory supermemory
+pnpm add loopzero-memory-supermemory supermemory
 ```
 
 ## Usage
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { supermemoryMemory } from "@getloopscale/loopzero-memory-supermemory";
+import { Agent } from "loopzero-sdk";
+import { supermemoryMemory } from "loopzero-memory-supermemory";
 
 const agent = await Agent.create({
   apiKey: process.env.OPENROUTER_API_KEY,
@@ -80,11 +80,11 @@ supermemoryMemory({
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed

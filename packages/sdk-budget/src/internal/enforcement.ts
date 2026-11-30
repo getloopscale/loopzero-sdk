@@ -11,11 +11,7 @@
  * @internal
  */
 
-import {
-  BudgetExceededError,
-  type BudgetMode,
-  type BudgetOptions,
-} from "@getloopscale/loopzero-sdk";
+import { BudgetExceededError, type BudgetMode, type BudgetOptions } from "loopzero-sdk";
 import { charge, spentIn } from "./ledger.js";
 import { defaultMode, getBudgetOptionsRaw } from "./registry.js";
 

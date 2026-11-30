@@ -170,7 +170,7 @@ function parseCtrlValue(v: string): unknown {
 
 /** Parse the `<parameter=KEY>VALUE</parameter>` pairs inside a block's inner text into an input map.
  *
- * Value hygiene is DELEGATED to the public `sanitizeToolInput` primitive (`@getloopscale/loopzero-sdk/sanitize`,
+ * Value hygiene is DELEGATED to the public `sanitizeToolInput` primitive (`loopzero-sdk/sanitize`,
  * trim-only) so the internal recovery and the public sanitizer share ONE source of truth (DRY) — the
  * P0 bug (`\n`-wrapped paths → `not_found` → stalled multi-read loops) was born from an ad-hoc,
  * un-shared trim. Keys are trimmed here (the regex already excludes whitespace from the key capture);

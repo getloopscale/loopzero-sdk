@@ -9,7 +9,7 @@
  *
  * That directory is `~/.loopzero`'s subtree, shared with the credential and trust stores. The
  * framework already wrote the diagnosis while fixing a sibling
- * (`@getloopscale/loopzero-agents config/trust-store.ts:157-161`): *"the mode argument is a NO-OP on a directory
+ * (`loopzero-agents config/trust-store.ts:157-161`): *"the mode argument is a NO-OP on a directory
  * that already exists, and this one is shared with the SDK's transcript root — whoever creates it
  * first sets the permissions."* Whoever creates it first is usually this function, because writing a
  * transcript is what a session does before it ever touches a credential.

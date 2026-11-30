@@ -14,7 +14,7 @@
 //     `@internal` appears in ANY leading comment range of it — a file header included. See
 //     `check-dts-export-parity.mjs`.
 //   - A docblock whose FIRST line begins with `@` is parsed as a tag, and the whole block becomes
-//     that tag's value. `/** @getloopscale/loopzero-sdk — …` yields `getDocumentationComment() === []` and an
+//     that tag's value. `/** loopzero-sdk — …` yields `getDocumentationComment() === []` and an
 //     invented tag named `loopzero`. The comment is plainly visible in the `.d.ts` and reaches no
 //     reader. Seventeen files in this workspace open that way; they are headers followed by an
 //     `import`, which is harmless only until someone moves a declaration up. That shape is reported
@@ -39,7 +39,7 @@ const LIST = listIndex === -1 ? undefined : process.argv[listIndex + 1];
 
 /**
  * JSDoc tags TypeScript legitimately recognises. A first-line tag OUTSIDE this set is almost always
- * a package specifier the author meant as prose — `@getloopscale/loopzero-sdk`, `@param`-shaped by accident.
+ * a package specifier the author meant as prose — `loopzero-sdk`, `@param`-shaped by accident.
  */
 const KNOWN_TAGS = new Set([
   "param",

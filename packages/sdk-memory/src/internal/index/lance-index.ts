@@ -5,4 +5,4 @@ export {
   type LanceSearchHit,
   type LanceSearchOptions,
   type OpenLanceOptions,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";

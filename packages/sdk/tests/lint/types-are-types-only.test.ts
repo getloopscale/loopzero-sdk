@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * `src/types/index.ts` opens with "Type contract for @getloopscale/loopzero-sdk. These exported types are the
+ * `src/types/index.ts` opens with "Type contract for loopzero-sdk. These exported types are the
  * canonical public contract" and re-exports every sibling with `export type *`.
  * `.dependency-cruiser.cjs` restates it as a gate comment: "src/types/* are pure type definitions."
  *
@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
  * `types/run-events.ts` (`emitRunEvent`) and `types/workflow.ts` (twelve error classes) — and the
  * first of them shipped a defect: `export type *` cannot carry a VALUE, so `isValidTaskId` reached
  * consumers only through the DTS rollup hoisting a declaration the runtime bundle never emitted.
- * `import { isValidTaskId } from "@getloopscale/loopzero-sdk"` typechecked and was `undefined` at the call site
+ * `import { isValidTaskId } from "loopzero-sdk"` typechecked and was `undefined` at the call site
  * (#279), and the fix at the time was a second explicit export from `index.ts` rather than moving
  * the function out of the barrel that cannot carry it.
  *

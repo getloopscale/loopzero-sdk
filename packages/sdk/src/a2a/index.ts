@@ -1,6 +1,6 @@
 /**
  * A2A (Agent-to-Agent) sub-path barrel (T20.1, ADR D453).
- * Exported via `@getloopscale/loopzero-sdk/a2a`.
+ * Exported via `loopzero-sdk/a2a`.
  * @public
  */
 

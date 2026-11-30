@@ -38,7 +38,7 @@ import {
   upsertEmbedding,
   vectorSearch,
   writeEmbeddingIdentity,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 async function hasNativeStack(): Promise<boolean> {

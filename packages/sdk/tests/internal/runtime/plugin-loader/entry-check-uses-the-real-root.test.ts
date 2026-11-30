@@ -17,7 +17,7 @@ import { removeTempDirRobustSync } from "../../../helpers/temp-workspace.js";
  * A plugin discovered under `.claude/plugins/<name>` was therefore checked against
  * `.loopzero/plugins/<name>` — a directory that plugin never lived in.
  *
- * This is reachable, not theoretical: `compatSources: ["claude-code"]` has always admitted the
+ * This is reachable, not hypothetical: `compatSources: ["claude-code"]` has always admitted the
  * `plugins` surface (the per-surface form added tonight only makes it possible to admit LESS, never
  * more), so any consumer who declared it and had `.claude/plugins/<name>/PLUGIN.md` on disk with a
  * declared `entry` was hitting this.

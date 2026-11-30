@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/project` — hierarchical project-instruction reader/writer.
+ * `loopzero-sdk/project` — hierarchical project-instruction reader/writer.
  *
  * `readProjectInstructions(cwd, options?)` walks up from `cwd` collecting a
  * configurable instruction file (default `LOOPZERO.md`), returning the found files

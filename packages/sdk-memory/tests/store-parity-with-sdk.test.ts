@@ -1,7 +1,7 @@
 /**
  * The parity that #430 needed and did not have.
  *
- * `Memory.runDreamingSweep` in `@getloopscale/loopzero-sdk` replaces its own store with this package's whenever
+ * `Memory.runDreamingSweep` in `loopzero-sdk` replaces its own store with this package's whenever
  * this package is installed, and its docblock promises the swap is invisible: *"the fallback is not
  * a degraded mode — behaviour and thrown errors match — so consumers do not branch on which path
  * ran."*
@@ -19,8 +19,8 @@
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as sdk from "@getloopscale/loopzero-sdk/internal/memory-store";
-import * as peer from "@getloopscale/loopzero-sdk-memory";
+import * as sdk from "loopzero-sdk/internal/memory-store";
+import * as peer from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 const MEMORY_FILE = (name: string, body: string) =>

@@ -13,7 +13,7 @@ import { startRunner } from "../../src/dev/runner.js";
 
 let workDir: string;
 beforeEach(() => {
-  workDir = mkdtempSync(join(tmpdir(), "tk-runner-"));
+  workDir = mkdtempSync(join(tmpdir(), "lz-runner-"));
 });
 afterEach(() => {
   rmSync(workDir, { recursive: true, force: true });
@@ -40,9 +40,9 @@ describe("startRunner (T4.1)", () => {
     const entry = join(workDir, "env.ts");
     writeFileSync(
       entry,
-      'if (process.env.TK_TEST !== "yes") { console.error("env not loaded"); process.exit(1); } process.exit(0);',
+      'if (process.env.LZ_TEST !== "yes") { console.error("env not loaded"); process.exit(1); } process.exit(0);',
     );
-    writeFileSync(join(workDir, ".env"), "TK_TEST=yes\n");
+    writeFileSync(join(workDir, ".env"), "LZ_TEST=yes\n");
     const handle = startRunner({ entry, cwd: workDir, watch: false });
     const code = await handle.exited;
     expect(code).toBe(0);

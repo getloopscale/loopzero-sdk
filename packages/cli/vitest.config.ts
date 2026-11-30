@@ -3,7 +3,7 @@ import { cpus } from "node:os";
 import { defineConfig } from "vitest/config";
 
 /**
- * Vitest config for @getloopscale/loopzero-cli.
+ * Vitest config for loopzero-cli.
  *
  * `define` mirrors tsup so tests use the same `__SDK_VERSION__` /
  * `__CLI_VERSION__` constants the production build sees.

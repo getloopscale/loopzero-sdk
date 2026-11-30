@@ -3,7 +3,7 @@
  *
  * Thin re-export of the in-house concurrency helpers (ADR D135 — no
  * `p-limit`/`p-map` dependency). Split into its own top-level module so
- * `tsup` builds a dedicated `@getloopscale/loopzero-sdk/concurrency` sub-path entry,
+ * `tsup` builds a dedicated `loopzero-sdk/concurrency` sub-path entry,
  * mirroring the `path-safety` pattern.
  *
  *   - `createSemaphore(permits)` — N-permit async-aware counting semaphore.

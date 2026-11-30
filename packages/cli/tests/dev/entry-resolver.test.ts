@@ -12,7 +12,7 @@ import { resolveEntry } from "../../src/dev/entry-resolver.js";
 
 let workDir: string;
 beforeEach(() => {
-  workDir = mkdtempSync(join(tmpdir(), "tk-entry-"));
+  workDir = mkdtempSync(join(tmpdir(), "lz-entry-"));
 });
 afterEach(() => {
   rmSync(workDir, { recursive: true, force: true });

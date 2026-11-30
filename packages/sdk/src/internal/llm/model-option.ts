@@ -4,7 +4,7 @@ import { parseModelId } from "./model-identifier.js";
 /**
  * A UI-friendly model option — the shape a `<select>`/dropdown consumes.
  *
- * Public via `@getloopscale/loopzero-sdk/models`.
+ * Public via `loopzero-sdk/models`.
  *
  * @public
  */
@@ -34,7 +34,7 @@ function prettyToken(token: string): string {
  * Best-effort, NOT vendor-canonical: `"anthropic/claude-3-5-sonnet"` →
  * `"Claude 3 5 Sonnet"`. A UI wanting exact marketing names overrides per id.
  *
- * Public via `@getloopscale/loopzero-sdk/models`.
+ * Public via `loopzero-sdk/models`.
  *
  * @public
  */
@@ -68,7 +68,7 @@ export function humanizeModelName(modelId: string): string {
  * Build a {@link ModelOption} (`{ value, label, provider }`) for a model id —
  * a dropdown-ready entry composing {@link humanizeModelName} + `parseModelId`.
  *
- * Public via `@getloopscale/loopzero-sdk/models`.
+ * Public via `loopzero-sdk/models`.
  *
  * @public
  */

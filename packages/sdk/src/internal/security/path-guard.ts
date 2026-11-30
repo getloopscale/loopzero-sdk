@@ -357,7 +357,7 @@ const IDENTIFIER_PATTERN = /^[a-z0-9][a-z0-9\-_]*$/i;
  * @param input - Caller-supplied artifact path.
  * @throws `PathTraversalError` on any rejection.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/security` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/security` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function validateArtifactPath(input: string): void {

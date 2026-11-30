@@ -1,4 +1,4 @@
-# @getloopscale/loopzero-skills-registry
+# loopzero-skills-registry
 
 ## 0.2.0
 

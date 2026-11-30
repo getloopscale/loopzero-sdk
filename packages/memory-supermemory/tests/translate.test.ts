@@ -2,7 +2,7 @@
  * Tests for translate.ts — containerTag building + EC-C sanitization.
  */
 
-import { MemoryAdapterError } from "@getloopscale/loopzero-sdk";
+import { MemoryAdapterError } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 
 import { buildContainerTags, primaryContainerTag, sanitizeIdentifier } from "../src/translate.js";

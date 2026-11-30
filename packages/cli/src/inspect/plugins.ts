@@ -7,7 +7,7 @@
  * @internal
  */
 
-import { listWorkspacePlugins } from "@getloopscale/loopzero-sdk";
+import { listWorkspacePlugins } from "loopzero-sdk";
 
 /** One discovered plugin. `path` points at its manifest file, not at the plugin directory. */
 interface PluginInfo {

@@ -7,8 +7,8 @@
  * `Map.set` would pass a test that checks only the error.
  */
 
-import type { MemoryId } from "@getloopscale/loopzero-sdk";
-import { createInMemoryMarkdownProvider } from "@getloopscale/loopzero-sdk-memory";
+import type { MemoryId } from "loopzero-sdk";
+import { createInMemoryMarkdownProvider } from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 import { textHandler } from "./text-handler.js";
 

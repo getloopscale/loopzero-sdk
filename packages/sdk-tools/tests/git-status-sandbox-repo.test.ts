@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SandboxProvider } from "@getloopscale/loopzero-sdk/sandbox";
+import type { SandboxProvider } from "loopzero-sdk/sandbox";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createGitStatusTool } from "../src/git-status.js";
 

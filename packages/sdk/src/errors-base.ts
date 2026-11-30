@@ -7,7 +7,7 @@
  * `tests/architecture/no-cycles-at-all.test.ts` fails on. `types/messages-base.ts` exists for the
  * same reason, one layer over.
  *
- * Re-exported from `errors.ts`, so `@getloopscale/loopzero-sdk/errors` is unchanged and consumers keep catching
+ * Re-exported from `errors.ts`, so `loopzero-sdk/errors` is unchanged and consumers keep catching
  * `LoopZeroAgentError` from where the README tells them to.
  *
  * NOTE ON THE MODULE TAG: this header deliberately carries no internal-visibility tag, and does not
@@ -60,7 +60,7 @@ export interface ErrorMetadata {
   raw?: unknown;
 }
 /**
- * Base class for all errors thrown by `@getloopscale/loopzero-sdk`.
+ * Base class for all errors thrown by `loopzero-sdk`.
  *
  * Use `isRetryable` to drive retry/backoff logic. `code` and `protoErrorCode`
  * are populated for server-originated errors when available. `metadata`

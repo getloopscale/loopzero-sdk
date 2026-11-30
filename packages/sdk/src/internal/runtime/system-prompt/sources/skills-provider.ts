@@ -5,7 +5,7 @@ import type { SystemPromptAssemblyContext, SystemPromptProvider } from "../types
  * Contributes the `<skills>` block (ADR D4 / D9).
  *
  * Delegates rendering to the shared `buildSkillsBlock` primitive (M4-1, single
- * source of truth, also public via `@getloopscale/loopzero-sdk/skills`). The block builder
+ * source of truth, also public via `loopzero-sdk/skills`). The block builder
  * escapes name + description to neutralise prompt-injection vectors; the skill
  * body is not in the input type, so it cannot leak into the system prompt.
  *

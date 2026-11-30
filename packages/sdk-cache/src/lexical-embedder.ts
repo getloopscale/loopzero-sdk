@@ -1,5 +1,5 @@
 /**
- * Built-in deterministic lexical embedder for `@getloopscale/loopzero-sdk-cache` (RADAR #92.e).
+ * Built-in deterministic lexical embedder for `loopzero-sdk-cache` (RADAR #92.e).
  *
  * `Cache.semantic` requires a `CacheEmbedderRuntime` (no autoselect — it avoids
  * surprise LLM-embedding API calls). This supplies a REAL, deterministic,

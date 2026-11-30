@@ -34,7 +34,7 @@ fi
 # B-127 — `pnpm -w run typecheck` (= `turbo run typecheck --filter='./packages/*'`)
 # unconditionally selects EVERY package. Measured 2026-08-19: 30 tasks (15 build + 15
 # typecheck) on a tree with a single-file change under packages/sdk/src, because every
-# package depends on @getloopscale/loopzero-sdk#build via `^build`. `main`/`develop` gained required
+# package depends on loopzero-sdk#build via `^build`. `main`/`develop` gained required
 # status checks the same day (validate on both node legs, TruffleHog, CodeQL), so CI
 # already re-checks everyone before merge — this hook only needs to be a fast, HONEST
 # local signal, not the last line of defence.
@@ -98,7 +98,7 @@ fi
 
 # TypeScript that lives OUTSIDE `packages/` belongs to no workspace, so the diff-scoped
 # filter can never select it — not because the ref is stale, but because turbo is not the
-# tool that checks it. `e2e/` is the case: it consumes @getloopscale/loopzero-sdk through its `exports`
+# tool that checks it. `e2e/` is the case: it consumes loopzero-sdk through its `exports`
 # map on purpose, so it is deliberately not a package. Separating the two zero-selection
 # causes here keeps the guard below meaning what it says; without this, every commit
 # touching only `e2e/` reported a stale-ref failure that was not one.

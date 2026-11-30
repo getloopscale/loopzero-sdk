@@ -11,7 +11,7 @@ import {
   LoopZeroAgentError,
   type SDKAgent,
   UnknownAgentError,
-} from "@getloopscale/loopzero-sdk";
+} from "loopzero-sdk";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { Handoff } from "../src/handoff.js";

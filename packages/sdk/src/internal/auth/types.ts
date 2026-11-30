@@ -5,7 +5,7 @@
  * origin — the codebase's established "leaf-type-only deps" pattern (see tsup.config.ts), which sidesteps
  * the rollup-dts cross-module resolution limitation that a value-module type export trips.
  *
- * Every type here is re-exported from `@getloopscale/loopzero-sdk/auth` and is therefore PUBLIC, under semver.
+ * Every type here is re-exported from `loopzero-sdk/auth` and is therefore PUBLIC, under semver.
  *
  * This block sits directly above `CredentialStoreConfig` with no statement between them, so it is
  * one of that declaration's leading comment ranges — an internal-visibility tag written here is

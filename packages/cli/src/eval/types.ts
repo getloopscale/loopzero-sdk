@@ -2,7 +2,7 @@
  * The shape of `eval.config.{ts,mjs}`, consumed by `loopzero-sdk eval` (T5.1, ADR D199).
  *
  * ```ts
- * import type { EvalConfig } from "@getloopscale/loopzero-cli";
+ * import type { EvalConfig } from "loopzero-cli";
  *
  * export default {
  *   agent: { model: "gpt-4o-mini" },
@@ -17,7 +17,7 @@
  * @public
  */
 
-import type { Agent } from "@getloopscale/loopzero-sdk";
+import type { Agent } from "loopzero-sdk";
 
 /**
  * Outcome of a single scoring decision.
@@ -54,7 +54,7 @@ export interface DatasetEntry {
 }
 
 /**
- * The `Agent.create()` options object, inferred from the installed `@getloopscale/loopzero-sdk` rather than
+ * The `Agent.create()` options object, inferred from the installed `loopzero-sdk` rather than
  * re-declared. Whatever that version accepts — model, tools, plugins — is accepted here.
  */
 export type EvalAgentOptions = Parameters<typeof Agent.create>[0];

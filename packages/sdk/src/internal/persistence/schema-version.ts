@@ -28,7 +28,7 @@ import { atomicWriteJson } from "./atomic-write.js";
  * the body throws — a stub that merely calls through gives `migrateSchema` no atomicity, and a
  * half-applied migration is exactly what it exists to prevent.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export interface SqliteLike {
@@ -49,7 +49,7 @@ export interface SqliteLike {
  * by it, gaps are allowed, and two steps sharing a `toVersion` both run — nothing deduplicates
  * them.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export interface Migration {
@@ -65,7 +65,7 @@ export interface Migration {
  * order and may contain steps already applied — both are filtered and sorted here. `label` only
  * ever appears in the downgrade error message.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export interface MigrateSchemaOptions {
@@ -87,7 +87,7 @@ export interface MigrateSchemaOptions {
  * `{ from: 3, to: 3, ran: 0 }` — the gap is reported, not closed. Comparing `to` with
  * `currentVersion` is how a caller notices that the migration list is missing a step.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export interface MigrateSchemaResult {
@@ -119,7 +119,7 @@ export interface MigrateSchemaResult {
  * gets a busy or locked error from the driver, not a queued turn. Wrap the call in `withFileLock`
  * if that matters.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function migrateSchema(opts: MigrateSchemaOptions): MigrateSchemaResult {
@@ -167,7 +167,7 @@ export function migrateSchema(opts: MigrateSchemaOptions): MigrateSchemaResult {
  * handed to the migrate callback whole, so this type describes what is written, not everything
  * that can be read.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export interface VersionedJsonFile<T> {
@@ -192,7 +192,7 @@ export interface VersionedJsonFile<T> {
  * `readVersionedJson`, which otherwise never throws — return the default value instead if an
  * unmigratable file should be survivable.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export type VersionedJsonMigrate<T> = (parsed: unknown, fromVersion: number) => T;
@@ -207,7 +207,7 @@ export type VersionedJsonMigrate<T> = (parsed: unknown, fromVersion: number) => 
  *
  * `migrate` is called only for a stored version strictly below `currentVersion`.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export interface ReadVersionedJsonOptions<T> {
@@ -245,7 +245,7 @@ export interface ReadVersionedJsonOptions<T> {
  * read-modify-write built from this pair is NOT atomic across the two calls, and needs
  * `withFileLock` around both.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export async function readVersionedJson<T>(opts: ReadVersionedJsonOptions<T>): Promise<T> {
@@ -320,7 +320,7 @@ export async function readVersionedJson<T>(opts: ReadVersionedJsonOptions<T>): P
  * Atomicity is the rename's, so it is as strong as the filesystem's: on NFS, SMB or FUSE the
  * underlying writer emits a one-shot warning that the guarantee is weaker there.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export async function writeVersionedJson<T>(

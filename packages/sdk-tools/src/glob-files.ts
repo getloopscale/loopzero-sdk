@@ -11,13 +11,13 @@
 
 import { readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import {
   type FilesystemBackend,
   type FilesystemProvider,
   resolveFilesystem,
-} from "@getloopscale/loopzero-sdk/filesystem";
+} from "loopzero-sdk/filesystem";
 import { z } from "zod";
 import {
   assertNoSymlinkEscape,
@@ -46,7 +46,7 @@ export interface CreateGlobToolOptions {
   description?: string;
   /** Absolute path to the project root. */
   projectRoot: string;
-  /** Optional injected filesystem (`@getloopscale/loopzero-sdk/filesystem`) — when provided, the walk reads through the
+  /** Optional injected filesystem (`loopzero-sdk/filesystem`) — when provided, the walk reads through the
    *  backend (Local/remote), so the tool is surface-agnostic; omitted ⇒ the local `readdir` (unchanged). */
   filesystem?: FilesystemProvider;
 }

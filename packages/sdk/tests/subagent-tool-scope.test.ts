@@ -9,7 +9,7 @@ import {
   withSubagentToolScope,
 } from "../src/internal/runtime/skills/subagent-tool-scope.js";
 import { loadSubagents } from "../src/internal/runtime/skills/subagents-loader.js";
-// barrel/subpath import (wiring) — proves the public @getloopscale/loopzero-sdk/subagents surface
+// barrel/subpath import (wiring) — proves the public loopzero-sdk/subagents surface
 import {
   withSubagentToolScope as scopeFromSubpath,
   subagentToolWhitelist as whitelistFromSubpath,
@@ -123,12 +123,12 @@ describe("withSubagentToolScope enforcement (M4-6)", () => {
   });
 });
 
-describe("@getloopscale/loopzero-sdk/subagents subpath (M4-6 wiring)", () => {
+describe("loopzero-sdk/subagents subpath (M4-6 wiring)", () => {
   it("exposes the helpers and a read-only scope vetoes a real write/shell tool name", async () => {
     expect(typeof scopeFromSubpath).toBe("function");
     expect(whitelistFromSubpath(def({ tools: ["read_file"] }))).toEqual(new Set(["read_file"]));
     await scopeFromSubpath(def({ tools: ["read_file"] }), async () => {
-      // write_file + shell_exec are real @getloopscale/loopzero-sdk-tools tool names
+      // write_file + shell_exec are real loopzero-sdk-tools tool names
       expect(checkToolWhitelist("write_file").allowed).toBe(false);
       expect(checkToolWhitelist("shell_exec").allowed).toBe(false);
       expect(checkToolWhitelist("read_file").allowed).toBe(true);

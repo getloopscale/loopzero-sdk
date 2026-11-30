@@ -1,7 +1,7 @@
 /**
  * loopzero#160 — the peer's embedding runtime must put the SAME request on the wire as core's.
  *
- * `@getloopscale/loopzero-sdk` and `@getloopscale/loopzero-sdk-memory` each carry a full copy of `createOpenAiCompatibleRuntime`,
+ * `loopzero-sdk` and `loopzero-sdk-memory` each carry a full copy of `createOpenAiCompatibleRuntime`,
  * and the peer's catalog REPLACES core's at runtime when installed — so the peer is the copy that
  * actually runs while core's is the one most people read. loopzero#128 was that duplication producing
  * a two-month bug, and the gate that fix added compares provider IDs only. The `{model}` path fix
@@ -19,7 +19,7 @@
  * real fix remains deduplication; this is the guard until then, and it should be deleted when the
  * peer consumes core's runtime.
  */
-import * as sdkMemory from "@getloopscale/loopzero-sdk-memory";
+import * as sdkMemory from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 interface Captured {

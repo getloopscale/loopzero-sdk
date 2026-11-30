@@ -15,7 +15,7 @@ import { checkCredentialsFile } from "../../src/setup/gworkspace.js";
 
 let scratch: string;
 beforeEach(() => {
-  scratch = mkdtempSync(join(tmpdir(), "tk-creds-check-"));
+  scratch = mkdtempSync(join(tmpdir(), "lz-creds-check-"));
 });
 afterEach(() => {
   rmSync(scratch, { recursive: true, force: true });

@@ -1,5 +1,5 @@
 /**
- * Built-in tools for `@getloopscale/loopzero-sdk` agents (`@getloopscale/loopzero-sdk/tools`).
+ * Built-in tools for `loopzero-sdk` agents (`loopzero-sdk/tools`).
  *
  * Each factory returns a `CustomTool` ready to drop into `Agent.create`
  * or `createAgentFactory({ tools: [...] })`. All five share three
@@ -20,11 +20,11 @@
  *
  * Consumers: LoopZero Studio (the embedded coding agent), `cli-bot`
  * (the SDK's reference example), and any future coding-agent built on
- * `@getloopscale/loopzero-sdk`.
+ * `loopzero-sdk`.
  */
 
 export { type CreateApplyPatchToolOptions, createApplyPatchTool } from "./apply-patch.js";
-// Agent workflow tools (moved from @getloopscale/loopzero-loopcode — SDK LEGO pieces)
+// Agent workflow tools (moved from loopzero-loopcode — SDK LEGO pieces)
 export {
   createSessionArtifactStore,
   type SessionArtifactStore,
@@ -36,7 +36,7 @@ export {
   createCurrentTimeTool,
 } from "./current-time.js";
 export { type CreateEditFileToolOptions, createEditFileTool } from "./edit-file.js";
-// Output formatting utilities (moved from @getloopscale/loopzero-loopcode — SDK LEGO pieces)
+// Output formatting utilities (moved from loopzero-loopcode — SDK LEGO pieces)
 export { formatCode, formatDiff, formatError, formatFileList } from "./formatter.js";
 export { type CreateGitDiffToolOptions, createGitDiffTool } from "./git-diff.js";
 export { type CreateGitStatusToolOptions, createGitStatusTool } from "./git-status.js";

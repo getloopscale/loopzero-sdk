@@ -1,5 +1,5 @@
 /**
- * Published as `@getloopscale/loopzero-sdk/process`.
+ * Published as `loopzero-sdk/process`.
  *
  * A bounded subprocess runner: timeout and abort kill the whole process group (POSIX), and each
  * output stream is capped.

@@ -1,4 +1,4 @@
-import { Agent } from "@getloopscale/loopzero-sdk";
+import { Agent } from "loopzero-sdk";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { AimockServer } from "./aimock-server.js";
 import { assertBuiltPackageResolves } from "./built-package-guard.js";

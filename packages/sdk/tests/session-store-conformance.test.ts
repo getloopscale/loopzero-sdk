@@ -115,7 +115,7 @@ describe("broken stores are caught", () => {
   });
 });
 
-describe("@getloopscale/loopzero-sdk/testing exports", () => {
+describe("loopzero-sdk/testing exports", () => {
   it("exposes the factory function", () => {
     expect(typeof sessionStoreConformanceCases).toBe("function");
   });

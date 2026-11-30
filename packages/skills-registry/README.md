@@ -1,4 +1,4 @@
-# @getloopscale/loopzero-skills-registry
+# loopzero-skills-registry
 
 Skill package format, version resolution and a verified, atomic install of `SKILL.md` folders.
 
@@ -26,7 +26,7 @@ The registry URL must be `https:`, or `http:` for `localhost`, `127.0.0.1` and `
 ## Use
 
 ```ts
-import { downloadSkill, installSkill } from "@getloopscale/loopzero-skills-registry";
+import { downloadSkill, installSkill } from "loopzero-skills-registry";
 
 const pkg = await downloadSkill("https://registry.example", "demo"); // or "demo@1.1.0-beta.1"
 await installSkill("/home/me/.skills", pkg, { registry: "https://registry.example" });
@@ -39,7 +39,7 @@ await installSkill("/home/me/.skills", pkg, { registry: "https://registry.exampl
 ## Search and publish
 
 ```ts
-import { buildSkillPackage, publishSkill, searchSkills } from "@getloopscale/loopzero-skills-registry";
+import { buildSkillPackage, publishSkill, searchSkills } from "loopzero-skills-registry";
 
 const hits = await searchSkills("https://registry.example", "pdf"); // GET /v1/skills?q=pdf
 const pkg = await buildSkillPackage("./my-skill");
@@ -58,7 +58,7 @@ await publishSkill("https://registry.example", pkg, { token }); // PUT /v1/skill
 
 ```ts
 import { createServer } from "node:http";
-import { createSkillsRegistryHandler } from "@getloopscale/loopzero-skills-registry";
+import { createSkillsRegistryHandler } from "loopzero-skills-registry";
 
 const handler = createSkillsRegistryHandler({ dir: "/var/lib/skills", token: process.env.PUBLISH_TOKEN! });
 // `handler` is `(request: Request) => Promise<Response>`: mount it in any fetch-style server.

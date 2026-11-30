@@ -4,7 +4,7 @@
  * Each scorer is a CURRIED FACTORY: call with config, get back a
  * `NamedScorer` ready to drop into `EvalOptions.scorers[]`.
  *
- *   import { Scorers } from "@getloopscale/loopzero-sdk/eval";
+ *   import { Scorers } from "loopzero-sdk/eval";
  *   const scorers = [
  *     Scorers.containsExpected({ caseSensitive: false }),
  *     Scorers.regex(/jazz|blues/i),
@@ -207,7 +207,7 @@ function makeStringScorer(
  * `NamedScorer` (`{ name, score }`) to drop into `EvalOptions.scorers`; the
  * result is stateless and safe to reuse across runs.
  *
- *   import { Eval, Scorers } from "@getloopscale/loopzero-sdk/eval";
+ *   import { Eval, Scorers } from "loopzero-sdk/eval";
  *   scorers: [Scorers.exactMatch(), Scorers.jsonShape(MySchema)]
  *
  * How they fail: a scorer does not throw for a bad row. A mismatch, an unusable

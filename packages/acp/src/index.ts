@@ -1,16 +1,16 @@
 /**
- * `@getloopscale/loopzero-acp` — serve an `@getloopscale/loopzero-sdk` agent to any ACP-compatible host over stdio JSON-RPC.
+ * `loopzero-acp` — serve an `loopzero-sdk` agent to any ACP-compatible host over stdio JSON-RPC.
  *
  * ```ts
- * import { serveAcp } from "@getloopscale/loopzero-acp";
- * import { Agent } from "@getloopscale/loopzero-sdk";
+ * import { serveAcp } from "loopzero-acp";
+ * import { Agent } from "loopzero-sdk";
  *
  * // One agent per ACP session — this is the shape you want.
  * await serveAcp({ agent: (sessionId) => Agent.create({ agentId: sessionId }) });
  * ```
  *
  * Needs two peer dependencies installed by the consumer, neither of them bundled:
- * `@agentclientprotocol/sdk` (`^0.22.1`) and `@getloopscale/loopzero-sdk`. Beyond that this package reads no
+ * `@agentclientprotocol/sdk` (`^0.22.1`) and `loopzero-sdk`. Beyond that this package reads no
  * environment variable and no file — whatever the agent itself needs (provider keys, `LOOPZERO_HOME`)
  * is still the caller's job.
  *

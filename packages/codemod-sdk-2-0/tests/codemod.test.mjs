@@ -1,13 +1,13 @@
 /**
- * Integration test for @getloopscale/loopzero-codemod-sdk-2-0.
+ * Integration test for loopzero-codemod-sdk-2-0.
  *
  * Sets up a scratch directory simulating a downstream consumer
- * project with sample files containing @getloopscale/loopzero-sdk references.
+ * project with sample files containing loopzero-sdk references.
  * Runs the codemod with --write --root <scratch> and verifies:
  *   - package.json's name + dep block keys renamed.
  *   - Source imports rewritten.
  *   - Markdown references rewritten.
- *   - Sub-package specifiers (`@getloopscale/loopzero-sdk-memory`) untouched.
+ *   - Sub-package specifiers (`loopzero-sdk-memory`) untouched.
  *   - Backup .bak files created when --backup flag passed.
  *
  * Also runs dry-run mode to verify it does NOT modify anything.
@@ -33,11 +33,11 @@ async function setupScratch() {
         name: "consumer-app",
         version: "0.1.0",
         dependencies: {
-          "@getloopscale/loopzero-sdk": "^1.7.0",
-          "@getloopscale/loopzero-sdk-memory": ">=0.1.0",
+          "loopzero-sdk": "^1.7.0",
+          "loopzero-sdk-memory": ">=0.1.0",
         },
         devDependencies: {
-          "@getloopscale/loopzero-sdk": "^1.7.0",
+          "loopzero-sdk": "^1.7.0",
         },
       },
       null,
@@ -47,12 +47,12 @@ async function setupScratch() {
   await mkdir(join(cwd, "src"), { recursive: true });
   await writeFile(
     join(cwd, "src", "index.ts"),
-    `import { Memory } from "@getloopscale/loopzero-sdk";\nimport { createInMemoryMarkdownProvider } from "@getloopscale/loopzero-sdk-memory";\nexport { Memory };\n`,
+    `import { Memory } from "loopzero-sdk";\nimport { createInMemoryMarkdownProvider } from "loopzero-sdk-memory";\nexport { Memory };\n`,
   );
   await mkdir(join(cwd, "docs"), { recursive: true });
   await writeFile(
     join(cwd, "docs", "guide.md"),
-    `# Guide\n\nWe use \`@getloopscale/loopzero-sdk\` for agents and \`@getloopscale/loopzero-sdk-memory\` for memory.\n`,
+    `# Guide\n\nWe use \`loopzero-sdk\` for agents and \`loopzero-sdk-memory\` for memory.\n`,
   );
   return cwd;
 }
@@ -85,13 +85,10 @@ function assertAbsent(text, fragment, label) {
 function assertPkgKeyMoved(pkg, block, expectedValue, label) {
   const deps = pkg[block] ?? {};
   pushFail(
-    deps["@getloopscale/loopzero-sdk-core"] !== expectedValue,
-    `${label}: ${block}[@getloopscale/loopzero-sdk-core] !== ${JSON.stringify(expectedValue)}`,
+    deps["loopzero-sdk-core"] !== expectedValue,
+    `${label}: ${block}[loopzero-sdk-core] !== ${JSON.stringify(expectedValue)}`,
   );
-  pushFail(
-    deps["@getloopscale/loopzero-sdk"] !== undefined,
-    `${label}: ${block} still has @getloopscale/loopzero-sdk key`,
-  );
+  pushFail(deps["loopzero-sdk"] !== undefined, `${label}: ${block} still has loopzero-sdk key`);
 }
 
 async function testDryRunDoesNotModify() {
@@ -108,7 +105,7 @@ async function testDryRunDoesNotModify() {
       failures.push("dry-run modified source file");
     }
     const pkg = JSON.parse(await readFile(join(cwd, "package.json"), "utf8"));
-    if (pkg.dependencies["@getloopscale/loopzero-sdk-core"] !== undefined) {
+    if (pkg.dependencies["loopzero-sdk-core"] !== undefined) {
       failures.push("dry-run modified package.json");
     }
     if (!result.stdout.includes("Mode: DRY-RUN")) {
@@ -132,18 +129,18 @@ async function testWriteMode() {
     assertPkgKeyMoved(pkg, "dependencies", "^1.7.0", "write");
     assertPkgKeyMoved(pkg, "devDependencies", "^1.7.0", "write");
     pushFail(
-      pkg.dependencies["@getloopscale/loopzero-sdk-memory"] !== ">=0.1.0",
-      "sub-package @getloopscale/loopzero-sdk-memory was touched (should NOT be)",
+      pkg.dependencies["loopzero-sdk-memory"] !== ">=0.1.0",
+      "sub-package loopzero-sdk-memory was touched (should NOT be)",
     );
     // src/index.ts: import rewritten, sub-package import preserved.
     const ts = await readFile(join(cwd, "src", "index.ts"), "utf8");
-    assertContains(ts, 'from "@getloopscale/loopzero-sdk-core"', "source import");
-    assertAbsent(ts, 'from "@getloopscale/loopzero-sdk"', "source import");
-    assertContains(ts, 'from "@getloopscale/loopzero-sdk-memory"', "sub-package import");
+    assertContains(ts, 'from "loopzero-sdk-core"', "source import");
+    assertAbsent(ts, 'from "loopzero-sdk"', "source import");
+    assertContains(ts, 'from "loopzero-sdk-memory"', "sub-package import");
     // docs/guide.md: rewritten + sub-package preserved.
     const md = await readFile(join(cwd, "docs", "guide.md"), "utf8");
-    assertContains(md, "`@getloopscale/loopzero-sdk-core`", "markdown reference");
-    assertContains(md, "`@getloopscale/loopzero-sdk-memory`", "sub-package markdown");
+    assertContains(md, "`loopzero-sdk-core`", "markdown reference");
+    assertContains(md, "`loopzero-sdk-memory`", "sub-package markdown");
   } finally {
     await teardown(cwd);
   }
@@ -166,7 +163,7 @@ async function testBackupMode() {
       return;
     }
     const parsedBak = JSON.parse(backupPkg);
-    if (parsedBak.dependencies["@getloopscale/loopzero-sdk"] !== "^1.7.0") {
+    if (parsedBak.dependencies["loopzero-sdk"] !== "^1.7.0") {
       failures.push("package.json.bak does not match pre-write content");
     }
     try {
@@ -182,12 +179,12 @@ async function testBackupMode() {
 async function testEdgeCaseImportShapes() {
   // Hardens the codemod against real-world consumer patterns that
   // the 3 baseline scenarios above didn't exercise:
-  //   - Sub-path specifiers (`@getloopscale/loopzero-sdk/agent` → `@getloopscale/loopzero-sdk-core/agent`)
+  //   - Sub-path specifiers (`loopzero-sdk/agent` → `loopzero-sdk-core/agent`)
   //   - peerDependencies + peerDependenciesMeta rewrite
   //   - Single-quoted imports, type-only imports
   //   - Namespace imports, dynamic imports, re-exports
   //   - Sub-package sub-path stays untouched
-  //     (`@getloopscale/loopzero-sdk-memory/internal/foo` MUST NOT become `-core`)
+  //     (`loopzero-sdk-memory/internal/foo` MUST NOT become `-core`)
   const cwd = await mkdtemp(join(tmpdir(), "codemod-edge-test-"));
   try {
     await writeFile(
@@ -196,9 +193,9 @@ async function testEdgeCaseImportShapes() {
         {
           name: "edge-consumer",
           version: "0.1.0",
-          peerDependencies: { "@getloopscale/loopzero-sdk": ">=1.7.0" },
-          peerDependenciesMeta: { "@getloopscale/loopzero-sdk": { optional: false } },
-          optionalDependencies: { "@getloopscale/loopzero-sdk": "^1.7.0" },
+          peerDependencies: { "loopzero-sdk": ">=1.7.0" },
+          peerDependenciesMeta: { "loopzero-sdk": { optional: false } },
+          optionalDependencies: { "loopzero-sdk": "^1.7.0" },
         },
         null,
         2,
@@ -209,19 +206,19 @@ async function testEdgeCaseImportShapes() {
       join(cwd, "src", "shapes.ts"),
       [
         // Single-quoted, type-only — common in TS strict codebases.
-        `import type { Agent } from '@getloopscale/loopzero-sdk';`,
-        // Sub-path specifier — rewrite to @getloopscale/loopzero-sdk-core/agent.
-        `import { defineRoute } from "@getloopscale/loopzero-sdk/agent";`,
+        `import type { Agent } from 'loopzero-sdk';`,
+        // Sub-path specifier — rewrite to loopzero-sdk-core/agent.
+        `import { defineRoute } from "loopzero-sdk/agent";`,
         // Namespace import.
-        `import * as LoopScale from "@getloopscale/loopzero-sdk";`,
+        `import * as LoopScale from "loopzero-sdk";`,
         // Re-export.
-        `export { Memory } from "@getloopscale/loopzero-sdk";`,
+        `export { Memory } from "loopzero-sdk";`,
         // Dynamic import.
-        `const sdk = await import("@getloopscale/loopzero-sdk");`,
+        `const sdk = await import("loopzero-sdk");`,
         // Sub-package sub-path — MUST stay untouched.
-        `import { x } from "@getloopscale/loopzero-sdk-memory/internal/foo";`,
+        `import { x } from "loopzero-sdk-memory/internal/foo";`,
         // Sub-package bare — MUST stay untouched.
-        `import { y } from "@getloopscale/loopzero-sdk-budget";`,
+        `import { y } from "loopzero-sdk-budget";`,
         `void [Agent, LoopScale, sdk, defineRoute, Memory, x, y];`,
       ].join("\n"),
     );
@@ -235,38 +232,32 @@ async function testEdgeCaseImportShapes() {
     assertPkgKeyMoved(pkg, "optionalDependencies", "^1.7.0", "edge");
     // peerDependenciesMeta value is an object, so use bespoke checks.
     pushFail(
-      pkg.peerDependenciesMeta?.["@getloopscale/loopzero-sdk-core"]?.optional !== false,
+      pkg.peerDependenciesMeta?.["loopzero-sdk-core"]?.optional !== false,
       "peerDependenciesMeta key NOT renamed",
     );
     pushFail(
-      pkg.peerDependenciesMeta?.["@getloopscale/loopzero-sdk"] !== undefined,
-      "peerDependenciesMeta still has old @getloopscale/loopzero-sdk key",
+      pkg.peerDependenciesMeta?.["loopzero-sdk"] !== undefined,
+      "peerDependenciesMeta still has old loopzero-sdk key",
     );
     const ts = await readFile(join(cwd, "src", "shapes.ts"), "utf8");
     const expected = [
-      [`import type { Agent } from '@getloopscale/loopzero-sdk-core';`, "type-only single-quoted"],
-      [
-        `import { defineRoute } from "@getloopscale/loopzero-sdk-core/agent";`,
-        "sub-path specifier",
-      ],
-      [`import * as LoopScale from "@getloopscale/loopzero-sdk-core";`, "namespace import"],
-      [`export { Memory } from "@getloopscale/loopzero-sdk-core";`, "re-export"],
-      [`const sdk = await import("@getloopscale/loopzero-sdk-core");`, "dynamic import"],
-      [
-        `import { x } from "@getloopscale/loopzero-sdk-memory/internal/foo";`,
-        "sub-package sub-path preserved",
-      ],
-      [`import { y } from "@getloopscale/loopzero-sdk-budget";`, "sub-package bare preserved"],
+      [`import type { Agent } from 'loopzero-sdk-core';`, "type-only single-quoted"],
+      [`import { defineRoute } from "loopzero-sdk-core/agent";`, "sub-path specifier"],
+      [`import * as LoopScale from "loopzero-sdk-core";`, "namespace import"],
+      [`export { Memory } from "loopzero-sdk-core";`, "re-export"],
+      [`const sdk = await import("loopzero-sdk-core");`, "dynamic import"],
+      [`import { x } from "loopzero-sdk-memory/internal/foo";`, "sub-package sub-path preserved"],
+      [`import { y } from "loopzero-sdk-budget";`, "sub-package bare preserved"],
     ];
     for (const [line, label] of expected) {
       assertContains(ts, line, `shape "${label}"`);
     }
-    // Negative: no bare `@getloopscale/loopzero-sdk` (without -core or -memory etc.) should remain.
-    // Strip all sub-packages and assert no bare @getloopscale/loopzero-sdk lingers.
-    const stripped = ts.replace(/@getloopscale\/loopzero-sdk-[a-z-]+/g, "");
+    // Negative: no bare `loopzero-sdk` (without -core or -memory etc.) should remain.
+    // Strip all sub-packages and assert no bare loopzero-sdk lingers.
+    const stripped = ts.replace(/loopzero-sdk-[a-z-]+/g, "");
     pushFail(
-      /@getloopscale\/loopzero-sdk(?!-)/.test(stripped),
-      "source still contains bare @getloopscale/loopzero-sdk after rewrite",
+      /loopzero-sdk(?!-)/.test(stripped),
+      "source still contains bare loopzero-sdk after rewrite",
     );
   } finally {
     await teardown(cwd);

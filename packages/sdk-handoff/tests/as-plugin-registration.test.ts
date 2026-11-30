@@ -1,4 +1,4 @@
-import type { CustomTool, SDKAgent } from "@getloopscale/loopzero-sdk";
+import type { CustomTool, SDKAgent } from "loopzero-sdk";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Handoff } from "../src/handoff.js";
 import { HandoffSelfReferenceError } from "../src/types/handoff.js";

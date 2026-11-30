@@ -9,17 +9,17 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const FORBIDDEN = [
-  "@getloopscale/loopzero-di",
-  "@getloopscale/loopzero-di-agent",
-  "@getloopscale/loopzero-orm",
-  "@getloopscale/loopzero-react",
-  "@getloopscale/loopzero-rag",
-  "@getloopscale/loopzero-voice",
-  "@getloopscale/loopzero-skills-google-workspace",
+  "loopzero-di",
+  "loopzero-di-agent",
+  "loopzero-orm",
+  "loopzero-react",
+  "loopzero-rag",
+  "loopzero-voice",
+  "loopzero-skills-google-workspace",
   // gateway core + any gateway-<platform> adapter, including sub-path imports
-  // (e.g. "@getloopscale/loopzero-gateway-telegram/dist") — F-arch-1: the previous $-anchored
+  // (e.g. "loopzero-gateway-telegram/dist") — F-arch-1: the previous $-anchored
   // form let sub-path re-coupling slip through.
-  /^@getloopscale\/loopzero-gateway(-[a-z]+)?(\/.*)?$/,
+  /^loopzero-gateway(-[a-z]+)?(\/.*)?$/,
 ];
 
 // Static import / re-export anchored at line start (so import-like text inside

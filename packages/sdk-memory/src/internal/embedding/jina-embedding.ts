@@ -2,4 +2,4 @@
 export {
   DEFAULT_JINA_EMBEDDING_MODEL,
   jinaMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

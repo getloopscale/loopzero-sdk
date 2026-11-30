@@ -1,6 +1,6 @@
 /**
  * `createUsdBudgetTracker` — USD-cost-aware `BudgetTracker` impl shipped
- * in `@getloopscale/loopzero-sdk-budget` (SDK 2.0 Phase 2 / T2.X).
+ * in `loopzero-sdk-budget` (SDK 2.0 Phase 2 / T2.X).
  *
  * Extends the counter pattern from `createCounterBudgetTracker`
  * (sdk-core reference impl) with per-model USD cost computation via
@@ -25,12 +25,7 @@
  * @public
  */
 
-import type {
-  BudgetCheck,
-  BudgetTotal,
-  BudgetTracker,
-  BudgetUsageEvent,
-} from "@getloopscale/loopzero-sdk";
+import type { BudgetCheck, BudgetTotal, BudgetTracker, BudgetUsageEvent } from "loopzero-sdk";
 import { BUILTIN_PRICING, computeUsdCost, type ModelPricing } from "./usd-pricing.js";
 
 /**
@@ -132,7 +127,7 @@ function evaluateTokenCap(maxTokens: number | undefined, totalTokens: number): B
  *   restore it. Combined with `maxUsd`, that also denies every later `check()` — see
  *   {@link UsdBudgetTrackerOptions.maxUsd}.
  * - **There is no iteration cap.** `iterations` is counted and reported, and nothing ever gates on
- *   it. Use `createCounterBudgetTracker` from `@getloopscale/loopzero-sdk` when you need `maxIterations`.
+ *   it. Use `createCounterBudgetTracker` from `loopzero-sdk` when you need `maxIterations`.
  *
  * `check()` evaluates the cost cap first, so a run breaching both caps reports `"cost_limit"`.
  * `track()` never throws and never rejects input — a non-finite or non-positive `tokens` is

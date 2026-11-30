@@ -10,7 +10,7 @@
  * for offline tests.
  */
 
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 
 import type { WebSearchCallback, WebSearchResult } from "./web-search.js";
 

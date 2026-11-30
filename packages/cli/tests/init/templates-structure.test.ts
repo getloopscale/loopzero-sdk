@@ -64,10 +64,10 @@ describe.each(TEMPLATES.map((t) => t.name))("template: %s", (name) => {
     expect(manifest.name).toBe("{{projectName}}");
   });
 
-  it("pins only @getloopscale/loopzero-sdk to the substituted SDK version", () => {
+  it("pins only loopzero-sdk to the substituted SDK version", () => {
     // `{{sdkVersion}}` becomes the SDK's own semver. Applying it to any OTHER package asks the
     // registry for a version that does not exist — measured on `telegram-bot`, which pinned
-    // `@getloopscale/loopzero-gateway` to `^{{sdkVersion}}` (4.53.1) against a published 0.5.1, so a scaffolded
+    // `loopzero-gateway` to `^{{sdkVersion}}` (4.53.1) against a published 0.5.1, so a scaffolded
     // project could not install at all.
     const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
       dependencies?: Record<string, string>;
@@ -75,7 +75,7 @@ describe.each(TEMPLATES.map((t) => t.name))("template: %s", (name) => {
     };
     const deps = { ...manifest.dependencies, ...manifest.devDependencies };
     for (const [dep, range] of Object.entries(deps)) {
-      if (dep === "@getloopscale/loopzero-sdk") continue;
+      if (dep === "loopzero-sdk") continue;
       expect(range, `${name} pins ${dep}`).not.toContain("{{sdkVersion}}");
     }
   });

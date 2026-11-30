@@ -2,4 +2,4 @@
 export {
   DEFAULT_OLLAMA_EMBEDDING_MODEL,
   ollamaMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

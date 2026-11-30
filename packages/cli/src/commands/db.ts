@@ -8,7 +8,7 @@
  *   - `loopzero-sdk db studio`         → drizzle-kit studio
  *   - `loopzero-sdk db push`           → drizzle-kit push (dangerous, and NOT gated by this CLI —
  *                                   drizzle-kit's own confirmation is the only prompt)
- *   - `loopzero-sdk db export-schema`  → run @getloopscale/loopzero-orm schema-export → .loopzero/schema/{entity}.schema.json
+ *   - `loopzero-sdk db export-schema`  → run loopzero-orm schema-export → .loopzero/schema/{entity}.schema.json
  *   - `loopzero-sdk db check-schema-drift`
  *                                 → re-emit and diff against committed schemas; exit 1 on drift
  *
@@ -23,7 +23,7 @@
  *
  * Exit codes: `0` success; `1` the schema exporter threw, or (for `check-schema-drift`) drift was
  * found; `2` a precondition the operator can fix — drizzle-kit absent, `orm.config` missing or
- * without a `{ schema }` default export, `@getloopscale/loopzero-orm` not installed. The four drizzle-kit
+ * without a `{ schema }` default export, `loopzero-orm` not installed. The four drizzle-kit
  * wrappers instead forward the child process's own exit code, and return `1` when it is killed by a
  * signal.
  */
@@ -132,8 +132,8 @@ interface SchemaExportModule {
 
 async function loadSchemaExporter(cwd: string): Promise<SchemaExportModule> {
   const candidates = [
-    join(cwd, "node_modules", "@getloopscale", "loopzero-orm", "dist", "schema-export.js"),
-    join(cwd, "node_modules", "@getloopscale", "loopzero-orm", "schema-export.js"),
+    join(cwd, "node_modules", "loopzero-orm", "dist", "schema-export.js"),
+    join(cwd, "node_modules", "loopzero-orm", "schema-export.js"),
   ];
   for (const c of candidates) {
     if (existsSync(c)) {
@@ -141,7 +141,7 @@ async function loadSchemaExporter(cwd: string): Promise<SchemaExportModule> {
     }
   }
   throw new Error(
-    "loopzero-sdk db: @getloopscale/loopzero-orm is not installed. Install it: pnpm add @getloopscale/loopzero-orm",
+    "loopzero-sdk db: loopzero-orm is not installed. Install it: pnpm add loopzero-orm",
   );
 }
 
@@ -203,7 +203,7 @@ function writeSchemasToOutDir(schemas: Record<string, unknown>, outDir: string):
 /**
  * Emit one JSON Schema 7 file per entity, for consumers outside TypeScript.
  *
- * Loads `orm.config.ts` (override with `config`) and `@getloopscale/loopzero-orm` from the project's own
+ * Loads `orm.config.ts` (override with `config`) and `loopzero-orm` from the project's own
  * `node_modules`, then writes `<out>/<entity>.schema.json` (default `.loopzero/schema`). Each write is
  * atomic, but the directory is not: EVERY existing `*.schema.json` in `out` is deleted first, so
  * pointing `--out` at a directory holding unrelated schema files loses them.
@@ -211,7 +211,7 @@ function writeSchemasToOutDir(schemas: Record<string, unknown>, outDir: string):
  * The config module is imported with a cache-busting query, so consecutive calls in one process see
  * edits — and re-run its top-level side effects.
  *
- * @returns 0 on success, 2 for a missing/invalid config or a missing `@getloopscale/loopzero-orm`, 1 when the
+ * @returns 0 on success, 2 for a missing/invalid config or a missing `loopzero-orm`, 1 when the
  * exporter itself throws.
  */
 export async function runDbExportSchema(opts: DbExportSchemaOptions = {}): Promise<number> {
@@ -287,7 +287,7 @@ function reportSchemaDrift(drift: SchemaDrift): number {
  * reads as drift.
  *
  * @returns 0 when in sync, 1 when any drift is found (the CI signal), 2 for a missing/invalid config
- * or a missing `@getloopscale/loopzero-orm`. Unlike `export-schema`, an exporter throw here is NOT caught and
+ * or a missing `loopzero-orm`. Unlike `export-schema`, an exporter throw here is NOT caught and
  * propagates to the caller.
  */
 export async function runDbCheckSchemaDrift(opts: DbCheckDriftOptions = {}): Promise<number> {

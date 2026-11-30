@@ -1,6 +1,6 @@
 /**
  * `createInMemoryMarkdownProvider` end-to-end tests (SDK 2.0 Phase 1 /
- * T1.6 — first concrete MemoryProvider impl shipped in @getloopscale/loopzero-sdk-memory).
+ * T1.6 — first concrete MemoryProvider impl shipped in loopzero-sdk-memory).
  *
  * Validates the package's working contract:
  *   - init → buildTools → runActivePass → dispose lifecycle
@@ -10,14 +10,14 @@
  *   - MemoryAdapter ops (write / recall / delete) work end-to-end
  */
 
-import type { MemoryFact, MemoryId, SDKAgent } from "@getloopscale/loopzero-sdk";
-import { createInMemoryMarkdownProvider } from "@getloopscale/loopzero-sdk-memory";
+import type { MemoryFact, MemoryId, SDKAgent } from "loopzero-sdk";
+import { createInMemoryMarkdownProvider } from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 import { textHandler } from "./text-handler.js";
 
 const FAKE_AGENT: SDKAgent = { agentId: "test-agent", model: undefined } as SDKAgent;
 
-describe("createInMemoryMarkdownProvider (@getloopscale/loopzero-sdk-memory T1.6)", () => {
+describe("createInMemoryMarkdownProvider (loopzero-sdk-memory T1.6)", () => {
   it("test_factory_returns_independent_providers", () => {
     const a = createInMemoryMarkdownProvider();
     const b = createInMemoryMarkdownProvider();

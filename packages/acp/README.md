@@ -1,20 +1,20 @@
-# @getloopscale/loopzero-acp
+# loopzero-acp
 
-Agent Client Protocol (ACP) server adapter for [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk).
+Agent Client Protocol (ACP) server adapter for [`loopzero-sdk`](https://www.npmjs.com/package/loopzero-sdk).
 
 Exposes an agent over stdio JSON-RPC so any [ACP-compatible host](https://agentclientprotocol.com) can drive it as a coding agent — without writing any glue code.
 
-`serveAcp` takes any `AgentLike` (from `@getloopscale/loopzero-sdk`) or a `(sessionId) => AgentLike` factory, so a wrapper around an `SDKAgent` needs no cast; an `SDKAgent` still works. `dispose` is optional. With `permissionDefault: "ask"` or `"deny"` the agent must also expose a `pluginManager()`; otherwise `session/new` fails closed with `permission_enforcement_unavailable`.
+`serveAcp` takes any `AgentLike` (from `loopzero-sdk`) or a `(sessionId) => AgentLike` factory, so a wrapper around an `SDKAgent` needs no cast; an `SDKAgent` still works. `dispose` is optional. With `permissionDefault: "ask"` or `"deny"` the agent must also expose a `pluginManager()`; otherwise `session/new` fails closed with `permission_enforcement_unavailable`.
 
 ```bash
-npm i @getloopscale/loopzero-acp @getloopscale/loopzero-sdk @agentclientprotocol/sdk
+npm i loopzero-acp loopzero-sdk @agentclientprotocol/sdk
 ```
 
 ## Quick start
 
 ```ts
 // my-agent.ts (the file your ACP host will spawn)
-import { Agent } from "@getloopscale/loopzero-sdk";
+import { Agent } from "loopzero-sdk";
 
 export default async (sessionId: string) => {
   return Agent.create({
@@ -42,8 +42,8 @@ npx loopzero-acp --entry ./my-agent.ts
 ## Use in code
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { serveAcp } from "@getloopscale/loopzero-acp";
+import { Agent } from "loopzero-sdk";
+import { serveAcp } from "loopzero-acp";
 
 await serveAcp({
   agent: async (sessionId) => Agent.create({ /* ... */ }),
@@ -71,11 +71,11 @@ Pre-1.0 (`0.x`). Breaking changes are allowed within `0.x` (D181 pattern) until 
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed
@@ -87,10 +87,10 @@ Apache-2.0
 
 ## Client: drive another ACP agent
 
-`@getloopscale/loopzero-acp/client` is a separate entry (server-only consumers never load it). It spawns an ACP agent as a child process and drives it through the ACP SDK's `ClientSideConnection`.
+`loopzero-acp/client` is a separate entry (server-only consumers never load it). It spawns an ACP agent as a child process and drives it through the ACP SDK's `ClientSideConnection`.
 
 ```ts
-import { connectAcpAgent, AcpAgentSpawnError } from "@getloopscale/loopzero-acp/client";
+import { connectAcpAgent, AcpAgentSpawnError } from "loopzero-acp/client";
 
 const agent = await connectAcpAgent({
   command: "my-agent",              // absolute path, or a bare name found on absolute PATH entries of `env`

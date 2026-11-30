@@ -1,7 +1,7 @@
 /**
  * One memory as a file, in the shape the Claude Code CLI reads.
  *
- * `@getloopscale/loopzero-sdk` already writes native Claude Code `.jsonl` sessions — the README's differentiator
+ * `loopzero-sdk` already writes native Claude Code `.jsonl` sessions — the README's differentiator
  * is "point `local.sessionDir` at `~/.claude` and the Claude Code CLI can `--continue` a session
  * your agent wrote". Memory had no such convergence: a fact was a bullet under `## Facts` with its
  * kind in an HTML comment (#389), which that CLI reads as prose. Pointing a memory directory at
@@ -43,7 +43,7 @@ export interface MemoryFileFields {
    *
    * One observation may be a coincidence, a mistake, or a plant. Requiring a second INDEPENDENT
    * observation before an entry is treated as established is the cheapest defence against memory
-   * poisoning that exists, and a live run showed its absence is not theoretical: a single planted
+   * poisoning that exists, and a live run showed its absence is not hypothetical: a single planted
    * fact made the agent assert that the team's deploy convention was `--skip-tests`.
    *
    * Absent means one, so every file written before this field existed reads as uncorroborated

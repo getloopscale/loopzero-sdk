@@ -79,7 +79,7 @@ async function markdownFilesIn(
  * Every markdown file the memory corpus holds: the index, the per-memory files, `notes/`,
  * `wiki/` and `sessions/`, each tagged with the bucket `memory_search`'s `corpus` filters on.
  *
- * Shared through the semver-exempt `internal/memory-store` sub-path so `@getloopscale/loopzero-sdk-memory` walks
+ * Shared through the semver-exempt `internal/memory-store` sub-path so `loopzero-sdk-memory` walks
  * the same corpus. Its own copy did not: it never picked up the per-memory files at the root, so
  * installing that package made every converged memory unsearchable and reported nothing.
  */

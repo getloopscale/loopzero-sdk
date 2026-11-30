@@ -8,7 +8,7 @@ import type { EmbeddingCache } from "./embedding-adapter.js";
  * and `set` evicts the oldest key once `capacity` (default 5000) is reached. Nothing here bounds
  * the size of a single VALUE, so capacity is a count of vectors, not a memory budget.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/memory-adapters` sub-path, which the
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/memory-adapters` sub-path, which the
  * package declares in `exports` but does NOT cover with its semver contract.
  */
 export class LruEmbeddingCache implements EmbeddingCache {
@@ -58,7 +58,7 @@ export class LruEmbeddingCache implements EmbeddingCache {
  * and pass it explicitly — the singleton is the DEFAULT, not the
  * only option.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/memory-adapters` sub-path, which the
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/memory-adapters` sub-path, which the
  * package declares in `exports` but does NOT cover with its semver contract.
  */
 export const globalEmbeddingCache: EmbeddingCache = new LruEmbeddingCache();

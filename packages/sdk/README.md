@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <h1 align="center">@getloopscale/loopzero-sdk</h1>
+  <h1 align="center">loopzero-sdk</h1>
   <p align="center">
     <strong>TypeScript SDK for the LoopScale agent harness</strong>
   </p>
@@ -37,14 +37,14 @@ Members built from an `AgentDefinition` are always disposed after the run. Pass 
 
 ## Capability map
 
-New here? The exported TypeScript types are the discovery front-door and the canonical contract — every harness primitive with its import path, signature and JSDoc example (`compactTranscript`, `buildRepoMap`, `isTransientError`, `@getloopscale/loopzero-sdk/persistence`, ...), surfaced by your editor.
+New here? The exported TypeScript types are the discovery front-door and the canonical contract — every harness primitive with its import path, signature and JSDoc example (`compactTranscript`, `buildRepoMap`, `isTransientError`, `loopzero-sdk/persistence`, ...), surfaced by your editor.
 
 Two references ship inside the package — no network, pinned to the version you installed, and both
 produced by the package build (not committed), so they cannot drift from what you actually got:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # every public symbol + its exact import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry, and where it is raised
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # every public symbol + its exact import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry, and where it is raised
 ```
 
 If you are an agent: read the capability map before writing an import. Several symbols are reachable
@@ -59,7 +59,7 @@ Agents that consume documentation should prefer the machine-readable corpora on 
 A host (for example a TUI) calls `setDiagnosticsSink(fn)` to keep library output off its screen or route it to its logs. A library built on the SDK emits through the same sink:
 
 ```ts
-import { diag, diagFailure, Security, setDiagnosticsSink } from "@getloopscale/loopzero-sdk";
+import { diag, diagFailure, Security, setDiagnosticsSink } from "loopzero-sdk";
 
 setDiagnosticsSink((message) => statusPanel.append(message)); // host side
 
@@ -69,13 +69,13 @@ diagFailure(`[my-adapter] handler threw: ${Security.redact(err.message)}`); // s
 
 The SDK does not redact the message. A caller passing provider or platform text must redact it first, for example with `Security.redact`.
 
-## `@getloopscale/loopzero-sdk/telemetry-node`: register OTLP providers
+## `loopzero-sdk/telemetry-node`: register OTLP providers
 
 `AgentOptions.telemetry` records spans through the global OpenTelemetry API, so nothing is exported until a provider is registered. `registerTelemetry` registers a global tracer provider (batch export to `<endpoint>/v1/traces`) and meter provider (`<endpoint>/v1/metrics`), both with a `service.name` resource and a 5 s export timeout, so exports never run on the turn path.
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { registerTelemetry } from "@getloopscale/loopzero-sdk/telemetry-node";
+import { Agent } from "loopzero-sdk";
+import { registerTelemetry } from "loopzero-sdk/telemetry-node";
 
 const telemetry = await registerTelemetry({
   endpoint: "http://localhost:4318", // http(s) OTLP/HTTP base URL
@@ -100,7 +100,7 @@ Export failures reach `onExportError` (default: the diagnostics sink) as one lin
 When the app knows the exact values it loaded, `Security.createMask(values)` masks those values:
 
 ```ts
-import { Security } from "@getloopscale/loopzero-sdk";
+import { Security } from "loopzero-sdk";
 
 const mask = Security.createMask([botToken, apiKey]); // { placeholder = "[redacted]", minLength = 4 }
 mask.text("token " + botToken); // longest value first
@@ -137,10 +137,10 @@ available. It does not resend a run that failed.
 
 ### Retry and CircuitBreaker
 
-`@getloopscale/loopzero-sdk/retry` exports `Retry.run(fn, options)` for retrying transient failures, and `CircuitBreaker` for skipping a flaky key. After `maxTimeouts` (default 3) consecutive `recordTimeout(key)` calls, `shouldSkip(key)` is true for `cooldownMs` (default 60000); `recordSuccess(key)` resets it, and other keys are unaffected. `@getloopscale/loopzero-sdk-memory` re-exports the same class.
+`loopzero-sdk/retry` exports `Retry.run(fn, options)` for retrying transient failures, and `CircuitBreaker` for skipping a flaky key. After `maxTimeouts` (default 3) consecutive `recordTimeout(key)` calls, `shouldSkip(key)` is true for `cooldownMs` (default 60000); `recordSuccess(key)` resets it, and other keys are unaffected. `loopzero-sdk-memory` re-exports the same class.
 
 ```ts
-import { CircuitBreaker } from "@getloopscale/loopzero-sdk/retry";
+import { CircuitBreaker } from "loopzero-sdk/retry";
 
 const breaker = new CircuitBreaker({ maxTimeouts: 3, cooldownMs: 30_000 });
 if (!breaker.shouldSkip("remote")) {
@@ -168,13 +168,13 @@ Open holds count in `preflightCheck` and show as `heldUsd` in `Budget.snapshot()
 ## Install
 
 ```bash
-npm install @getloopscale/loopzero-sdk
+npm install loopzero-sdk
 ```
 
 ## Quick start
 
 ```typescript
-import { Agent } from "@getloopscale/loopzero-sdk";
+import { Agent } from "loopzero-sdk";
 
 const agent = await Agent.create({
   apiKey: process.env.LOOPZERO_API_KEY!,
@@ -209,7 +209,7 @@ Extended-thinking `--continue` is out of scope for now (thinking signatures are 
 `readSessionMessages` returns a session's active chain (the latest branch, after the last compaction boundary). Pass `scope: "all"` to get every message in file order, including earlier branches and pre-compaction turns. `readSessionHistory` also tells you why there are none:
 
 ```ts
-import { readSessionHistory } from "@getloopscale/loopzero-sdk";
+import { readSessionHistory } from "loopzero-sdk";
 
 const h = await readSessionHistory({ sessionId, cwd: projectDir });
 // h.state: "absent" (no transcript), "present" (read; h.skippedLines counts dropped lines,
@@ -222,7 +222,7 @@ const h = await readSessionHistory({ sessionId, cwd: projectDir });
 To leave nothing on disk, keep the transcript in memory, keep the agent out of the persisted registry, and turn memory off:
 
 ```ts
-import { Agent, InMemorySessionStore } from "@getloopscale/loopzero-sdk";
+import { Agent, InMemorySessionStore } from "loopzero-sdk";
 
 const agent = await Agent.create({
   model: { id: "openai/gpt-4o-mini" },
@@ -235,10 +235,10 @@ Use a fresh `InMemorySessionStore` per agent; resume works only while you keep t
 
 ## Writing your own SessionStore
 
-A `SessionStore` (Postgres, Redis, a KV store) must follow a few rules: a never-written agent reads as `[]`, a failed read throws instead of returning `[]`, appends keep order, and `SessionBusyError` from `acquire` propagates. `@getloopscale/loopzero-sdk/testing` exports the rules as plain named cases that any test runner can loop over:
+A `SessionStore` (Postgres, Redis, a KV store) must follow a few rules: a never-written agent reads as `[]`, a failed read throws instead of returning `[]`, appends keep order, and `SessionBusyError` from `acquire` propagates. `loopzero-sdk/testing` exports the rules as plain named cases that any test runner can loop over:
 
 ```ts
-import { sessionStoreConformanceCases } from "@getloopscale/loopzero-sdk/testing";
+import { sessionStoreConformanceCases } from "loopzero-sdk/testing";
 import { describe, it } from "vitest";
 import { MyPostgresSessionStore } from "./my-store.js";
 
@@ -277,7 +277,7 @@ const bob = await Agent.create({ memory: { enabled: true, userId: "bob" } });
 ### List and remove memory facts
 
 ```ts
-import { listMemoryFacts, removeMemoryFact } from "@getloopscale/loopzero-sdk";
+import { listMemoryFacts, removeMemoryFact } from "loopzero-sdk";
 
 const facts = await listMemoryFacts(process.cwd());
 // [{ id, text, modified?, root, removable }, ...]
@@ -292,7 +292,7 @@ const removed = await removeMemoryFact(process.cwd(), facts[0].id); // true, or 
 Set `memory.mirror` to link the built-in fact store to the agent's `kind: "memory"` plugins (Mem0, Honcho, Supermemory). Every fact the built-in store saves is also written to each adapter, with the agent's `memoryContext` and `userId` defaulting to `memory.userId`. A failed adapter write is reported on the diagnostics channel with the adapter id and never fails the local save or the run.
 
 ```ts
-import { mem0Memory } from "@getloopscale/loopzero-memory-mem0";
+import { mem0Memory } from "loopzero-memory-mem0";
 
 const agent = await Agent.create({
   memory: {
@@ -346,7 +346,7 @@ and without running plugin code. It reads the project's `.loopzero/plugins` plus
 the declared `compatSources`, never `~/.loopzero/plugins`.
 
 ```ts
-import { listWorkspacePlugins } from "@getloopscale/loopzero-sdk";
+import { listWorkspacePlugins } from "loopzero-sdk";
 
 const plugins = await listWorkspacePlugins(process.cwd(), { compatSources: ["claude-code"] });
 ```
@@ -357,7 +357,7 @@ The SDK imports a workspace plugin's `entry` only when the folder's realpath is 
 `~/.loopzero/plugins/trusted-workspace-plugins.json`. Use these functions instead of editing that file:
 
 ```ts
-import { installWorkspacePlugin, parsePluginManifest, trustWorkspacePlugin } from "@getloopscale/loopzero-sdk";
+import { installWorkspacePlugin, parsePluginManifest, trustWorkspacePlugin } from "loopzero-sdk";
 
 // Validate PLUGIN.md (name, relative entry, version defaulting to 0.0.0), copy the folder to
 // <workspace>/.loopzero/plugins/<name>/ and trust the copy.
@@ -377,7 +377,7 @@ A `"general"` plugin registers hooks through `ctx.on`. The handler is typed by h
 context needs no cast and a `pre_tool_call` veto is checked (`block` is the literal `true`):
 
 ```ts
-import { Plugin } from "@getloopscale/loopzero-sdk";
+import { Plugin } from "loopzero-sdk";
 
 const guard = Plugin.create({
   kind: "general",
@@ -411,7 +411,7 @@ with `ToolCallBlockedError` (`toolName`, `pluginMessage`) and the handler is not
 `{ block: true, message }` decision, or `undefined`.
 
 ```ts
-import { guardTools, runPreToolCall } from "@getloopscale/loopzero-sdk";
+import { guardTools, runPreToolCall } from "loopzero-sdk";
 
 const safe = guardTools(tools, plugins, { agentId: "my-agent", permissionMode: "default" });
 const decision = await runPreToolCall(plugins, { name, args, agentId, runId });
@@ -460,11 +460,11 @@ const agent = await factory.forSession("s1", { local: { cwd }, memory: { enabled
 
 ## Explain skills
 
-`explainSkills` from `@getloopscale/loopzero-sdk/skills` reports what an agent would see, from the same walk the
+`explainSkills` from `loopzero-sdk/skills` reports what an agent would see, from the same walk the
 agent runs:
 
 ```ts
-import { explainSkills } from "@getloopscale/loopzero-sdk/skills";
+import { explainSkills } from "loopzero-sdk/skills";
 
 const report = await explainSkills({
   cwd: process.cwd(),
@@ -482,7 +482,7 @@ and inline skills are read. A `SkillsResolver` function is not accepted.
 ## Schedule with cron
 
 ```typescript
-import { Cron } from "@getloopscale/loopzero-sdk";
+import { Cron } from "loopzero-sdk";
 
 await Cron.create({
   cron: "0 9 * * *",
@@ -498,10 +498,10 @@ await Cron.create({
 await Cron.start();   // required for local jobs to fire
 ```
 
-To reject a bad schedule when you read config, call the synchronous validators from `@getloopscale/loopzero-sdk/cron`. They apply the same rules as `Cron.create`:
+To reject a bad schedule when you read config, call the synchronous validators from `loopzero-sdk/cron`. They apply the same rules as `Cron.create`:
 
 ```typescript
-import { validateCron, validateCronTimezone } from "@getloopscale/loopzero-sdk/cron";
+import { validateCron, validateCronTimezone } from "loopzero-sdk/cron";
 
 validateCron("0 9 * * 1-5");             // ok
 validateCron("61 * * * *");              // throws ConfigurationError (code "invalid_cron")
@@ -515,7 +515,7 @@ Two runtimes: **local** (in-process scheduler — fires while the host process i
 Command hooks run shell commands, so an owner may want to approve each one. `listProjectHooks` returns every hook the agent would load for a directory (the same files, grouped by event, and 30 s timeout default as the runtime), `hookFingerprint` is the stable hex sha256 of `sourceEvent\ncommand\ntimeoutMs`, and `fingerprintHookGate` approves only listed fingerprints (an empty list refuses every hook; a malformed item throws `hook_fingerprint_invalid`).
 
 ```ts
-import { fingerprintHookGate, listProjectHooks } from "@getloopscale/loopzero-sdk";
+import { fingerprintHookGate, listProjectHooks } from "loopzero-sdk";
 
 const hooks = await listProjectHooks(cwd, { compatSources });
 for (const h of hooks) console.log(h.event, h.sourcePath, h.fingerprint);
@@ -527,7 +527,7 @@ const gate = fingerprintHookGate(hooks.filter(isApprovedByOwner).map((h) => h.fi
 ## Bounded subprocesses
 
 ```ts
-import { runBounded } from "@getloopscale/loopzero-sdk/process";
+import { runBounded } from "loopzero-sdk/process";
 
 const r = await runBounded({ command: "sh", args: ["-c", "make test"], cwd: process.cwd(), timeoutMs: 60_000 });
 if (r.timedOut) console.error("timed out");
@@ -536,15 +536,15 @@ if (r.truncated.stdout) console.error("stdout was cut at maxOutputBytes");
 
 `runBounded` spawns the child in its own process group (POSIX) and sends `SIGKILL` to the whole group on timeout or when `signal` aborts, so pipelines and background jobs die with it. Each of stdout and stderr is capped at `maxOutputBytes` (default 5 MiB) and `truncated` says which was cut. `timeoutMs <= 0` throws `ConfigurationError`. On Windows process groups do not apply: only the child itself is killed. The `shell` tool and command hooks use this runner; a truncated stream gets a trailing `[output truncated]` note.
 
-## `@getloopscale/loopzero-sdk/sandbox`: DockerSandbox options
+## `loopzero-sdk/sandbox`: DockerSandbox options
 
 ```ts
-import { DockerSandbox, defaultDockerRunner } from "@getloopscale/loopzero-sdk/sandbox";
+import { DockerSandbox, defaultDockerRunner } from "loopzero-sdk/sandbox";
 
 const sandbox = new DockerSandbox({
   workDir: "/srv/ws",
   readOnlyWorkspace: true, // mounts the workspace `:ro` (default false, `:rw`)
-  labels: { "loopbot.session": "s1" }, // `--label k=v` on every container
+  labels: { "loopclaw.session": "s1" }, // `--label k=v` on every container
   runner: defaultDockerRunner("docker"), // the default runner, to wrap in a custom one
 });
 ```
@@ -556,7 +556,7 @@ const sandbox = new DockerSandbox({
 By default every container is removed on exit (`--rm`). With `keepLast: { key }` the sandbox runs without `--rm`, labels the container `loopzero.sandbox.keep=<key>`, and after each command removes earlier exited containers with the same key, so the last one stays for `docker inspect`. A failed cleanup is written to the diagnostics channel (`setDiagnosticsSink`); the command's result is unchanged. The label name is reserved and cannot be set in `labels`.
 
 ```ts
-import { listSandboxContainers, removeSandboxContainers } from "@getloopscale/loopzero-sdk/sandbox";
+import { listSandboxContainers, removeSandboxContainers } from "loopzero-sdk/sandbox";
 
 const sandbox = new DockerSandbox({ labels: { app: "x" }, keepLast: { key: "s1" } });
 const found = await listSandboxContainers({ app: "x" }); // [{ id, name, state, image, labels }]
@@ -566,12 +566,12 @@ const { removed, skippedRunning } = await removeSandboxContainers({ app: "x" });
 
 Both helpers require at least one label (an empty set would match every container on the host) and take `{ runner }` and default to `defaultDockerRunner()`. A docker command that fails or times out rejects with `SandboxDockerError` (`subcommand`, `exitCode`, `stderr`). Docker renders labels as `k=v,k=v`, so a label value that itself contains a comma followed by `word=` is parsed ambiguously.
 
-## `@getloopscale/loopzero-sdk/sandbox`: network allowlist for `LinuxSandbox`
+## `loopzero-sdk/sandbox`: network allowlist for `LinuxSandbox`
 
 `network` on `LinuxSandbox` and `createSandboxBackend` is `false` (no network), `true` (the host network) or `{ allow }`: only the listed destinations.
 
 ```ts
-import { createSandboxBackend } from "@getloopscale/loopzero-sdk/sandbox";
+import { createSandboxBackend } from "loopzero-sdk/sandbox";
 
 const sandbox = createSandboxBackend({
   mode: "workspace-write",
@@ -613,12 +613,12 @@ To see the headers, HTTPS to a credential host is **terminated at the proxy**: i
 
 Limits: a client that pins certificates or ignores those variables cannot connect to a credential host. A placeholder is not a secret, so a command can copy it, and for a host reached through an opaque `CONNECT` tunnel the proxy cannot see a placeholder sent in its headers. The placeholder is replaced in one header only, not in bodies or URLs. A service that echoes the injected credential back returns it to the command. Credentials in files (`~/.npmrc`, SSH keys) and SSH remotes are not covered, and neither are the Docker and E2B backends.
 
-## `@getloopscale/loopzero-sdk/persistence`: single instance lock
+## `loopzero-sdk/persistence`: single instance lock
 
 `acquireInstanceLock(dir, { path? })` takes `<dir>.instance.lock` for the life of the process, so two processes never run against the same state directory. A second holder rejects with `InstanceLockedError` (`lockPath`, `holderPid`); the message names the lock and the pid, and says to stop that process or remove the lock if the pid is not running. A lock left by a pid that is no longer running is taken over, and only one of several contenders wins a given stale lock. `release()` removes the lock only while this holder still owns it, and is idempotent.
 
 ```ts
-import { acquireInstanceLock } from "@getloopscale/loopzero-sdk/persistence";
+import { acquireInstanceLock } from "loopzero-sdk/persistence";
 
 const lock = await acquireInstanceLock(stateDir);
 
@@ -667,7 +667,7 @@ await run.wait(); // the model continues with the results
 
 `allow` dispatches the stored call after the permission rules, floors and hooks run again on its input: an approval answers an `ask` and never overrides a current `deny`, a permission floor or another plugin's veto (the call then gets an error result). `deny` writes an error result with your `message` and runs nothing. An unknown or repeated `toolUseId`, a missing decision, nothing pending, or a stored call with an unsupported `schemaVersion` rejects with `ConfigurationError` (`tool_decision_unknown`, `tool_decision_duplicate`, `tool_decision_missing`, `no_deferred_tool_calls`, `deferred_schema_unsupported`) and leaves the session unchanged. A normal send while calls are pending abandons them; the unanswered calls are left out of the history so the session is not blocked. Local runtime only.
 
-## `@getloopscale/loopzero-sdk/server/auth`: sign-in with Web `Request` / `Response`
+## `loopzero-sdk/server/auth`: sign-in with Web `Request` / `Response`
 
 `Auth.create({ session, providers, onSignIn })` also drives a sign-in for apps that handle Web requests. The SDK writes, reads and clears the encrypted OAuth transaction cookie (`__Host-loopzero_oauth_tx`, HttpOnly, Secure, SameSite=Lax, Max-Age 600); the app writes no cookie code.
 
@@ -687,7 +687,7 @@ export async function callback(request: Request) {
 
 `finishSignInWeb` checks the provider error and `state` (constant time), calls the provider with the `Request`, runs `onSignIn`, then appends the session cookie and a clearing transaction cookie to `headers`. It rejects with `AuthCancelledError` (`access_denied`) or `AuthCallbackError` (`oauth_provider_error`, `oauth_transaction_expired`, `oauth_state_mismatch`). The provider's `handleCallback` must accept a `Request`. The session manager needs `createSessionWeb(headers, data)`, which must issue a fresh session; without it `finishSignInWeb` rejects with `AuthConfigError` (`session_web_unsupported`). The Node methods (`startSignIn`, `finishSignIn`) are unchanged. `writeTransactionCookie`, `readTransactionCookie` (`null` when absent, expired or not decryptable) and `clearTransactionCookie` are exported for custom flows.
 
-## `@getloopscale/loopzero-sdk/auth`: choosing a provider credential
+## `loopzero-sdk/auth`: choosing a provider credential
 
 `resolveProviderCredential({ env, model?, store?, providers?, pinnedEnvVar? })` returns
 `{ provider, apiKey, origin, baseUrl }`. Rules, in order:
@@ -697,14 +697,14 @@ export async function callback(request: Request) {
 3. A bare model id or no model: the first candidate by `priority` with a credential. None throws `no_provider_credential`, listing the variables checked.
 4. A key whose prefix names a different vendor than the provider it was found for throws `credential_provider_mismatch`.
 
-`DEFAULT_PROVIDER_CANDIDATES` is the one default order: `openrouter` (`OPENROUTER_API_KEY`), `anthropic` (`ANTHROPIC_API_KEY`), `openai` (`OPENAI_API_KEY`). It matches the chain `@getloopscale/loopzero-agents` already uses. Errors are `ProviderCredentialError`; messages name variables, never values.
+`DEFAULT_PROVIDER_CANDIDATES` is the one default order: `openrouter` (`OPENROUTER_API_KEY`), `anthropic` (`ANTHROPIC_API_KEY`), `openai` (`OPENAI_API_KEY`). It matches the chain `loopzero-agents` already uses. Errors are `ProviderCredentialError`; messages name variables, never values.
 
-## `@getloopscale/loopzero-sdk/persistence`: listing projects
+## `loopzero-sdk/persistence`: listing projects
 
 `listSessions(cwd)` lists one project's sessions. `listProjects({ baseDir?, idScanBytes? })` lists every `projects/<encoded>/` folder under `baseDir` (default: the transcript root, which honours `LOOPZERO_HOME`) and says which working directory each belongs to. The folder name cannot be inverted (`/a-b` and `/a/b` encode the same), so the `cwd` is read from a transcript record, from the first `idScanBytes` (default 65536, must be a positive integer) of each `.jsonl` file.
 
 ```ts
-import { listProjects } from "@getloopscale/loopzero-sdk/persistence";
+import { listProjects } from "loopzero-sdk/persistence";
 
 for (const p of await listProjects()) {
   // p.encoded, p.cwd, p.cwdSource ("transcript" | "unavailable"), p.cwdConflict, p.sessionCount, p.modifiedAt
@@ -714,33 +714,33 @@ for (const p of await listProjects()) {
 When no `cwd` could be read (an empty transcript, say) `cwdSource` is `"unavailable"` and `cwd` is absent. When transcripts in one folder name different cwds, `cwd` comes from the newest and `cwdConflict` is `true`. An absent `projects/` directory gives `[]`. The call only reads. `SessionListing` also carries `cwd`, from the same bounded scan.
 
 
-## `@getloopscale/loopzero-sdk/persistence`: owner-only directories and synchronous atomic writes
+## `loopzero-sdk/persistence`: owner-only directories and synchronous atomic writes
 
 `ensureSecureDir(filePath)` makes the parent directory of `filePath` owner-only: it creates a missing one as `0700`, and if an existing one is writable by group or other it chmods it to `0700` and checks again. It throws `InsecureDirectoryError` (code `insecure_directory`, the directory in the message) when the repair does not hold. It does nothing on Windows.
 
 `atomicWriteJsonSync(filePath, data, options?)` is the synchronous twin of `atomicWriteJson`: same temp-file naming, same mode reassertion, same cleanup on failure, and a `TypeError` for `undefined` or circular data. `atomicWriteJson` and `atomicWriteJsonSync` both take `dirMode`, the mode for the parent directory when it has to be created (filtered by the `umask`; an existing directory is left as it is, so call `ensureSecureDir` to repair one).
 
 ```ts
-import { atomicWriteJsonSync, ensureSecureDir } from "@getloopscale/loopzero-sdk/persistence";
+import { atomicWriteJsonSync, ensureSecureDir } from "loopzero-sdk/persistence";
 
 ensureSecureDir(jobsPath);
 atomicWriteJsonSync(jobsPath, jobs, { mode: 0o600 });
 ```
 
-## `@getloopscale/loopzero-sdk/persistence`: named profiles
+## `loopzero-sdk/persistence`: named profiles
 
 `resolveProfile(name, { profilesRoot?, appDirectories? })` maps a profile name to `<profilesRoot>/<name>` (default `getProfilesRoot()`, `~/.loopzero/profiles`) and returns `directory`, `directories` and `env` (`LOOPZERO_HOME` and `LOOPZERO_AUTH_HOME` set to the profile directory, plus one entry per `appDirectories` item, joined under the profile). Names must match `^[a-z0-9][a-z0-9-]{0,15}$`, otherwise `ConfigurationError` code `profile_name_invalid` (the name is not echoed). App directory values must be relative and free of `..`. It touches no disk.
 
 `applyProfile(profile, env)` throws `ProfileConflictError` (`variables`: names only, never values) when any variable the profile owns is already set to a non-blank value in `env`. It then creates each directory at 0700, tightens an existing one to 0700 without reading or removing its contents, and only then writes the overrides into `env`. A filesystem failure throws `ConfigurationError` code `profile_directory_failed` naming the path and errno code and leaves `env` unchanged (directories made before the failure remain).
 
 ```ts
-import { applyProfile, resolveProfile } from "@getloopscale/loopzero-sdk/persistence";
+import { applyProfile, resolveProfile } from "loopzero-sdk/persistence";
 
 const profile = resolveProfile("work", { appDirectories: { APP_WORKSPACE: "workspace" } });
 await applyProfile(profile, process.env);
 ```
 
-## `@getloopscale/loopzero-sdk/context`
+## `loopzero-sdk/context`
 
 `runDiscovery` finds context files (`AGENTS.md`, `CLAUDE.md`, ...) and inlines their `@path` imports.
 
@@ -749,12 +749,12 @@ await applyProfile(profile, process.env);
 - **Already loaded.** A file discovery emits is not inlined again by an import; the import line becomes `[@import already loaded: <path>]`.
 - **Frontmatter.** `splitFrontmatter(raw)` returns `{ yaml, body }` for a file with `---` frontmatter (CRLF-safe; the closing fence may be the last line; `yaml` is `undefined` with no opening fence; an unclosed fence throws `ConfigurationError` code `frontmatter_unterminated`). `parseFrontmatterYaml(yaml)` parses the `key: value` subset (strings, numbers, booleans, lists) and throws code `frontmatter_invalid` naming the line.
 
-## `@getloopscale/loopzero-sdk/a2a`: reaching agents in other processes
+## `loopzero-sdk/a2a`: reaching agents in other processes
 
 `MessageBus` routes in-process. Pass an `A2ATransport` to let `send` reach peers elsewhere:
 
 ```ts
-import { MessageBus, inMemoryTransport } from "@getloopscale/loopzero-sdk/a2a";
+import { MessageBus, inMemoryTransport } from "loopzero-sdk/a2a";
 
 const transport = inMemoryTransport(); // shared object, for tests and same-process use
 const a = new MessageBus({ transport });
@@ -774,7 +774,7 @@ await b.pump(); // polls for every locally registered agent, delivers in order, 
 For peers that are offline or behind NAT, serve a mailbox from any fetch-style server and point `httpMailboxTransport` at it:
 
 ```ts
-import { MessageBus, createHttpMailboxHandler, httpMailboxTransport } from "@getloopscale/loopzero-sdk/a2a";
+import { MessageBus, createHttpMailboxHandler, httpMailboxTransport } from "loopzero-sdk/a2a";
 
 // server: handles POST <prefix>/put and POST <prefix>/take
 const handler = createHttpMailboxHandler({ token: process.env.MAILBOX_TOKEN!, persistPath: "./mailbox.json" });
@@ -795,7 +795,7 @@ const bus = new MessageBus({
 `sealedTransport(inner, { identity, trustedPeers, sequences? })` wraps any `A2ATransport` (in-memory, HTTP mailbox) so a relay or mailbox sees only public keys, a sequence number and ciphertext.
 
 ```ts
-import { generateA2AIdentity, jsonSequenceStore, MessageBus, sealedTransport } from "@getloopscale/loopzero-sdk/a2a";
+import { generateA2AIdentity, jsonSequenceStore, MessageBus, sealedTransport } from "loopzero-sdk/a2a";
 
 const me = generateA2AIdentity(); // base64url raw X25519 keys; share only publicKey
 const transport = sealedTransport(inner, {
@@ -820,7 +820,7 @@ A scorer is `(output, expected?, context?)`. The runner passes a `ScoreContext` 
 `{ name, input, output?, isError }`. Two-argument scorers keep working unchanged.
 
 ```ts
-import { Eval, Scorers } from "@getloopscale/loopzero-sdk/eval";
+import { Eval, Scorers } from "loopzero-sdk/eval";
 
 Eval.create({
   name: "tools",
@@ -947,7 +947,7 @@ forked.rerunOf; // { runId, stepId: "s3" }
 When an app runs several workflows that suspend, the run id is the only token you hand out. `WorkflowSet.of([...]).resume(runId, payload)` finds the workflow that owns it:
 
 ```ts
-import { WorkflowSet } from "@getloopscale/loopzero-sdk/workflow";
+import { WorkflowSet } from "loopzero-sdk/workflow";
 
 const set = WorkflowSet.of([refunds, invoices]);
 const { name, run } = await set.resume(runId, { approved: true });
@@ -955,13 +955,13 @@ const { name, run } = await set.resume(runId, { approved: true });
 
 A member with no snapshot for the id, or whose snapshot belongs to another workflow, is skipped. Any other error (a payload that fails validation, an I/O error) is rethrown at once and the remaining members are not tried. If no member owns the run, it throws `WorkflowSnapshotNotFoundError`. `WorkflowSet.of` throws `ConfigurationError` when two members share a name.
 
-## `@getloopscale/loopzero-sdk/testing`: a fake model server
+## `loopzero-sdk/testing`: a fake model server
 
 `startFakeModelServer` starts a server on a free loopback port that speaks a provider's chat wire and answers with scripted text, so an agent runs end to end with no real model. It imports no test runner.
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { startFakeModelServer } from "@getloopscale/loopzero-sdk/testing";
+import { Agent } from "loopzero-sdk";
+import { startFakeModelServer } from "loopzero-sdk/testing";
 
 const server = await startFakeModelServer({ reply: "pong" }); // wire: "openai" (default) | "ollama"
 const agent = await Agent.create({
@@ -981,8 +981,8 @@ await server.close();
 `startScriptedModelServer` answers a fixed sequence of turns (`{ text }`, `{ toolCalls }`, or `{ error: { status, body?, retryAfterSeconds? } }`), one per model request. A request after the last step answers 500 and `assertConsumed()` throws `UnexpectedModelCallError` (code `unexpected_model_call`, naming the call); steps left over make it throw `UnconsumedModelStepsError` (code `unconsumed_model_steps`). `close()` never throws. `wire` is `"openai"` (default) or `"ollama"`; the ollama parser numbers tool calls itself, so a step's `id` is ignored there.
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { startScriptedModelServer } from "@getloopscale/loopzero-sdk/testing";
+import { Agent } from "loopzero-sdk";
+import { startScriptedModelServer } from "loopzero-sdk/testing";
 
 const server = await startScriptedModelServer({
   steps: [{ toolCalls: [{ name: "add", input: { a: 1, b: 2 } }] }, { text: "3" }],
@@ -1007,7 +1007,7 @@ try {
 
 Every export is stable unless its declaration carries `@experimental`; experimental names may change in any release. The list below is checked against the committed surface baseline (`tools/api-surface/sdk.json`).
 
-### `@getloopscale/loopzero-sdk/a2a`
+### `loopzero-sdk/a2a`
 
 - `A2AIdentity`
 - `A2AUntrustedPeerError`
@@ -1038,7 +1038,7 @@ Apache-2.0 — see [LICENSE](./LICENSE).
 cannot move the credential store or switch off a trust decision.
 
 ```ts
-import { loadProjectEnv } from "@getloopscale/loopzero-sdk";
+import { loadProjectEnv } from "loopzero-sdk";
 
 const report = loadProjectEnv(process.env, undefined, { extraSovereignKeys: ["APP_HOME"] });
 // report.set     — keys the load added or changed and that were kept, sorted
@@ -1072,10 +1072,10 @@ A call to a filtered-out tool is refused in the client with a tool error naming 
 
 ### Resources and prompts
 
-`connectMcpServer` from `@getloopscale/loopzero-sdk/mcp` returns a connected client for one server's tools, resources and prompts. Nothing is added to an agent's context; you choose what to use.
+`connectMcpServer` from `loopzero-sdk/mcp` returns a connected client for one server's tools, resources and prompts. Nothing is added to an agent's context; you choose what to use.
 
 ```ts
-import { connectMcpServer } from "@getloopscale/loopzero-sdk/mcp";
+import { connectMcpServer } from "loopzero-sdk/mcp";
 
 const mcp = await connectMcpServer("docs", { command: "node", args: ["docs-server.js"] });
 const resources = await mcp.listResources(); // follows nextCursor
@@ -1114,10 +1114,10 @@ const agent = await Agent.create({
 
 ## Reading the managed settings document
 
-`readManagedSettings()` returns only the four keys the SDK enforces. An app with its own keys (model, sandbox mode, approval policy) that an operator imposes through `managed-settings.json` can read the whole file with `readManagedSettingsDocument()` from `@getloopscale/loopzero-sdk`:
+`readManagedSettings()` returns only the four keys the SDK enforces. An app with its own keys (model, sandbox mode, approval policy) that an operator imposes through `managed-settings.json` can read the whole file with `readManagedSettingsDocument()` from `loopzero-sdk`:
 
 ```ts
-import { readManagedSettingsDocument } from "@getloopscale/loopzero-sdk";
+import { readManagedSettingsDocument } from "loopzero-sdk";
 
 const doc = readManagedSettingsDocument(undefined, { onWarn: (m) => console.warn(m) });
 // null when there is no file; otherwise { path, raw } with every top-level key as written
@@ -1137,6 +1137,6 @@ await agent.send("...", { doomLoop: { window: 20, windowRepeatLimit: 3 } });
 
 Once a call (same tool, same arguments; key order does not matter) already occurs `windowRepeatLimit` times in the last `window` calls, the next identical call is not executed. The model receives a blocked tool result naming the tool so it can change course. Blocked attempts count toward the window. `window` and `windowRepeatLimit` must be positive integers set together, otherwise `send` rejects with `ConfigurationError` code `invalid_doom_loop`. The consecutive `softThreshold`/`hardThreshold` keep working.
 
-## Deprecated: `@getloopscale/loopzero-sdk/server/errors-envelope`
+## Deprecated: `loopzero-sdk/server/errors-envelope`
 
-`toEnvelope`, `fromEnvelope`, `LoopZeroErrorCode` and `LoopZeroErrorEnvelope` are deprecated and will be removed in the next major. They still work. Build your own envelope from the error: read `name`, `isRetryable` and `metadata` (provider, endpoint, status code) from the `LoopZeroAgentError`. LoopZero apps get the envelope from `@getloopscale/loopzero/server`.
+`toEnvelope`, `fromEnvelope`, `LoopZeroErrorCode` and `LoopZeroErrorEnvelope` are deprecated and will be removed in the next major. They still work. Build your own envelope from the error: read `name`, `isRetryable` and `metadata` (provider, endpoint, status code) from the `LoopZeroAgentError`. LoopZero apps get the envelope from `loopzero/server`.

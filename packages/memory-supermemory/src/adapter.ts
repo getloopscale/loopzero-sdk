@@ -20,7 +20,7 @@ import {
   type MemoryToolSchema,
   type MemoryTurnMessage,
   mkMemoryId,
-} from "@getloopscale/loopzero-sdk";
+} from "loopzero-sdk";
 import type Supermemory from "supermemory";
 import SupermemoryClient from "supermemory";
 

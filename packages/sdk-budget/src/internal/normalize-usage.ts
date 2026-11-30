@@ -20,7 +20,7 @@
  * @internal
  */
 
-import type { TokenUsage } from "@getloopscale/loopzero-sdk";
+import type { TokenUsage } from "loopzero-sdk";
 
 type ApiMode = "anthropic_messages" | "openai_chat_completions" | "openai_responses";
 

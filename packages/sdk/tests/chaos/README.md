@@ -4,7 +4,7 @@
 anything in this directory as evidence that the SDK survives a fault.
 
 B-037 measured the gap: every file here exercises `node:child_process`, `node:fs` and `node:http`.
-None of them imports SDK source or any `@getloopscale/loopzero-*` package. The directory name creates the
+None of them imports SDK source or any `loopzero-*` package. The directory name creates the
 appearance of resilience coverage the suite does not have — a reader of the test tree would conclude
 that OOM, SIGKILL-mid-stream and filesystem partition are covered against the product, and they are
 not.

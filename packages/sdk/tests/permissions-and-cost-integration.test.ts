@@ -11,7 +11,7 @@
 // was bypassed (`./src/format-cost.js` is not among sdk-budget's two published subpaths), and it
 // read TypeScript source rather than the built output this repo's satellites are exercised through
 // everywhere else. An integration test that composes two packages has to compose what they publish.
-import { formatCostUsd } from "@getloopscale/loopzero-sdk-budget";
+import { formatCostUsd } from "loopzero-sdk-budget";
 import { describe, expect, it } from "vitest";
 import { PermissionEngine, PermissionPlugin } from "../src/index.js";
 import type { HookHandler, Plugin, PreToolCallDecision } from "../src/internal/plugins/types.js";

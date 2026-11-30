@@ -26,9 +26,9 @@
  */
 
 import { spawn } from "node:child_process";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
 
-import { Tool } from "@getloopscale/loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 import { isForbiddenPath } from "./internal/path-guard.js";
 import { checkPathScope } from "./path-scope.js";

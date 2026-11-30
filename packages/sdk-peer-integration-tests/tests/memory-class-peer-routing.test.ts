@@ -2,7 +2,7 @@
  * SDK 2.0 Phase 4 (Stage 4) — Memory class peer routing test (iter 77).
  *
  * Validates that `Memory.openIndex` and `Memory.runDreamingSweep`
- * route through `@getloopscale/loopzero-sdk-memory` when the peer is installed
+ * route through `loopzero-sdk-memory` when the peer is installed
  * (workspace setup — sdk-memory IS resolvable here).
  *
  * The "peer absent" branch (legacy internal fallback) is preserved
@@ -18,7 +18,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Memory } from "@getloopscale/loopzero-sdk";
+import { Memory } from "loopzero-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 async function hasNativeStack(): Promise<boolean> {

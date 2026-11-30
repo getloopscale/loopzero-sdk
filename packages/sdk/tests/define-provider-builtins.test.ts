@@ -4,7 +4,7 @@ import { Provider } from "../src/define-provider.js";
 
 /**
  * M43 — `Provider.builtins()` exposes every registered builtin provider as a model-provider plugin, so a
- * runtime that does NOT share the SDK's provider registry (the `loopzero` agent server / `@getloopscale/loopzero-agents`,
+ * runtime that does NOT share the SDK's provider registry (the `loopzero` agent server / `loopzero-agents`,
  * which resolve models via their own `buildModelSelection`) can still route to any SDK builtin — including
  * `openai-chatgpt` — with zero provider-specific code.
  */

@@ -13,13 +13,13 @@
  * happens when Stage 3 source-move completes (iter 30 target).
  */
 
-import { CircuitBreaker as SdkCircuitBreaker } from "@getloopscale/loopzero-sdk/retry";
-import type { CircuitBreakerOptions } from "@getloopscale/loopzero-sdk-memory";
-import { CircuitBreaker } from "@getloopscale/loopzero-sdk-memory";
+import { CircuitBreaker as SdkCircuitBreaker } from "loopzero-sdk/retry";
+import type { CircuitBreakerOptions } from "loopzero-sdk-memory";
+import { CircuitBreaker } from "loopzero-sdk-memory";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("sdk-memory CircuitBreaker export (iter 44)", () => {
-  it("is the same constructor as @getloopscale/loopzero-sdk/retry", () => {
+  it("is the same constructor as loopzero-sdk/retry", () => {
     expect(CircuitBreaker).toBe(SdkCircuitBreaker);
   });
 

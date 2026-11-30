@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/sanitize` — a professional, isolated tool-input sanitization primitive that
+ * `loopzero-sdk/sanitize` — a professional, isolated tool-input sanitization primitive that
  * custom tools consume to clean model-emitted arguments (trim / coerce / json-repair). Pure,
  * synchronous, dependency-light. See `sanitizeToolInput`.
  *

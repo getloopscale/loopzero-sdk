@@ -9,7 +9,7 @@
  * § Phase 4 / T4.1 (D438).
  *
  * Public surface unchanged — `types/conversation.ts` re-exports `UserMessage`
- * from this leaf so `import type { UserMessage } from "@getloopscale/loopzero-sdk"` keeps
+ * from this leaf so `import type { UserMessage } from "loopzero-sdk"` keeps
  * resolving.
  *
  * @public

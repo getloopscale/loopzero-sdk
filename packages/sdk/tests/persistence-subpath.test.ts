@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/persistence` public sub-path contract test (V2-3, T1.1/T1.2).
+ * `loopzero-sdk/persistence` public sub-path contract test (V2-3, T1.1/T1.2).
  *
  * Pins the STABLE public surface promoted from `internal/persistence`:
  *   - the sub-path source resolves + exports the consumer-grade cluster
@@ -27,7 +27,7 @@ import {
   withFileLock,
 } from "../src/persistence.js";
 
-describe("@getloopscale/loopzero-sdk/persistence public sub-path", () => {
+describe("loopzero-sdk/persistence public sub-path", () => {
   it("test_persistence_subpath_exports_the_consumer_cluster", () => {
     for (const fn of [
       appendJsonl,

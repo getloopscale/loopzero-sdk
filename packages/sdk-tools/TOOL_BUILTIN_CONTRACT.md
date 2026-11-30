@@ -1,4 +1,4 @@
-# Tool built-in contract (`@getloopscale/loopzero-sdk-tools`)
+# Tool built-in contract (`loopzero-sdk-tools`)
 
 How a built-in tool stays **surface-agnostic** (terminal / desktop-Tauri / web-cluster) and
 **consistent** across the kit. Followed by `read_file` (filesystem), `interactive_shell` +
@@ -22,11 +22,11 @@ How a built-in tool stays **surface-agnostic** (terminal / desktop-Tauri / web-c
 A tool that touches an execution environment MUST depend on an **injected backend interface**, never a
 concrete native primitive:
 
-| Capability | SDK interface (`@getloopscale/loopzero-sdk/…`) | Resolver | Local impl |
+| Capability | SDK interface (`loopzero-sdk/…`) | Resolver | Local impl |
 |---|---|---|---|
 | Filesystem | `/filesystem` `FilesystemProvider` | `resolveFilesystem(p, ctx)` | `LocalFilesystem` |
 | One-shot exec | `/sandbox` `SandboxBackend` | — | `LocalSandbox` (+ Docker/E2B) |
-| Interactive session | `/interactive` `InteractiveProvider` | `resolveInteractive(p, ctx)` | `@getloopscale/loopzero-sdk-pty` (opt-in) |
+| Interactive session | `/interactive` `InteractiveProvider` | `resolveInteractive(p, ctx)` | `loopzero-sdk-pty` (opt-in) |
 
 The tool factory takes the provider as an option and calls `resolve…(provider, ctx)` in the handler.
 Native modules (e.g. `node-pty`) live ONLY in the concrete backend package, never in `sdk-tools` or

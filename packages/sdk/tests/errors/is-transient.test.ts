@@ -14,12 +14,12 @@ import { isTransientError } from "../../src/index.js";
  * M0-1 (plan m0-foundation-expose-primitives, T1.1) — public `isTransientError`.
  *
  * Contract (sealed by these tests):
- *   - exported from the `@getloopscale/loopzero-sdk` barrel (consumers `import { isTransientError }`)
+ *   - exported from the `loopzero-sdk` barrel (consumers `import { isTransientError }`)
  *   - returns the SDK's own retryability verdict (`LoopZeroAgentError.isRetryable`)
  *   - never inspects `err.message`; non-SDK errors are conservatively `false`
  */
 describe("isTransientError", () => {
-  it("is exported from the @getloopscale/loopzero-sdk barrel", () => {
+  it("is exported from the loopzero-sdk barrel", () => {
     expect(typeof isTransientError).toBe("function");
   });
 

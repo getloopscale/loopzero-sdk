@@ -2,7 +2,7 @@
 // Generates `packages/sdk/docs/error-codes.md` — every error code the SDK can put on an error, the
 // class that carries it, and where it is raised.
 //
-// WHY. `packages/sdk/README.md` points at `node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md` as the
+// WHY. `packages/sdk/README.md` points at `node_modules/loopzero-sdk/docs/error-codes.md` as the
 // `AgentRunError.code` reference. The file did not exist. Meanwhile `errors.ts` declares an
 // `ErrorCode` union of eleven transport-level codes while the source raises far more than that
 // across configuration, auth, memory, sandbox and tools — so a caller reading only the union sees a
@@ -95,8 +95,8 @@ function visitBareProperty(node, sf, rel) {
   if (!ts.isStringLiteral(node.initializer)) return;
   // ANY identifier-shaped literal, not just snake_case lowercase. The narrower class silently
   // dropped `INTERNAL_SERVER_ERROR` (`src/server/errors-envelope.ts`, published as
-  // `@getloopscale/loopzero-sdk/server/errors-envelope`) and `subscribe_baseUrl_missing`
-  // (`src/subscription/loopzero-subscribe.ts`, published as `@getloopscale/loopzero-sdk/subscription`) — one
+  // `loopzero-sdk/server/errors-envelope`) and `subscribe_baseUrl_missing`
+  // (`src/subscription/loopzero-subscribe.ts`, published as `loopzero-sdk/subscription`) — one
   // SCREAMING_CASE, one camelCase in the middle. A reference that promises "every code this SDK
   // puts on an error" and omits two of them is worse than no reference: it reads as complete.
   // Measured over `src/` only (tests are never walked), widening admits exactly those two and no

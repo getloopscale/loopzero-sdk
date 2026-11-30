@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { diag, setDiagnosticsSink } from "../src/internal/diagnostics.js";
 
 /**
- * loopzero#173 — the sink must survive TWO copies of `@getloopscale/loopzero-sdk` in one process.
+ * loopzero#173 — the sink must survive TWO copies of `loopzero-sdk` in one process.
  *
  * A module-level `let sink` is a per-instance singleton, and a package manager will happily install
  * two physical copies of the same version when two dependents resolve different peer sets. Measured
- * in the loopzero workspace: `@getloopscale/loopzero-sdk@4.39.1` existed under two pnpm store hashes, so the sink a
- * consumer installed through `@getloopscale/loopzero-agents` landed in a different registry than the one the
+ * in the loopzero workspace: `loopzero-sdk@4.39.1` existed under two pnpm store hashes, so the sink a
+ * consumer installed through `loopzero-agents` landed in a different registry than the one the
  * emitter writes to.
  *
  * The symptom is the worst kind: the re-export resolves, the function is callable, nothing throws —

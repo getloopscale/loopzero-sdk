@@ -2,7 +2,7 @@
  * `image_generate` — turns a prompt into an image file inside the project root.
  *
  * The image comes from a `generate` callback the consumer injects (the `text_to_speech` pattern;
- * `generateImage` from `@getloopscale/loopzero-sdk` is a ready one for OpenAI-compatible endpoints). The file is
+ * `generateImage` from `loopzero-sdk` is a ready one for OpenAI-compatible endpoints). The file is
  * written under `outputDir` below `projectRoot` with the same confinement as `view_image`, and the
  * model receives the relative path, mime type and byte count so it can pass the path to `view_image`.
  *
@@ -13,8 +13,8 @@
 
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
 import {

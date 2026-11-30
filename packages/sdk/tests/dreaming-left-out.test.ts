@@ -19,8 +19,8 @@ import { removeTempDirRobust } from "./helpers/temp-workspace.js";
  * while reporting `status: "ok"`. `factsLeftOut` says how many it left out.
  *
  * Both dispatch paths are exercised through the public `Memory.runDreamingSweep`, because the REM
- * phase exists twice (in this package and in `@getloopscale/loopzero-sdk-memory`) and a fix to one copy must fail
- * here. From `packages/sdk` the loader cannot import `@getloopscale/loopzero-sdk-memory` by name (there is no
+ * phase exists twice (in this package and in `loopzero-sdk-memory`) and a fix to one copy must fail
+ * here. From `packages/sdk` the loader cannot import `loopzero-sdk-memory` by name (there is no
  * package link), so the peer is injected: the loader is mocked to return a wrapper over the BUILT
  * peer whose `runDreamingSweep` is a spy over the real one. Every peer test asserts the spy ran once
  * and every fallback test that it never ran, so a test titled "peer" cannot silently run the
@@ -152,7 +152,7 @@ describe("the dreaming sweep reports the facts its cap left out", () => {
 
   it("omits factsLeftOut when the peer result does not carry it", async () => {
     await seedFacts(3);
-    // The result an older `@getloopscale/loopzero-sdk-memory` returns: the six fields it always had.
+    // The result an older `loopzero-sdk-memory` returns: the six fields it always had.
     const olderPeer = {
       ...realPeer,
       runDreamingSweep: async () => ({

@@ -1,4 +1,4 @@
-import type { ToolResultContentBlock } from "@getloopscale/loopzero-sdk";
+import type { ToolResultContentBlock } from "loopzero-sdk";
 
 /**
  * SE7 — a tool `handler` may now return `string | ToolResultContentBlock[]`.

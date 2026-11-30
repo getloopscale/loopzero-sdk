@@ -17,7 +17,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { MemoryProvider, RunEvent } from "@getloopscale/loopzero-sdk";
+import type { MemoryProvider, RunEvent } from "loopzero-sdk";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { driveLoop } from "../helpers/agent-loop-driver.js";

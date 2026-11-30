@@ -1,11 +1,11 @@
-// Public API surface for @getloopscale/loopzero-sdk-memory (SDK 2.0 Phase 1 / T1.6).
+// Public API surface for loopzero-sdk-memory (SDK 2.0 Phase 1 / T1.6).
 //
 // Concrete `MemoryProvider` impls consuming the kernel-facing port from
-// `@getloopscale/loopzero-sdk`. Today: an in-process markdown-backed impl. Next iters
+// `loopzero-sdk`. Today: an in-process markdown-backed impl. Next iters
 // ship LanceDB + embeddings + active-memory cache.
 
-// CircuitBreaker lives in @getloopscale/loopzero-sdk/retry; re-exported so both packages share one class.
-export { CircuitBreaker, type CircuitBreakerOptions } from "@getloopscale/loopzero-sdk/retry";
+// CircuitBreaker lives in loopzero-sdk/retry; re-exported so both packages share one class.
+export { CircuitBreaker, type CircuitBreakerOptions } from "loopzero-sdk/retry";
 export {
   createInMemoryMarkdownProvider,
   type InMemoryMarkdownProviderOptions,
@@ -21,7 +21,7 @@ export {
 // TelemetryHandle structural mirrors + 2 constant strings —
 // sdk-core's `internal/telemetry/` is not public; the mirrors only
 // satisfy local type checking). **CLOSES Stage 3 source-move** —
-// all 38 files now canonical in @getloopscale/loopzero-sdk-memory.
+// all 38 files now canonical in loopzero-sdk-memory.
 export * from "./internal/active-memory/active-memory.js";
 // Iter 45: second Stage 3 file move — embedding-adapter types (61 LOC,
 // pure type-only file). Defines the contract that provider adapters
@@ -148,7 +148,7 @@ export * from "./internal/embedding/openai-compatible.js";
 // createOpenAiCompatibleRuntime. CLOSES the embedding-adapter cluster:
 // types (iter 45) + cache (iter 46) + shared factory + inlined error
 // mapper (iter 73) + 6 providers + catalog (this iter) all canonical
-// in @getloopscale/loopzero-sdk-memory.
+// in loopzero-sdk-memory.
 export * from "./internal/embedding/openai-embedding.js";
 export * from "./internal/embedding/openrouter-embedding.js";
 export * from "./internal/embedding/voyage-embedding.js";
@@ -161,8 +161,8 @@ export * from "./internal/embedding/voyage-embedding.js";
 // `<path>.corrupt-<ts>` and the schema is rebuilt from scratch.
 // `openMemoryDb(opts)` + `defaultIndexPath(cwd)` +
 // `MemoryDb` / `OpenDbOptions` interfaces. Dependencies all resolved:
-// `@getloopscale/loopzero-sdk/errors` (ConfigurationError public),
-// `@getloopscale/loopzero-sdk/persistence` (applyWalWithFallback),
+// `loopzero-sdk/errors` (ConfigurationError public),
+// `loopzero-sdk/persistence` (applyWalWithFallback),
 // sibling `./index-schema.js` (PRAGMA + SCHEMA from iter 49).
 // Unblocks future moves: `sqlite-vec-loader`, `vec-index`,
 // `index-manager`, `migrate-sqlite-to-lance`.
@@ -266,7 +266,7 @@ export * from "./internal/index/migrate-sqlite-to-lance.js";
 // "already-migrated" / "no-legacy-json" / "markdown-exists" /
 // "readonly-fs". The test-only `resetMigrationStateForTests` is not
 // exported (#1111); tests import it from the source module. Since #1068 this is the SDK's module, so the flag map is
-// one `Set` per process, shared with `@getloopscale/loopzero-sdk`.
+// one `Set` per process, shared with `loopzero-sdk`.
 export { type MigrationResult, migrateLegacyJson } from "./internal/index/migration.js";
 // Iter 66: twenty-third Stage 3 file move — sqlite-vec-loader (38 LOC).
 // Loads the `sqlite-vec` extension into an opened MemoryDb. Wraps the
@@ -294,10 +294,10 @@ export * from "./internal/index/vec-index.js";
 // Public memory shape types: `MemoryConfig`, `MemoryFact`,
 // `MemoryChunk`, `MemoryReadResult`, `MemoryFileEntry`, +
 // `legacyMemoryJsonPath` helper for pre-ADR-D8 JSON path resolution,
-// + canonical `redactSecrets` re-export from `@getloopscale/loopzero-sdk` (ADR D68).
+// + canonical `redactSecrets` re-export from `loopzero-sdk` (ADR D68).
 // Cross-package imports go through public sub-paths only —
-// `@getloopscale/loopzero-sdk/path-safety` (`safePathJoin` + iter 52-promoted
-// `sanitizeIdentifier`) + `@getloopscale/loopzero-sdk` (`redactSecrets`). Future
+// `loopzero-sdk/path-safety` (`safePathJoin` + iter 52-promoted
+// `sanitizeIdentifier`) + `loopzero-sdk` (`redactSecrets`). Future
 // `storage/*`, `migration`, `chunk-markdown` moves target this as
 // sibling without re-importing from sdk-core.
 export * from "./internal/memory-types.js";
@@ -322,7 +322,7 @@ export * from "./internal/store/chunk-markdown.js";
 // (`readFacts`, `appendFact`, `readFactsFromMarkdown`,
 // `appendFactToMarkdown`), and notes lister (`listNotes`). All writes
 // go through `replaceFileAtomic` + per-cwd mutex (EC-4) via the
-// public `@getloopscale/loopzero-sdk/persistence` sub-path.
+// public `loopzero-sdk/persistence` sub-path.
 // Configuration-aware accessors honor MemoryConfig.enabled gate.
 // Future `tools.ts`, `dreaming-diary`, `dreaming-run`,
 // `session-loader`, `session-summary-writer`, `transcript-store`,
@@ -393,7 +393,7 @@ export * from "./internal/store/wiki-loader.js";
 // `createMemoryGetTool({ cwd })` reads bounded excerpts via iter
 // 55's `readMemoryFileBounded`; EC-2: resolved paths that escape
 // memoryDir get rejected with typed ConfigurationError. Cross-package
-// imports: `@getloopscale/loopzero-sdk/errors` for ConfigurationError. All other
+// imports: `loopzero-sdk/errors` for ConfigurationError. All other
 // imports sibling: index-manager-contract / memory-index / markdown-store
 // / reader.
 export * from "./internal/tools.js";

@@ -5,7 +5,7 @@
  * Validates that the 5 sources moved from sdk-core to
  * `packages/sdk-budget/src/internal/` (calendar-window, ledger,
  * normalize-usage, registry, enforcement) function end-to-end via
- * the new `@getloopscale/loopzero-sdk-budget` exports.
+ * the new `loopzero-sdk-budget` exports.
  *
  * The moved sources consume sdk-core utilities (BudgetExceededError,
  * ConfigurationError, withCwdMutex per ADR-008, types). Cross-package
@@ -29,10 +29,10 @@ import {
   startOfDayUtc,
   startOfWeekUtc,
   windowStartMs,
-} from "@getloopscale/loopzero-sdk-budget";
+} from "loopzero-sdk-budget";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-describe("@getloopscale/loopzero-sdk-budget extracted internals (Phase 2 iter 18+ — ADR-008)", () => {
+describe("loopzero-sdk-budget extracted internals (Phase 2 iter 18+ — ADR-008)", () => {
   afterEach(() => {
     // Clean up the singleton registry between tests.
     for (const handle of listBudgets()) {

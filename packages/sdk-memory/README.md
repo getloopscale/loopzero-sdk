@@ -1,16 +1,16 @@
-# @getloopscale/loopzero-sdk-memory
+# loopzero-sdk-memory
 
-Memory subsystem for [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk).
+Memory subsystem for [`loopzero-sdk`](https://www.npmjs.com/package/loopzero-sdk).
 Implements the kernel-facing `MemoryProvider` port (SDK 2.0 Phase 1 / T1.1 —
 Hexagonal Architecture / SOLID Dependency Inversion).
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-sdk-memory
+pnpm add loopzero-sdk-memory
 ```
 
-`@getloopscale/loopzero-sdk` (>=4.0.0) is a peer dependency. Three more are OPTIONAL, and which you need depends
+`loopzero-sdk` (>=4.0.0) is a peer dependency. Three more are OPTIONAL, and which you need depends
 on the backend you ask for — the in-memory markdown provider needs none of them:
 
 ```bash
@@ -34,8 +34,8 @@ thin answer:
   than a refusal.
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { createInMemoryMarkdownProvider } from "@getloopscale/loopzero-sdk-memory";
+import { Agent } from "loopzero-sdk";
+import { createInMemoryMarkdownProvider } from "loopzero-sdk-memory";
 
 const agent = await Agent.create({
   agentId: "support-bot",
@@ -77,11 +77,11 @@ LLM-facing tools surfaced via `buildTools`:
 - Multi-adapter fan-out (write to multiple stores; merge-dedup recall).
 - Dreaming sweep + memory revisions.
 
-## Cross-package coupling: `@getloopscale/loopzero-sdk/internal/persistence`
+## Cross-package coupling: `loopzero-sdk/internal/persistence`
 
 sdk-memory's `recordSessionSummary` consumes
 `replaceFileAtomic` from sdk-core via the
-`@getloopscale/loopzero-sdk/internal/persistence` sub-path (per ADR-008). The sub-path
+`loopzero-sdk/internal/persistence` sub-path (per ADR-008). The sub-path
 is internal API — semver-exempt; may break in patch releases. Pin both
 packages to the same SemVer minor when upgrading sdk-core.
 
@@ -92,7 +92,7 @@ serialize against the same registry).
 ## Architecture
 
 This package is a **port consumer**, not a kernel mod. The contract
-lives in `@getloopscale/loopzero-sdk/internal/runtime/memory-provider.ts` and is
+lives in `loopzero-sdk/internal/runtime/memory-provider.ts` and is
 exposed to consumers via:
 
 ```ts
@@ -102,7 +102,7 @@ import type {
   MemoryProviderInitOptions,
   ActiveMemoryPassArgs,
   ActiveMemoryPassResult,
-} from "@getloopscale/loopzero-sdk";
+} from "loopzero-sdk";
 ```
 
 The agent loop calls the port's four lifecycle methods at well-defined
@@ -113,11 +113,11 @@ that's the seam that makes the split possible.
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed
@@ -135,9 +135,9 @@ Apache-2.0 © getloopscale
 
 | Name | Key variable | Install |
 | --- | --- | --- |
-| `mem0` | `MEM0_API_KEY` | `@getloopscale/loopzero-memory-mem0` + `mem0ai` |
-| `honcho` | `HONCHO_API_KEY` | `@getloopscale/loopzero-memory-honcho` + `@honcho-ai/sdk` |
-| `supermemory` | `SUPERMEMORY_API_KEY` | `@getloopscale/loopzero-memory-supermemory` + `supermemory` |
+| `mem0` | `MEM0_API_KEY` | `loopzero-memory-mem0` + `mem0ai` |
+| `honcho` | `HONCHO_API_KEY` | `loopzero-memory-honcho` + `@honcho-ai/sdk` |
+| `supermemory` | `SUPERMEMORY_API_KEY` | `loopzero-memory-supermemory` + `supermemory` |
 | `sdk-memory` | none | this package (in-process, not persisted across restarts) |
 
 ```ts

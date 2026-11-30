@@ -2,7 +2,7 @@
  * getloopscale/loopzero-sdk#381, memory half — are `memory_search` / `memory_get` declared to the model
  * when the agent was built with `memory: { enabled: false }`?
  *
- * The report says yes, measured at 1,462 characters per round against the built `@getloopscale/loopzero-sdk@4.53.1`.
+ * The report says yes, measured at 1,462 characters per round against the built `loopzero-sdk@4.53.1`.
  * Read against this tree's source the guard is present — `LocalAgentMemory.ensureTools()` returns
  * `undefined` on `enabled !== true`, and the port adapter's `buildTools()` reads that same warmed
  * cache — so the claim did not reproduce here. That is exactly the kind of "I read the code and it

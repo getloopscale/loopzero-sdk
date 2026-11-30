@@ -5,4 +5,4 @@ export {
   type MigrationResult,
   migrateLegacyJson,
   resetMigrationStateForTests,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";

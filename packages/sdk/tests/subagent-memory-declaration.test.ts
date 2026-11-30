@@ -2,7 +2,7 @@
 //
 // `memory` sat in `KNOWN_CLAUDE_CODE_FIELDS` — the set meaning "another runtime's key, no behaviour
 // here" — and the file was refused. That was right while nothing could act on it. It stopped being
-// right once `@getloopscale/loopzero-agents` shipped `resolveAgentMemory`, with three roots and a stated reason
+// right once `loopzero-agents` shipped `resolveAgentMemory`, with three roots and a stated reason
 // for refusing an unrecognised one: the roots differ in WHO CAN SEE the notes, so guessing would
 // publish something written expecting privacy.
 //
@@ -13,7 +13,7 @@
 // ## What this deliberately does NOT do
 //
 // The SDK does not resolve the root, read `MEMORY.md`, or touch the prompt. It does not depend on
-// `@getloopscale/loopzero-agents`, and a second implementation of the three-root rule is how the two drift into
+// `loopzero-agents`, and a second implementation of the three-root rule is how the two drift into
 // disagreeing about who can see a note. It carries the value and stops — the same split the
 // surfaces documentation already describes as "resolvable by the host".
 
@@ -62,7 +62,7 @@ describe("a subagent's memory declaration", () => {
   it("carries an unrecognised scope rather than refusing it here", async () => {
     // `resolveAgentMemory` refuses an unknown scope, with a reason about who can see the notes.
     // Refusing it twice, in two places, means two lists to keep in agreement — and this one would
-    // reject a scope a newer `@getloopscale/loopzero-agents` had learned.
+    // reject a scope a newer `loopzero-agents` had learned.
     const defs = await withAgent(
       `---\nname: a\ndescription: d\nmemory: something-else\n---\nbody`,
       (cwd) => loadSubagents(cwd, true, undefined),

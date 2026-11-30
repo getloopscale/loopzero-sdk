@@ -1,21 +1,21 @@
-# @getloopscale/loopzero-sdk-budget
+# loopzero-sdk-budget
 
-USD-cost-aware `BudgetTracker` impls for [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk).
+USD-cost-aware `BudgetTracker` impls for [`loopzero-sdk`](https://www.npmjs.com/package/loopzero-sdk).
 Consumes the kernel-facing `BudgetTracker` port (SDK 2.0 Phase 2 / T2.1 —
 ADR D1, interface inversion).
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-sdk-budget
+pnpm add loopzero-sdk-budget
 ```
 
-`@getloopscale/loopzero-sdk` (>=4.0.0) is a peer dependency — install it alongside. Nothing else is required:
+`loopzero-sdk` (>=4.0.0) is a peer dependency — install it alongside. Nothing else is required:
 this package has no runtime dependencies of its own.
 
 ```ts
-import { Agent } from "@getloopscale/loopzero-sdk";
-import { createUsdBudgetTracker } from "@getloopscale/loopzero-sdk-budget";
+import { Agent } from "loopzero-sdk";
+import { createUsdBudgetTracker } from "loopzero-sdk-budget";
 
 const agent = await Agent.create({
   agentId: "support-bot",
@@ -62,26 +62,26 @@ import {
   startOfDayUtc, startOfWeekUtc, windowStartMs,
   // Low-level ledger ops
   charge, spentIn,
-} from "@getloopscale/loopzero-sdk-budget";
+} from "loopzero-sdk-budget";
 ```
 
 sdk-core retains its own copies for v1.x sync API back-compat. Consumers
-SHOULD migrate to importing from `@getloopscale/loopzero-sdk-budget` directly before
+SHOULD migrate to importing from `loopzero-sdk-budget` directly before
 sdk-core v3.0 (which will drop the duplicated source).
 
 ## When to use vs `createCounterBudgetTracker` (sdk-core)
 
 | Need | Use |
 |------|-----|
-| Cap iterations only | `createCounterBudgetTracker` from `@getloopscale/loopzero-sdk` |
+| Cap iterations only | `createCounterBudgetTracker` from `loopzero-sdk` |
 | Cap raw token count | either (counter is lighter) |
-| Cap USD spend | **`createUsdBudgetTracker` from `@getloopscale/loopzero-sdk-budget`** |
+| Cap USD spend | **`createUsdBudgetTracker` from `loopzero-sdk-budget`** |
 | Need custom pricing logic | extend the contract directly — `BudgetTracker` is the port |
 
 ## Architecture
 
 This package is a **port consumer**, not a kernel mod. The contract
-lives in `@getloopscale/loopzero-sdk/internal/runtime/budget-tracker.ts` and is
+lives in `loopzero-sdk/internal/runtime/budget-tracker.ts` and is
 exposed to consumers via:
 
 ```ts
@@ -90,7 +90,7 @@ import type {
   BudgetUsageEvent,
   BudgetCheck,
   BudgetTotal,
-} from "@getloopscale/loopzero-sdk";
+} from "loopzero-sdk";
 ```
 
 The agent loop calls `tracker.track(...)` after each LLM completion and
@@ -101,7 +101,7 @@ seam that makes the split possible.
 ## Cross-package coupling
 
 sdk-budget's `ledger` consumes `withCwdMutex` from sdk-core via the
-main `@getloopscale/loopzero-sdk` barrel (per ADR-008). The mutex's process-level
+main `loopzero-sdk` barrel (per ADR-008). The mutex's process-level
 Map is shared across all consumers via Node ESM's module-cache
 guarantee — `internal/budget/ledger.ts` in this package serializes
 writes against the SAME registry that sdk-core's `internal/memory`
@@ -116,11 +116,11 @@ subsystem uses. No double-mutex hazard.
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `@getloopscale/loopzero-sdk`:
+capability map that ships inside `loopzero-sdk`:
 
 ```
-node_modules/@getloopscale/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/@getloopscale/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
+node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
+node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
 ```
 
 Both are generated from the built type declarations, so they describe the version you installed

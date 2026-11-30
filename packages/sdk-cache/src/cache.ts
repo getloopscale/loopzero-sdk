@@ -4,8 +4,8 @@
  *
  * Usage:
  *
- *   import { Agent } from "@getloopscale/loopzero-sdk";
- *   import { Cache, createLexicalEmbedder } from "@getloopscale/loopzero-sdk-cache";
+ *   import { Agent } from "loopzero-sdk";
+ *   import { Cache, createLexicalEmbedder } from "loopzero-sdk-cache";
  *
  *   const cache = Cache.semantic({
  *     embedder: createLexicalEmbedder(),   // or any CacheEmbedderRuntime
@@ -39,8 +39,8 @@ import {
   type PostAssistantReplyContext,
   type PreUserSendContext,
   type PreUserSendResult,
-} from "@getloopscale/loopzero-sdk";
-import { PersistenceSchema } from "@getloopscale/loopzero-sdk/persistence";
+} from "loopzero-sdk";
+import { PersistenceSchema } from "loopzero-sdk/persistence";
 import { z } from "zod";
 import { type LookupableStore, performLookup } from "./internal/lookup.js";
 import { InMemoryCacheStore } from "./internal/store.js";

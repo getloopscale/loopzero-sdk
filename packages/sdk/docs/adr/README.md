@@ -431,7 +431,7 @@ Cited at 8 sites:
 
 ## D44
 
-> Mirrors @getloopscale/loopzero-sdk-memory's migrateSqliteToLance entrypoint (ADR D44). */
+> Mirrors loopzero-sdk-memory's migrateSqliteToLance entrypoint (ADR D44). */
 
 Cited at 5 sites:
 
@@ -652,7 +652,7 @@ Cited at 4 sites:
 
 ## D79
 
-> Path safety primitives (ADRs D79-D85) live at `@getloopscale/loopzero-sdk/path-safety`,
+> Path safety primitives (ADRs D79-D85) live at `loopzero-sdk/path-safety`,
 
 Cited at 5 sites:
 
@@ -703,7 +703,7 @@ Cited at 1 site:
 
 ## D85
 
-> Path safety primitives (ADRs D79-D85) live at `@getloopscale/loopzero-sdk/path-safety`,
+> Path safety primitives (ADRs D79-D85) live at `loopzero-sdk/path-safety`,
 
 Cited at 2 sites:
 

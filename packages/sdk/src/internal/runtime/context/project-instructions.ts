@@ -57,7 +57,7 @@ const DEFAULT_FILENAME = "LOOPZERO.md";
  * NEVER throws: a missing/unreadable directory or a path that exists but is not
  * a readable file is skipped; no instruction file → `{ files: [], content: undefined }`.
  *
- * Public via `@getloopscale/loopzero-sdk/project`.
+ * Public via `loopzero-sdk/project`.
  *
  * @public
  */
@@ -106,7 +106,7 @@ function reduceContent(
  * parent directory does not exist) propagates to the caller. A failed mutation
  * is a real error, never silently swallowed.
  *
- * Public via `@getloopscale/loopzero-sdk/project`.
+ * Public via `loopzero-sdk/project`.
  *
  * @public
  */

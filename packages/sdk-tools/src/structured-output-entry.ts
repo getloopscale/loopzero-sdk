@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk-tools/structured-output` — the `structured_output` tool's own entry.
+ * `loopzero-sdk-tools/structured-output` — the `structured_output` tool's own entry.
  *
  * Kept out of the package barrel on purpose: the root `dist/index.js` has a gzip budget
  * (`.bundle-budget.json`) that a root export of this module would exceed.

@@ -3,7 +3,7 @@
  *
  * `src/` is a flat public layer and nothing in it distinguishes the files that ARE published subpaths
  * from the ones only re-exported through `index.ts`. `src/retry.ts` and `src/budget.ts` sit side by
- * side and look identical, yet `@getloopscale/loopzero-sdk/retry` resolves and `@getloopscale/loopzero-sdk/budget` does not. For a
+ * side and look identical, yet `loopzero-sdk/retry` resolves and `loopzero-sdk/budget` does not. For a
  * library whose subpath map IS the contract, the only way to tell was to open `package.json`.
  *
  * Several files already carried the line — `retry.ts`, `concurrency.ts`, `path-safety.ts`,
@@ -64,7 +64,7 @@ function unnamedSpecifier(specifier: string): string | undefined {
   const source = sourceFor(specifier);
   if (source === undefined) return undefined;
   const head = readFileSync(source, "utf8").split("\n").slice(0, 40).join("\n");
-  const publicName = `@getloopscale/loopzero-sdk${specifier === "." ? "" : specifier.slice(1)}`;
+  const publicName = `loopzero-sdk${specifier === "." ? "" : specifier.slice(1)}`;
   return head.includes(publicName) ? undefined : `${specifier} (${source.replace(PKG_ROOT, "")})`;
 }
 

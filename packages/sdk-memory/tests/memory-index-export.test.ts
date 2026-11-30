@@ -18,8 +18,8 @@ import type {
   MemorySearchHit,
   SearchOptions,
   SyncResult,
-} from "@getloopscale/loopzero-sdk-memory";
-import { parseSearchOptions } from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
+import { parseSearchOptions } from "loopzero-sdk-memory";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("sdk-memory memory-index (iter 50)", () => {
@@ -78,7 +78,7 @@ describe("sdk-memory memory-index (iter 50)", () => {
     // rollup-plugin-dts treeshake workaround. Iter 50 made the public
     // re-export reachable via memory-index, so the inline mirror was
     // deleted. This test pins that `MemorySearchHit` from
-    // @getloopscale/loopzero-sdk-memory has the exact canonical readonly shape.
+    // loopzero-sdk-memory has the exact canonical readonly shape.
     expectTypeOf<MemorySearchHit>().toMatchTypeOf<{
       readonly path: string;
       readonly startLine: number;

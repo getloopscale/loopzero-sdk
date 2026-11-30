@@ -36,7 +36,7 @@ import {
   NetworkError,
   RateLimitError,
   UnknownAgentError,
-} from "@getloopscale/loopzero-sdk/errors";
+} from "loopzero-sdk/errors";
 
 import { redactSecrets } from "./memory-types.js";
 

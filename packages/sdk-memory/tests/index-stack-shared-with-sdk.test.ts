@@ -13,9 +13,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setDiagnosticsSink } from "@getloopscale/loopzero-sdk";
-import * as sdk from "@getloopscale/loopzero-sdk/internal/memory-store";
-import * as peer from "@getloopscale/loopzero-sdk-memory";
+import { setDiagnosticsSink } from "loopzero-sdk";
+import * as sdk from "loopzero-sdk/internal/memory-store";
+import * as peer from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resetMigrationStateForTests } from "../src/internal/index/migration.js";
 

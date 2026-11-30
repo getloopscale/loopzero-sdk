@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-sdk/context` — the sanctioned public barrel for context assembly.
+ * `loopzero-sdk/context` — the sanctioned public barrel for context assembly.
  *
  * Plan: `sdk-context-public-barrel` (B-103). The measurement behind it found three capabilities
  * implemented inside `internal/runtime/context/` and reachable by nobody: 30 subpaths are declared,

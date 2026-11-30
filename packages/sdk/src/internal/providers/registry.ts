@@ -15,7 +15,7 @@ import type { ProviderProfile } from "./types.js";
 /**
  * M44 B1 fix — the registry state lives on `globalThis` keyed by `Symbol.for`, so EVERY bundle copy of this
  * module (tsup bundles each entry separately with `splitting: false` — `dist/index.js` and `dist/models.js`
- * each embed their own copy) shares the SAME maps. Without this, `@getloopscale/loopzero-sdk/models`'s
+ * each embed their own copy) shares the SAME maps. Without this, `loopzero-sdk/models`'s
  * `refreshModelCatalog` saw an eternally-empty registry and its patches were invisible to the core bundle's
  * capability/pricing lookups (state duplication made load-bearing by M44).
  */

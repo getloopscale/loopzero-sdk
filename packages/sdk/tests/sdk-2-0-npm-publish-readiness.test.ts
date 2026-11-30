@@ -2,8 +2,8 @@
  * NPM publish-readiness gate for the SDK 2.0 extracted packages
  * (Phase 7 / T7.1 prep + Phase 10 / ADR D9 cohort gate).
  *
- * For each extracted package (@getloopscale/loopzero-sdk-cache, @getloopscale/loopzero-sdk-tools,
- * @getloopscale/loopzero-sdk-handoff), verifies:
+ * For each extracted package (loopzero-sdk-cache, loopzero-sdk-tools,
+ * loopzero-sdk-handoff), verifies:
  *
  *   1. package.json has a name + version + license + repository.
  *   2. exports field declares `.` + `./package.json` (the bare-minimum
@@ -54,7 +54,7 @@ function readPackageJson(pkgName: string): PackageJson {
 const EXTRACTED_PACKAGES = ["sdk-cache", "sdk-tools", "sdk-handoff"] as const;
 
 describe("SDK 2.0 extracted packages — npm publish readiness gate", () => {
-  describe.each(EXTRACTED_PACKAGES)("@getloopscale/loopzero-%s", (pkg) => {
+  describe.each(EXTRACTED_PACKAGES)("loopzero-%s", (pkg) => {
     let manifest: PackageJson;
 
     beforeAll(() => {
@@ -62,7 +62,7 @@ describe("SDK 2.0 extracted packages — npm publish readiness gate", () => {
     });
 
     it("test_manifest_has_required_metadata", () => {
-      expect(manifest.name).toBe(`@getloopscale/loopzero-${pkg}`);
+      expect(manifest.name).toBe(`loopzero-${pkg}`);
       expect(manifest.version).toMatch(/^\d+\.\d+\.\d+/);
       expect(manifest.license).toBe("Apache-2.0");
       expect(manifest.type).toBe("module");
@@ -115,9 +115,9 @@ describe("SDK 2.0 extracted packages — npm publish readiness gate", () => {
 
     it("test_peer_dep_on_loopzero_sdk_uses_semver_range", () => {
       const peers = manifest.peerDependencies ?? {};
-      expect(peers["@getloopscale/loopzero-sdk"]).toBeDefined();
+      expect(peers["loopzero-sdk"]).toBeDefined();
       // Must be a real semver range, not workspace: protocol.
-      const range = peers["@getloopscale/loopzero-sdk"] ?? "";
+      const range = peers["loopzero-sdk"] ?? "";
       expect(range).toMatch(/^[\^~>]?=?\d+\.\d+\.\d+/);
     });
   });
@@ -127,7 +127,7 @@ describe("SDK 2.0 extracted packages — npm publish readiness gate", () => {
  * The licence contract, over EVERY publishable package rather than a list.
  *
  * The gate above asserts `license === "Apache-2.0"` — and covered three packages while
- * the repository published twelve. `@getloopscale/loopzero-sdk-pty@0.3.0` went to npm with no `license`
+ * the repository published twelve. `loopzero-sdk-pty@0.3.0` went to npm with no `license`
  * field at all and nothing reported it, because a hand-kept list stops covering a package
  * the moment someone adds one and forgets the list.
  *
@@ -159,7 +159,7 @@ describe("every publishable package conveys its licence", () => {
     expect(packages.length, "no publishable package was discovered").toBeGreaterThan(0);
   });
 
-  it.each(packages)("@getloopscale/loopzero-%s declares and ships Apache-2.0", (pkg) => {
+  it.each(packages)("loopzero-%s declares and ships Apache-2.0", (pkg) => {
     const manifest = readPackageJson(pkg);
 
     expect(
@@ -190,15 +190,15 @@ describe("every publishable package conveys its licence", () => {
  * - `homepage` / `bugs` — the npm page renders them; without them a consumer who hits a
  *   defect has no route back to the project and files it nowhere, or in the wrong repo.
  * - `engines` — npm warns on an unsupported runtime only if the range is declared.
- *   `@getloopscale/loopzero-sdk-pty` declared none, so a Node 18 install failed later, somewhere else.
+ *   `loopzero-sdk-pty` declared none, so a Node 18 install failed later, somewhere else.
  * - `sideEffects` — a bundler keeps every module of a package that does not declare it.
  *   Asserted here only because each entry was checked: a clean scan of every built ESM
  *   entry found zero top-level statements, the residual hits being closing tokens of
  *   declarations. A false `false` makes a bundler drop code the consumer needs, so this
  *   is the one field that must never be added to satisfy a gate.
- * - `publishConfig.access` — a scoped package defaults to `restricted`. Three declared
- *   none and reached npm public only because the release flow supplied the flag; the
- *   manifest now says it rather than depending on how it is invoked.
+ * - `publishConfig.access`: the packages are unscoped, so npm publishes them public
+ *   anyway. The field stays so that a move back under an npm scope, which defaults to
+ *   `restricted`, cannot turn a release private without anyone noticing.
  * - `CHANGELOG.md` in `files` — the tarball is where a consumer reads what changed.
  */
 describe("every publishable package carries its published metadata", () => {
@@ -208,7 +208,7 @@ describe("every publishable package carries its published metadata", () => {
     expect(packages.length, "no publishable package was discovered").toBeGreaterThan(0);
   });
 
-  it.each(packages)("@getloopscale/loopzero-%s declares the full contract", (pkg) => {
+  it.each(packages)("loopzero-%s declares the full contract", (pkg) => {
     const manifest = readPackageJson(pkg) as PackageJson & {
       homepage?: string;
       bugs?: string;
@@ -224,7 +224,7 @@ describe("every publishable package carries its published metadata", () => {
     ).toBeTruthy();
     // `false` (nothing has effects) and a path array (these files do, nothing else) are
     // both valid and both actionable by a bundler. What is not actionable is silence.
-    // @getloopscale/loopzero-sdk uses the array form because its agent entry registers on import; a
+    // loopzero-sdk uses the array form because its agent entry registers on import; a
     // blanket `false` there would be the wrong claim, not a stricter one.
     const sideEffects = manifest.sideEffects;
     const declared =
@@ -235,7 +235,7 @@ describe("every publishable package carries its published metadata", () => {
     ).toBe(true);
     expect(
       manifest.publishConfig?.access,
-      `${pkg}: no publishConfig.access — a scoped package defaults to restricted`,
+      `${pkg}: no publishConfig.access; a package published under an npm scope defaults to restricted`,
     ).toBe("public");
 
     if (

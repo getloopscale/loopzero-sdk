@@ -1,4 +1,4 @@
-# `@getloopscale/loopzero-sdk` — `internal/agent-loop/`
+# `loopzero-sdk` — `internal/agent-loop/`
 
 The agent-loop subsystem orchestrates per-turn LLM calls, tool dispatch, message-history construction, and usage/cost accounting for `LocalAgent.send()` and friends.
 

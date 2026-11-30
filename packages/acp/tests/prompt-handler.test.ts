@@ -1,5 +1,5 @@
 import type * as acp from "@agentclientprotocol/sdk";
-import { type Run, type SDKAgent, UnknownAgentError } from "@getloopscale/loopzero-sdk";
+import { type Run, type SDKAgent, UnknownAgentError } from "loopzero-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // `handlePrompt` orchestrates three collaborators. Two of them talk to the

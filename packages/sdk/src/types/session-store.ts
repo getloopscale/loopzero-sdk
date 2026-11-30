@@ -22,7 +22,7 @@
  * native one — the port speaks {@link SessionRecord}, "the exact SessionRecord
  * the SDK writes", and the on-disk layout's path helpers (`encodeProjectDir`,
  * `transcriptPath`, `transcriptRoot`) are published on purpose at
- * `@getloopscale/loopzero-sdk/persistence` so a consumer can locate a transcript file.
+ * `loopzero-sdk/persistence` so a consumer can locate a transcript file.
  *
  * That is the whole design and the reason the seam is two methods rather than
  * ten: the format is the contract, and a store implements read/append over it.

@@ -52,7 +52,7 @@ describe("#546 — a resumed session's messages are readable from the public sur
   it("exports readSessionMessages", () => {
     expect(
       (sdk as Record<string, unknown>).readSessionMessages,
-      "@getloopscale/loopzero-sdk must export readSessionMessages (#546)",
+      "loopzero-sdk must export readSessionMessages (#546)",
     ).toBeTypeOf("function");
   });
 

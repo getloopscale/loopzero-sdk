@@ -1,7 +1,7 @@
 /**
  * Clamp a caller-supplied `returnTo` to a same-origin destination, falling back
  * to `'/'` for anything else. This is the open-redirect guard for a post-login
- * redirect (`@getloopscale/loopzero-sdk/server/auth`; OWASP A01:2021, v1.1 EC-2). Without it,
+ * redirect (`loopzero-sdk/server/auth`; OWASP A01:2021, v1.1 EC-2). Without it,
  * `/login?returnTo=https://evil.com` would send the freshly authenticated session
  * to an attacker's domain.
  *

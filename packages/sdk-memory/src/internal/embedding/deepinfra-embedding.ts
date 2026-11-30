@@ -2,4 +2,4 @@
 export {
   DEFAULT_DEEPINFRA_EMBEDDING_MODEL,
   deepinfraMemoryEmbeddingProviderAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

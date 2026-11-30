@@ -12,7 +12,7 @@ import { loadEvalConfig } from "../../src/eval/config-loader.js";
 
 let workDir: string;
 beforeEach(() => {
-  workDir = mkdtempSync(join(tmpdir(), "tk-eval-cfg-"));
+  workDir = mkdtempSync(join(tmpdir(), "lz-eval-cfg-"));
 });
 afterEach(() => {
   rmSync(workDir, { recursive: true, force: true });

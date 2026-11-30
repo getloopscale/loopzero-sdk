@@ -5,8 +5,8 @@
  *
  * Usage:
  *
- *   import { Agent } from "@getloopscale/loopzero-sdk";
- *   import { Workflow, fn, agentStep } from "@getloopscale/loopzero-sdk/workflow";
+ *   import { Agent } from "loopzero-sdk";
+ *   import { Workflow, fn, agentStep } from "loopzero-sdk/workflow";
  *
  *   const classifier = await Agent.create({ ... });
  *   const wf = Workflow.create({ name: "demo" })
@@ -129,8 +129,8 @@ interface WorkflowDefinitionOptions {
  *     .commit();
  *
  * You never construct one directly — `Workflow.create(options)` validates the
- * options with Zod and hands it back. Import it from `@getloopscale/loopzero-sdk/workflow`; the
- * root `@getloopscale/loopzero-sdk` barrel does not export it.
+ * options with Zod and hands it back. Import it from `loopzero-sdk/workflow`; the
+ * root `loopzero-sdk` barrel does not export it.
  *
  * How it fails:
  *  - Every appending method throws a plain `Error` after `.commit()` —
@@ -346,22 +346,22 @@ function describeStep(step: Step): WorkflowStepDescription {
  * or `resume`. Built with `Workflow.create(options)` plus `.commit()`; the
  * constructor is not part of the published surface.
  *
- *   import { Workflow, fn } from "@getloopscale/loopzero-sdk/workflow";
+ *   import { Workflow, fn } from "loopzero-sdk/workflow";
  *   const wf = Workflow.create({ name: "demo" })
  *     .then(fn("validate", (i: { id: string }) => i))
  *     .commit();
  *   const run = await wf.run({ id: "x" });   // run.status, run.output
  *
  * THE IMPORT SPECIFIER MATTERS. `Workflow` is emitted TWICE — once as the
- * `@getloopscale/loopzero-sdk/workflow` sub-path entry, and once inside the shared chunk behind
- * the root `@getloopscale/loopzero-sdk` barrel. Both declarations carry private fields, so the
+ * `loopzero-sdk/workflow` sub-path entry, and once inside the shared chunk behind
+ * the root `loopzero-sdk` barrel. Both declarations carry private fields, so the
  * two are DISTINCT nominal types and TypeScript refuses to pass one where the
  * other is expected:
  *
  *   Types have separate declarations of a private property '_options'.
  *
  * Import `Workflow` — and everything that consumes one, such as `workflowStep`
- * and `cloneWorkflow` — from `@getloopscale/loopzero-sdk/workflow`, and do not mix the two
+ * and `cloneWorkflow` — from `loopzero-sdk/workflow`, and do not mix the two
  * specifiers in one program. The root barrel re-exports only `Workflow`,
  * `agentStep` and `fn`; the builder, the step helpers, the error classes and every
  * workflow type live on the sub-path. (`workflowAsTool` is exempt: it accepts any
@@ -711,14 +711,14 @@ export function cloneWorkflow<TI = unknown, TO = unknown>(
 }
 
 /* ─── Re-exports for ergonomics (errors + all public types). After the
-       sub-path extraction `@getloopscale/loopzero-sdk/workflow` is the single import site,
+       sub-path extraction `loopzero-sdk/workflow` is the single import site,
        so type aliases must surface here (previously they reached consumers
        via `types/index.ts:25 export type * from "./workflow.js"`, which the
        extraction removes). ─── */
 
 export type * from "./types/workflow.js";
 // SE19 — exposing a Workflow AS an agent tool answers a different question from building one,
-// and lives in its own module. Re-exported so `@getloopscale/loopzero-sdk/workflow` is unchanged.
+// and lives in its own module. Re-exported so `loopzero-sdk/workflow` is unchanged.
 export {
   type WorkflowAsToolSpec,
   type WorkflowResumeToolSpec,

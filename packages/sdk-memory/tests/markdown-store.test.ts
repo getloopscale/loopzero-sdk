@@ -6,7 +6,7 @@
  * again. #389 moved the layout to a file per memory in the SDK's copy and not in this one, so the
  * two diverged — and because `Memory.runDreamingSweep` swaps in this package's copy whenever it is
  * installed, **the copy that ran was not the copy anyone had updated**. Installing
- * `@getloopscale/loopzero-sdk-memory` made every memory the SDK had written unreadable, reported as
+ * `loopzero-sdk-memory` made every memory the SDK had written unreadable, reported as
  * `factsBefore: 0` — indistinguishable from an empty store (#430).
  *
  * There is one copy now: this package re-exports the SDK's store rather than reimplementing it. The
@@ -30,7 +30,7 @@ import {
   readFacts,
   readFactsFromMarkdown,
   resolveMemoryRoot,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("sdk-memory markdown-store (iter 56)", () => {

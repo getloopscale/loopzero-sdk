@@ -1,5 +1,5 @@
 {
-  "name": "@getloopscale/loopzero-skills-registry",
+  "name": "loopzero-skills-registry",
   "version": "0.1.0",
   "description": "Skill package format, version resolution and verified, atomic install of SKILL.md folders from a skills registry.",
   "license": "Apache-2.0",

@@ -2,8 +2,8 @@
  * Barrel for persistence primitives shared across subsystems
  * (memory, runtime, cron, mcp).
  *
- * No longer published: the `@getloopscale/loopzero-sdk/internal/persistence` subpath was removed in the next
- * major. Consumers import the supported primitives from `@getloopscale/loopzero-sdk/persistence`. This barrel is
+ * No longer published: the `loopzero-sdk/internal/persistence` subpath was removed in the next
+ * major. Consumers import the supported primitives from `loopzero-sdk/persistence`. This barrel is
  * now an in-repo module only.
  *
  * Everything reachable through this barrel is an internal primitive and is NOT covered by the

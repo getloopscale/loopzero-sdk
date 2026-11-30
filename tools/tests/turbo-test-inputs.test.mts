@@ -49,9 +49,9 @@ describe("turbo test task inputs", () => {
     put("pnpm-lock.yaml", "lockfileVersion: '9.0'\nimporters: {}\n");
     put(".gitignore", "node_modules\n");
     for (const [dir, name] of [
-      ["sdk", "@getloopscale/loopzero-sdk"],
-      ["sdk-memory", "@getloopscale/loopzero-sdk-memory"],
-      ["cli", "@getloopscale/loopzero-cli"],
+      ["sdk", "loopzero-sdk"],
+      ["sdk-memory", "loopzero-sdk-memory"],
+      ["cli", "loopzero-cli"],
     ] as const) {
       put(`packages/${dir}/package.json`, pkg(name));
       put(`packages/${dir}/src/index.ts`, "export {};\n");
@@ -61,13 +61,13 @@ describe("turbo test task inputs", () => {
     git("init", "-q");
     git("add", "-A");
 
-    expect(changed("packages/sdk-memory/package.json", `${pkg("@getloopscale/loopzero-sdk-memory")}\n`)).toContain(
-      "@getloopscale/loopzero-sdk#test",
+    expect(changed("packages/sdk-memory/package.json", `${pkg("loopzero-sdk-memory")}\n`)).toContain(
+      "loopzero-sdk#test",
     );
-    expect(changed("README.md", "y\n")).toContain("@getloopscale/loopzero-sdk#test");
-    expect(changed("packages/cli/templates/a.txt", "b\n")).toContain("@getloopscale/loopzero-cli#test");
-    expect(changed("packages/sdk/package.json", `${pkg("@getloopscale/loopzero-sdk")}\n`)).toContain(
-      "@getloopscale/loopzero-cli#test",
+    expect(changed("README.md", "y\n")).toContain("loopzero-sdk#test");
+    expect(changed("packages/cli/templates/a.txt", "b\n")).toContain("loopzero-cli#test");
+    expect(changed("packages/sdk/package.json", `${pkg("loopzero-sdk")}\n`)).toContain(
+      "loopzero-cli#test",
     );
   }, 120_000);
 });

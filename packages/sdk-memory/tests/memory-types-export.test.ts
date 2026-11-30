@@ -27,7 +27,7 @@ import {
   type MemoryFileEntry,
   type MemoryReadResult,
   redactSecrets,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("sdk-memory memory-types (iter 52)", () => {

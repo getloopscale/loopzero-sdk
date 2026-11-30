@@ -19,9 +19,9 @@ export default defineConfig({
   outDir: "dist",
   target: "node22",
   platform: "node",
-  // EC-2 absorbed (SDK 2.0 plan T4.1): mark @getloopscale/loopzero-* + zod external
+  // EC-2 absorbed (SDK 2.0 plan T4.1): mark loopzero-* + zod external
   // so tsup does NOT bundle a copy of sdk-core into sdk-handoff/dist.
-  external: [/^@getloopscale\/loopzero-/, "zod"],
+  external: [/^loopzero-/, "zod"],
   outExtension({ format }) {
     return { js: format === "esm" ? ".js" : ".cjs" };
   },

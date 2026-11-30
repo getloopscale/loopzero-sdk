@@ -26,7 +26,7 @@ import {
   sessionSummaryPath,
   sessionsDir,
   writeSessionSummary,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 function sampleInput(overrides: Partial<SessionSummaryInput> = {}): SessionSummaryInput {

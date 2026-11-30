@@ -8,7 +8,7 @@
     "start": "tsx --env-file=.env src/index.ts"
   },
   "dependencies": {
-    "@getloopscale/loopzero-sdk": "^0.1.0"
+    "loopzero-sdk": "^0.1.0"
   },
   "devDependencies": {
     "tsx": "^4.19.0",

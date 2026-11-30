@@ -3,8 +3,8 @@
  * used by both `Workflow` snapshots and `Cache` semantic store persistence.
  * Extracted to remove the cross-module clone flagged by jscpd.
  *
- * `PersistenceSchema` is re-exported from the semver-protected `@getloopscale/loopzero-sdk/persistence` barrel
- * and from the semver-exempt `@getloopscale/loopzero-sdk/internal/persistence` alias.
+ * `PersistenceSchema` is re-exported from the semver-protected `loopzero-sdk/persistence` barrel
+ * and from the semver-exempt `loopzero-sdk/internal/persistence` alias.
  *
  * NOTE — no internal-visibility tag in this block. `tsconfig.base.json` sets `stripInternal: true`,
  * and TypeScript scans EVERY leading comment range of the declaration that follows, including the

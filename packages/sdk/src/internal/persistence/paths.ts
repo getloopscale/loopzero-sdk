@@ -59,7 +59,7 @@ import {
  * `transcriptRoot()`, honoring the same variable but defaulting to `~/.loopzero`. With
  * `LOOPZERO_HOME` unset, state is genuinely split between two roots.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function getLoopZeroHome(cwd: string): string {
@@ -84,7 +84,7 @@ export function getLoopZeroHome(cwd: string): string {
  * NOT for the `.claude/`-style foreign roots {@link adaptersForSurface} adds — those are additive,
  * opt-in, and each has its own directory name.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function loopzeroConfigRoot(cwd: string): string {
@@ -109,7 +109,7 @@ export function loopzeroConfigRoot(cwd: string): string {
  *
  * Creates nothing and checks nothing; either path may not exist, and the caller owns that.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function projectConfigRoots(
@@ -198,8 +198,8 @@ export function pluginBundleRoots(
  *
  * Takes no `cwd` for the same reason. Creates nothing; the path may not exist.
  *
- * Public: exported from `@getloopscale/loopzero-sdk/persistence` (also reachable from the semver-exempt
- * `@getloopscale/loopzero-sdk/internal/persistence`).
+ * Public: exported from `loopzero-sdk/persistence` (also reachable from the semver-exempt
+ * `loopzero-sdk/internal/persistence`).
  */
 export function getProfilesRoot(): string {
   return join(homedir(), LOOPZERO_DIR_LITERAL, "profiles");
@@ -219,7 +219,7 @@ export function getProfilesRoot(): string {
  * outside the home directory comes back unchanged — and so does a Windows path, where the
  * separator is a backslash and the prefix test therefore never matches.
  *
- * Semver-exempt: reachable via the `@getloopscale/loopzero-sdk/internal/persistence` sub-path, which the package
+ * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function displayLoopZeroHome(cwd: string): string {

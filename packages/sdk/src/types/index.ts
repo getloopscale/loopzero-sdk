@@ -1,16 +1,16 @@
-// Type contract for @getloopscale/loopzero-sdk.
+// Type contract for loopzero-sdk.
 // These exported types are the canonical public contract.
 
 export type * from "./agent.js";
 export type * from "./batch.js";
 export type * from "./budget.js";
-// cache.ts — EXTRACTED to @getloopscale/loopzero-sdk-cache (SDK 2.0 split, Phase 3).
+// cache.ts — EXTRACTED to loopzero-sdk-cache (SDK 2.0 split, Phase 3).
 export type * from "./context.js";
 export type * from "./conversation.js";
 export type * from "./cron.js";
 export type * from "./goal-events.js";
 export type * from "./loopzero.js";
-// handoff.ts — EXTRACTED to @getloopscale/loopzero-sdk-handoff (SDK 2.0 split, Phase 4).
+// handoff.ts — EXTRACTED to loopzero-sdk-handoff (SDK 2.0 split, Phase 4).
 export type * from "./mcp.js";
 export type * from "./memory-adapter.js";
 export type * from "./messages.js";

@@ -28,7 +28,7 @@
  * in a source file, and whichever is chosen, THIS defect survives it: every signal a maintainer
  * checks said fine. The release run was green, the merge to `main` succeeded, and the two checks
  * that do run on the release pull request both passed. The only place the failure was visible was
- * `npm view @getloopscale/loopzero-sdk version`, which nobody thinks to run.
+ * `npm view loopzero-sdk version`, which nobody thinks to run.
  *
  * So the gate does not try to unblock the release. It makes the stuck state SAY SO, in the run a
  * maintainer is already looking at, on the day it happens rather than eight days later.

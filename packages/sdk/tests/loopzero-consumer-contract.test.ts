@@ -1,5 +1,5 @@
 /**
- * PRODUCER contract test (loopzero ↔ @getloopscale/loopzero-sdk seam) — the mirror of loopzero's consumer test
+ * PRODUCER contract test (loopzero ↔ loopzero-sdk seam) — the mirror of loopzero's consumer test
  * `loopzero/tests/integration/contract-sdk-seam.test.ts` (M48). It asserts the SDK's OWN built
  * `dist/` still exports the surface loopzero binds, so a change here that would break loopzero fails
  * at PUBLISH (via `prepublishOnly`) instead of after release.
@@ -11,7 +11,7 @@
  *    at the publish gate, so the contract is always enforced there.
  *
  * The consumed surface pinned here mirrors what loopzero's bridge binds
- * (`@getloopscale/loopzero-agents/src/bridge/sdk-adapter.ts`): `Agent.getOrCreate` + `Agent.registry`, `Tool.create`,
+ * (`loopzero-agents/src/bridge/sdk-adapter.ts`): `Agent.getOrCreate` + `Agent.registry`, `Tool.create`,
  * `SkillReadTool.create`, and the typed-error bases (`AgentRunError` / `ToolError` / `LoopZeroAgentError`).
  */
 import { existsSync } from "node:fs";
@@ -51,7 +51,7 @@ if (!distBuilt && !inCi) {
 }
 
 describe.skipIf(!distBuilt && !inCi)(
-  "Contract: @getloopscale/loopzero-sdk dist honors the loopzero consumer surface (M48)",
+  "Contract: loopzero-sdk dist honors the loopzero consumer surface (M48)",
   () => {
     it("the dist exists — in CI an unbuilt dist is a defect, not an environment", () => {
       expect(

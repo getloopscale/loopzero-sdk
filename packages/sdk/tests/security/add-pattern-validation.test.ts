@@ -8,7 +8,7 @@
  * when it was tried, and four architecture tests failed.
  *
  * So the typed error lives where a consumer meets it, and the primitive keeps a bare-Error backstop
- * for the semver-exempt `@getloopscale/loopzero-sdk/internal/security` sub-path. That split is the finding's
+ * for the semver-exempt `loopzero-sdk/internal/security` sub-path. That split is the finding's
  * remediation adapted to a layering rule that outranks it, rather than either one being ignored.
  */
 import { describe, expect, it } from "vitest";

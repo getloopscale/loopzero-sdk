@@ -1,5 +1,5 @@
 /**
- * Session summary writing (ADR D20) — re-exported from `@getloopscale/loopzero-sdk`, not reimplemented here.
+ * Session summary writing (ADR D20) — re-exported from `loopzero-sdk`, not reimplemented here.
  *
  * This was a byte-identical copy of the SDK's, and `Memory.runDreamingSweep` swaps this package's
  * implementation in whenever it is installed — so the copy that RAN was not the copy anyone had
@@ -11,4 +11,4 @@ export {
   sessionSummaryPath,
   sessionsDir,
   writeSessionSummary,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";

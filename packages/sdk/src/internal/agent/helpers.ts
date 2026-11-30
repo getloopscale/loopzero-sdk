@@ -101,16 +101,16 @@ async function maybeInjectHandoffTools(options: AgentOptions): Promise<AgentOpti
   let mod: ToolInjectorModule;
   try {
     // Dynamic specifier kept in a variable so tsc/bundlers can't statically
-    // resolve it at build time — @getloopscale/loopzero-sdk-handoff is an optional peer
+    // resolve it at build time — loopzero-sdk-handoff is an optional peer
     // loaded at runtime, and resolving its types here would create a build
-    // cycle (sdk-handoff depends on @getloopscale/loopzero-sdk). Local ToolInjectorModule
+    // cycle (sdk-handoff depends on loopzero-sdk). Local ToolInjectorModule
     // mirrors the surface. Same pattern as internal/memory/sdk-memory-peer-loader.ts.
-    const spec = "@getloopscale/loopzero-sdk-handoff/internal/tool-injector";
+    const spec = "loopzero-sdk-handoff/internal/tool-injector";
     mod = (await import(spec)) as unknown as ToolInjectorModule;
   } catch (err) {
     throw new ConfigurationError(
-      "Agent.create({ handoffs: [...] }) requires @getloopscale/loopzero-sdk-handoff. " +
-        "Install it: pnpm add @getloopscale/loopzero-sdk-handoff. " +
+      "Agent.create({ handoffs: [...] }) requires loopzero-sdk-handoff. " +
+        "Install it: pnpm add loopzero-sdk-handoff. " +
         "Or migrate to the preferred plugin pattern: " +
         "plugins: [Handoff.asPlugin({ targets: [...] })] (see docs/migration/1-x-to-2-0.md#handoff).",
       { code: "handoff_package_missing", cause: err },

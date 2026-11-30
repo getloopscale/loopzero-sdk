@@ -1,4 +1,4 @@
-# @getloopscale/loopzero-sdk-pty
+# loopzero-sdk-pty
 
 ## 0.4.0
 
@@ -57,20 +57,20 @@
 - Updated dependencies [266ffc8]
 - Updated dependencies [e0a1ab9]
 - Updated dependencies [edfa59c]
-  - @getloopscale/loopzero-sdk@5.0.0-next.1
+  - loopzero-sdk@5.0.0-next.1
 
 ## 0.3.6-next.0
 
 ### Patch Changes
 
 - Updated dependencies [01630ec]
-  - @getloopscale/loopzero-sdk@4.63.4-next.0
+  - loopzero-sdk@4.63.4-next.0
 
 ## 0.3.5
 
 ### Patch Changes
 
-- e8b8930: Raises the `@getloopscale/loopzero-sdk` peer floor from `>=4.4.1` to `>=4.54.0`.
+- e8b8930: Raises the `loopzero-sdk` peer floor from `>=4.4.1` to `>=4.54.0`.
 
   This range **passed** the CI leg that builds each package against its own floor, and that is what
   makes it worth recording. `sdk-pty`'s build does not typecheck the SDK's declarations, so a broken
@@ -110,7 +110,7 @@
   - **`sdk-handoff`'s five error classes said "throw".** Under the plugin wiring the
     handler never throws; every failure becomes a tool result `{"ok":false,…}` handed
     back to the model. Each class now says where it is actually observable. The header
-    also told readers to `import { Handoff } from "@getloopscale/loopzero-sdk"`, from which it was
+    also told readers to `import { Handoff } from "loopzero-sdk"`, from which it was
     extracted.
   - **`sdk-budget`'s `charge()` claimed idempotency across concurrent calls.** The mutex
     serialises, it does not deduplicate: two identical calls record twice. Related, and
@@ -146,17 +146,17 @@
   The declarations are repaired at build time from the compiler's own diagnostics.
   No source or API change.
 
-- 1ac974f: **`@getloopscale/loopzero-sdk-pty` declares its licence.** Every published version up to now shipped with no `license` field in the manifest. npm reads the field, not the directory, so the tarball was all-rights-reserved to whoever installed it — the terms were sitting in the `LICENSE` file it already shipped, saying nothing. The field now says `Apache-2.0`, which is what that file has always been and what all eleven sibling packages declare.
+- 1ac974f: **`loopzero-sdk-pty` declares its licence.** Every published version up to now shipped with no `license` field in the manifest. npm reads the field, not the directory, so the tarball was all-rights-reserved to whoever installed it — the terms were sitting in the `LICENSE` file it already shipped, saying nothing. The field now says `Apache-2.0`, which is what that file has always been and what all eleven sibling packages declare.
 
-  **Four packages now ship the licence they declare.** `@getloopscale/loopzero-cli`, `@getloopscale/loopzero-memory-honcho`, `@getloopscale/loopzero-memory-mem0` and `@getloopscale/loopzero-memory-supermemory` declared `Apache-2.0` and listed `LICENSE` in `files`, and no such file existed. npm omits a declared-but-absent path in silence, so every published tarball asserted the licence while carrying none of its terms — and §4(a) requires a copy to travel with the distribution. The file is there now, byte-identical to the one the other packages ship.
+  **Four packages now ship the licence they declare.** `loopzero-cli`, `loopzero-memory-honcho`, `loopzero-memory-mem0` and `loopzero-memory-supermemory` declared `Apache-2.0` and listed `LICENSE` in `files`, and no such file existed. npm omits a declared-but-absent path in silence, so every published tarball asserted the licence while carrying none of its terms — and §4(a) requires a copy to travel with the distribution. The file is there now, byte-identical to the one the other packages ship.
 
   **Six packages complete the rest of their published metadata.** Each field is here for what its absence costs a consumer:
 
   - `homepage` and `bugs` — the npm page renders both; without them someone who hits a defect has no route back to the project.
-  - `engines.node` — npm warns on an unsupported runtime only when the range is declared. `@getloopscale/loopzero-sdk-pty` declared none, so a Node 18 install failed later and somewhere unrelated.
-  - `sideEffects` — a bundler keeps every module of a package that stays silent. Declared only after checking: a clean scan of each built ESM entry found zero top-level statements, the residual hits being closing tokens of declarations. `@getloopscale/loopzero-sdk` keeps its path-array form, which is the honest shape for a package whose agent entry registers on import.
+  - `engines.node` — npm warns on an unsupported runtime only when the range is declared. `loopzero-sdk-pty` declared none, so a Node 18 install failed later and somewhere unrelated.
+  - `sideEffects` — a bundler keeps every module of a package that stays silent. Declared only after checking: a clean scan of each built ESM entry found zero top-level statements, the residual hits being closing tokens of declarations. `loopzero-sdk` keeps its path-array form, which is the honest shape for a package whose agent entry registers on import.
   - `publishConfig.access` — a scoped package defaults to `restricted`. Three declared none and reached npm public only because the release flow supplied the flag; the manifest states it now instead of depending on how it is invoked.
-  - `@getloopscale/loopzero-sdk-pty` also ships its `CHANGELOG.md`, which existed on disk and was absent from `files`.
+  - `loopzero-sdk-pty` also ships its `CHANGELOG.md`, which existed on disk and was absent from `files`.
 
   The gate that should have caught any of this covered three packages out of twelve, by way of a hand-written list. It now derives the list from `packages/`, asserts the whole contract, and fails when the sweep discovers nothing rather than passing by having nothing to check.
 
@@ -177,7 +177,7 @@
   unrelated investigation, two vitest pools alone were enough to reach load average 33.89 with the
   desktop unusable; a full fan-out is several times that.
 
-  `@getloopscale/loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
+  `loopzero-sdk` is the interesting case. B-104 recorded on 2026-08-19 that the `poolOptions.forks.*`
   block was 100% dead in Vitest 4, deleted it, and noted that `fileParallelism: false` was forcing
   `maxWorkers` to 1 unconditionally, so a fork-count knob could not act. B-059 then flipped
   `fileParallelism` to `true` on 2026-08-20, which made the knob able to act again — and nothing

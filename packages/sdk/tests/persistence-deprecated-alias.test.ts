@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import * as publicPersistence from "../src/persistence.js";
 
 /**
- * The deprecated `@getloopscale/loopzero-sdk/internal/persistence` alias was removed in the next major. Its
- * replacement is the sanctioned `@getloopscale/loopzero-sdk/persistence` barrel, which must keep exporting the
+ * The deprecated `loopzero-sdk/internal/persistence` alias was removed in the next major. Its
+ * replacement is the sanctioned `loopzero-sdk/persistence` barrel, which must keep exporting the
  * supported subset, and the manifest must no longer publish the old subpath.
  */
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");

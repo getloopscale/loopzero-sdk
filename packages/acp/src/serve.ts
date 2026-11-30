@@ -36,7 +36,7 @@ const DEFAULT_PERMISSION_MODE: PermissionMode = "ask";
  * await serveAcp({ agent: (sessionId) => Agent.create({ agentId: sessionId }) });
  * ```
  *
- * Needs `@agentclientprotocol/sdk` and `@getloopscale/loopzero-sdk` installed (peer dependencies). It reads no
+ * Needs `@agentclientprotocol/sdk` and `loopzero-sdk` installed (peer dependencies). It reads no
  * environment variable and no config file of its own; every knob is on {@link AcpServerOptions}.
  * **Do not write to stdout** from the agent or its tools — that stream carries the protocol frames.
  *

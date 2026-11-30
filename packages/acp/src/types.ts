@@ -1,10 +1,10 @@
 /**
- * Public types for `@getloopscale/loopzero-acp` (ADRs D349-D360).
+ * Public types for `loopzero-acp` (ADRs D349-D360).
  *
  * @public
  */
 
-import type { AgentLike } from "@getloopscale/loopzero-sdk";
+import type { AgentLike } from "loopzero-sdk";
 
 /**
  * Builds the agent that will serve one ACP session.

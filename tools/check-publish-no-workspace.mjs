@@ -3,13 +3,13 @@
  * Refuse a `workspace:` leak BEFORE it becomes public (B-111).
  *
  * A published version cannot be fixed, only deprecated. If a manifest reaches npm still saying
- * `"@getloopscale/loopzero-sdk": "workspace:^"`, every install of that version fails to resolve it, and the only
+ * `"loopzero-sdk": "workspace:^"`, every install of that version fails to resolve it, and the only
  * remedies are a new version plus a deprecation notice on the broken one. So the assertion has to
  * happen before the PUT, not after.
  *
  * ## Why this is two rules and not one
  *
- * `"@getloopscale/loopzero-sdk": "workspace:^"` on disk is CORRECT — it is how a pnpm workspace expresses an
+ * `"loopzero-sdk": "workspace:^"` on disk is CORRECT — it is how a pnpm workspace expresses an
  * internal dependency, and 5 of this repo's 12 publishable packages carry one. What decides whether
  * it becomes a defect is the tool that publishes:
  *

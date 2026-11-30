@@ -1,5 +1,5 @@
 /**
- * loopzero#160 — the ONE embedding runtime, shared with `@getloopscale/loopzero-sdk-memory`.
+ * loopzero#160 — the ONE embedding runtime, shared with `loopzero-sdk-memory`.
  *
  * The satellite used to carry a full copy of `createOpenAiCompatibleRuntime`, and the peer's catalog
  * REPLACES core's at runtime when installed — so the copy that ran was not the copy most people
@@ -11,14 +11,14 @@
  * `internal/persistence` and `internal/security` sub-paths that exist for the same reason: extracted
  * packages need primitives that are not part of the stable public contract.
  *
- * Semver-exempt: NOT part of the stable `@getloopscale/loopzero-sdk` API. The sub-path IS declared in
+ * Semver-exempt: NOT part of the stable `loopzero-sdk` API. The sub-path IS declared in
  * `package.json` `exports`, so the names below must survive into the published declarations.
  */
 
 // NOTE: the adapter/runtime TYPES are deliberately NOT re-exported here. `embedding-adapter.ts`
 // carries the tag that `tsconfig.base.json`'s `stripInternal: true` acts on, so tsc elides a pure
 // `export type` of them from the emitted `.d.ts` — the re-export would compile and then vanish,
-// which is worse than not offering it. `@getloopscale/loopzero-sdk-memory` keeps its own structurally-identical
+// which is worse than not offering it. `loopzero-sdk-memory` keeps its own structurally-identical
 // copy in `internal/embedding/embedding-adapter.ts` and annotates against that.
 //
 // The same mechanism is why no comment attached to the statement below may name that tag: a

@@ -54,7 +54,7 @@ function git(args) {
  * Resolve `rev` to a commit, accepting a bare tag NAME as well as a revision.
  *
  * `@` carries meaning in git's revision syntax (`@` alone is HEAD, `name@{…}` is a reflog), so a
- * changesets tag like `@getloopscale/loopzero-sdk@4.44.0` is rejected as a malformed object name unless it is
+ * changesets tag like `loopzero-sdk@4.44.0` is rejected as a malformed object name unless it is
  * spelled `refs/tags/…`. Accepting both spellings is what makes this callable with the name a
  * release actually prints.
  *

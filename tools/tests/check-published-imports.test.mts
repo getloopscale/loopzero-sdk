@@ -33,10 +33,10 @@ describe("importableSubpaths", () => {
 
 describe("specifierFor", () => {
   it("test_the_root_subpath_is_the_bare_package_name", () => {
-    expect(specifierFor("@getloopscale/loopzero-sdk", ".")).toBe("@getloopscale/loopzero-sdk");
+    expect(specifierFor("loopzero-sdk", ".")).toBe("loopzero-sdk");
   });
 
   it("test_a_nested_subpath_is_appended_without_the_leading_dot", () => {
-    expect(specifierFor("@getloopscale/loopzero-sdk", "./a2a")).toBe("@getloopscale/loopzero-sdk/a2a");
+    expect(specifierFor("loopzero-sdk", "./a2a")).toBe("loopzero-sdk/a2a");
   });
 });

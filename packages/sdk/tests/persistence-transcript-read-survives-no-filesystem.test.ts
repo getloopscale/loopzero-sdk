@@ -10,7 +10,7 @@
  *
  *     [loopzero] agent turn failed (SDK_ERROR): [unenv] fs.readFile is not implemented yet!
  *       at createNotImplementedError (unenv/dist/runtime/_internal/utils.mjs:25:9)
- *       at readTranscript (…/@getloopscale/loopzero-sdk/…)
+ *       at readTranscript (…/loopzero-sdk/…)
  *       at FsSessionStore.readRecords
  *       at readSessionMessages
  *       at hydrateSession

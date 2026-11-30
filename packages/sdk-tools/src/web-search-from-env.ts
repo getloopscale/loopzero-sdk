@@ -6,7 +6,7 @@
  * `LOOPZERO_SEARCH_API_KEY` pair. Blank values count as unset. Errors name variables, never values.
  */
 
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 import type { WebSearchCallback } from "./web-search.js";
 import { createBraveWebSearchAdapter } from "./web-search-brave.js";
 import { createGenericHttpSearchAdapter } from "./web-search-http.js";

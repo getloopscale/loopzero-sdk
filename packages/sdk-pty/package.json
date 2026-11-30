@@ -1,7 +1,7 @@
 {
-  "name": "@getloopscale/loopzero-sdk-pty",
+  "name": "loopzero-sdk-pty",
   "version": "0.1.0",
-  "description": "Local interactive-shell backend for @getloopscale/loopzero-sdk — a node-pty implementation of InteractiveBackend. Opt-in, terminal-surface only; node-pty is optional so install never fails on a native build.",
+  "description": "Local interactive-shell backend for loopzero-sdk — a node-pty implementation of InteractiveBackend. Opt-in, terminal-surface only; node-pty is optional so install never fails on a native build.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
   "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",
@@ -48,10 +48,10 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@getloopscale/loopzero-sdk": ">=0.1.0 <1.0.0"
+    "loopzero-sdk": ">=0.1.0 <1.0.0"
   },
   "devDependencies": {
-    "@getloopscale/loopzero-sdk": "workspace:*",
+    "loopzero-sdk": "workspace:*",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
     "vitest": "^4.1.8"

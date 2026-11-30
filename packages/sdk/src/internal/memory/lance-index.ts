@@ -20,7 +20,7 @@ import { type MemoryRoot, resolveMemoryRoot } from "./storage/memory-root.js";
  *
  * EC-8: embedding dimension is validated when opening an existing table.
  *
- * Shared with `@getloopscale/loopzero-sdk-memory`; see the memory-store barrel.
+ * Shared with `loopzero-sdk-memory`; see the memory-store barrel.
  */
 
 interface LanceModule {
@@ -150,7 +150,7 @@ let nextAnonymousKey = 0;
  * Lance-backed memory index. Public API mirrors the SQLite one logically:
  * `addFacts`, `search`, `countFacts`, `removeFacts`, `close`.
  *
- * Shared with `@getloopscale/loopzero-sdk-memory` through the memory-store barrel, so it carries no visibility
+ * Shared with `loopzero-sdk-memory` through the memory-store barrel, so it carries no visibility
  * tag: naming that tag in this block would delete the declaration below it (#463).
  */
 export class LanceIndex {
@@ -380,7 +380,7 @@ function escapeSqlValue(value: string): string {
  * is loadable in the current environment. Allows tests to gracefully skip
  * when the optional dep is absent.
  *
- * Shared with `@getloopscale/loopzero-sdk-memory` through the memory-store barrel, so it carries no visibility
+ * Shared with `loopzero-sdk-memory` through the memory-store barrel, so it carries no visibility
  * tag: naming that tag in this block would delete the declaration below it (#463).
  */
 export function isLanceAvailable(): boolean {
@@ -400,7 +400,7 @@ export function isLanceAvailable(): boolean {
  * beside a second copy of the same literal in `open()` — two more answers to "where does memory
  * live?" that no `memoryDir` search would have surfaced (#463).
  *
- * Shared with `@getloopscale/loopzero-sdk-memory` through the memory-store barrel, so it carries no
+ * Shared with `loopzero-sdk-memory` through the memory-store barrel, so it carries no
  * visibility tag — naming that tag in this block would delete the function below it (#463).
  */
 export function lanceStoragePath(root: MemoryRoot): string {

@@ -1,6 +1,6 @@
 /**
  * #1067: the ten embedding adapters have ONE implementation. The objects exported by the built
- * `@getloopscale/loopzero-sdk-memory` are the same references as those of `@getloopscale/loopzero-sdk/internal/memory-adapters`.
+ * `loopzero-sdk-memory` are the same references as those of `loopzero-sdk/internal/memory-adapters`.
  * `pnpm build` of both packages must precede this file.
  */
 import { createRequire } from "node:module";

@@ -6,7 +6,7 @@ import type { Run } from "../src/types/run.js";
 /*
  * #358 — `PostAssistantReplyContext` carried no tool signal, so every consumer had to guess.
  *
- * `@getloopscale/loopzero-sdk-cache` keys its D266/EC-10 guard on `usedTools` — replaying an answer produced by a
+ * `loopzero-sdk-cache` keys its D266/EC-10 guard on `usedTools` — replaying an answer produced by a
  * `write_file` / HTTP POST / payment call re-serves the text without the side effect. In plugin
  * mode it had nothing to read and hardcoded `false`, so the guard never fired on the only path
  * that runs automatically.

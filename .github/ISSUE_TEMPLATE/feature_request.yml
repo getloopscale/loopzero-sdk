@@ -49,8 +49,8 @@ body:
         A guess is fine — this is about size, not precision. The core carries a
         bundle budget, so things that can live in an extension usually should.
       options:
-        - "Core — @getloopscale/loopzero-sdk"
-        - "An extension package (@getloopscale/loopzero-sdk-*, @getloopscale/loopzero-memory-*)"
+        - "Core — loopzero-sdk"
+        - "An extension package (loopzero-sdk-*, loopzero-memory-*)"
         - "A new package"
         - "Not sure"
     validations:

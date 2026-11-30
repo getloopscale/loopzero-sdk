@@ -27,7 +27,7 @@ import {
   type MemoryIndex,
   type MemorySearchHit,
   resolveMemoryRoot,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 /** Build a stub MemoryIndex that returns pre-canned hits. */

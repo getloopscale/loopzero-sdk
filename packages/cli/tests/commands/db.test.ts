@@ -7,7 +7,7 @@ import { runDbCheckSchemaDrift, runDbExportSchema, runDbGenerate } from "../../s
 let sandbox: string;
 
 function writeStubExporter(sandbox: string, behavior: "ok" | "throw"): void {
-  const stubDir = join(sandbox, "node_modules", "@getloopscale", "loopzero-orm", "dist");
+  const stubDir = join(sandbox, "node_modules", "loopzero-orm", "dist");
   mkdirSync(stubDir, { recursive: true });
   if (behavior === "throw") {
     writeFileSync(
@@ -74,7 +74,7 @@ describe("loopzero-sdk db export-schema", () => {
     expect(code).toBe(2);
   });
 
-  it("returns exit code 2 when @getloopscale/loopzero-orm is not installed", async () => {
+  it("returns exit code 2 when loopzero-orm is not installed", async () => {
     writeConfig(sandbox, ["users"]);
     const code = await runDbExportSchema({
       cwd: sandbox,

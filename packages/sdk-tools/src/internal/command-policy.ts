@@ -8,7 +8,7 @@
  * denies); an empty array denies nothing. `isCommandAllowed` is the boolean view.
  *
  * Framework-agnostic: a consumer wires it at their permission layer — e.g. inside
- * an ACP `pre_tool_call` hook — `@getloopscale/loopzero-agents` is not required. Inherits the
+ * an ACP `pre_tool_call` hook — `loopzero-agents` is not required. Inherits the
  * M3-2 honesty: a heuristic gate, not a sandbox. Design: blueprint m3-command-policy.
  */
 

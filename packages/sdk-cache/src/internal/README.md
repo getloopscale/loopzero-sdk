@@ -1,4 +1,4 @@
-# `@getloopscale/loopzero-sdk` — `internal/cache/`
+# `loopzero-sdk` — `internal/cache/`
 
 The cache subsystem implements semantic + exact-key LLM response caching as an opt-in plugin (ADR D249-D266). Backed by `CacheStore` interface with multiple in-tree implementations (JSON file, in-memory).
 

@@ -11,8 +11,8 @@
 import { Tool } from "../../../define-tool.js";
 import type { AgentOptions, CustomTool, MemorySettings, SDKAgent } from "../../../types/agent.js";
 import { diagFailure } from "../../diagnostics.js";
-import type { MemoryMirror } from "../mirror.js";
 import { appendMemoryFact } from "../../runtime/memory-glue/memory-store.js";
+import type { MemoryMirror } from "../mirror.js";
 
 /** Longest fact `save_memory` accepts, in characters. */
 export const MAX_REVIEW_FACT_CHARS = 500;
@@ -143,7 +143,8 @@ export function createTurnReviewQueue(
 
   async function runJob(n: number, turn: { prompt: string; reply: string }): Promise<void> {
     try {
-      if (!dropping) await reviewOnce({ deps, review, memory, mirror, n, turn, signal: abort.signal });
+      if (!dropping)
+        await reviewOnce({ deps, review, memory, mirror, n, turn, signal: abort.signal });
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause);
       diagFailure(`[loopzero-sdk] memory review failed for agent ${deps.agentId}: ${message}`);

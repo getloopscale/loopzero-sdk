@@ -2,4 +2,4 @@
 export {
   azureOpenAiMemoryEmbeddingProviderAdapter,
   DEFAULT_AZURE_OPENAI_EMBEDDING_MODEL,
-} from "@getloopscale/loopzero-sdk/internal/memory-adapters";
+} from "loopzero-sdk/internal/memory-adapters";

@@ -6,7 +6,7 @@ import type { MemoryIndex } from "../src/internal/index/memory-index.js";
 
 /**
  * #56 (GAP-B) — cross-tenant active-recall cache leak in the PUBLISHABLE
- * `@getloopscale/loopzero-sdk-memory` copy.
+ * `loopzero-sdk-memory` copy.
  *
  * The cache primitive supports a tenantCtx tuple, but `runActiveMemory` here
  * called `cache.get/set` WITHOUT threading `{namespace,userId,scope}` — so two

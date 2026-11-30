@@ -5,7 +5,7 @@
  * onto the SDK's own types so consumers stop re-implementing a wire-event mapper.
  * Every reader is pure: no I/O, no mutation of its input, deterministic.
  *
- * Public from the `@getloopscale/loopzero-sdk/messages` sub-path.
+ * Public from the `loopzero-sdk/messages` sub-path.
  */
 
 import type { SDKMessage, ToolUseBlock } from "./types/messages.js";

@@ -3,9 +3,9 @@
  * session (a REPL, `git rebase -i`, any command that PROMPTS for stdin).
  *
  * Surface-agnostic by construction: both tools depend on an INJECTED
- * `InteractiveProvider` (`@getloopscale/loopzero-sdk/interactive`) exactly as `read_file`
+ * `InteractiveProvider` (`loopzero-sdk/interactive`) exactly as `read_file`
  * depends on `FilesystemProvider`. The HOST supplies the backend — a local
- * `@getloopscale/loopzero-sdk-pty` (terminal), a container/E2B backend (cluster/web), or a
+ * `loopzero-sdk-pty` (terminal), a container/E2B backend (cluster/web), or a
  * Tauri backend (desktop) — so the SAME tool runs on every loopzero surface with
  * NO native dependency here. When no backend is injected (or it cannot allocate
  * a session) the tool returns `{ ok: false, error: 'interactive_unavailable' }`
@@ -16,14 +16,14 @@
  *   write_stdin       → `{ ok: true, output, alive }`       | `{ ok: false, error }`
  */
 
-import type { CustomTool } from "@getloopscale/loopzero-sdk";
-import { Tool } from "@getloopscale/loopzero-sdk";
+import type { CustomTool } from "loopzero-sdk";
+import { Tool } from "loopzero-sdk";
 import {
   type InteractiveProvider,
   InteractiveUnavailableError,
   NoSuchSessionError,
   resolveInteractive,
-} from "@getloopscale/loopzero-sdk/interactive";
+} from "loopzero-sdk/interactive";
 import { z } from "zod";
 
 export interface CreateInteractiveShellToolOptions {
@@ -42,7 +42,7 @@ export interface CreateInteractiveShellToolOptions {
  * and the obvious remedy (reuse one of the open sessions) is invisible.
  *
  * Checked STRUCTURALLY rather than with `instanceof`. The class that raises it lives in
- * `@getloopscale/loopzero-sdk-pty`, which this package does not depend on and should not — and the tool accepts an
+ * `loopzero-sdk-pty`, which this package does not depend on and should not — and the tool accepts an
  * INJECTED backend, so any provider reporting the same two fields deserves the same treatment.
  */
 function capFields(err: object): { max: number; liveSessionIds: readonly string[] } | undefined {

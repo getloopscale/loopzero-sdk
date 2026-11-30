@@ -76,7 +76,7 @@ export interface CachePersistenceOptions {
  * Cache actually uses. Lets tests inject fake embedders without pulling
  * the full memory subsystem.
  *
- * `@getloopscale/loopzero-sdk-cache` ships one implementation, `createLexicalEmbedder()`; anything with these
+ * `loopzero-sdk-cache` ships one implementation, `createLexicalEmbedder()`; anything with these
  * four members works, including a wrapper around a provider's embedding endpoint.
  *
  * @public

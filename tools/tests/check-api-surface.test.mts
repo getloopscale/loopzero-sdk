@@ -82,9 +82,9 @@ describe("breakingChanges", () => {
 
 describe("changesets and the deprecation window", () => {
   it("test_major_for_the_sdk_is_recognised_and_minor_is_not", () => {
-    expect(declaresMajor('---\n"@getloopscale/loopzero-sdk": major\n---\n\nx')).toBe(true);
-    expect(declaresMajor('---\n"@getloopscale/loopzero-sdk": minor\n---\n\nx')).toBe(false);
-    expect(declaresMajor('---\n"@getloopscale/loopzero-other": major\n---\n\nx')).toBe(false);
+    expect(declaresMajor('---\n"loopzero-sdk": major\n---\n\nx')).toBe(true);
+    expect(declaresMajor('---\n"loopzero-sdk": minor\n---\n\nx')).toBe(false);
+    expect(declaresMajor('---\n"loopzero-other": major\n---\n\nx')).toBe(false);
   });
 
   const dep = "/** @deprecated */\nexport declare const old: number;\n";
@@ -103,7 +103,7 @@ describe("changesets and the deprecation window", () => {
 describe("evaluateChange", () => {
   const before = surfaceOf(BASE);
   const after = surfaceOf("export interface Opts { a: string }\n");
-  const major = '---\n"@getloopscale/loopzero-sdk": major\n---\n\nx';
+  const major = '---\n"loopzero-sdk": major\n---\n\nx';
   it("test_removal_without_major_fails", () => {
     expect(evaluateChange({ before, current: after, changesets: [], today: "2026-11-20" })).toHaveLength(1);
   });
@@ -158,7 +158,7 @@ describe("main, end to end in a git repository", () => {
     r.write("export interface Opts { a: string }\n", "2026-11-20");
     r.commit("remove");
     expect(main([], r.opts("2026-11-20"))).toBe(1);
-    writeFileSync(join(r.root, ".changeset/m.md"), '---\n"@getloopscale/loopzero-sdk": major\n---\n\nx');
+    writeFileSync(join(r.root, ".changeset/m.md"), '---\n"loopzero-sdk": major\n---\n\nx');
     r.commit("major");
     expect(main([], r.opts("2026-11-20"))).toBe(0);
   });
@@ -168,7 +168,7 @@ describe("main, end to end in a git repository", () => {
     r.commit("base");
     sh(r.root, "update-ref", "refs/remotes/origin/workspace", "HEAD");
     r.write("", "2026-11-20");
-    writeFileSync(join(r.root, ".changeset/m.md"), '---\n"@getloopscale/loopzero-sdk": major\n---\n\nx');
+    writeFileSync(join(r.root, ".changeset/m.md"), '---\n"loopzero-sdk": major\n---\n\nx');
     r.commit("remove");
     expect(main([], r.opts("2026-11-20"))).toBe(1);
   });

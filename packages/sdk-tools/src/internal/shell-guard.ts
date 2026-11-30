@@ -23,7 +23,7 @@
  * reference: .claude/knowledge-base/references/loopcode-shell-guard/server-lib/shell-guard.ts
  */
 
-import { ConfigurationError } from "@getloopscale/loopzero-sdk";
+import { ConfigurationError } from "loopzero-sdk";
 
 /** Thrown / reported when a command matches the catastrophic deny-list. */
 export class CatastrophicCommandError extends ConfigurationError {

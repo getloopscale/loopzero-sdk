@@ -14,7 +14,7 @@ let savedCwd: string;
 let scratch: string;
 beforeEach(() => {
   savedCwd = process.cwd();
-  scratch = mkdtempSync(join(tmpdir(), "tk-eval-"));
+  scratch = mkdtempSync(join(tmpdir(), "lz-eval-"));
   process.chdir(scratch);
 });
 afterEach(() => {

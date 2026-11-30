@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Sub-entry consistency gate — B-101.
 //
-// Publishing a new `@getloopscale/loopzero-sdk` sub-entry needs FOUR coordinated edits:
+// Publishing a new `loopzero-sdk` sub-entry needs FOUR coordinated edits:
 // `package.json` `exports`, `tsup.config.ts` `entry` (plus the small `dts.entry`
 // exemption list), `tsconfig.tools-dts.json` `include`, and
 // `scripts/mirror-dts-to-cts.mjs`'s `targets`. Measured 2026-08-19 (B-101): only the

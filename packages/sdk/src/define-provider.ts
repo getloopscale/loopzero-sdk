@@ -73,7 +73,7 @@ export class Provider {
   /**
    * Every first-party builtin provider (anthropic, openai, openrouter, gemini, ollama, the ChatGPT/Codex
    * `openai-chatgpt`, …) as model-provider plugins, ready to hand to `Agent.create({ plugins })` or any
-   * runtime that consumes model-provider plugins (e.g. the `loopzero` agent server / `@getloopscale/loopzero-agents`, whose
+   * runtime that consumes model-provider plugins (e.g. the `loopzero` agent server / `loopzero-agents`, whose
    * own model resolution does NOT share this registry). Enables a consumer to route to ANY SDK builtin —
    * including one added later in a single SDK file — with ZERO provider-specific code: just
    * `.plugins(Provider.builtins())` once, then pick a `provider/model` id. @public

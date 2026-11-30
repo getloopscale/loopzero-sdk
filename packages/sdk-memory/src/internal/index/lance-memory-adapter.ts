@@ -1,7 +1,7 @@
 import {
   type LanceIndex,
   LanceMemoryAdapter as SharedLanceMemoryAdapter,
-} from "@getloopscale/loopzero-sdk/internal/memory-store";
+} from "loopzero-sdk/internal/memory-store";
 
 /**
  * Presents a `LanceIndex` as a `MemoryIndex`, so a consumer written against the SQLite index runs

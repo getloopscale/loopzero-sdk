@@ -18,7 +18,7 @@
 
 import { randomUUID } from "node:crypto";
 import type * as acp from "@agentclientprotocol/sdk";
-import { type AgentLike, ConfigurationError, Plugin } from "@getloopscale/loopzero-sdk";
+import { type AgentLike, ConfigurationError, Plugin } from "loopzero-sdk";
 import { toolKind } from "./translator.js";
 import type { PermissionMode } from "./types.js";
 

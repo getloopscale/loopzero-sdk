@@ -3,7 +3,7 @@
  *
  * Unlike LLM providers (registry-based) and embedding adapters (single
  * catalog), gateway adapters live in separate workspace packages
- * (`@getloopscale/loopzero-gateway-telegram`, `@getloopscale/loopzero-gateway-discord`). We detect
+ * (`loopzero-gateway-telegram`, `loopzero-gateway-discord`). We detect
  * presence by attempting to resolve the package; absent = not installed.
  *
  * @internal
@@ -19,8 +19,8 @@ interface GatewayInfo {
 }
 
 const KNOWN_GATEWAYS = [
-  { name: "telegram", packageName: "@getloopscale/loopzero-gateway-telegram" },
-  { name: "discord", packageName: "@getloopscale/loopzero-gateway-discord" },
+  { name: "telegram", packageName: "loopzero-gateway-telegram" },
+  { name: "discord", packageName: "loopzero-gateway-discord" },
 ] as const;
 
 /**

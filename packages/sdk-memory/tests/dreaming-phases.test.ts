@@ -16,7 +16,7 @@
  * no provider calls.
  */
 
-import type { EmbeddingRuntime, MemoryFact } from "@getloopscale/loopzero-sdk-memory";
+import type { EmbeddingRuntime, MemoryFact } from "loopzero-sdk-memory";
 import {
   type Cluster,
   type ClusterResult,
@@ -24,7 +24,7 @@ import {
   deepPhase,
   lightPhase,
   remPhase,
-} from "@getloopscale/loopzero-sdk-memory";
+} from "loopzero-sdk-memory";
 import { describe, expect, it } from "vitest";
 
 /** Build a deterministic EmbeddingRuntime that maps text → fixed vector. */

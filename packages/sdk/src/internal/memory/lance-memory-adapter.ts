@@ -25,7 +25,7 @@
  *    here. The zeros are placeholders and the flag says which.
  *
  * Ships with the lancedb-backend-ship-v1-1 plan (close D12, supersede via
- * D43). v1.4.0 of `@getloopscale/loopzero-sdk`.
+ * D43). v1.4.0 of `loopzero-sdk`.
  *
  * @internal
  */
@@ -54,7 +54,7 @@ const UNSUPPORTED_SYNC_RESULT: SyncResult = Object.freeze({
 
 /**
  * Presents a `LanceIndex` as a {@link MemoryIndex}; the file header lists how it differs from the
- * SQLite index. `@getloopscale/loopzero-sdk-memory` extends this class rather than copying it (#1068).
+ * SQLite index. `loopzero-sdk-memory` extends this class rather than copying it (#1068).
  */
 export class LanceMemoryAdapter implements MemoryIndex {
   constructor(private readonly inner: LanceIndex) {}
