@@ -37,6 +37,7 @@ This monorepo ships the Agent-AI **Harness**, organized in **3 families**. The f
 | Package | Purpose |
 |---|---|
 | `loopzero-memory-honcho` | Honcho.dev memory backend. |
+| `loopzero-memory-loopmem` | LoopMem memory backend, over its REST API. |
 | `loopzero-memory-mem0` | mem0.ai memory backend. |
 | `loopzero-memory-supermemory` | supermemory.ai memory backend. |
 
