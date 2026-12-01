@@ -159,6 +159,16 @@
         "default": "./dist/web-fetch-readable.cjs"
       }
     },
+    "./media-generation": {
+      "import": {
+        "types": "./dist/media-generation.d.ts",
+        "default": "./dist/media-generation.js"
+      },
+      "require": {
+        "types": "./dist/media-generation.d.cts",
+        "default": "./dist/media-generation.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
