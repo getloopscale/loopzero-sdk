@@ -1,202 +1,64 @@
 /**
  * Muse Code provider (`meta/*`, getloopscale/loopzero-sdk#976).
  *
- * Drives `muse serve` over the Muse Session Protocol (MSP): newline-delimited JSON on stdio. Muse
- * owns the agent loop and the sandbox; the SDK caller keeps channels, approvals and transcript. The
- * wire shapes below are the SDK's own reading of the protocol and live behind {@link MuseTransport},
- * so the stdio transport can change without touching {@link MuseClient}.
+ * Drives `muse serve` over the Muse Session Protocol (MSP) v1: JSON-RPC 2.0, one message per line
+ * on stdio. Muse owns the agent loop and the sandbox; the SDK caller keeps channels, approvals and
+ * transcript. The wire shapes below follow the schema Muse Code 1.4.25 exports with
+ * `muse schema generate-ts` and were checked against a recorded session
+ * (`tests/fixtures/muse-serve-recordings-2026-12-01/`).
+ *
+ * One SDK turn is one MSP exchange: `initialize`, the `initialized` notification, `session/start`
+ * (the system text as the session's developer prompt), `turn/start` (the last user message), then
+ * the session's notifications until `turn/completed` names that turn. The host is started with
+ * `--no-session-log`, so Muse keeps nothing on disk: the transcript is the caller's.
+ *
+ * Every JSON-RPC error and every line that is not a JSON-RPC message fails the turn at once with a
+ * typed error quoting what Muse sent, and the whole exchange runs under a deadline. An earlier
+ * client spoke a pre-1.4 line protocol that Muse 1.4.x rejects with `-32600`; it ignored the
+ * rejection and waited forever (getloopscale/loopzero-sdk#4).
  *
  * @internal
  */
 
-import { spawn } from "node:child_process";
-import { accessSync, constants, statSync } from "node:fs";
-import { delimiter, isAbsolute, join } from "node:path";
-
-import { AuthenticationError, ConfigurationError, LoopZeroAgentError } from "../../errors.js";
+import { AgentRunError } from "../../errors.js";
 import { collapseSystemText, makeLlmFinish } from "./finish.js";
+import {
+  type ApprovalRequestParams,
+  approvalInput,
+  failedTurn,
+  type InboundMessage,
+  MUSE_PROVIDER,
+  MuseConnection,
+  type MuseItem,
+  museCommandId,
+  protocolViolation,
+  type TurnCompletedParams,
+} from "./muse-protocol.js";
+import { createStdioMuseTransport, type MuseTransport } from "./muse-transport.js";
 import type { LlmClient, LlmEvent, LlmFinish, LlmRequest } from "./types.js";
 
-/** A tool-permission request raised by Muse mid-turn. */
+/** A tool-permission request raised by Muse mid-turn, in the shape the public `onApproval` takes. */
 export interface MuseApprovalRequest {
   id: string;
   tool: string;
   input: Record<string, unknown>;
 }
 
-/** Events Muse sends to the SDK. */
-export type MuseServerEvent =
-  | { type: "text_delta"; text: string }
-  | ({ type: "permission_request" } & MuseApprovalRequest)
-  | { type: "turn_end"; inputTokens?: number; outputTokens?: number }
-  | { type: "error"; code?: string; message: string };
-
-/** Messages the SDK sends to Muse. */
-export type MuseClientMessage =
-  | { type: "turn"; model: string; system: string; prompt: string }
-  | { type: "permission_response"; id: string; allow: boolean };
-
-/** One open Muse session. */
-export interface MuseSession {
-  send(message: MuseClientMessage): void;
-  readonly events: AsyncIterable<MuseServerEvent>;
-  close(): void;
-}
-
-/** Opens sessions against Muse. Rejects with `ENOENT`-coded errors when `muse` is absent. */
-export interface MuseTransport {
-  open(signal: AbortSignal): Promise<MuseSession>;
-}
-
 export interface MuseClientOptions {
   transport?: MuseTransport;
-  /** Decides a Muse tool-permission request. Absent ⇒ every request is denied. */
+  /** Decides a Muse tool-permission request. Absent ⇒ the session denies every unmatched tool. */
   onApproval?: (request: MuseApprovalRequest) => boolean | Promise<boolean>;
-}
-
-const NOT_SIGNED_IN_CODES = new Set(["not_signed_in", "unauthenticated", "auth_required"]);
-
-function notInstalled(cause?: unknown): ConfigurationError {
-  return new ConfigurationError(
-    "The Muse Code CLI (`muse`) was not found on PATH. Install it and sign in, then retry a `meta/*` model.",
-    { code: "muse_not_installed", cause },
-  );
-}
-
-function notSignedIn(message: string): AuthenticationError {
-  return new AuthenticationError(
-    `Muse Code is not signed in (${message}). Sign in with the Muse CLI, then retry.`,
-    { code: "muse_not_signed_in" },
-  );
-}
-
-/** Splits a stdio chunk into complete JSON lines; returns the parsed events and the leftover. */
-function parseLines(buffered: string): { events: MuseServerEvent[]; rest: string } {
-  const lines = buffered.split("\n");
-  const rest = lines.pop() ?? "";
-  const events: MuseServerEvent[] = [];
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (line.length === 0) continue;
-    try {
-      events.push(JSON.parse(line) as MuseServerEvent);
-    } catch {
-      // A non-JSON line is not protocol traffic; ignore it.
-    }
-  }
-  return { events, rest };
-}
-
-/** An async queue fed by the child's stdout. */
-class EventQueue {
-  private readonly items: MuseServerEvent[] = [];
-  private wake: (() => void) | undefined;
-  private done = false;
-  private failure: unknown;
-
-  push(events: MuseServerEvent[]): void {
-    this.items.push(...events);
-    this.wake?.();
-  }
-
-  end(err?: unknown): void {
-    this.done = true;
-    if (err !== undefined) this.failure = err;
-    this.wake?.();
-  }
-
-  async *drain(): AsyncGenerator<MuseServerEvent, void, void> {
-    for (;;) {
-      const next = this.items.shift();
-      if (next !== undefined) {
-        yield next;
-      } else if (this.done) {
-        if (this.failure !== undefined) throw this.failure;
-        return;
-      } else {
-        await new Promise<void>((r) => {
-          this.wake = r;
-        });
-      }
-    }
-  }
-}
-
-function attachSession(child: ReturnType<typeof spawn>): MuseSession {
-  const queue = new EventQueue();
-  let buf = "";
-  child.stdout?.setEncoding("utf8");
-  child.stdout?.on("data", (chunk: string) => {
-    const parsed = parseLines(buf + chunk);
-    buf = parsed.rest;
-    queue.push(parsed.events);
-  });
-  child.once("close", () => queue.end());
-  // A child that already exited makes the write fail with EPIPE; without a listener that is an
-  // uncaught exception. End the stream instead so the turn fails with the typed error.
-  child.stdin?.on("error", () => queue.end());
-  return {
-    send: (m) => {
-      if (child.stdin?.writable !== true) {
-        queue.end();
-        return;
-      }
-      child.stdin.write(`${JSON.stringify(m)}\n`);
-    },
-    close: () => {
-      child.kill();
-    },
-    events: { [Symbol.asyncIterator]: () => queue.drain() },
-  };
-}
-
-function isExecutableFile(path: string): boolean {
-  try {
-    if (!statSync(path).isFile()) return false;
-    accessSync(path, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
+  /** Deadline for one whole turn, handshake included. Default {@link DEFAULT_MUSE_TURN_TIMEOUT_MS}. */
+  turnTimeoutMs?: number;
 }
 
 /**
- * Resolves `command` to an absolute executable path so `spawn` never searches `PATH` itself.
- * Only absolute `PATH` entries are considered; relative and empty ones (which would resolve against
- * the working directory) are ignored. Returns `undefined` when nothing matches.
+ * A Muse turn runs Muse's own agent loop, tool calls included, so it gets minutes rather than the
+ * seconds a single completion needs. Ten minutes bounds a host that stopped answering.
  */
-export function resolveMuseBinary(
-  command: string,
-  pathEnv: string | undefined = process.env.PATH,
-): string | undefined {
-  if (isAbsolute(command)) return isExecutableFile(command) ? command : undefined;
-  for (const dir of (pathEnv ?? "").split(delimiter)) {
-    if (!isAbsolute(dir)) continue;
-    const candidate = join(dir, command);
-    if (isExecutableFile(candidate)) return candidate;
-  }
-  return undefined;
-}
+export const DEFAULT_MUSE_TURN_TIMEOUT_MS = 10 * 60 * 1000;
 
-/** Default transport: spawns `muse serve` and speaks JSON lines on stdio. */
-export function createStdioMuseTransport(command = "muse"): MuseTransport {
-  return {
-    open(signal) {
-      return new Promise<MuseSession>((resolve, reject) => {
-        const binary = resolveMuseBinary(command);
-        if (binary === undefined) {
-          reject(notInstalled());
-          return;
-        }
-        const child = spawn(binary, ["serve"], { stdio: ["pipe", "pipe", "ignore"], signal });
-        child.once("error", (err: NodeJS.ErrnoException) => {
-          reject(err.code === "ENOENT" ? notInstalled(err) : err);
-        });
-        child.once("spawn", () => resolve(attachSession(child)));
-      });
-    },
-  };
-}
+const CLIENT_INFO = { name: "loopzero_sdk", title: "LoopZero SDK", version: "msp-1" } as const;
 
 function lastUserText(request: LlmRequest): string {
   for (let i = request.messages.length - 1; i >= 0; i--) {
@@ -205,6 +67,82 @@ function lastUserText(request: LlmRequest): string {
     return m.content.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n");
   }
   return "";
+}
+
+/**
+ * Folds the session's notifications into the turn's text and terminal. Only `agentMessage` items
+ * carry the answer; a `commentary` message streams but stays out of the final text.
+ */
+class TurnFold {
+  private readonly agentMessages = new Set<string>();
+  private readonly finalAnswers: string[] = [];
+  private streamed = "";
+
+  constructor(
+    private readonly sessionId: string,
+    private readonly turnId: string,
+  ) {}
+
+  apply(message: InboundMessage): { delta?: string; finish?: LlmFinish } {
+    const params = message.params ?? {};
+    switch (message.method) {
+      case "userInput/request":
+        throw new AgentRunError(
+          "Muse asked for user input, which the SDK declined at initialize (userInputDialogs: false).",
+          { code: "server_error", provider: MUSE_PROVIDER, retriable: false },
+        );
+      case "item/started":
+      case "item/completed":
+        this.noteItem(message.method, params.item as MuseItem | undefined);
+        return {};
+      case "item/delta":
+        return this.delta(params);
+      case "turn/completed":
+        return params.turnId === this.turnId
+          ? { finish: this.finish(params as unknown as TurnCompletedParams) }
+          : {};
+      default:
+        return {};
+    }
+  }
+
+  private noteItem(method: string, item: MuseItem | undefined): void {
+    if (item?.kind !== "agentMessage") return;
+    this.agentMessages.add(item.itemId);
+    if (method === "item/completed" && item.messagePhase !== "commentary") {
+      this.finalAnswers.push(item.text ?? "");
+    }
+  }
+
+  private delta(params: Record<string, unknown>): { delta?: string } {
+    const field = (params.field as string | undefined) ?? "text";
+    const delta = params.delta as string | undefined;
+    if (field !== "text" || delta === undefined) return {};
+    if (!this.agentMessages.has(params.itemId as string)) return {};
+    this.streamed += delta;
+    return { delta };
+  }
+
+  private finish(params: TurnCompletedParams): LlmFinish {
+    if (params.terminal === "cancelled") {
+      throw new AgentRunError(
+        `Muse cancelled turn ${params.turnId} in session ${this.sessionId}.`,
+        {
+          code: "aborted",
+          provider: MUSE_PROVIDER,
+        },
+      );
+    }
+    if (params.terminal !== "completed") throw failedTurn(params);
+    return makeLlmFinish({
+      stopReason: "end_turn",
+      text: this.finalAnswers.length > 0 ? this.finalAnswers.join("\n\n") : this.streamed,
+      toolCalls: [],
+      inputTokens: params.usage?.inputTokens,
+      outputTokens: params.usage?.outputTokens,
+      reasoningTokens: params.usage?.reasoningTokens,
+    });
+  }
 }
 
 export class MuseClient implements LlmClient {
@@ -220,55 +158,93 @@ export class MuseClient implements LlmClient {
     signal: AbortSignal,
   ): AsyncGenerator<LlmEvent, LlmFinish, void> {
     const session = await this.transport.open(signal);
+    const conn = new MuseConnection(
+      session,
+      this.options.turnTimeoutMs ?? DEFAULT_MUSE_TURN_TIMEOUT_MS,
+    );
     try {
-      session.send({
-        type: "turn",
-        model: request.model,
-        system: collapseSystemText(request.system),
-        prompt: lastUserText(request),
-      });
-      let text = "";
-      for await (const ev of session.events) {
-        if (ev.type === "text_delta") {
-          text += ev.text;
-          yield { type: "text_delta", text: ev.text };
-        } else if (ev.type === "turn_end") {
-          const { inputTokens, outputTokens } = ev;
-          return makeLlmFinish({
-            stopReason: "end_turn",
-            text,
-            toolCalls: [],
-            inputTokens,
-            outputTokens,
-          });
-        } else {
-          await this.handleControl(session, ev);
+      const { sessionId, turnId } = await this.startTurn(conn, request);
+      const fold = new TurnFold(sessionId, turnId);
+      for (;;) {
+        const message = await conn.next();
+        if (message.method === "approval/request") {
+          await this.decideApproval(conn, message);
+          continue;
         }
+        const step = fold.apply(message);
+        if (step.delta !== undefined) yield { type: "text_delta", text: step.delta };
+        if (step.finish !== undefined) return step.finish;
       }
-      throw new LoopZeroAgentError("Muse closed the session before the turn ended.", {
-        code: "provider_unreachable",
-        isRetryable: true,
-      });
     } finally {
+      conn.dispose();
       session.close();
     }
   }
 
-  /** Answers an approval request through the caller, or throws the mapped Muse error. */
-  private async handleControl(
-    session: MuseSession,
-    ev: Exclude<MuseServerEvent, { type: "text_delta" | "turn_end" }>,
-  ): Promise<void> {
-    if (ev.type === "error") throw this.mapError(ev);
-    const allow = this.options.onApproval === undefined ? false : await this.options.onApproval(ev);
-    session.send({ type: "permission_response", id: ev.id, allow });
+  private async startTurn(
+    conn: MuseConnection,
+    request: LlmRequest,
+  ): Promise<{ sessionId: string; turnId: string }> {
+    await conn.request("initialize", {
+      clientInfo: CLIENT_INFO,
+      capabilities: { userInputDialogs: false },
+    });
+    conn.notify("initialized");
+    const system = collapseSystemText(request.system);
+    const started = await conn.request("session/start", {
+      commandId: museCommandId(),
+      modelId: request.model,
+      workspaceRoot: process.cwd(),
+      approvalMode: this.options.onApproval === undefined ? "denyUnmatched" : "promptUnmatched",
+      ...(system.trim().length > 0 ? { config: { developerPrompt: system } } : {}),
+    });
+    const sessionId = (started.session as { sessionId?: unknown } | undefined)?.sessionId;
+    if (typeof sessionId !== "string") {
+      throw protocolViolation(
+        JSON.stringify(started),
+        "session/start answered without a sessionId",
+      );
+    }
+    const ack = await conn.request("turn/start", {
+      sessionId,
+      commandId: museCommandId(),
+      input: [{ type: "text", text: lastUserText(request) }],
+    });
+    if (typeof ack.turnId !== "string") {
+      throw protocolViolation(JSON.stringify(ack), "turn/start answered without a turnId");
+    }
+    return { sessionId, turnId: ack.turnId };
   }
 
-  private mapError(ev: { code?: string; message: string }): Error {
-    if (ev.code !== undefined && NOT_SIGNED_IN_CODES.has(ev.code)) return notSignedIn(ev.message);
-    return new LoopZeroAgentError(`Muse error: ${ev.message}`, {
-      code: ev.code === "billing_error" ? "quota_exceeded" : "server_error",
-      isRetryable: false,
+  /** Acknowledges the presentation, asks the caller, and sends the matching server-minted choice. */
+  private async decideApproval(conn: MuseConnection, message: InboundMessage): Promise<void> {
+    if (message.id === undefined || message.id === null) {
+      throw protocolViolation(JSON.stringify(message), "approval/request carried no request id");
+    }
+    const approval = message.params as unknown as ApprovalRequestParams;
+    conn.respond(message.id, {});
+    const allow =
+      this.options.onApproval === undefined
+        ? false
+        : await this.options.onApproval({
+            id: approval.approvalId,
+            tool: approval.toolName,
+            input: approvalInput(approval.rawArgs),
+          });
+    const wanted = allow ? "approved" : "denied";
+    const choice = approval.availableChoices.find((c) => c.decision === wanted);
+    if (choice === undefined) {
+      throw new AgentRunError(
+        `Muse offered no "${wanted}" choice for approval ${approval.approvalId} (tool ${approval.toolName}); offered: ${approval.availableChoices.map((c) => c.decision).join(", ")}.`,
+        { code: "server_error", provider: MUSE_PROVIDER, retriable: false },
+      );
+    }
+    conn.send("approval/decide", {
+      approvalId: approval.approvalId,
+      choiceId: choice.choiceId,
+      commandId: museCommandId(),
+      requirementId: approval.currentRequirementId,
+      sessionId: approval.sessionId,
     });
   }
 }

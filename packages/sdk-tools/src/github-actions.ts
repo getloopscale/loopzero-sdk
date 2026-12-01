@@ -42,10 +42,9 @@ import {
   githubClientSettings,
   isCommitSha,
   isValidRepositoryName,
-  parseRepository,
 } from "./internal/github-api.js";
 import { readJobLogTail } from "./internal/github-job-log.js";
-import { githubWebSegments } from "./internal/github-read-target.js";
+import { githubWebSegments, repositoryFromField } from "./internal/github-read-target.js";
 import {
   count,
   isRecord,
@@ -191,13 +190,8 @@ function runFilterProblem(input: ActionsInput): Problem | undefined {
 }
 
 function fromFields(input: ActionsInput): ActionsTarget | Problem {
-  if (input.repository === undefined) {
-    return { error: "invalid_arguments", reason: "repository (owner/repo) or url is required" };
-  }
-  const repository = parseRepository(input.repository);
-  if (repository === undefined) {
-    return { error: "invalid_arguments", reason: "repository must be owner/repo" };
-  }
+  const repository = repositoryFromField(input.repository);
+  if ("error" in repository) return repository;
   const problem = selectionProblem(input) ?? runFilterProblem(input);
   if (problem !== undefined) return problem;
   if (input.job_id !== undefined) return { mode: "job_log", ...repository, jobId: input.job_id };

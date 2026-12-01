@@ -1,4 +1,8 @@
 /**
+ * Owner: `src/` (1 of 2 importers, `rerank-decision.ts`; the other is `internal/decision/`).
+ * Derived from the import graph, not declared — `tests/lint/types-name-their-owner.test.ts`
+ * re-derives it.
+ *
  * Types for answering decision questions with a reranker: a server that scores how relevant each
  * of several documents is to one query, behind `<baseUrl>/rerank`. Runtime lives in
  * `rerank-decision.ts`.
@@ -113,3 +117,26 @@ export type RerankFailureReason =
   | "network"
   | "invalid_response"
   | "cancelled";
+
+/**
+ * What a failed rerank request carries into `RerankBackendError`: why it failed, where it was sent,
+ * in which wire shape, and what the server said when it said anything.
+ *
+ * @public
+ */
+export interface RerankBackendFailure {
+  /** Why the request failed. */
+  reason: RerankFailureReason;
+  /** The full `/rerank` URL the request went to. */
+  endpoint: string;
+  /** The wire shape the request used. */
+  protocol: RerankProtocol;
+  /** A one-line description of the failure. */
+  detail: string;
+  /** The HTTP status, when the server answered. */
+  statusCode?: number;
+  /** The start of the server's response body, when there was one. */
+  body?: string;
+  /** The underlying error (a fetch rejection, a JSON parse error, the abort reason). */
+  cause?: unknown;
+}

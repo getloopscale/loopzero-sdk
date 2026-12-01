@@ -126,14 +126,26 @@ function fromUrl(locator: GithubReadLocator, url: string): GithubReadTarget | Ta
   return segments === undefined ? UNSUPPORTED_URL : targetFromSegments(segments);
 }
 
-function fromFields(locator: GithubReadLocator): GithubReadTarget | TargetProblem {
-  if (locator.repository === undefined) {
+/**
+ * The `repository` field of a GitHub tool's fields-form input (`owner/repo`), or the problem that
+ * says it is missing or malformed. Shared by every GitHub tool that takes a URL or the fields.
+ */
+export function repositoryFromField(
+  repository: string | undefined,
+): GithubRepository | TargetProblem {
+  if (repository === undefined) {
     return { error: "invalid_arguments", reason: "repository (owner/repo) or url is required" };
   }
-  const repository = parseRepository(locator.repository);
-  if (repository === undefined) {
+  const parsed = parseRepository(repository);
+  if (parsed === undefined) {
     return { error: "invalid_arguments", reason: "repository must be owner/repo" };
   }
+  return parsed;
+}
+
+function fromFields(locator: GithubReadLocator): GithubReadTarget | TargetProblem {
+  const repository = repositoryFromField(locator.repository);
+  if ("error" in repository) return repository;
   if (locator.number === undefined) return contents(repository, locator.path ?? "", locator.ref);
   if (locator.path !== undefined || locator.ref !== undefined) {
     return {

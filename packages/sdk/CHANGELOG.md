@@ -38,6 +38,10 @@
 
 ### Fixed
 
+- `huggingface/*` requests go to `https://router.huggingface.co/v1`; the old `api-inference.huggingface.co` host no longer resolves (#3).
+- An HTTP 402 from an OpenAI-compatible provider is reported as `<provider>_quota_exceeded` with the provider's reason, including Hugging Face's plain-string `error` body (#3).
+- `meta/*` (Muse) models speak the JSON-RPC session protocol of Muse 1.4.x, and a turn fails at once with a typed error on a JSON-RPC error, an unparseable reply or the 10-minute deadline instead of hanging (#4).
+- The provider catalog describes `openrouter/google/gemini-2.5-flash-lite`, the model the README examples use, so its capabilities and prices resolve.
 - `LoopZero.models.list({ provider })` for `lmstudio`, `llamacpp`, `omlx` and `bifrost` asks the server named by `LMSTUDIO_HOST`, `LLAMACPP_HOST`, `OMLX_HOST` or `BIFROST_BASE_URL`, the one the router sends turns to. It read the profile's default port before.
 - The `provider_unresolved` error for a known provider with no key names that provider's own key variables (`Set REQUESTY_API_KEY.`) instead of always naming Anthropic, OpenAI and OpenRouter.
 - `resolveProviderCredential` no longer refuses a plain `sk-` key for a provider whose own keys start with `sk-`, such as Requesty: that prefix is shared, so it proves the vendor only against a provider whose keys carry a prefix of their own, such as Anthropic's `sk-ant-`.

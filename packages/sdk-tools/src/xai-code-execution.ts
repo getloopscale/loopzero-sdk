@@ -116,6 +116,7 @@ export interface XaiReasoningItem {
   status?: string;
 }
 
+/** One item of the Responses API `output` array: a message, a code interpreter call or reasoning. */
 export type XaiResponseOutputItem = XaiMessageItem | XaiCodeInterpreterCallItem | XaiReasoningItem;
 
 /** The fields of the Responses API answer this tool reads. */

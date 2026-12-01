@@ -38,9 +38,8 @@ import {
   githubClientSettings,
   isCommitSha,
   isValidRepositoryName,
-  parseRepository,
 } from "./internal/github-api.js";
-import { githubWebSegments } from "./internal/github-read-target.js";
+import { githubWebSegments, repositoryFromField } from "./internal/github-read-target.js";
 import {
   count,
   isRecord,
@@ -154,13 +153,8 @@ function fromUrl(input: ChecksInput, url: string): ChecksTarget | Problem {
 }
 
 function fromFields(input: ChecksInput): ChecksTarget | Problem {
-  if (input.repository === undefined) {
-    return { error: "invalid_arguments", reason: "repository (owner/repo) or url is required" };
-  }
-  const repository = parseRepository(input.repository);
-  if (repository === undefined) {
-    return { error: "invalid_arguments", reason: "repository must be owner/repo" };
-  }
+  const repository = repositoryFromField(input.repository);
+  if ("error" in repository) return repository;
   if ((input.number === undefined) === (input.ref === undefined)) {
     return { error: "invalid_arguments", reason: "pass exactly one of number or ref" };
   }

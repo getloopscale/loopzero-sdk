@@ -21,12 +21,12 @@ import {
   postVoiceRequest,
   readBoundedBytes,
   requireNonEmpty,
-  requirePositive,
   resolveEndpoint,
   transportFailure,
   type VoiceEndpointOptions,
   VoiceProviderFailure,
 } from "./internal/audio-api.js";
+import { requirePositiveInteger } from "./internal/fixed-origin-client.js";
 import type { SynthesizedAudio, TextToSpeechCallback } from "./text-to-speech.js";
 
 /** The encodings this backend asks for: every one `text_to_speech` can save under an extension. */
@@ -100,7 +100,7 @@ export function createOpenAiCompatibleSpeechSynthesizer(
   if (!(responseFormat in FORMAT_MEDIA_TYPES)) {
     throw new TypeError(`${factory}: responseFormat ${String(responseFormat)} is not supported`);
   }
-  const maxAudioBytes = requirePositive(
+  const maxAudioBytes = requirePositiveInteger(
     factory,
     "maxAudioBytes",
     opts.maxAudioBytes ?? DEFAULT_MAX_SPEECH_BYTES,

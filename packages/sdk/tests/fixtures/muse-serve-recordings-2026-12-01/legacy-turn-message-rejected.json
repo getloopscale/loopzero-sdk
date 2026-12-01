@@ -1,0 +1,34 @@
+{
+  "recorded": "2026-12-01",
+  "muse": "Muse Code 1.4.25 (1.4.25-R9361.1)",
+  "command": "muse serve --no-session-log",
+  "note": "The pre-1.4 line message the earlier MuseClient sent, and a line that is not JSON, each answered by Muse 1.4.25 with a JSON-RPC error whose id is null.",
+  "redactions": [],
+  "exchange": [
+    {
+      "from": "client",
+      "message": { "type": "turn", "model": "muse-code", "system": "", "prompt": "hi" }
+    },
+    {
+      "from": "server",
+      "message": {
+        "error": {
+          "code": -32600,
+          "data": { "kind": "invalidRequest" },
+          "message": "missing or invalid jsonrpc member"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      }
+    },
+    { "from": "client", "raw": "not json at all" },
+    {
+      "from": "server",
+      "message": {
+        "error": { "code": -32700, "data": { "kind": "parseError" }, "message": "parse error" },
+        "id": null,
+        "jsonrpc": "2.0"
+      }
+    }
+  ]
+}

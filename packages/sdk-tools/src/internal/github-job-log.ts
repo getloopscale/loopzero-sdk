@@ -20,6 +20,7 @@ import {
   type FixedOriginClientSettings,
   getRedirectLocation,
   readCappedText,
+  transportFailure,
 } from "./fixed-origin-client.js";
 
 const LOG_HOST_SUFFIXES = [".blob.core.windows.net", ".actions.githubusercontent.com"];
@@ -43,15 +44,17 @@ export interface JobLogTail {
 }
 
 function storageFailure(err: unknown, timeout: AbortSignal, timeoutMs: number): ApiRequestFailure {
-  if (err instanceof ApiRequestFailure) return err;
-  if (timeout.aborted) return new ApiRequestFailure("timeout", { timeout_ms: timeoutMs });
-  const name = (err as { name?: unknown } | null)?.name;
-  if (name === "AbortError") return new ApiRequestFailure("aborted");
   // The message of a transport error may quote the signed URL; only the error's name leaves.
-  return new ApiRequestFailure("log_unavailable", {
-    reason: "log storage request failed",
-    error_name: typeof name === "string" ? name : "unknown",
-  });
+  return transportFailure(
+    err,
+    timeout,
+    timeoutMs,
+    (errorName) =>
+      new ApiRequestFailure("log_unavailable", {
+        reason: "log storage request failed",
+        error_name: errorName,
+      }),
+  );
 }
 
 async function storageRequest(

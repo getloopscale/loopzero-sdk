@@ -72,6 +72,11 @@ export function mapOpenAICompatibleError(args: MapOpenAiErrorArgs): LoopZeroAgen
   if (status === 400) {
     return new ConfigurationError(message, { code: `${providerId}_${code}`, metadata });
   }
+  if (status === 402) {
+    // Billing state, not a transient failure: retrying in milliseconds cannot buy credits, so this
+    // stays a non-retryable class while the code and the provider's text say what is wrong.
+    return new UnknownAgentError(message, { code: `${providerId}_quota_exceeded`, metadata });
+  }
   if (status === 408) {
     return new NetworkError(message, { code: `${providerId}_timeout`, metadata });
   }
@@ -90,11 +95,15 @@ function extractOpenAiErrorCode(body: unknown): string | undefined {
   return undefined;
 }
 
+// Hugging Face's router answers with `{ "error": "<text>" }`, the error as a plain string
+// (recorded 2026-12-01 for its HTTP 402); OpenAI's own dialect nests it as `error.message`.
 function extractOpenAiErrorMessage(body: unknown): string | undefined {
   if (body === null || typeof body !== "object") return undefined;
-  const err = (body as { error?: { message?: unknown } }).error;
-  if (err === undefined || err === null) return undefined;
-  return typeof err.message === "string" ? err.message : undefined;
+  const err = (body as { error?: unknown }).error;
+  if (typeof err === "string") return err;
+  if (err === undefined || err === null || typeof err !== "object") return undefined;
+  const message = (err as { message?: unknown }).message;
+  return typeof message === "string" ? message : undefined;
 }
 
 // Redaction runs before the cut: a key cut first could keep too few characters to match a

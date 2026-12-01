@@ -8,11 +8,11 @@
  * @internal
  */
 
-import type { DecisionProbeTarget } from "../../decision-evaluation.js";
 import type { EvaluateDecisionOptions } from "../../types/decision.js";
 import { resolveProviderChain } from "../llm/router.js";
 import { mergeExplicitApiKey, resolveRunProvider } from "../local-agent/real-local-run-provider.js";
 import { normalizeModel } from "../runtime/model-selection.js";
+import type { DecisionProbeTarget } from "./decision-confidence.js";
 
 export function resolveDecisionProbeTarget(options: EvaluateDecisionOptions): DecisionProbeTarget {
   const model = normalizeModel(options.model);

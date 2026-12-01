@@ -21,6 +21,11 @@ import {
   parseToolArguments,
 } from "./finish.js";
 import { extractHermesToolCalls, StreamSuppressionBuffer } from "./hermes-tool-extract.js";
+import {
+  applyLogprobsRequest,
+  type OpenAIChunkLogprobs,
+  readTokenLogprobs,
+} from "./openai-logprobs.js";
 import { toOpenAIMessages } from "./openai-messages.js";
 import { encodeOpenRouterSystemContent } from "./openrouter-system.js";
 import { parseSseStream, withResponseHeadersTimeout } from "./sse.js";
@@ -34,10 +39,6 @@ import type {
   LlmTokenLogprob,
   LlmToolCallPart,
 } from "./types.js";
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
 
 /**
  * M45 — derive the chat-completions path from the baseUrl: a path already carrying a version segment
@@ -106,18 +107,8 @@ interface OpenAIDeltaChunk {
       }>;
     };
     finish_reason?: string | null;
-    /**
-     * Token log probabilities of this chunk's content, sent only when the request set
-     * `logprobs: true` (OpenRouter streams them per chunk, observed 2026-12-01). `null` when the
-     * upstream provider has none.
-     */
-    logprobs?: {
-      content?: Array<{
-        token?: unknown;
-        logprob?: unknown;
-        top_logprobs?: Array<{ token?: unknown; logprob?: unknown }>;
-      }> | null;
-    } | null;
+    /** Token log probabilities of this chunk's content (see `OpenAIChunkLogprobs`). */
+    logprobs?: OpenAIChunkLogprobs | null;
   }>;
   usage?: {
     prompt_tokens?: number;
@@ -347,7 +338,7 @@ class OpenAIStreamAccumulator {
     const textEvent = this.applyContentDelta(choice.delta?.content);
     if (textEvent !== undefined) events.push(textEvent);
     this.mergeToolCallDeltas(choice.delta?.tool_calls);
-    this.collectLogprobs(choice.logprobs?.content);
+    this.tokenLogprobs.push(...readTokenLogprobs(choice.logprobs?.content));
     this.applyFinishReason(choice.finish_reason);
     // R7: at the terminal chunk, flush the held buffer's residual (held minus recoverable blocks)
     // AFTER this chunk's content was appended above — so `accumulatedText == finish.text`.
@@ -386,21 +377,6 @@ class OpenAIStreamAccumulator {
   finalizeHeldText(): LlmEvent | undefined {
     const emit = this.suppress?.drain(this.toolCalls.size > 0);
     return emit !== undefined ? { type: "text_delta", text: emit } : undefined;
-  }
-
-  private collectLogprobs(
-    content: NonNullable<NonNullable<OpenAIDeltaChunk["choices"]>[number]["logprobs"]>["content"],
-  ): void {
-    for (const entry of content ?? []) {
-      // A value that is not a finite number is not a probability; it is dropped, never guessed.
-      if (typeof entry.token !== "string" || !isFiniteNumber(entry.logprob)) continue;
-      const topLogprobs = (entry.top_logprobs ?? []).flatMap((alt) =>
-        typeof alt.token === "string" && isFiniteNumber(alt.logprob)
-          ? [{ token: alt.token, logprob: alt.logprob }]
-          : [],
-      );
-      this.tokenLogprobs.push({ token: entry.token, logprob: entry.logprob, topLogprobs });
-    }
   }
 
   private mergeToolCallDeltas(
@@ -512,16 +488,6 @@ function applyToolsRequest(body: Record<string, unknown>, request: LlmRequest): 
     function: { name: tool.name, description: tool.description, parameters: tool.inputSchema },
   }));
   if (request.toolChoice !== undefined) body.tool_choice = request.toolChoice;
-}
-
-/** Ask for token log probabilities: `logprobs: true` plus the alternatives per token. */
-function applyLogprobsRequest(
-  body: Record<string, unknown>,
-  logprobs: LlmRequest["logprobs"],
-): void {
-  if (logprobs === undefined) return;
-  body.logprobs = true;
-  body.top_logprobs = logprobs.topLogprobs;
 }
 
 function buildOpenAIBody(request: LlmRequest, providerName?: string): Record<string, unknown> {

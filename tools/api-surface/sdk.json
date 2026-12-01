@@ -5771,7 +5771,11 @@
       },
       "RerankBackendError": {
         "tier": "stable",
-        "declaration": "declare class RerankBackendError extends LoopZeroAgentError {\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number | undefined;\n    readonly body?: string | undefined;\n    readonly name: string;\n    constructor(reason: RerankFailureReason, endpoint: string, protocol: RerankProtocol, detail: string, statusCode?: number | undefined, body?: string | undefined, cause?: unknown);\n}"
+        "declaration": "declare class RerankBackendError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: RerankBackendFailure);\n}"
+      },
+      "RerankBackendFailure": {
+        "tier": "stable",
+        "declaration": "interface RerankBackendFailure {\n    reason: RerankFailureReason;\n    endpoint: string;\n    protocol: RerankProtocol;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
       },
       "RerankDecisionError": {
         "tier": "stable",
@@ -7982,7 +7986,11 @@
       },
       "RerankBackendError": {
         "tier": "stable",
-        "declaration": "declare class RerankBackendError extends LoopZeroAgentError {\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number | undefined;\n    readonly body?: string | undefined;\n    readonly name: string;\n    constructor(reason: RerankFailureReason, endpoint: string, protocol: RerankProtocol, detail: string, statusCode?: number | undefined, body?: string | undefined, cause?: unknown);\n}"
+        "declaration": "declare class RerankBackendError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: RerankBackendFailure);\n}"
+      },
+      "RerankBackendFailure": {
+        "tier": "stable",
+        "declaration": "interface RerankBackendFailure {\n    reason: RerankFailureReason;\n    endpoint: string;\n    protocol: RerankProtocol;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
       },
       "RerankDecisionError": {
         "tier": "stable",

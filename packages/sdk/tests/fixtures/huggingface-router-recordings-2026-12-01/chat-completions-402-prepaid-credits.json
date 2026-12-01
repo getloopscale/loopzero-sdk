@@ -1,0 +1,23 @@
+{
+  "recorded": "2026-12-01",
+  "request": {
+    "method": "POST",
+    "url": "https://router.huggingface.co/v1/chat/completions",
+    "body": {
+      "model": "meta-llama/Llama-3.2-3B-Instruct",
+      "messages": [{ "role": "user", "content": "Reply only: pong" }],
+      "max_tokens": 5
+    }
+  },
+  "response": {
+    "status": 402,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-error-code": "PrepaidCreditsRequired",
+      "x-error-message": "Purchase pre-paid credits to continue using Inference Providers. Alternatively, subscribe to PRO to get monthly included credits."
+    },
+    "body": {
+      "error": "Purchase pre-paid credits to continue using Inference Providers. Alternatively, subscribe to PRO to get monthly included credits."
+    }
+  }
+}

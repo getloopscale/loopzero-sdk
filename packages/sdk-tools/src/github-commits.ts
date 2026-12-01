@@ -39,9 +39,8 @@ import {
   hasNextPageLink,
   isCommitSha,
   isValidRepositoryName,
-  parseRepository,
 } from "./internal/github-api.js";
-import { githubWebSegments } from "./internal/github-read-target.js";
+import { githubWebSegments, repositoryFromField } from "./internal/github-read-target.js";
 import {
   count,
   isRecord,
@@ -220,13 +219,8 @@ function listQuery(input: CommitsInput): string | Problem {
 }
 
 function fromFields(input: CommitsInput): ReadTarget | ListTarget | Problem {
-  if (input.repository === undefined) {
-    return { error: "invalid_arguments", reason: "repository (owner/repo) or url is required" };
-  }
-  const repository = parseRepository(input.repository);
-  if (repository === undefined) {
-    return { error: "invalid_arguments", reason: "repository must be owner/repo" };
-  }
+  const repository = repositoryFromField(input.repository);
+  if ("error" in repository) return repository;
   if (input.commit !== undefined) {
     const listFields = LIST_ONLY_FIELDS.filter((key) => input[key] !== undefined);
     if (listFields.length > 0) {

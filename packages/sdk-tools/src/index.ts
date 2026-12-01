@@ -140,7 +140,16 @@ export {
   type ReadImageResult,
   readImageFile,
 } from "./view-image.js";
-export { type CreateWebFetchToolOptions, createWebFetchTool } from "./web-fetch.js";
+export {
+  type CreateWebFetchToolOptions,
+  createWebFetchTool,
+  type WebFetchContentExtractor,
+  type WebFetchExtractFormat,
+  type WebFetchExtractionErrorCode,
+  type WebFetchExtractionRequest,
+  type WebFetchExtractionResult,
+  type WebFetchExtractMode,
+} from "./web-fetch.js";
 export {
   type CreateWebSearchToolOptions,
   createWebSearchTool,

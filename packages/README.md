@@ -30,6 +30,7 @@ This monorepo ships the Agent-AI **Harness**, organized in **3 families**. The f
 | `loopzero-sdk-budget` | `BudgetTracker` port consumer + USD pricing tracker. |
 | `loopzero-skills-registry` | Skill package format, SemVer resolution, verified `downloadSkill` and atomic `installSkill` for `SKILL.md` folders. |
 | `loopzero-sdk-handoff` | Inter-agent dispatch via plugin protocol. `Handoff.asPlugin()` + lazy-loaded `internal/tool-injector`. The receiving agent currently starts with an EMPTY history in both wirings (`{ messages: [] }`, history replay deferred), so it does not see the message that triggered the handoff. |
+| `loopzero-storage-postgres` | `PostgresSessionStore`: a `SessionStore` that keeps the native session records in PostgreSQL, with versioned schema migrations and a single-writer lease per session. |
 | `loopzero-sdk-pty` | `PtyInteractiveBackend` — `node-pty`-backed `InteractiveProvider` for the interactive-shell tools. Opt-in; isolates the native module so core/`sdk-tools` stay surface-agnostic (terminal / desktop / cluster). |
 
 ### Memory adapters — external memory backends

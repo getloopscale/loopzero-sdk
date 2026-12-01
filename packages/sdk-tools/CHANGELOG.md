@@ -795,8 +795,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The SearXNG adapter rejects an answer with no results that lists `unresponsive_engines`, naming each engine and its reason, so `web_search` reports a failed search instead of an empty one.
+- The SearXNG adapter explains an HTTP 403 as a missing `json` entry in the instance's `search.formats`.
+
 ### Added
 
+- `web_fetch` extraction mode: with `contentExtractor: createReadableContentExtractor()` from the new `loopzero-sdk-tools/web-fetch-readable` subpath, the model can pass `extract_mode: "markdown" | "text"` and `max_chars` and receive the page's main content (Mozilla Readability) with its title, byline, site name, excerpt, date and language, absolute links and an explicit truncation marker. It refuses with `unsupported_content_type`, `no_readable_content`, `extractor_missing` or `extraction_failed`. `@mozilla/readability`, `linkedom` and `turndown` are optional peers.
 - `loopzero-sdk-tools/github`: `github_commits`, `github_actions` and `github_checks`, read-only tools for commit history and diffs, workflow runs, jobs and the tail of a job log, and the checks of a pull request or ref.
 - `huggingface_read` reads one repository file when given `path`; a file stored in LFS comes back as a pointer with its size.
 - `loopzero-sdk-tools/voice`: speech synthesis and transcription over OpenAI-compatible `/audio/speech` and `/audio/transcriptions`, and a transcriber that sends `input_audio` to a chat model, failing with a typed `VoiceProviderFailure`.

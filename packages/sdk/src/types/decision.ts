@@ -1,4 +1,7 @@
 /**
+ * Owner: `internal/decision/` (4 of 9 importers). Derived from the import graph, not declared —
+ * `tests/lint/types-name-their-owner.test.ts` re-derives it.
+ *
  * Types for typed model decisions: a question with a declared answer kind (boolean, one choice
  * among options, or a score in a range), answered by a model with a reason, validated against the
  * question before the caller sees it. Runtime lives in `decision-evaluation.ts`.
@@ -233,13 +236,3 @@ export interface EvaluateDecisionsOptions extends EvaluateDecisionOptions {
   /** Most decisions evaluated at once. Integer from 1 to 32. Default 4. */
   concurrency?: number;
 }
-
-/**
- * The outcome of one item of `evaluateDecisions`, at the item's position in the input. A failed
- * item carries the same typed error `evaluateDecision` would have thrown for it.
- *
- * @public
- */
-export type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> =
-  | { index: number; ok: true; result: DecisionResult<Q> }
-  | { index: number; ok: false; error: import("../decision-evaluation.js").DecisionError };

@@ -4,7 +4,8 @@
  * `createSearxngWebSearchAdapter()` returns a `WebSearchCallback` that queries a self-hosted
  * SearXNG instance (`SEARXNG_BASE_URL`) with `format=json`, which the instance must enable. The
  * call is keyless. A failed request rejects (`searxng_search_failed`) so the tool reports
- * `search_failed`; a 200 body without `results` is an empty search. SearXNG has no count
+ * `search_failed`, and so does an answer with no results that lists `unresponsive_engines`
+ * (engines that timed out or were blocked); a 200 body without `results` is an empty search. SearXNG has no count
  * parameter, so the list is sliced here. The base URL is chosen by the consumer, never by the
  * model, so a plain fetch is used (like the Brave adapter's fixed host); `fetchImpl` is injectable
  * for offline tests.
@@ -47,6 +48,17 @@ function parseBase(raw: string | undefined): URL {
   }
 }
 
+/** `unresponsive_engines` is a list of `[engine, reason]` pairs; anything else is ignored. */
+function describeUnresponsiveEngines(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry) => {
+    if (!Array.isArray(entry) || typeof entry[0] !== "string") return [];
+    return typeof entry[1] === "string" && entry[1] !== ""
+      ? [`${entry[0]} (${entry[1]})`]
+      : [entry[0]];
+  });
+}
+
 /**
  * Build a `WebSearchCallback` backed by a SearXNG instance. Throws a typed
  * `ConfigurationError` ("no_base_url") at creation when no valid base URL is available.
@@ -62,9 +74,25 @@ export function createSearxngWebSearchAdapter(
     url.searchParams.set("q", query);
     url.searchParams.set("format", "json");
     const res = await fetchImpl(url.toString(), { headers: { Accept: "application/json" } });
+    if (res.status === 403) {
+      // SearXNG answers a format missing from `search.formats` with a bare 403 page (recorded
+      // 2026-12-01), and json is off in its default settings.
+      throw new Error(
+        "searxng_search_failed: HTTP 403 (the instance may not enable the json format: " +
+          "add json to search.formats in its settings.yml)",
+      );
+    }
     if (!res.ok) throw new Error(`searxng_search_failed: HTTP ${res.status}`);
-    const json = (await res.json()) as { results?: unknown } | null;
+    const json = (await res.json()) as { results?: unknown; unresponsive_engines?: unknown } | null;
     const results: SearxngResult[] = Array.isArray(json?.results) ? json.results : [];
+    const unresponsive = describeUnresponsiveEngines(json?.unresponsive_engines);
+    if (results.length === 0 && unresponsive.length > 0) {
+      // Nothing found while engines timed out or were rate limited is a failed search, not an
+      // empty one: the model should not conclude the web has no answer.
+      throw new Error(
+        `searxng_search_failed: no results and unresponsive engines: ${unresponsive.join(", ")}`,
+      );
+    }
     return results.slice(0, maxResults).map((r) => ({
       title: String(r?.title ?? ""),
       url: String(r?.url ?? ""),

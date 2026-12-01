@@ -16,6 +16,7 @@ import {
   confidenceNotApplicable,
   confidenceProbeRequest,
   DEFAULT_CONFIDENCE_TOP_LOGPROBS,
+  type DecisionProbeTarget,
   MAX_CONFIDENCE_TOP_LOGPROBS,
   runProbe,
 } from "./internal/decision/decision-confidence.js";
@@ -29,12 +30,10 @@ import {
   decisionRequestProblem,
   retryBudgetProblem,
 } from "./internal/decision/decision-contract.js";
-import type { LlmClient } from "./internal/llm/types.js";
 import { normalizeModel } from "./internal/runtime/model-selection.js";
 import { disposeAndDeleteTransient, extractUsage } from "./internal/structured-output-helpers.js";
 import type { AgentOptions, CustomTool, SDKAgent } from "./types/agent.js";
 import type {
-  DecisionBatchOutcome,
   DecisionConfidence,
   DecisionKind,
   DecisionQuestion,
@@ -112,11 +111,15 @@ export class DecisionRunError extends LoopZeroAgentError {
 /** Any typed error a decision evaluation rejects with. @public */
 export type DecisionError = DecisionRequestError | DecisionAnswerError | DecisionRunError;
 
-/** The provider client the confidence probe talks to, and the model id as that provider knows it. */
-export interface DecisionProbeTarget {
-  client: LlmClient;
-  model: string;
-}
+/**
+ * The outcome of one item of `evaluateDecisions`, at the item's position in the input. A failed
+ * item carries the same typed error `evaluateDecision` would have thrown for it.
+ *
+ * @public
+ */
+export type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> =
+  | { index: number; ok: true; result: DecisionResult<Q> }
+  | { index: number; ok: false; error: DecisionError };
 
 /** How the evaluator reaches `Agent.create` / `Agent.delete` (injected so tests can script it). */
 export interface DecisionAgentDeps {
@@ -192,18 +195,23 @@ async function attemptOnce(
   return { status: result.status, error: error?.cause ?? error, usage: extractUsage(result) };
 }
 
+/** An answer that passed the checks, with the evaluation it came from. */
+interface AcceptedAnswer {
+  question: DecisionQuestion;
+  value: boolean | string | number;
+  options: EvaluateDecisionOptions;
+  deps: DecisionAgentDeps;
+  /** Usage so far; the probe's tokens are added to it. */
+  usage: DecisionUsage;
+}
+
 /**
  * Run the confidence probe for an accepted answer. A cancelled run rejects like the decision does;
  * any other failure of the probe is reported in the result (`probe_failed`, with the error's
  * message), because the answer itself is valid and the caller asked for an extra measurement.
  */
-async function measureConfidence(
-  question: DecisionQuestion,
-  value: boolean | string | number,
-  options: EvaluateDecisionOptions,
-  deps: DecisionAgentDeps,
-  usage: DecisionUsage,
-): Promise<DecisionConfidence> {
+async function measureConfidence(accepted: AcceptedAnswer): Promise<DecisionConfidence> {
+  const { question, value, options, deps, usage } = accepted;
   const notApplicable = confidenceNotApplicable(question);
   if (notApplicable !== undefined) return notApplicable;
   const probeTarget = deps.probeTarget;
@@ -290,7 +298,13 @@ export async function evaluateDecisionWith<const Q extends DecisionQuestion>(
           usage,
         };
         if (options.confidence === undefined || options.confidence === false) return result;
-        result.confidence = await measureConfidence(question, checked.value, options, deps, usage);
+        result.confidence = await measureConfidence({
+          question,
+          value: checked.value,
+          options,
+          deps,
+          usage,
+        });
         return result;
       }
       violations.push({ attempt, kind: checked.kind, detail: checked.detail, raw: capture.raw });

@@ -10,6 +10,9 @@
  * the upstream text a failure may quote comes from the response body, which never holds the key.
  */
 
+import { readBodyWithinLimit } from "./bounded-body.js";
+import { requirePositiveInteger } from "./fixed-origin-client.js";
+
 /** Stable failure codes of the voice backends. */
 export type VoiceFailureCode =
   | "unauthorized"
@@ -112,20 +115,13 @@ export function resolveEndpoint(factory: string, opts: VoiceEndpointOptions): Re
     throw new TypeError(`${factory}: baseUrl must be http or https, got ${url.protocol}`);
   }
   const timeoutMs = opts.timeoutMs ?? DEFAULT_VOICE_TIMEOUT_MS;
-  requirePositive(factory, "timeoutMs", timeoutMs);
+  requirePositiveInteger(factory, "timeoutMs", timeoutMs);
   return {
     apiKey: opts.apiKey.trim(),
     baseUrl: opts.baseUrl.replace(/\/+$/, ""),
     timeoutMs,
     fetchImpl: opts.fetchImpl ?? ((url, init) => globalThis.fetch(url, init)),
   };
-}
-
-export function requirePositive(factory: string, name: string, value: number): number {
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new RangeError(`${factory}: ${name} must be a positive integer, got ${value}`);
-  }
-  return value;
 }
 
 export function requireNonEmpty(factory: string, name: string, value: unknown): string {
@@ -216,35 +212,17 @@ export async function readBoundedBytes(
   response: Response,
   limit: number,
 ): Promise<Uint8Array> {
-  const declared = Number(response.headers.get("content-length") ?? Number.NaN);
-  if (Number.isFinite(declared) && declared > limit) {
-    await response.body?.cancel();
-    throw new VoiceProviderFailure(operation, "too_large", { bytes: declared, max_bytes: limit });
-  }
-  if (response.body === null) return new Uint8Array(0);
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    received += value.byteLength;
-    if (received > limit) {
-      await reader.cancel();
-      throw new VoiceProviderFailure(operation, "too_large", {
-        bytes_at_least: received,
-        max_bytes: limit,
-      });
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(received);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return bytes;
+  return readBodyWithinLimit(response, limit, (excess) =>
+    "declaredBytes" in excess
+      ? new VoiceProviderFailure(operation, "too_large", {
+          bytes: excess.declaredBytes,
+          max_bytes: limit,
+        })
+      : new VoiceProviderFailure(operation, "too_large", {
+          bytes_at_least: excess.receivedAtLeast,
+          max_bytes: limit,
+        }),
+  );
 }
 
 /** Parse a bounded JSON body; anything that is not JSON is `invalid_response`. */

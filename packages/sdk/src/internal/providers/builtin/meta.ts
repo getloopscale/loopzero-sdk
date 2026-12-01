@@ -12,5 +12,5 @@ export const META: ProviderProfile = {
   authType: "none",
   baseUrl: "stdio://muse",
   hostname: "localhost",
-  fallbackModels: ["muse-code"],
+  fallbackModels: ["muse-spark-1.3"],
 };

@@ -23,6 +23,7 @@ import { boundFetch } from "./internal/runtime-fetch.js";
 import { trimTrailingSlashes } from "./internal/trim-trailing-slashes.js";
 import type { DecisionValue } from "./types/decision.js";
 import type {
+  RerankBackendFailure,
   RerankDecisionOptions,
   RerankDecisionQuestion,
   RerankDecisionResult,
@@ -88,15 +89,14 @@ function isRetryableFailure(reason: RerankFailureReason, statusCode?: number): b
  */
 export class RerankBackendError extends LoopZeroAgentError {
   override readonly name: string = "RerankBackendError";
-  constructor(
-    readonly reason: RerankFailureReason,
-    readonly endpoint: string,
-    readonly protocol: RerankProtocol,
-    readonly detail: string,
-    readonly statusCode?: number,
-    readonly body?: string,
-    cause?: unknown,
-  ) {
+  readonly reason: RerankFailureReason;
+  readonly endpoint: string;
+  readonly protocol: RerankProtocol;
+  readonly detail: string;
+  readonly statusCode?: number;
+  readonly body?: string;
+  constructor(failure: RerankBackendFailure) {
+    const { reason, endpoint, protocol, detail, statusCode, body, cause } = failure;
     super(`rerank request to ${endpoint} failed (${reason}): ${detail}`, {
       code: FAILURE_CODES[reason].code,
       isRetryable: isRetryableFailure(reason, statusCode),
@@ -109,6 +109,12 @@ export class RerankBackendError extends LoopZeroAgentError {
         ...(body !== undefined ? { raw: body } : {}),
       },
     });
+    this.reason = reason;
+    this.endpoint = endpoint;
+    this.protocol = protocol;
+    this.detail = detail;
+    if (statusCode !== undefined) this.statusCode = statusCode;
+    if (body !== undefined) this.body = body;
   }
 }
 
@@ -178,38 +184,20 @@ function failureOf(call: RerankCall, timeout: AbortSignal, cause: unknown): Rera
   const { endpoint, protocol, options } = call;
   const message = cause instanceof Error ? cause.message : String(cause);
   if (options.signal?.aborted === true) {
-    return new RerankBackendError(
-      "cancelled",
+    return new RerankBackendError({
+      reason: "cancelled",
       endpoint,
       protocol,
-      "cancelled by the caller",
-      undefined,
-      undefined,
+      detail: "cancelled by the caller",
       cause,
-    );
+    });
   }
   if (timeout.aborted) {
     const ms = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     const detail = `no full response within ${ms} ms`;
-    return new RerankBackendError(
-      "timeout",
-      endpoint,
-      protocol,
-      detail,
-      undefined,
-      undefined,
-      cause,
-    );
+    return new RerankBackendError({ reason: "timeout", endpoint, protocol, detail, cause });
   }
-  return new RerankBackendError(
-    "network",
-    endpoint,
-    protocol,
-    message,
-    undefined,
-    undefined,
-    cause,
-  );
+  return new RerankBackendError({ reason: "network", endpoint, protocol, detail: message, cause });
 }
 
 /** POST the request and return the status and the full body text. */
@@ -239,26 +227,40 @@ async function fetchScores(call: RerankCall, count: number): Promise<number[]> {
   const body = text.slice(0, MAX_ERROR_BODY_CHARS);
   if (status < 200 || status > 299) {
     const detail = `HTTP ${status}: ${body}`;
-    throw new RerankBackendError("http_status", endpoint, protocol, detail, status, body);
+    throw new RerankBackendError({
+      reason: "http_status",
+      endpoint,
+      protocol,
+      detail,
+      statusCode: status,
+      body,
+    });
   }
   let payload: unknown;
   try {
     payload = JSON.parse(text);
   } catch (cause) {
     const detail = "the body is not JSON";
-    throw new RerankBackendError(
-      "invalid_response",
+    throw new RerankBackendError({
+      reason: "invalid_response",
       endpoint,
       protocol,
       detail,
-      status,
+      statusCode: status,
       body,
       cause,
-    );
+    });
   }
   const read = readRerankScores(protocol, payload, count);
   if (!read.ok) {
-    throw new RerankBackendError("invalid_response", endpoint, protocol, read.detail, status, body);
+    throw new RerankBackendError({
+      reason: "invalid_response",
+      endpoint,
+      protocol,
+      detail: read.detail,
+      statusCode: status,
+      body,
+    });
   }
   return read.scores;
 }
@@ -304,15 +306,13 @@ export async function evaluateRerankDecision<const Q extends RerankDecisionQuest
   if (options.signal?.aborted === true) {
     const reason = options.signal.reason;
     const detail = "cancelled by the caller before the request";
-    throw new RerankBackendError(
-      "cancelled",
-      call.endpoint,
-      call.protocol,
+    throw new RerankBackendError({
+      reason: "cancelled",
+      endpoint: call.endpoint,
+      protocol: call.protocol,
       detail,
-      undefined,
-      undefined,
-      reason,
-    );
+      cause: reason,
+    });
   }
   const scores = await fetchScores(call, plan.documents.length);
   const answer = rerankAnswer(question, plan, scores, threshold);

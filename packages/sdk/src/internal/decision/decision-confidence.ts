@@ -19,13 +19,19 @@ import type {
   DecisionQuestion,
 } from "../../types/decision.js";
 import type { LlmClient, LlmFinish, LlmRequest } from "../llm/types.js";
-import { choiceLabels, contextText } from "./decision-contract.js";
+import { choiceLabels, questionPromptParts } from "./decision-contract.js";
 
 /** Default number of alternatives asked for per token. */
 export const DEFAULT_CONFIDENCE_TOP_LOGPROBS = 10;
 /** The most alternatives OpenAI-compatible APIs accept (`top_logprobs` 0 to 20). */
 export const MAX_CONFIDENCE_TOP_LOGPROBS = 20;
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/** The provider client the confidence probe talks to, and the model id as that provider knows it. */
+export interface DecisionProbeTarget {
+  client: LlmClient;
+  model: string;
+}
 
 const PROBE_SYSTEM_PROMPT =
   "You answer one decision question with a single capital letter naming your answer, and nothing " +
@@ -60,10 +66,7 @@ function probeOptions(question: DecisionQuestion): ProbeOption[] {
 }
 
 function probePrompt(question: DecisionQuestion, options: ProbeOption[]): string {
-  const parts = [`Question: ${question.question}`];
-  if (question.instructions !== undefined) parts.push(`Instructions: ${question.instructions}`);
-  const evidence = contextText(question.context);
-  if (evidence !== undefined) parts.push(`<evidence>\n${evidence}\n</evidence>`);
+  const parts = questionPromptParts(question);
   parts.push(`Answers:\n${options.map((o) => `${o.letter}. ${o.text}`).join("\n")}`);
   const letters = options.map((o) => o.letter).join(", ");
   parts.push(`Reply with exactly one letter (${letters}) and nothing else.`);

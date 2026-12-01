@@ -14,6 +14,8 @@
  * contains the request's credentials.
  */
 
+import { readBodyWithinLimit } from "./bounded-body.js";
+
 /** Stable failure codes shared by the GitHub and Hub tools. */
 export type ApiFailureCode =
   | "not_found"
@@ -96,25 +98,12 @@ function nextHop(response: Response, current: URL, origin: string): URL {
 
 /** Read at most `limit` bytes of the body; more than that throws `too_large`. */
 export async function readCappedText(response: Response, limit: number): Promise<string> {
-  const declared = Number(response.headers.get("content-length") ?? Number.NaN);
-  if (Number.isFinite(declared) && declared > limit) {
-    throw new ApiRequestFailure("too_large", { size: declared, limit });
-  }
-  if (response.body === null) return "";
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    received += value.byteLength;
-    if (received > limit) {
-      await reader.cancel();
-      throw new ApiRequestFailure("too_large", { size_at_least: received, limit });
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString("utf8");
+  const bytes = await readBodyWithinLimit(response, limit, (excess) =>
+    "declaredBytes" in excess
+      ? new ApiRequestFailure("too_large", { size: excess.declaredBytes, limit })
+      : new ApiRequestFailure("too_large", { size_at_least: excess.receivedAtLeast, limit }),
+  );
+  return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("utf8");
 }
 
 async function readErrorBody(response: Response): Promise<string> {
@@ -134,18 +123,23 @@ function linkedSignal(timeoutMs: number, runSignal: AbortSignal | undefined) {
   };
 }
 
-function transportFailure(
+/**
+ * Map a failed exchange to an {@link ApiRequestFailure}: a failure already typed passes through,
+ * then the shared timeout, the caller's abort, and otherwise `unreachable` with the error's name
+ * (never its message, which may quote the URL). The default `unreachable` is `fetch_failed`.
+ */
+export function transportFailure(
   err: unknown,
   timeout: AbortSignal,
   timeoutMs: number,
+  unreachable: (errorName: string) => ApiRequestFailure = (errorName) =>
+    new ApiRequestFailure("fetch_failed", { error_name: errorName }),
 ): ApiRequestFailure {
   if (err instanceof ApiRequestFailure) return err;
   if (timeout.aborted) return new ApiRequestFailure("timeout", { timeout_ms: timeoutMs });
   const name = (err as { name?: unknown } | null)?.name;
   if (name === "AbortError") return new ApiRequestFailure("aborted");
-  return new ApiRequestFailure("fetch_failed", {
-    error_name: typeof name === "string" ? name : "unknown",
-  });
+  return unreachable(typeof name === "string" ? name : "unknown");
 }
 
 async function exchange(

@@ -21,7 +21,7 @@ import {
   OPENROUTER_BASE_URL,
   type SpeechRequestBody,
   VoiceProviderFailure,
-} from "../src/voice-entry.js";
+} from "../src/voice.js";
 import { textHandler } from "./text-handler.js";
 
 const KEY = "sk-test-secret-key";

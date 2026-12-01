@@ -27,12 +27,12 @@ import {
   postVoiceRequest,
   readBoundedJson,
   requireNonEmpty,
-  requirePositive,
   resolveEndpoint,
   transportFailure,
   type VoiceEndpointOptions,
   VoiceProviderFailure,
 } from "./internal/audio-api.js";
+import { requirePositiveInteger } from "./internal/fixed-origin-client.js";
 
 /** Audio to transcribe: the encoded bytes and their media type. */
 export interface AudioClip {
@@ -155,7 +155,7 @@ function resolveTranscriber(factory: string, opts: TranscriberOptions): Resolved
   const endpoint = resolveEndpoint(factory, opts);
   const model = requireNonEmpty(factory, "model", opts.model);
   if (opts.language !== undefined) requireNonEmpty(factory, "language", opts.language);
-  const maxAudioBytes = requirePositive(
+  const maxAudioBytes = requirePositiveInteger(
     factory,
     "maxAudioBytes",
     opts.maxAudioBytes ?? DEFAULT_MAX_TRANSCRIPTION_AUDIO_BYTES,

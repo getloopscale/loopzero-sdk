@@ -30,7 +30,7 @@ import {
   createOpenAiCompatibleSpeechSynthesizer,
   createOpenAiCompatibleTranscriber,
   OPENROUTER_BASE_URL,
-} from "../src/voice-entry.js";
+} from "../src/voice.js";
 
 const liveTts = process.env.LOOPZERO_LIVE_TTS === "1";
 const liveTranscribe = process.env.LOOPZERO_LIVE_TRANSCRIBE === "1";

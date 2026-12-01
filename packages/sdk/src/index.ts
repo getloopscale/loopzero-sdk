@@ -78,6 +78,7 @@ export {
 } from "./decision-evaluate-tool.js";
 export {
   DecisionAnswerError,
+  type DecisionBatchOutcome,
   type DecisionError,
   DecisionRequestError,
   DecisionRunError,
@@ -508,7 +509,6 @@ export type { ImageBlock, ToolResultContentBlock } from "./types/content-blocks.
 export type {
   BooleanDecisionQuestion,
   ChoiceDecisionQuestion,
-  DecisionBatchOutcome,
   DecisionConfidence,
   DecisionConfidenceUnavailableReason,
   DecisionContext,
@@ -552,6 +552,7 @@ export type {
   ProcessorViolation,
 } from "./types/processors.js";
 export type {
+  RerankBackendFailure,
   RerankDecisionOptions,
   RerankDecisionQuestion,
   RerankDecisionResult,

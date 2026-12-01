@@ -149,6 +149,16 @@
         "default": "./dist/voice.cjs"
       }
     },
+    "./web-fetch-readable": {
+      "import": {
+        "types": "./dist/web-fetch-readable.d.ts",
+        "default": "./dist/web-fetch-readable.js"
+      },
+      "require": {
+        "types": "./dist/web-fetch-readable.d.cts",
+        "default": "./dist/web-fetch-readable.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -164,14 +174,26 @@
     "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
   },
   "peerDependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "linkedom": "^0.18.15",
     "loopzero-sdk": ">=0.2.0 <1.0.0",
     "mammoth": "^1.13.0",
+    "turndown": "^7.2.5",
     "simple-git": "^4.0.1",
     "unpdf": "^2.1.0",
     "vitest": ">=2.0.0",
     "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
+    "@mozilla/readability": {
+      "optional": true
+    },
+    "linkedom": {
+      "optional": true
+    },
+    "turndown": {
+      "optional": true
+    },
     "mammoth": {
       "optional": true
     },
@@ -192,7 +214,11 @@
     "loopzero-sdk": "workspace:*",
     "loopzero-sdk-cache": "workspace:*",
     "loopzero-sdk-handoff": "workspace:*",
+    "@mozilla/readability": "^0.6.0",
+    "@types/turndown": "^5.0.6",
+    "linkedom": "^0.18.15",
     "mammoth": "^1.13.0",
+    "turndown": "^7.2.5",
     "unpdf": "^2.1.0",
     "zod": "^4.0.0"
   },
