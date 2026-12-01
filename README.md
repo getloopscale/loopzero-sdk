@@ -1,29 +1,38 @@
-<div align="center">
+<p align="center">
+  <img src="./assets/loopzero-sdk-header.png" alt="LoopZero SDK, the agent runtime you own. 43 model providers, 14 packages, Apache-2.0." width="100%">
+</p>
 
-<img src="./assets/banner.svg" alt="LoopZero SDK — the open-source agent runtime for TypeScript" width="840" />
+<h1 align="center">The agent runtime you own.</h1>
 
-**`loopzero-sdk` is the modern TypeScript SDK for AI-powered apps and agents — on an open, Apache-2.0 runtime you own end to end.**
+<p align="center">
+  <code>loopzero-sdk</code> is the TypeScript SDK for AI apps and agents, on an Apache-2.0 runtime you run end to end.<br>
+  <code>Agent.create</code>, <code>prompt</code>, <code>stream</code> and <code>resume</code>: one API over 43 model providers, with your own keys.<br>
+  Local-first, with an opt-in cloud. It is the agent runtime under <a href="https://github.com/getloopscale/loopzero">LoopZero</a>.
+</p>
 
-`Agent.create` · `prompt` · `stream` · `resume` — one TypeScript SDK, 43 LLM providers, your keys.
-Local-first. Opt-in cloud. Zero walk-away cost.
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="#what-you-get"><strong>What you get</strong></a> ·
+  <a href="#core-concepts"><strong>Core concepts</strong></a> ·
+  <a href="#contents"><strong>Contents</strong></a> ·
+  <a href="https://discord.getloopscale.com/"><strong>Discord</strong></a>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/loopzero-sdk?style=flat-square&color=CB3837&logo=npm&logoColor=white)](https://www.npmjs.com/package/loopzero-sdk)
-[![npm downloads](https://img.shields.io/npm/dm/loopzero-sdk?style=flat-square&color=CB3837)](https://www.npmjs.com/package/loopzero-sdk)
-[![CI](https://img.shields.io/github/actions/workflow/status/getloopscale/loopzero-sdk/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/getloopscale/loopzero-sdk/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/getloopscale/loopzero-sdk?style=flat-square&label=scorecard)](https://scorecard.dev/viewer/?uri=github.com/getloopscale/loopzero-sdk)
-[![License](https://img.shields.io/badge/license-Apache--2.0-DE2329?style=flat-square)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Node](https://img.shields.io/badge/node-%E2%89%A522.12-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Providers](https://img.shields.io/badge/LLM%20providers-43-DE2329?style=flat-square)](#configuration-reference)
-[![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.getloopscale.com/)
+<p align="center">
+  <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-C4E34F?style=flat-square&labelColor=111415"></a>
+  <a href="https://www.npmjs.com/package/loopzero-sdk"><img alt="npm" src="https://img.shields.io/npm/v/loopzero-sdk?style=flat-square&label=loopzero-sdk&color=C4E34F&labelColor=111415"></a>
+  <a href="https://github.com/getloopscale/loopzero#status"><img alt="Status" src="https://img.shields.io/badge/status-beta-C4E34F?style=flat-square&labelColor=111415"></a>
+</p>
 
-[**getloopscale.com**](https://getloopscale.com) · [Discord](https://discord.getloopscale.com/) · [npm](https://www.npmjs.com/package/loopzero-sdk)
-
-**Part of [LoopScale](https://getloopscale.com) — the open platform for AI agents.** `loopzero-sdk` is its **Harness** pillar.
-
-</div>
-
----
+<table>
+  <tr>
+    <td align="center"><strong>43</strong><br>model providers</td>
+    <td align="center"><strong>14</strong><br>packages</td>
+    <td align="center"><strong>MCP</strong><br>servers and subagents</td>
+    <td align="center"><strong>Node 22.12+</strong><br>local-first</td>
+    <td align="center"><strong>Apache-2.0</strong><br>your keys, your servers</td>
+  </tr>
+</table>
 
 ## Quick start
 

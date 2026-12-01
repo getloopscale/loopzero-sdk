@@ -185,6 +185,26 @@ const CONTRACTS: Array<{
     endpoint: "https://openrouter.ai/api/v1/chat/completions",
     headers: { "HTTP-Referer": "https://getloopscale.com", "X-Title": "loopzero" },
   },
+  // Endpoints from each vendor's own documentation, read 2026-12-01 (cited in the profile files).
+  {
+    name: "abliteration",
+    baseUrl: "https://api.abliteration.ai/v1",
+    envVars: ["ABLITERATION_API_KEY", "ABLIT_KEY"],
+    endpoint: "https://api.abliteration.ai/v1/chat/completions",
+  },
+  {
+    name: "particle",
+    baseUrl: "https://api.particle.ai/v1",
+    envVars: ["PARTICLE_API_KEY"],
+    endpoint: "https://api.particle.ai/v1/chat/completions",
+  },
+  {
+    name: "requesty",
+    baseUrl: "https://router.requesty.ai/v1",
+    envVars: ["REQUESTY_API_KEY"],
+    endpoint: "https://router.requesty.ai/v1/chat/completions",
+    headers: { "HTTP-Referer": "https://getloopscale.com", "X-Title": "loopzero" },
+  },
 ];
 
 describe("M45 — data-provider contracts (identity + models + wire)", () => {

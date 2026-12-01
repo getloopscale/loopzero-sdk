@@ -321,6 +321,10 @@ function resolveBaseUrlEnvOverride(providerName: string): string | undefined {
       return process.env.LMSTUDIO_HOST;
     case "llamacpp":
       return process.env.LLAMACPP_HOST;
+    case "omlx":
+      return process.env.OMLX_HOST;
+    case "bifrost":
+      return process.env.BIFROST_BASE_URL;
     default:
       return undefined;
   }

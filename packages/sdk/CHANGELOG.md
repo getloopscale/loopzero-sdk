@@ -16,6 +16,9 @@
 
 ### Added
 
+- Builtin providers `abliteration/` (`ABLITERATION_API_KEY` or `ABLIT_KEY`), `particle/` (`PARTICLE_API_KEY`) and `requesty/` (`REQUESTY_API_KEY`), on their OpenAI-compatible Chat Completions APIs.
+- Builtin providers `bifrost/`, for a self-hosted Bifrost gateway (`http://localhost:8080/openai`, optional `BIFROST_VIRTUAL_KEY`, `BIFROST_BASE_URL`), and `omlx/`, for a local oMLX server (`http://localhost:8000`, optional `OMLX_API_KEY`, `OMLX_HOST`). Both work with no key.
+- Secret redaction masks Particle `pai-` API keys.
 - `evaluateDecision` asks a model a boolean, choice or score question and returns a typed `value` with a `reason`. An answer outside the options or the range, or a malformed one, goes back to the model with the reason and then fails with `DecisionAnswerError`; `DecisionRequestError` and `DecisionRunError` cover invalid questions and failed or cancelled runs.
 - `decisions: { model?, maxRetries? }` on `Agent.create` gives the agent a `decision_evaluate` tool answered by the decision model, or by the run's own model when unset. `DecisionEvaluateTool.create` builds the tool by hand.
 - `loopzero-sdk/filesystem` exports `FilesystemOptionalOperations` (`deleteFile`, `rename`, `readFileBytes`), `supportsFilesystemOperation`, `requireFilesystemOperations` and `FilesystemUnsupportedOperationError` (`filesystem_unsupported_operation`). `LocalFilesystem` implements all three. `FilesystemBackend` is unchanged.
@@ -27,10 +30,12 @@
 
 ### Changed
 
+- `providerFromApiKeyPrefix` attributes `sk-bf-` keys to `bifrost` instead of `openai`.
 - The package is `loopzero-sdk` and its version line restarts at `0.1.0`. Nothing answers to the previous name: update imports, the `LOOPZERO_*` environment variables and the `.loopzero/` state directory when upgrading.
 
 ### Fixed
 
+- `resolveProviderCredential` no longer refuses a plain `sk-` key for a provider whose own keys start with `sk-`, such as Requesty: that prefix is shared, so it proves the vendor only against a provider whose keys carry a prefix of their own, such as Anthropic's `sk-ant-`.
 - A fact saved by the turn review (`memory.review`) is now written to the memory mirror, so it reaches the configured memory adapters the way a fact saved directly does. Before, a reviewed fact stayed in the local store only.
 
 ## 15.2.1

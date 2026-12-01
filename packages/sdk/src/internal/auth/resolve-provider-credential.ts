@@ -8,8 +8,9 @@
  *     None is `model_provider_without_credential`; it never falls back to another provider.
  *  3. Bare model id or no model: the first candidate by `priority` that has a credential, else
  *     `no_provider_credential` listing the variables checked.
- *  4. A key whose prefix names a different vendor than the provider it was found for is
- *     `credential_provider_mismatch`.
+ *  4. A key whose prefix proves a different vendor than the provider it was found for is
+ *     `credential_provider_mismatch`. The shared `sk-` prefix proves nothing against a provider
+ *     whose own keys use it (see `keyBelongsToAnotherVendor`).
  *
  * Error messages name variables, never values. Public via `loopzero-sdk/auth`.
  */
@@ -17,7 +18,7 @@
 import { ConfigurationError } from "../../errors.js";
 import { getProviderProfile, listProviders } from "../../providers.js";
 import { parseModelId } from "../llm/model-identifier.js";
-import { providerFromApiKeyPrefix } from "./api-key-prefix.js";
+import { keyBelongsToAnotherVendor, providerFromApiKeyPrefix } from "./api-key-prefix.js";
 import { resolveCredential } from "./resolve-credential.js";
 import type { CredentialStoreConfig } from "./types.js";
 
@@ -135,8 +136,8 @@ function finish(
       { code: noProfileCode },
     );
   }
-  const issuer = providerFromApiKeyPrefix(found.apiKey);
-  if (issuer !== undefined && issuer !== profile.name) {
+  if (keyBelongsToAnotherVendor(found.apiKey, profile.name)) {
+    const issuer = providerFromApiKeyPrefix(found.apiKey);
     const where = found.origin.kind === "store" ? "the credential store" : found.origin.envVar;
     throw new ProviderCredentialError(
       `The credential in ${where} looks like a ${issuer} key but was found for provider "${provider}"; refusing to send it to the wrong vendor.`,

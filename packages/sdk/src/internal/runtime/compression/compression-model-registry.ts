@@ -83,7 +83,7 @@ const WILDCARD_REGISTRY: ReadonlyArray<readonly [string, string]> = [
  * acceptable in dev/local mode. Keys are the provider prefix BEFORE
  * the slash.
  */
-const NO_AUTH_PROVIDERS: ReadonlySet<string> = new Set(["ollama", "lmstudio", "llamacpp"]);
+const NO_AUTH_PROVIDERS: ReadonlySet<string> = new Set(["ollama", "lmstudio", "llamacpp", "omlx"]);
 
 /**
  * T2.2 — Typed error thrown when `resolveCompressionModel` cannot

@@ -195,6 +195,8 @@ const BUILTIN_PATTERNS: readonly BuiltinMasker[] = [
   /gsk_[A-Za-z0-9]{20,}/g, //        Groq
   /hf_[A-Za-z0-9]{20,}/g, //         HuggingFace
   /\bpa-[A-Za-z0-9_-]{20,}/g, //     Voyage AI (word-boundary to skip CSS / kebab IDs)
+  // Particle: "`pai-` followed by 43 URL-safe characters", docs.particle.ai/authentication (2026-12-01).
+  /\bpai-[A-Za-z0-9_-]{43}/g,
   /pcsk_[A-Za-z0-9_-]{20,}/g, //     Pinecone
   /pplx-[A-Za-z0-9_-]{20,}/g, //     Perplexity
   /r8_[A-Za-z0-9_-]{20,}/g, //       Replicate

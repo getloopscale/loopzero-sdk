@@ -402,6 +402,24 @@ await agent.memory.reviewsIdle?.(); // wait for queued reviews, e.g. in tests or
 - `agent.dispose()` waits up to 5 seconds for queued reviews, then cancels the active one, drops the rest and reports how many on the diagnostics channel.
 - Reviews are not mirrored to `memory.mirror` adapters.
 
+## Model providers: Abliteration, Particle, Requesty, Bifrost and oMLX
+
+These five speak OpenAI-compatible Chat Completions and are registered as builtins. Name the provider before the model id; only the first slash picks the provider, so ids that carry their own slash pass through unchanged.
+
+| Prefix | Default endpoint | Key | Example model |
+|---|---|---|---|
+| `abliteration/` | `https://api.abliteration.ai/v1` | `ABLITERATION_API_KEY`, then `ABLIT_KEY` | `abliteration/abliterated-model-large-flash` |
+| `particle/` | `https://api.particle.ai/v1` | `PARTICLE_API_KEY` | `particle/particle-ai/particle-1` |
+| `requesty/` | `https://router.requesty.ai/v1` | `REQUESTY_API_KEY` | `requesty/gpt-6-luna` |
+| `bifrost/` | `http://localhost:8080/openai` | `BIFROST_VIRTUAL_KEY` (optional) | `bifrost/ollama/llama3.1:8b` |
+| `omlx/` | `http://localhost:8000` | `OMLX_API_KEY` (optional) | `omlx/<id from GET /v1/models>` |
+
+Requesty requests carry `HTTP-Referer: https://getloopscale.com` and `X-Title: loopzero`, the analytics headers Requesty documents. For Particle's US-only endpoint (`https://us.api.particle.ai/v1`) or Requesty's EU endpoint (`https://router.eu.requesty.ai/v1`), set the model's `url`.
+
+Bifrost (a self-hosted gateway) and oMLX (a local MLX server for Apple Silicon) are `authType: "none"`, like LM Studio: the key comes only from `BIFROST_VIRTUAL_KEY` or `OMLX_API_KEY` (a key in the router's `apiKeys` is ignored), and with neither set the request carries a placeholder bearer. `BIFROST_BASE_URL` takes the gateway's OpenAI base (`http://gw:8080/openai`, with or without `/v1`); `OMLX_HOST` takes the server address (`http://mac-studio.local:8000`). A model's `url` outranks both.
+
+oMLX also serves `/v1/embeddings`, but it is not a memory embedding provider here: the embedding catalog needs a fixed table of model ids and vector widths, and oMLX serves whatever models its directory holds.
+
 ## Builtin tool names
 
 The `shell` builtin is opt-in: pass `builtinTools: ["shell"]` to declare it (`Agent.create({ ..., builtinTools: ["shell"], local: { sandboxOptions: { enabled: true } } })`). Without it a local agent has no shell. It runs on the host, unsandboxed unless `local.sandboxOptions.enabled` is true, and with no approval unless a permission plugin is installed. `withheldBuiltinTools` wins when both name `shell`, and delegated subagents inherit the parent's opt-in.

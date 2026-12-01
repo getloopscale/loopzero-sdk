@@ -138,6 +138,25 @@ describe("resolveProviderCredential", () => {
     for (const c of DEFAULT_PROVIDER_CANDIDATES) expect(e.message).toContain(c.envVar);
   });
 
+  it("accepts a plain sk- key for a provider whose own keys use that prefix", async () => {
+    const r = await resolveProviderCredential({
+      env: { REQUESTY_API_KEY: "sk-plain-requesty-value" },
+      model: "requesty/openai/gpt-4o",
+    });
+    expect(r.provider).toBe("requesty");
+    expect(r.origin).toEqual({ kind: "env", envVar: "REQUESTY_API_KEY" });
+  });
+
+  it("refuses a plain sk- key for a provider whose keys carry a prefix of their own", async () => {
+    const e = await codeOf(
+      resolveProviderCredential({
+        env: { ANTHROPIC_API_KEY: "sk-plain-value" },
+        model: "anthropic/claude-x",
+      }),
+    );
+    expect(e.code).toBe("credential_provider_mismatch");
+  });
+
   it("rejects a foreign-prefixed key for a provider outside the prefix table", async () => {
     const e = await codeOf(
       resolveProviderCredential({ env: { GROQ_API_KEY: ANT }, model: "groq/x" }),

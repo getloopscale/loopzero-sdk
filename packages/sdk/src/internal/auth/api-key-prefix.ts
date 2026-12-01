@@ -16,6 +16,10 @@
 
 /** Prefix → provider. Order here is irrelevant: the lookup sorts. */
 const PREFIXES: Readonly<Record<string, string>> = {
+  // Bifrost virtual keys: "Virtual keys (prefixed with `sk-bf-`)", Bifrost OpenAPI security schemes,
+  // https://docs.getbifrost.ai/api-reference/openai-integration/create-chat-completion-openai-format.md
+  // (read 2026-12-01). Without this entry they resolve to "openai" through `sk-`.
+  "sk-bf-": "bifrost",
   "sk-or-": "openrouter",
   "sk-ant-": "anthropic",
   "sk-": "openai",
@@ -50,4 +54,23 @@ export function providerFromApiKeyPrefix(apiKey: string | undefined): string | u
     if (key.startsWith(prefix)) return provider;
   }
   return undefined;
+}
+
+/** The one prefix many vendors share: OpenAI's, and also Requesty's, DeepSeek's and others'. */
+const SHARED_PREFIX = "sk-";
+
+/**
+ * Whether `apiKey` provably belongs to a vendor other than `provider`, judged by its prefix.
+ *
+ * A distinctive prefix (`sk-ant-`, `sk-or-`, `sk-bf-`) is proof. The shared `sk-` alone is proof
+ * only against a provider whose own keys carry a distinctive prefix: an Anthropic key always
+ * starts `sk-ant-`, so a plain `sk-` key is not one, while a Requesty key starts `sk-` like
+ * OpenAI's and cannot be told apart by its prefix.
+ */
+export function keyBelongsToAnotherVendor(apiKey: string, provider: string): boolean {
+  const key = apiKey.trim();
+  const match = BY_LENGTH.find(([prefix]) => key.startsWith(prefix));
+  if (match === undefined || match[1] === provider) return false;
+  if (match[0] !== SHARED_PREFIX) return true;
+  return BY_LENGTH.some(([prefix, owner]) => owner === provider && prefix !== SHARED_PREFIX);
 }

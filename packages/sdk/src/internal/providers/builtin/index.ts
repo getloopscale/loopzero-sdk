@@ -10,8 +10,10 @@
 import { globalSingleton } from "../../global-singleton.js";
 import { registerCatalogProviders } from "../catalog-loader.js";
 import { listProviders, registerProvider } from "../registry.js";
+import { ABLITERATION } from "./abliteration.js";
 import { ANTHROPIC } from "./anthropic.js";
 import { BEDROCK } from "./bedrock.js";
+import { BIFROST } from "./bifrost.js";
 import { CEREBRAS } from "./cerebras.js";
 import { COHERE } from "./cohere.js";
 import { DEEPINFRA } from "./deepinfra.js";
@@ -23,10 +25,13 @@ import { LMSTUDIO } from "./lmstudio.js";
 import { META } from "./meta.js";
 import { MISTRAL } from "./mistral.js";
 import { OLLAMA } from "./ollama.js";
+import { OMLX } from "./omlx.js";
 import { OPENAI } from "./openai.js";
 import { OPENAI_CHATGPT } from "./openai-chatgpt.js";
 import { OPENROUTER } from "./openrouter.js";
+import { PARTICLE } from "./particle.js";
 import { PERPLEXITY } from "./perplexity.js";
+import { REQUESTY } from "./requesty.js";
 import { TOGETHER } from "./together.js";
 import { VERTEX } from "./vertex.js";
 import { XAI } from "./xai.js";
@@ -78,6 +83,12 @@ export function registerBuiltins(): void {
   registerProvider(XAI);
   registerProvider(PERPLEXITY);
   registerProvider(CEREBRAS);
+  // OpenClaw parity: three hosted OpenAI-compatible APIs and two self-hosted servers.
+  registerProvider(ABLITERATION);
+  registerProvider(PARTICLE);
+  registerProvider(REQUESTY);
+  registerProvider(BIFROST);
+  registerProvider(OMLX);
   // Dynamic catalog — 40+ providers from JSON (T10.1, ADR D447)
   registerCatalogProviders();
   for (const p of listProviders()) {
