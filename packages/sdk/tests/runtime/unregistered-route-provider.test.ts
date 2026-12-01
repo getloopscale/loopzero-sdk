@@ -95,7 +95,7 @@ describe("an unregistered provider in providers.routes", () => {
     expect(caught).toBeInstanceOf(ConfigurationError);
     expect((caught as ConfigurationError).message).toBe(
       "No provider client could be resolved (primary=openrouter). " +
-        "Set ANTHROPIC_API_KEY or OPENAI_API_KEY / OPENROUTER_API_KEY.",
+        "Set OPENROUTER_API_KEY or OPENAI_API_KEY.",
     );
   });
 });

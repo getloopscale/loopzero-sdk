@@ -141,7 +141,7 @@ describe("a registered primary provider with no credential", () => {
     expect(error.code).toBe("provider_unresolved");
     expect(error.message).toBe(
       "No provider client could be resolved (primary=OpenRouter). " +
-        "Set ANTHROPIC_API_KEY or OPENAI_API_KEY / OPENROUTER_API_KEY.",
+        "Set OPENROUTER_API_KEY or OPENAI_API_KEY.",
     );
   });
 
@@ -151,7 +151,18 @@ describe("a registered primary provider with no credential", () => {
     expect(error.code).toBe("provider_unresolved");
     expect(error.message).toBe(
       "No provider client could be resolved (primary=or). " +
-        "Set ANTHROPIC_API_KEY or OPENAI_API_KEY / OPENROUTER_API_KEY.",
+        "Set OPENROUTER_API_KEY or OPENAI_API_KEY.",
+    );
+  });
+});
+
+describe("the credentials hint", () => {
+  it("names the key variable of the provider that could not be resolved", () => {
+    const error = captureResolutionError("requesty");
+
+    expect(error.code).toBe("provider_unresolved");
+    expect(error.message).toBe(
+      "No provider client could be resolved (primary=requesty). Set REQUESTY_API_KEY.",
     );
   });
 });

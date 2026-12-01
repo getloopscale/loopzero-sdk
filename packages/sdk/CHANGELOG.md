@@ -35,6 +35,8 @@
 
 ### Fixed
 
+- `LoopZero.models.list({ provider })` for `lmstudio`, `llamacpp`, `omlx` and `bifrost` asks the server named by `LMSTUDIO_HOST`, `LLAMACPP_HOST`, `OMLX_HOST` or `BIFROST_BASE_URL`, the one the router sends turns to. It read the profile's default port before.
+- The `provider_unresolved` error for a known provider with no key names that provider's own key variables (`Set REQUESTY_API_KEY.`) instead of always naming Anthropic, OpenAI and OpenRouter.
 - `resolveProviderCredential` no longer refuses a plain `sk-` key for a provider whose own keys start with `sk-`, such as Requesty: that prefix is shared, so it proves the vendor only against a provider whose keys carry a prefix of their own, such as Anthropic's `sk-ant-`.
 - A fact saved by the turn review (`memory.review`) is now written to the memory mirror, so it reaches the configured memory adapters the way a fact saved directly does. Before, a reviewed fact stayed in the local store only.
 

@@ -76,6 +76,12 @@ export function resolveProviderChain(options: ProviderRouterOptions): LlmClient[
   return buildChain(options);
 }
 
+/** Which variables would have given the primary provider a key: its own, never another vendor's. */
+function credentialsHint(envVars: readonly string[]): string {
+  if (envVars.length === 0) return "Pass the provider's key as `apiKey`.";
+  return `Set ${envVars.join(" or ")}.`;
+}
+
 function buildChain(options: ProviderRouterOptions): LlmClient[] {
   // EC-B: warn (once) on apiKeys entries for providers we don't recognize.
   warnUnknownProvidersInApiKeys(options.apiKeys);
@@ -109,14 +115,14 @@ function buildChain(options: ProviderRouterOptions): LlmClient[] {
   if (clients.length === 0) {
     // Normalized exactly as `addClient` does, so a name that differs from a lowercase profile only
     // in case stays a registered provider and keeps the credentials hint below.
-    if (getProviderProfile(normalizeProviderName(options.primary)) === undefined) {
+    const profile = getProviderProfile(normalizeProviderName(options.primary));
+    if (profile === undefined) {
       throw new ConfigurationError(unregisteredProviderMessage(options.primary), {
         code: "provider_unresolved",
       });
     }
     throw new ConfigurationError(
-      `No provider client could be resolved (primary=${options.primary}). ` +
-        `Set ANTHROPIC_API_KEY or OPENAI_API_KEY / OPENROUTER_API_KEY.`,
+      `No provider client could be resolved (primary=${options.primary}). ${credentialsHint(profile.envVars)}`,
       { code: "provider_unresolved" },
     );
   }
@@ -310,8 +316,10 @@ function buildPoolOrSingle(args: {
  * `OllamaNativeClient` for it before the `chat_completions` body runs, so `OLLAMA_HOST` is read at
  * that earlier branch instead. The arm that used to sit here was unreachable and read like the
  * mechanism implementing `OLLAMA_HOST` — a decoy that cost a measurement pass (B-097).
+ *
+ * Exported for `models.list`, whose keyless listing must ask the server turns are sent to.
  */
-function resolveBaseUrlEnvOverride(providerName: string): string | undefined {
+export function resolveBaseUrlEnvOverride(providerName: string): string | undefined {
   switch (providerName) {
     case "openai":
       return process.env.OPENAI_API_BASE_URL;

@@ -8,6 +8,7 @@ import {
 import { listLocalModelsViaOpenAiCompat } from "./internal/catalog/local-models.js";
 import { resolveApiKey } from "./internal/env.js";
 import { httpRequest } from "./internal/http.js";
+import { resolveBaseUrlEnvOverride } from "./internal/llm/router.js";
 import { MEMORY_EMBEDDING_ADAPTERS } from "./internal/memory/adapters/catalog.js";
 import {
   getCatalogCapabilities,
@@ -206,11 +207,10 @@ async function maybeListLocalModels(providerName: string): Promise<SDKModel[] | 
 }
 
 function resolveLocalProviderBaseUrl(providerName: string, fallback: string): string {
-  // Mirror the env override priority used in router.ts selectTransport.
-  if (providerName === "ollama" && process.env.OLLAMA_HOST !== undefined) {
-    return process.env.OLLAMA_HOST;
-  }
-  return fallback;
+  // The server the router sends this provider's turns to (router.ts selectTransport): ollama's
+  // native branch reads OLLAMA_HOST, every other keyless profile its documented variable.
+  if (providerName === "ollama") return process.env.OLLAMA_HOST ?? fallback;
+  return resolveBaseUrlEnvOverride(providerName) ?? fallback;
 }
 
 interface CatalogRequest<T> {
