@@ -5371,7 +5371,7 @@
       },
       "LocalOptions": {
         "tier": "stable",
-        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    registry?: boolean;\n}"
+        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    usageStore?: UsageRecordStore;\n    registry?: boolean;\n}"
       },
       "LoopZero": {
         "tier": "stable",
@@ -5913,6 +5913,10 @@
         "tier": "stable",
         "declaration": "type RunUntilIterator = AsyncGenerator<GoalEvent, GoalResult, void>;"
       },
+      "RunUsageRecord": {
+        "tier": "stable",
+        "declaration": "interface RunUsageRecord {\n    readonly runId: string;\n    readonly agentId: string;\n    readonly model: string;\n    readonly status: \"finished\" | \"error\" | \"cancelled\" | \"deferred\";\n    readonly recordedAt: string;\n    readonly usage: TokenUsage;\n    readonly cost?: CostBreakdown;\n}"
+      },
       "SDKAgent": {
         "tier": "stable",
         "declaration": "interface SDKAgent {\n    readonly agentId: string;\n    readonly model: ModelSelection | undefined;\n    readonly context?: SDKContextManager;\n    readonly providers?: SDKProvidersManager;\n    readonly skills?: SDKAgentSkills;\n    readonly plugins?: SDKAgentPlugins;\n    send(message: string | SDKUserMessage, options?: SendOptions): Promise<Run>;\n    generate<T extends zod.ZodType>(message: string | SDKUserMessage, options: GenerateOptions<T>): Promise<GenerateRunResult<zod.z.infer<T>>>;\n    close(): void;\n    reload(): Promise<void>;\n    dispose(): Promise<void>;\n    [Symbol.asyncDispose](): Promise<void>;\n    supports(operation: AgentOperation): boolean;\n    unsupportedReason(operation: AgentOperation): string | undefined;\n    listArtifacts(): Promise<SDKArtifact[]>;\n    downloadArtifact(path: string): Promise<Buffer>;\n    invalidateCache?(reason: string, options?: InvalidateCacheOptions): Promise<void>;\n    runUntil?(goal?: string, options?: GoalOptions): RunUntilIterator;\n    fork?(options: ForkOptions): Promise<ForkResult>;\n    runToCompletion?(message: string, options?: RunToCompletionOptions): Promise<RunToCompletionResult>;\n    streamToCompletion?(message: string, options?: RunToCompletionOptions): AsyncGenerator<SDKMessage, StreamToCompletionResult>;\n    memory?: AgentMemory;\n    usePersonality?(name: string, opts?: {\n        save?: boolean;\n        reset?: boolean;\n    }): Promise<PersonalityPreset | null>;\n}"
@@ -6235,7 +6239,7 @@
       },
       "TaskConfigureOptions": {
         "tier": "stable",
-        "declaration": "interface TaskConfigureOptions {\n    readonly store?: TaskStoreOptions;\n    readonly maxConcurrent?: number;\n    readonly retentionMs?: number;\n}"
+        "declaration": "interface TaskConfigureOptions {\n    readonly store?: TaskStoreOptions;\n    readonly customStore?: TaskStore;\n    readonly maxConcurrent?: number;\n    readonly retentionMs?: number;\n}"
       },
       "TaskEvent": {
         "tier": "stable",
@@ -6260,6 +6264,10 @@
       "TaskState": {
         "tier": "stable",
         "declaration": "type TaskState = \"queued\" | \"running\" | \"finished\" | \"error\" | \"cancelled\";"
+      },
+      "TaskStore": {
+        "tier": "stable",
+        "declaration": "interface TaskStore {\n    insert(handle: TaskHandle): Promise<void>;\n    update(id: string, mutate: (h: TaskHandle) => TaskHandle): Promise<TaskHandle | undefined>;\n    get(id: string): Promise<TaskHandle | undefined>;\n    list(filter: TaskFilter): Promise<TaskHandle[]>;\n    delete(id: string): Promise<boolean>;\n    evictTerminalOlderThan(epochMs: number): Promise<number>;\n}"
       },
       "TaskStoreOptions": {
         "tier": "stable",
@@ -6460,6 +6468,10 @@
       "UsageAccumulator": {
         "tier": "stable",
         "declaration": "declare class UsageAccumulator {\n    private input;\n    private output;\n    private cacheRead;\n    private cacheWrite;\n    private reasoning;\n    private readonly requests;\n    add(step: StepUsage): void;\n    hasAny(): boolean;\n    toTokenUsage(): TokenUsage;\n}"
+      },
+      "UsageRecordStore": {
+        "tier": "stable",
+        "declaration": "interface UsageRecordStore {\n    appendUsage(record: RunUsageRecord): Promise<void>;\n    dispose?(): Promise<void>;\n}"
       },
       "UserMessage": {
         "tier": "stable",
@@ -7586,7 +7598,7 @@
       },
       "LocalOptions": {
         "tier": "stable",
-        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    registry?: boolean;\n}"
+        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    usageStore?: UsageRecordStore;\n    registry?: boolean;\n}"
       },
       "LoopZero": {
         "tier": "stable",
@@ -8128,6 +8140,10 @@
         "tier": "stable",
         "declaration": "type RunUntilIterator = AsyncGenerator<GoalEvent, GoalResult, void>;"
       },
+      "RunUsageRecord": {
+        "tier": "stable",
+        "declaration": "interface RunUsageRecord {\n    readonly runId: string;\n    readonly agentId: string;\n    readonly model: string;\n    readonly status: \"finished\" | \"error\" | \"cancelled\" | \"deferred\";\n    readonly recordedAt: string;\n    readonly usage: TokenUsage;\n    readonly cost?: CostBreakdown;\n}"
+      },
       "SDKAgent": {
         "tier": "stable",
         "declaration": "interface SDKAgent {\n    readonly agentId: string;\n    readonly model: ModelSelection | undefined;\n    readonly context?: SDKContextManager;\n    readonly providers?: SDKProvidersManager;\n    readonly skills?: SDKAgentSkills;\n    readonly plugins?: SDKAgentPlugins;\n    send(message: string | SDKUserMessage, options?: SendOptions): Promise<Run>;\n    generate<T extends zod.ZodType>(message: string | SDKUserMessage, options: GenerateOptions<T>): Promise<GenerateRunResult<zod.z.infer<T>>>;\n    close(): void;\n    reload(): Promise<void>;\n    dispose(): Promise<void>;\n    [Symbol.asyncDispose](): Promise<void>;\n    supports(operation: AgentOperation): boolean;\n    unsupportedReason(operation: AgentOperation): string | undefined;\n    listArtifacts(): Promise<SDKArtifact[]>;\n    downloadArtifact(path: string): Promise<Buffer>;\n    invalidateCache?(reason: string, options?: InvalidateCacheOptions): Promise<void>;\n    runUntil?(goal?: string, options?: GoalOptions): RunUntilIterator;\n    fork?(options: ForkOptions): Promise<ForkResult>;\n    runToCompletion?(message: string, options?: RunToCompletionOptions): Promise<RunToCompletionResult>;\n    streamToCompletion?(message: string, options?: RunToCompletionOptions): AsyncGenerator<SDKMessage, StreamToCompletionResult>;\n    memory?: AgentMemory;\n    usePersonality?(name: string, opts?: {\n        save?: boolean;\n        reset?: boolean;\n    }): Promise<PersonalityPreset | null>;\n}"
@@ -8450,7 +8466,7 @@
       },
       "TaskConfigureOptions": {
         "tier": "stable",
-        "declaration": "interface TaskConfigureOptions {\n    readonly store?: TaskStoreOptions;\n    readonly maxConcurrent?: number;\n    readonly retentionMs?: number;\n}"
+        "declaration": "interface TaskConfigureOptions {\n    readonly store?: TaskStoreOptions;\n    readonly customStore?: TaskStore;\n    readonly maxConcurrent?: number;\n    readonly retentionMs?: number;\n}"
       },
       "TaskEvent": {
         "tier": "stable",
@@ -8475,6 +8491,10 @@
       "TaskState": {
         "tier": "stable",
         "declaration": "type TaskState = \"queued\" | \"running\" | \"finished\" | \"error\" | \"cancelled\";"
+      },
+      "TaskStore": {
+        "tier": "stable",
+        "declaration": "interface TaskStore {\n    insert(handle: TaskHandle): Promise<void>;\n    update(id: string, mutate: (h: TaskHandle) => TaskHandle): Promise<TaskHandle | undefined>;\n    get(id: string): Promise<TaskHandle | undefined>;\n    list(filter: TaskFilter): Promise<TaskHandle[]>;\n    delete(id: string): Promise<boolean>;\n    evictTerminalOlderThan(epochMs: number): Promise<number>;\n}"
       },
       "TaskStoreOptions": {
         "tier": "stable",
@@ -8675,6 +8695,10 @@
       "UsageAccumulator": {
         "tier": "stable",
         "declaration": "declare class UsageAccumulator {\n    private input;\n    private output;\n    private cacheRead;\n    private cacheWrite;\n    private reasoning;\n    private readonly requests;\n    add(step: StepUsage): void;\n    hasAny(): boolean;\n    toTokenUsage(): TokenUsage;\n}"
+      },
+      "UsageRecordStore": {
+        "tier": "stable",
+        "declaration": "interface UsageRecordStore {\n    appendUsage(record: RunUsageRecord): Promise<void>;\n    dispose?(): Promise<void>;\n}"
       },
       "UserMessage": {
         "tier": "stable",

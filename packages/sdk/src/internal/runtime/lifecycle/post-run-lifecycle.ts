@@ -8,6 +8,7 @@ import type { MemorySettings } from "../../../types/agent.js";
 import type { Run } from "../../../types/run.js";
 import type { RunEventSink } from "../../../types/run-events.js";
 import type { SessionStore } from "../../../types/session-store.js";
+import type { UsageRecordStore } from "../../../types/usage-record-store.js";
 import { diag } from "../../diagnostics.js";
 import { emitRunEvent } from "../../emit-run-event.js";
 import { resolveMemoryRoot } from "../../memory/storage/memory-root.js";
@@ -74,6 +75,8 @@ export interface PostRunLifecycleInputs {
    * session transcript to the workspace. See {@link sessionTranscriptAllowed}.
    */
   memory?: MemorySettings | undefined;
+  /** OC-131 — `local.usageStore`: receives one record per run that reported usage. */
+  usageStore?: UsageRecordStore | undefined;
 }
 
 /**
@@ -196,6 +199,8 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
     return;
   }
 
+  await recordRunUsage(inputs, result);
+
   if (result.result !== undefined) {
     // In-memory cache: seed `priorMessages` for the NEXT send.
     appendSessionMessage(agentId, { role: "assistant", text: result.result });
@@ -314,6 +319,39 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
     runId: result.id,
   });
   await flushSessionWrites();
+}
+
+/**
+ * Append the run's usage to `local.usageStore`, when one is configured and the run reported usage.
+ *
+ * Best-effort, like the transcript append: the caller's run already resolved, so a store failure
+ * cannot be thrown to anyone who would act on it. It is reported on the diagnostics channel with the
+ * run and agent it concerns instead of being dropped.
+ *
+ * @internal
+ */
+export async function recordRunUsage(
+  inputs: Pick<PostRunLifecycleInputs, "usageStore" | "agentId" | "model">,
+  result: Awaited<ReturnType<Run["wait"]>>,
+): Promise<void> {
+  const { usageStore } = inputs;
+  if (usageStore === undefined || result.usage === undefined) return;
+  try {
+    await usageStore.appendUsage({
+      runId: result.id,
+      agentId: inputs.agentId,
+      model: inputs.model,
+      status: result.status,
+      recordedAt: new Date().toISOString(),
+      usage: result.usage,
+      ...(result.cost !== undefined ? { cost: result.cost } : {}),
+    });
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : String(cause);
+    diag(
+      `[loopzero-sdk] usage record append failed (run ${result.id}, agent ${inputs.agentId}): ${message}\n`,
+    );
+  }
 }
 
 /**

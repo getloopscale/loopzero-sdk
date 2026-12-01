@@ -25,6 +25,7 @@ import type {
   TaskFilter,
   TaskHandle,
   TaskKind,
+  TaskStore,
   TaskStoreOptions,
   TaskSubmitOptions,
 } from "./types/task.js";
@@ -52,6 +53,11 @@ export type TaskWorkFn<T> = (ctx: TaskWorkContext) => Promise<T> | T;
  */
 export interface TaskConfigureOptions {
   readonly store?: TaskStoreOptions;
+  /**
+   * A {@link TaskStore} the caller built, used instead of the SDK's own stores, for example one
+   * several processes share (OC-131). Give this or `store`, not both.
+   */
+  readonly customStore?: TaskStore;
   readonly maxConcurrent?: number;
   readonly retentionMs?: number;
 }

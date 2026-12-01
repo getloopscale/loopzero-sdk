@@ -1,7 +1,7 @@
 {
   "name": "loopzero-storage-postgres",
   "version": "0.0.0",
-  "description": "PostgreSQL storage for loopzero-sdk: a SessionStore that keeps the native session records in PostgreSQL, with versioned schema migrations and a single-writer lease per session.",
+  "description": "PostgreSQL storage for loopzero-sdk: sessions, long-term memory with full-text and pgvector search, usage records and tasks, with versioned migrations, backup and restore, and import from the local stores.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
   "bugs": "https://github.com/getloopscale/loopzero-sdk/issues",

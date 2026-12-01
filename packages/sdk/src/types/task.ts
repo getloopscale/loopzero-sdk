@@ -135,6 +135,40 @@ export interface TaskSubmitOptions {
   readonly onRunEvent?: import("./run-events.js").RunEventSink;
 }
 
+/**
+ * Storage interface used by the task registry. `InMemoryTaskStore` and `JsonFileTaskStore` ship with
+ * the SDK; another implementation (for example `PostgresTaskStore` from `loopzero-storage-postgres`)
+ * is passed as `Task.configure({ customStore })`.
+ *
+ * Every id-taking method rejects an id outside the task-id grammar with `InvalidTaskIdError`, and
+ * reports a missing id as `undefined` (`get`, `update`) or `false` (`delete`), never by throwing.
+ *
+ * @public
+ */
+export interface TaskStore {
+  /** Store `handle`, replacing any handle with the same id. */
+  insert(handle: TaskHandle): Promise<void>;
+  /** Replace the handle of `id` with `mutate(current)`; `undefined` when there is none. */
+  update(id: string, mutate: (h: TaskHandle) => TaskHandle): Promise<TaskHandle | undefined>;
+  /** The handle of `id`, or `undefined`. */
+  get(id: string): Promise<TaskHandle | undefined>;
+  /**
+   * Returns at most `filter.limit ?? 100` matching handles.
+   *
+   * `JsonFileTaskStore` returns them newest-first and considers every task in its
+   * directory, reading at most 256 files concurrently (#362 — that number bounds
+   * I/O, not which tasks are visible). Walk past `limit` by passing the oldest
+   * `submittedAt` of a page as the next call's `submittedBefore`; the ordering is
+   * what makes that a cursor rather than a re-roll of an arbitrary subset.
+   * `InMemoryTaskStore` applies the same filters but does not order its result.
+   */
+  list(filter: TaskFilter): Promise<TaskHandle[]>;
+  /** Remove the handle of `id`; `false` when there was none. */
+  delete(id: string): Promise<boolean>;
+  /** Removes terminal handles whose terminal-timestamp is older than `epochMs`. */
+  evictTerminalOlderThan(epochMs: number): Promise<number>;
+}
+
 /** Options shape for `TaskStore` factory (D364). */
 export type TaskStoreOptions =
   | { readonly backend: "memory" }

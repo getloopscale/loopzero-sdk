@@ -475,6 +475,7 @@ export class LocalAgent implements SDKAgent {
         // unconditionally — the `!== undefined` spread that used to guard it could not be false,
         // and `recordSessionSummary` is now always reached through the port.
         memoryProvider: this.options.memoryProvider ?? this.defaultMemoryProviderForLoop,
+        usageStore: this.options.local?.usageStore,
       });
     } finally {
       sendSpan.end();

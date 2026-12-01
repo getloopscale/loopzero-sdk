@@ -23,3 +23,5 @@ export type * from "./task.js";
 export type * from "./trajectory.js";
 export type * from "./updates.js";
 export type * from "./usage.js";
+// OC-131 — pluggable store for per-run usage records (`local.usageStore`).
+export type * from "./usage-record-store.js";

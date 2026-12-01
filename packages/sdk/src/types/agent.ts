@@ -271,6 +271,15 @@ export interface LocalOptions {
    */
   sessionStore?: import("./session-store.js").SessionStore;
   /**
+   * Where the agent appends one {@link import("./usage-record-store.js").RunUsageRecord} after
+   * every run that reported usage, for billing or reporting that must outlive the process (for
+   * example `PostgresUsageStore` from `loopzero-storage-postgres`). Omit it and nothing is recorded.
+   * The append is best-effort, like a session append: a failure goes to the diagnostics channel and
+   * never fails the run. The agent never disposes the store; one store is usually shared by many
+   * agents.
+   */
+  usageStore?: import("./usage-record-store.js").UsageRecordStore;
+  /**
    * When `false`, this agent is not written to `<cwd>/.loopzero/agents/registry.json`, neither by its
    * own registration nor by a save another agent triggers. It stays in this process's in-memory
    * registry, so `Agent.list` and `Agent.get` still see it until the process ends. Default `true`.

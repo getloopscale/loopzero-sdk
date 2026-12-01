@@ -17,9 +17,11 @@ export class PostgresSchemaTooNewError extends LoopZeroAgentError {
     readonly schemaName: string,
     readonly foundVersion: number,
     readonly supportedVersion: number,
+    /** The storage family whose ledger holds the newer version (`sessions`, `memory`, ...). */
+    readonly family = "sessions",
   ) {
     super(
-      `PostgreSQL schema "${schemaName}" is at version ${foundVersion}, but this release of ` +
+      `PostgreSQL schema "${schemaName}" (${family}) is at version ${foundVersion}, but this release of ` +
         `loopzero-storage-postgres supports up to version ${supportedVersion}. Run a release ` +
         "that supports it, or restore a backup taken before the upgrade.",
       { code: "postgres_schema_too_new", isRetryable: false },
@@ -41,9 +43,11 @@ export class PostgresSchemaDriftError extends LoopZeroAgentError {
     readonly version: number,
     readonly recordedName: string,
     readonly expectedName: string,
+    /** The storage family whose ledger drifted. */
+    readonly family = "sessions",
   ) {
     super(
-      `PostgreSQL schema "${schemaName}" records migration ${version} as "${recordedName}", ` +
+      `PostgreSQL schema "${schemaName}" (${family}) records migration ${version} as "${recordedName}", ` +
         `but this release ships "${expectedName}" under that version. The schema was changed ` +
         "outside loopzero-storage-postgres; restore it from a backup.",
       { code: "postgres_schema_drift", isRetryable: false },
@@ -58,7 +62,18 @@ export type PostgresStorageOperation =
   | "appendRecords"
   | "acquire"
   | "release"
-  | "dispose";
+  | "dispose"
+  | "writeMemory"
+  | "recallMemory"
+  | "readMemory"
+  | "deleteMemory"
+  | "appendUsage"
+  | "readUsage"
+  | "writeTask"
+  | "readTask"
+  | "backup"
+  | "restore"
+  | "importSessions";
 
 /**
  * A query against PostgreSQL failed: the server is unreachable, the credentials were refused, or
@@ -76,6 +91,7 @@ export class PostgresStorageError extends LoopZeroAgentError {
     readonly operation: PostgresStorageOperation,
     readonly schemaName: string,
     cause: unknown,
+    /** The agent the failed call concerned, for the session and usage families. */
     readonly agentId?: string,
   ) {
     const detail = cause instanceof Error ? cause.message : String(cause);
@@ -90,9 +106,80 @@ export class PostgresStorageError extends LoopZeroAgentError {
 
 const SOCKET_ERRORS = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EPIPE"]);
 
-function isConnectionFailure(cause: unknown): boolean {
+/** True for a failure where the same call can succeed once the server is reachable again. */
+export function isConnectionFailure(cause: unknown): boolean {
   if (typeof cause !== "object" || cause === null) return false;
   const code = (cause as { code?: unknown }).code;
   if (typeof code !== "string") return false;
   return code.startsWith("08") || SOCKET_ERRORS.has(code);
+}
+
+/**
+ * A family needs a PostgreSQL extension the database does not have, and this role could not create
+ * it. Vector search needs `vector` (pgvector 0.7 or newer). Install it once as a role with the
+ * privilege (`CREATE EXTENSION vector;`), or open the memory store without an embedder to keep
+ * keyword search only.
+ *
+ * @public
+ */
+export class PostgresExtensionUnavailableError extends LoopZeroAgentError {
+  override readonly name = "PostgresExtensionUnavailableError";
+
+  constructor(
+    readonly extension: string,
+    readonly schemaName: string,
+    cause: unknown,
+  ) {
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    super(
+      `PostgreSQL extension "${extension}" is not installed in the database of schema ` +
+        `"${schemaName}" and could not be created: ${detail}. Run CREATE EXTENSION ${extension}; ` +
+        "as a role allowed to, then retry.",
+      { code: "postgres_extension_unavailable", isRetryable: false, cause },
+    );
+  }
+}
+
+/**
+ * A restore or an import was pointed at data that is already there: a restore needs every table of
+ * the target schema empty, and a session import refuses an agent that already has records. Nothing
+ * was written. Restore into a fresh schema, or drop the conflicting data first.
+ *
+ * @public
+ */
+export class PostgresTargetNotEmptyError extends LoopZeroAgentError {
+  override readonly name = "PostgresTargetNotEmptyError";
+
+  constructor(
+    readonly schemaName: string,
+    /** What already holds data: a table name, or `session_records of agent "<id>"`. */
+    readonly occupied: string,
+  ) {
+    super(
+      `PostgreSQL schema "${schemaName}" already holds data in ${occupied}; nothing was written. ` +
+        "Restore or import into an empty schema.",
+      { code: "postgres_target_not_empty", isRetryable: false },
+    );
+  }
+}
+
+/**
+ * A backup file is not one this package wrote, is truncated, or names a table this release does not
+ * know. Nothing was written.
+ *
+ * @public
+ */
+export class PostgresBackupFormatError extends LoopZeroAgentError {
+  override readonly name = "PostgresBackupFormatError";
+
+  constructor(
+    readonly filePath: string,
+    readonly lineNumber: number,
+    readonly reason: string,
+  ) {
+    super(`PostgreSQL backup "${filePath}" line ${lineNumber}: ${reason}`, {
+      code: "postgres_backup_invalid",
+      isRetryable: false,
+    });
+  }
 }

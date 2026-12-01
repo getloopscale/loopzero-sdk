@@ -35,6 +35,32 @@ export const SUPPORTED_SCHEMA_VERSION = SCHEMA_MIGRATIONS.reduce(
   0,
 );
 
+/**
+ * One storage family's migrations and the table that records which of them ran.
+ *
+ * Each family versions on its own, so a deployment that keeps only sessions never needs the tables
+ * (or the extensions) of memory, and adding a family later never renumbers another's history.
+ */
+export interface MigrationTrack {
+  /** The family name, carried on the schema errors so an operator knows which ledger refused. */
+  readonly family: string;
+  /** The ledger table inside the schema. Sessions keep the original `schema_migrations`. */
+  readonly ledgerTable: string;
+  readonly migrations: readonly SchemaMigration[];
+}
+
+/** The session family: the first track this package shipped, with its original ledger name. */
+export const SESSION_TRACK: MigrationTrack = {
+  family: "sessions",
+  ledgerTable: "schema_migrations",
+  migrations: SCHEMA_MIGRATIONS,
+};
+
+/** The highest version a track ships. */
+export function trackVersion(track: MigrationTrack): number {
+  return track.migrations.reduce((max, m) => Math.max(max, m.version), 0);
+}
+
 /** What {@link applyMigrations} did. */
 export interface MigrationOutcome {
   readonly previousVersion: number;
@@ -43,7 +69,7 @@ export interface MigrationOutcome {
 }
 
 /**
- * Bring `schemaName` up to {@link SUPPORTED_SCHEMA_VERSION} on a dedicated connection.
+ * Bring one family of `schemaName` up to its newest version, on a dedicated connection.
  *
  * Runs in one transaction under a transaction-scoped advisory lock, so two processes opening the
  * same schema at once apply each migration exactly once and the second sees the first's result.
@@ -54,31 +80,33 @@ export async function applyMigrations(
   client: PostgresQueryable,
   schemaName: string,
   quotedSchema: string,
-  migrations: readonly SchemaMigration[] = SCHEMA_MIGRATIONS,
+  track: MigrationTrack = SESSION_TRACK,
 ): Promise<MigrationOutcome> {
-  const supported = migrations.reduce((max, m) => Math.max(max, m.version), 0);
+  const { migrations, family } = track;
+  const supported = trackVersion(track);
+  const ledger = `${quotedSchema}.${track.ledgerTable}`;
   await client.query("BEGIN");
   try {
     await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [
-      advisoryLockKey(schemaName, "migrate"),
+      advisoryLockKey(schemaName, track === SESSION_TRACK ? "migrate" : `migrate:${family}`),
     ]);
     await client.query(`CREATE SCHEMA IF NOT EXISTS ${quotedSchema}`);
     await client.query(
-      `CREATE TABLE IF NOT EXISTS ${quotedSchema}.schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+      `CREATE TABLE IF NOT EXISTS ${ledger} (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
     );
-    const { rows } = await client.query(
-      `SELECT version, name FROM ${quotedSchema}.schema_migrations ORDER BY version`,
-    );
+    const { rows } = await client.query(`SELECT version, name FROM ${ledger} ORDER BY version`);
     const recorded = rows as RecordedMigration[];
     const previous = recorded.reduce((max, r) => Math.max(max, r.version), 0);
-    if (previous > supported) throw new PostgresSchemaTooNewError(schemaName, previous, supported);
-    const pending = pendingMigrations(schemaName, recorded, migrations);
+    if (previous > supported) {
+      throw new PostgresSchemaTooNewError(schemaName, previous, supported, family);
+    }
+    const pending = pendingMigrations(schemaName, recorded, migrations, family);
     for (const migration of pending) {
       for (const sql of migration.statements(quotedSchema)) await client.query(sql);
-      await client.query(
-        `INSERT INTO ${quotedSchema}.schema_migrations (version, name) VALUES ($1, $2)`,
-        [migration.version, migration.name],
-      );
+      await client.query(`INSERT INTO ${ledger} (version, name) VALUES ($1, $2)`, [
+        migration.version,
+        migration.name,
+      ]);
     }
     await client.query("COMMIT");
     return {
@@ -105,12 +133,19 @@ function pendingMigrations(
   schemaName: string,
   recorded: readonly RecordedMigration[],
   migrations: readonly SchemaMigration[],
+  family: string,
 ): SchemaMigration[] {
   const done = new Set<number>();
   for (const row of recorded) {
     const ours = migrations.find((m) => m.version === row.version);
     if (ours === undefined || ours.name !== row.name) {
-      throw new PostgresSchemaDriftError(schemaName, row.version, row.name, ours?.name ?? "(none)");
+      throw new PostgresSchemaDriftError(
+        schemaName,
+        row.version,
+        row.name,
+        ours?.name ?? "(none)",
+        family,
+      );
     }
     done.add(row.version);
   }

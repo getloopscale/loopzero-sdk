@@ -27,34 +27,21 @@ import { readFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 
 import { InvalidTaskIdError } from "../../errors.js";
-import type { TaskFilter, TaskHandle, TaskState, TaskStoreOptions } from "../../types/task.js";
+import type {
+  TaskFilter,
+  TaskHandle,
+  TaskState,
+  TaskStore,
+  TaskStoreOptions,
+} from "../../types/task.js";
 import { diag } from "../diagnostics.js";
 import { atomicWriteText } from "../persistence/atomic-write.js";
 import { isValidTaskId } from "./task-id.js";
 
+export type { TaskStore } from "../../types/task.js";
+
 const JSON_LOAD_CAP = 256;
 const DEFAULT_LIST_LIMIT = 100;
-
-/** Storage interface used by `TaskRegistry`. */
-export interface TaskStore {
-  insert(handle: TaskHandle): Promise<void>;
-  update(id: string, mutate: (h: TaskHandle) => TaskHandle): Promise<TaskHandle | undefined>;
-  get(id: string): Promise<TaskHandle | undefined>;
-  /**
-   * Returns at most `filter.limit ?? 100` matching handles.
-   *
-   * `JsonFileTaskStore` returns them newest-first and considers every task in its
-   * directory, reading at most 256 files concurrently (#362 — that number bounds
-   * I/O, not which tasks are visible). Walk past `limit` by passing the oldest
-   * `submittedAt` of a page as the next call's `submittedBefore`; the ordering is
-   * what makes that a cursor rather than a re-roll of an arbitrary subset.
-   * `InMemoryTaskStore` applies the same filters but does not order its result.
-   */
-  list(filter: TaskFilter): Promise<TaskHandle[]>;
-  delete(id: string): Promise<boolean>;
-  /** Removes terminal handles whose terminal-timestamp is older than `epochMs`. */
-  evictTerminalOlderThan(epochMs: number): Promise<number>;
-}
 
 function assertValidIdForStore(id: string): void {
   if (!isValidTaskId(id, /* allowReserved */ true)) {
