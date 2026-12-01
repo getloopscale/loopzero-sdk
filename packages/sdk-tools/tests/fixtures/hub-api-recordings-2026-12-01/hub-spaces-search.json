@@ -1,0 +1,22 @@
+[
+  {
+    "_id": "632b47e7ffe3618eff2d41a8",
+    "id": "openai/whisper",
+    "likes": 2903,
+    "trendingScore": 2,
+    "private": false,
+    "sdk": "gradio",
+    "tags": ["gradio", "region:us"],
+    "createdAt": "2022-09-21T17:20:39.000Z"
+  },
+  {
+    "_id": "668e7aeb3402be8cf090fd18",
+    "id": "Xenova/whisper-word-level-timestamps",
+    "likes": 232,
+    "trendingScore": 1,
+    "private": false,
+    "sdk": "static",
+    "tags": ["static", "region:us"],
+    "createdAt": "2024-07-10T12:13:31.000Z"
+  }
+]

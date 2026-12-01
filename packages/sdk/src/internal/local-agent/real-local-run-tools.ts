@@ -21,6 +21,7 @@ import type {
 } from "../../types/agent.js";
 import type { CustomToolSpec } from "../agent-loop/types.js";
 import type { InheritedCredentials } from "../concurrency/subagent-credentials.js";
+import { decisionToolsForRun } from "../decision/decision-tool-for-agent.js";
 import { extractCodePlugins } from "../plugins/plugin-guards.js";
 import type { Plugin } from "../plugins/types.js";
 import { createThinkTool, reasoningActive } from "../runtime/system-prompt/native-reasoning.js";
@@ -188,7 +189,15 @@ export function buildRunToolCatalogInput({
   const reasoningTools = reasoningActive(agentOptions.reasoning, effectiveModel)
     ? [createThinkTool()]
     : [];
-  const callerTools = [...baseTools, ...subagentTools, ...pluginTools, ...reasoningTools];
+  // `decisions` attaches `decision_evaluate`, answered by the decision model or this run's model.
+  const decisionTools = decisionToolsForRun(agentOptions, effectiveModel);
+  const callerTools = [
+    ...baseTools,
+    ...subagentTools,
+    ...pluginTools,
+    ...reasoningTools,
+    ...decisionTools,
+  ];
   const searchTools = (skillTools ?? []).filter((t) => !callerTools.some((c) => c.name === t.name));
   if (callerTools.length === 0 && searchTools.length === 0) return builtins;
   const allTools = [...callerTools, ...searchTools];

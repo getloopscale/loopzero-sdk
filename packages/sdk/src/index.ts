@@ -72,6 +72,16 @@ export {
   type DecisionTokens,
   decide,
 } from "./decide.js";
+export {
+  DecisionEvaluateTool,
+  type DecisionEvaluateToolOptions,
+} from "./decision-evaluate-tool.js";
+export {
+  DecisionAnswerError,
+  DecisionRequestError,
+  DecisionRunError,
+  evaluateDecision,
+} from "./decision-evaluation.js";
 export { type DefineProviderOptions, Provider } from "./define-provider.js";
 // SE23 — opt-in `skill_read` tool factory (model-facing lazy skill read).
 export { SkillReadTool } from "./define-skill-read-tool.js";
@@ -485,6 +495,23 @@ export type {
 export type { AgentLike, RunLike } from "./types/agent-like.js";
 // SE7 — structured/multimodal tool-result content blocks (explicit for rollup-dts).
 export type { ImageBlock, ToolResultContentBlock } from "./types/content-blocks.js";
+// Typed decisions (`evaluateDecision`, `decision_evaluate`, `AgentOptions.decisions`).
+export type {
+  BooleanDecisionQuestion,
+  ChoiceDecisionQuestion,
+  DecisionContext,
+  DecisionKind,
+  DecisionModelSettings,
+  DecisionQuestion,
+  DecisionQuestionBase,
+  DecisionResult,
+  DecisionUsage,
+  DecisionValue,
+  DecisionViolation,
+  DecisionViolationKind,
+  EvaluateDecisionOptions,
+  ScoreDecisionQuestion,
+} from "./types/decision.js";
 export type { EnvPolicy } from "./types/env-policy.js";
 export type { ForkOptions, ForkResult } from "./types/fork.js";
 // M80 — `JudgeResult` and `Verdict` become public.

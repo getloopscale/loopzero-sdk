@@ -1,0 +1,275 @@
+[
+  {
+    "paper": {
+      "id": "2611.41846",
+      "authors": [
+        {
+          "_id": "6b0ea9c6525c1e63e694783f",
+          "name": "Zekai Li",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947840",
+          "name": "Jiayi Yu",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947841",
+          "name": "Jinlu Zhang",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947842",
+          "name": "Leyao Wei",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947843",
+          "name": "Xinze Liu",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947844",
+          "name": "Zekun Qi",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947845",
+          "name": "Yuxuan Wan",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947846",
+          "name": "Luyang Niu",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947847",
+          "name": "Sikai Liang",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947848",
+          "name": "Ruixi Yu",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947849",
+          "name": "Xuchuan Chen",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e694784a",
+          "name": "Zhuo Cao",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e694784b",
+          "name": "Dairu Liu",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e694784c",
+          "name": "Yintianrun Zhang",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e694784d",
+          "name": "YingSheng Zhang",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e694784e",
+          "name": "He Wang",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e694784f",
+          "name": "Yizhou Wang",
+          "hidden": false
+        },
+        {
+          "_id": "6b0ea9c6525c1e63e6947850",
+          "name": "Li Yi",
+          "hidden": false
+        }
+      ],
+      "mediaUrls": [
+        "https://cdn-uploads.huggingface.co/production/uploads/63c3e8abc7d7f4c63a515a02/XxMO8-YwoLfptPfDldSoc.mp4"
+      ],
+      "publishedAt": "2026-11-30T00:00:00.000Z",
+      "submittedOnDailyAt": "2026-12-01T00:00:00.000Z",
+      "title": "Harness^2: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation",
+      "submittedOnDailyBy": {
+        "_id": "63c3e8abc7d7f4c63a515a02",
+        "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/63c3e8abc7d7f4c63a515a02/npMHnVP2hHLbvoUGe7C4O.jpeg",
+        "isPro": false,
+        "fullname": "Zekun Qi",
+        "user": "qizekun",
+        "type": "user",
+        "name": "qizekun"
+      },
+      "summary": "Robot agents built on vision-language models (VLMs) now lead general manipulation benchmarks, yet they still fail at fine-grained manipulation, where success depends on millimeter alignment and stable contact. These agents improve by rewriting prompts, programs, and skill libraries around fixed models and generic tools, but what fine-grained tasks lack cannot be written: perception precise to the millimeter, and control fast and reliable enough for contact. These capabilities must be trained, and training them for each task is still human engineering. We present Harness^2, in which a coding agent takes over this engineering. In simulation, the agent builds the harness that a VLM deploys: it trains a visuomotor skill for each stage of the task that the VLM cannot control, and a visual localizer for each stage that it cannot perceive precisely. The skills learn from experts trained with reinforcement learning, and the agent is used off the shelf with a method note that is the same for every task. On eight fine-grained RoboDojo tasks, Harness^2 raises average success to 69.0% from 38.5% for the best previous performance per task; on a real dual-arm robot, without real-robot demonstrations, it outperforms a VLA trained on 100 real demonstrations per task on both insertion tasks.",
+      "upvotes": 8,
+      "discussionId": "6b0ea9c6525c1e63e6947851",
+      "projectPage": "https://galaxygeneralrobotics.github.io/Harness-2/",
+      "ai_summary": "Harness$^2$ uses a coding agent to train task-specific visuomotor skills and visual localizers for vision-language-model robot agents, improving fine-grained manipulation in simulation and on a real dual-arm robot without real-robot demonstrations.",
+      "ai_keywords": [
+        "vision-language models (VLMs)",
+        "vision-language-action models (VLAs)",
+        "fine-grained manipulation",
+        "visuomotor skills",
+        "visual localizers",
+        "reinforcement learning",
+        "coding agent",
+        "RoboDojo",
+        "dual-arm robot insertion tasks"
+      ],
+      "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "organization": {
+        "_id": "6842da337b70d258bfb51b79",
+        "name": "GalaxyGeneralRobotics",
+        "fullname": "galbot",
+        "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/6842d3b4297a588f54e85f84/q9PZ3SXbzzluHhhMjLD-3.jpeg"
+      }
+    },
+    "publishedAt": "2026-11-29T19:00:00.000Z",
+    "title": "Harness^2: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation",
+    "summary": "Robot agents built on vision-language models (VLMs) now lead general manipulation benchmarks, yet they still fail at fine-grained manipulation, where success depends on millimeter alignment and stable contact. These agents improve by rewriting prompts, programs, and skill libraries around fixed models and generic tools, but what fine-grained tasks lack cannot be written: perception precise to the millimeter, and control fast and reliable enough for contact. These capabilities must be trained, and training them for each task is still human engineering. We present Harness^2, in which a coding agent takes over this engineering. In simulation, the agent builds the harness that a VLM deploys: it trains a visuomotor skill for each stage of the task that the VLM cannot control, and a visual localizer for each stage that it cannot perceive precisely. The skills learn from experts trained with reinforcement learning, and the agent is used off the shelf with a method note that is the same for every task. On eight fine-grained RoboDojo tasks, Harness^2 raises average success to 69.0% from 38.5% for the best previous performance per task; on a real dual-arm robot, without real-robot demonstrations, it outperforms a VLA trained on 100 real demonstrations per task on both insertion tasks.",
+    "mediaUrls": [
+      "https://cdn-uploads.huggingface.co/production/uploads/63c3e8abc7d7f4c63a515a02/XxMO8-YwoLfptPfDldSoc.mp4"
+    ],
+    "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.41846.png",
+    "numComments": 1,
+    "submittedBy": {
+      "_id": "63c3e8abc7d7f4c63a515a02",
+      "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/63c3e8abc7d7f4c63a515a02/npMHnVP2hHLbvoUGe7C4O.jpeg",
+      "fullname": "Zekun Qi",
+      "name": "qizekun",
+      "type": "user",
+      "isPro": false,
+      "isHf": false,
+      "isHfAdmin": false,
+      "isMod": false,
+      "followerCount": 9,
+      "isUserFollowing": false
+    },
+    "organization": {
+      "_id": "6842da337b70d258bfb51b79",
+      "name": "GalaxyGeneralRobotics",
+      "fullname": "galbot",
+      "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/6842d3b4297a588f54e85f84/q9PZ3SXbzzluHhhMjLD-3.jpeg"
+    },
+    "isAuthorParticipating": false
+  },
+  {
+    "paper": {
+      "id": "2611.37211",
+      "authors": [
+        {
+          "_id": "6b0e7bd4becd2691b83767b3",
+          "name": "Christian Bianchi",
+          "hidden": false
+        },
+        {
+          "_id": "6b0e7bd4becd2691b83767b4",
+          "user": {
+            "_id": "684203368f0995d6a558f939",
+            "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/684203368f0995d6a558f939/3wLISINW70kfwUXiAasZN.png",
+            "isPro": false,
+            "fullname": "Mehdi Amlal",
+            "user": "mehdiamlal",
+            "type": "user",
+            "name": "mehdiamlal"
+          },
+          "name": "Mehdi Amlal",
+          "status": "claimed_verified",
+          "statusLastChangedAt": "2026-12-01T08:45:06.164Z",
+          "hidden": false
+        },
+        {
+          "_id": "6b0e7bd4becd2691b83767b5",
+          "name": "Alessio Palma",
+          "hidden": false
+        },
+        {
+          "_id": "6b0e7bd4becd2691b83767b6",
+          "name": "Matteo Gioia",
+          "hidden": false
+        },
+        {
+          "_id": "6b0e7bd4becd2691b83767b7",
+          "name": "Edoardo Ensoli",
+          "hidden": false
+        },
+        {
+          "_id": "6b0e7bd4becd2691b83767b8",
+          "name": "Alessio Sampieri",
+          "hidden": false
+        },
+        {
+          "_id": "6b0e7bd4becd2691b83767b9",
+          "name": "Andrea Roberti",
+          "hidden": false
+        },
+        {
+          "_id": "6b0e7bd4becd2691b83767ba",
+          "name": "Fabio Galasso",
+          "hidden": false
+        },
+        {
+          "_id": "6b0e7bd4becd2691b83767bb",
+          "name": "Luca Franco",
+          "hidden": false
+        }
+      ],
+      "publishedAt": "2026-11-27T00:00:00.000Z",
+      "submittedOnDailyAt": "2026-12-01T00:00:00.000Z",
+      "title": "Long-horizon Compositional Manipulation via Meta-Network Dynamic Adaptation",
+      "submittedOnDailyBy": {
+        "_id": "684203368f0995d6a558f939",
+        "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/684203368f0995d6a558f939/3wLISINW70kfwUXiAasZN.png",
+        "isPro": false,
+        "fullname": "Mehdi Amlal",
+        "user": "mehdiamlal",
+        "type": "user",
+        "name": "mehdiamlal"
+      },
+      "summary": "Vision-language-action (VLA) policies have greatly expanded the range of robotic manipulation behaviors learned from large-scale imitation data. However, adapting them to new long-horizon tasks remains challenging, as a single policy must identify, sequence, and execute multiple skills within a novel task composition. We introduce SPELL, a Skill-level Parameter Encoding framework for Long-horizon Learning that addresses this problem by composing task-specific adaptations directly in weight space. SPELL starts from LoRA experts trained on individual skills and learns a meta-network that, given a language instruction and visual demonstration, generates the adapters required for the skills composing a new task. During execution, SPELL dynamically activates the appropriate skill adapter as the task progresses, enabling adaptation to unseen compositions without target-task action labels or test-time gradient updates. We evaluate SPELL on held-out task compositions in CALVIN and LIBERO-10, on state-dependent compositions in Isaac Sim, and on a real-world Franka Emika Panda setup. Across these settings, SPELL improves long-horizon execution over monolithic policies and non-compositional adapter generation, showing that skill-level weight-space composition provides an effective mechanism for reusing learned expertise in novel task sequences.",
+      "upvotes": 3,
+      "discussionId": "6b0e7bd5becd2691b83767bc",
+      "projectPage": "https://fascetta.github.io/SPELL/",
+      "organization": {
+        "_id": "627cd83363fd471b33b08bdc",
+        "name": "Sapienza",
+        "fullname": "Sapienza University of Rome",
+        "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1661615661155-627cd7fe72aed9ffb0a2680d.jpeg"
+      }
+    },
+    "publishedAt": "2026-11-26T19:00:00.000Z",
+    "title": "Long-horizon Compositional Manipulation via Meta-Network Dynamic Adaptation",
+    "summary": "Vision-language-action (VLA) policies have greatly expanded the range of robotic manipulation behaviors learned from large-scale imitation data. However, adapting them to new long-horizon tasks remains challenging, as a single policy must identify, sequence, and execute multiple skills within a novel task composition. We introduce SPELL, a Skill-level Parameter Encoding framework for Long-horizon Learning that addresses this problem by composing task-specific adaptations directly in weight space. SPELL starts from LoRA experts trained on individual skills and learns a meta-network that, given a language instruction and visual demonstration, generates the adapters required for the skills composing a new task. During execution, SPELL dynamically activates the appropriate skill adapter as the task progresses, enabling adaptation to unseen compositions without target-task action labels or test-time gradient updates. We evaluate SPELL on held-out task compositions in CALVIN and LIBERO-10, on state-dependent compositions in Isaac Sim, and on a real-world Franka Emika Panda setup. Across these settings, SPELL improves long-horizon execution over monolithic policies and non-compositional adapter generation, showing that skill-level weight-space composition provides an effective mechanism for reusing learned expertise in novel task sequences.",
+    "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2611.37211.png",
+    "numComments": 1,
+    "submittedBy": {
+      "_id": "684203368f0995d6a558f939",
+      "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/684203368f0995d6a558f939/3wLISINW70kfwUXiAasZN.png",
+      "fullname": "Mehdi Amlal",
+      "name": "mehdiamlal",
+      "type": "user",
+      "isPro": false,
+      "isHf": false,
+      "isHfAdmin": false,
+      "isMod": false,
+      "followerCount": 1,
+      "isUserFollowing": false
+    },
+    "organization": {
+      "_id": "627cd83363fd471b33b08bdc",
+      "name": "Sapienza",
+      "fullname": "Sapienza University of Rome",
+      "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/1661615661155-627cd7fe72aed9ffb0a2680d.jpeg"
+    },
+    "isAuthorParticipating": true
+  }
+]

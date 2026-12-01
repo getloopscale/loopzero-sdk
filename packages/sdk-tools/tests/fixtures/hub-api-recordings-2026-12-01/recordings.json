@@ -1,0 +1,122 @@
+{
+  "github-file": {
+    "url": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/LICENSE",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-directory": {
+    "url": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages (first 4 of 17 entries)",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-issue": {
+    "url": "https://api.github.com/repos/getloopscale/loopzero/issues/13",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-issue-comments": {
+    "url": "https://api.github.com/repos/getloopscale/loopzero/issues/13/comments?per_page=2",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-pull-as-issue": {
+    "url": "https://api.github.com/repos/nodejs/node/issues/50000",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-pull": {
+    "url": "https://api.github.com/repos/nodejs/node/pulls/50000 (fields used by the tool)",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-search-code": {
+    "url": "https://api.github.com/search/code?q=kMaxLength+repo:nodejs/node+path:lib (text-match media type, first 2 items)",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-search-issues": {
+    "url": "https://api.github.com/search/issues?q=repo:nodejs/node+is:issue+fs.watch&per_page=2",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-search-repositories": {
+    "url": "https://api.github.com/search/repositories?q=loopzero+in:name&per_page=2",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "github-not-found": {
+    "url": "https://api.github.com/repos/getloopscale/does-not-exist-xyz/contents/",
+    "status": 404,
+    "recorded": "2026-12-01"
+  },
+  "github-validation-failed": {
+    "url": "https://api.github.com/search/issues?q=&per_page=1",
+    "status": 422,
+    "recorded": "2026-12-01"
+  },
+  "github-requires-authentication": {
+    "url": "https://api.github.com/search/code?q=kMaxLength+repo:nodejs/node (anonymous)",
+    "status": 401,
+    "recorded": "2026-12-01"
+  },
+  "hub-models-search": {
+    "url": "https://huggingface.co/api/models?search=bert&limit=2&sort=downloads&direction=-1",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-datasets-search": {
+    "url": "https://huggingface.co/api/datasets?search=squad&limit=2",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-spaces-search": {
+    "url": "https://huggingface.co/api/spaces?search=whisper&limit=2",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-model-info": {
+    "url": "https://huggingface.co/api/models/google-bert/bert-base-uncased",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-dataset-info": {
+    "url": "https://huggingface.co/api/datasets/rajpurkar/squad",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-space-info": {
+    "url": "https://huggingface.co/api/spaces/openai/whisper",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-papers-search": {
+    "url": "https://huggingface.co/api/papers/search?q=attention&limit=2",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-paper-info": {
+    "url": "https://huggingface.co/api/papers/1706.03762",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-daily-papers": {
+    "url": "https://huggingface.co/api/daily_papers?limit=2",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-missing-repository": {
+    "url": "https://huggingface.co/api/models/loopzero-nonexistent/nothing-here (anonymous)",
+    "status": 401,
+    "recorded": "2026-12-01"
+  },
+  "hub-missing-paper": {
+    "url": "https://huggingface.co/api/papers/9999.99999",
+    "status": 404,
+    "recorded": "2026-12-01"
+  },
+  "hub-model-card.md": {
+    "url": "https://huggingface.co/google-bert/bert-base-uncased/raw/main/README.md",
+    "status": 200,
+    "recorded": "2026-12-01"
+  }
+}

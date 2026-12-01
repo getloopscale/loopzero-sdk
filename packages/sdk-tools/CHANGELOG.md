@@ -797,6 +797,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `loopzero-sdk-tools/github`: `github_read` reads a file or directory at a ref, or an issue or pull request with its comments and review comments; `github_search` searches code, issues and pull requests, or repositories. The token is optional, goes only to `api.github.com` and is never returned. Failures are typed, and `rate_limited` names `reset_at` and `retry_after_seconds`.
+- `loopzero-sdk-tools/huggingface`: `huggingface_search`, `huggingface_read` and `huggingface_papers` search and read Hub models, datasets and Spaces, with the card text bounded, and list, search or read papers. The optional token goes only to `huggingface.co`.
 - `createApplyPatchTool`, `createViewImageTool`, `createReadPdfTool` and `createExtractDocumentTool` accept `filesystem`. Reads, writes, deletes and moves go through the injected backend and never touch the local disk; confinement to `projectRoot` and the size limits still apply.
 - `apply_patch` answers `read_only` for a read-only `filesystem` backend, with nothing written.
 

@@ -1,0 +1,71 @@
+{
+  "_id": "632b47e7ffe3618eff2d41a8",
+  "id": "openai/whisper",
+  "sdk": "gradio",
+  "likes": 2903,
+  "tags": ["gradio", "region:us"],
+  "private": false,
+  "author": "openai",
+  "sha": "17fab7e632a8ebfeb5f1b7522194ca0331159882",
+  "lastModified": "2025-09-18T16:37:22.000Z",
+  "cardData": {
+    "title": "Whisper",
+    "emoji": "📉",
+    "colorFrom": "pink",
+    "colorTo": "yellow",
+    "sdk": "gradio",
+    "sdk_version": "5.46.0",
+    "app_file": "app.py",
+    "pinned": false
+  },
+  "subdomain": "openai-whisper",
+  "gated": false,
+  "disabled": false,
+  "host": "https://openai-whisper.hf.space",
+  "models": ["openai/whisper-large-v3"],
+  "region": "us",
+  "visibility": "public",
+  "siblings": [
+    {
+      "rfilename": ".gitattributes"
+    },
+    {
+      "rfilename": "README.md"
+    },
+    {
+      "rfilename": "app.py"
+    },
+    {
+      "rfilename": "packages.txt"
+    },
+    {
+      "rfilename": "requirements.txt"
+    },
+    {
+      "rfilename": "share_btn.py"
+    }
+  ],
+  "createdAt": "2022-09-21T17:20:39.000Z",
+  "usedStorage": 794580106,
+  "runtime": {
+    "stage": "RUNNING",
+    "hardware": {
+      "current": "zero-a10g",
+      "requested": "zero-a10g"
+    },
+    "gcTimeout": 172800,
+    "replicas": {
+      "current": 1,
+      "requested": 1
+    },
+    "devMode": false,
+    "domains": [
+      {
+        "domain": "openai-whisper.hf.space",
+        "stage": "READY"
+      }
+    ],
+    "sha": "17fab7e632a8ebfeb5f1b7522194ca0331159882",
+    "pySpacesVersion": "0.47.0"
+  }
+}

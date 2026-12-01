@@ -1,0 +1,189 @@
+[
+  {
+    "paper": {
+      "id": "1706.03762",
+      "authors": [
+        {
+          "_id": "6411c77d6b75ddced38902b6",
+          "user": {
+            "_id": "60fe1b231a3e6f5129776bf9",
+            "avatarUrl": "/avatars/4f5ba1df4118139a2a00d67a89c7b772.svg",
+            "isPro": false,
+            "fullname": "Ashish Vaswani",
+            "user": "ashishvaswanigoogle",
+            "type": "user",
+            "name": "ashishvaswanigoogle"
+          },
+          "name": "Ashish Vaswani",
+          "status": "extracted_pending",
+          "statusLastChangedAt": "2023-03-15T09:40:25.803Z",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77d6b75ddced38902b7",
+          "name": "Noam Shazeer",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77d6b75ddced38902b8",
+          "user": {
+            "_id": "60fee8e1465daccb9f332e2f",
+            "avatarUrl": "/avatars/9459b8659f51ec472ab0462b920eb05e.svg",
+            "isPro": false,
+            "fullname": "Niki Parmar",
+            "user": "nikip",
+            "type": "user",
+            "name": "nikip"
+          },
+          "name": "Niki Parmar",
+          "status": "extracted_pending",
+          "statusLastChangedAt": "2023-03-15T09:40:25.803Z",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77d6b75ddced38902b9",
+          "name": "Jakob Uszkoreit",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77d6b75ddced38902ba",
+          "user": {
+            "_id": "650292f9c62f8710cd7316d1",
+            "avatarUrl": "/avatars/1fe0d2c7f2daf72acc21ccfd454ed629.svg",
+            "isPro": false,
+            "fullname": "Llion Jones",
+            "user": "Tategami",
+            "type": "user",
+            "name": "Tategami"
+          },
+          "name": "Llion Jones",
+          "status": "claimed_verified",
+          "statusLastChangedAt": "2025-10-14T10:25:07.707Z",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77d6b75ddced38902bb",
+          "name": "Aidan N. Gomez",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77d6b75ddced38902bc",
+          "name": "Lukasz Kaiser",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77d6b75ddced38902bd",
+          "name": "Illia Polosukhin",
+          "hidden": false
+        }
+      ],
+      "publishedAt": "2017-06-12T17:57:34.000Z",
+      "title": "Attention Is All You Need",
+      "summary": "The dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks in an encoder-decoder configuration. The best\nperforming models also connect the encoder and decoder through an attention\nmechanism. We propose a new simple network architecture, the Transformer, based\nsolely on attention mechanisms, dispensing with recurrence and convolutions\nentirely. Experiments on two machine translation tasks show these models to be\nsuperior in quality while being more parallelizable and requiring significantly\nless time to train. Our model achieves 28.4 BLEU on the WMT 2014\nEnglish-to-German translation task, improving over the existing best results,\nincluding ensembles by over 2 BLEU. On the WMT 2014 English-to-French\ntranslation task, our model establishes a new single-model state-of-the-art\nBLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction\nof the training costs of the best models from the literature. We show that the\nTransformer generalizes well to other tasks by applying it successfully to\nEnglish constituency parsing both with large and limited training data.",
+      "upvotes": 152,
+      "discussionId": "641192343ea54b1aa7e2f084",
+      "ai_summary": "The Transformer architecture, based purely on attention mechanisms, achieves superior performance on machine translation and parsing tasks with improved parallelizability and reduced training time.",
+      "ai_keywords": [
+        "recurrent neural networks",
+        "convolutional neural networks",
+        "encoder-decoder configuration",
+        "attention mechanism",
+        "Transformer",
+        "BLEU score",
+        "WMT 2014 English-to-German translation",
+        "WMT 2014 English-to-French translation",
+        "English constituency parsing"
+      ],
+      "ai_summary_model": "Qwen/Qwen2.5-Coder-32B-Instruct"
+    },
+    "publishedAt": "2017-06-12T13:57:34.000Z",
+    "title": "Attention Is All You Need",
+    "summary": "The dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks in an encoder-decoder configuration. The best\nperforming models also connect the encoder and decoder through an attention\nmechanism. We propose a new simple network architecture, the Transformer, based\nsolely on attention mechanisms, dispensing with recurrence and convolutions\nentirely. Experiments on two machine translation tasks show these models to be\nsuperior in quality while being more parallelizable and requiring significantly\nless time to train. Our model achieves 28.4 BLEU on the WMT 2014\nEnglish-to-German translation task, improving over the existing best results,\nincluding ensembles by over 2 BLEU. On the WMT 2014 English-to-French\ntranslation task, our model establishes a new single-model state-of-the-art\nBLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction\nof the training costs of the best models from the literature. We show that the\nTransformer generalizes well to other tasks by applying it successfully to\nEnglish constituency parsing both with large and limited training data.",
+    "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/1706.03762.png",
+    "numComments": 30,
+    "upvoted": false,
+    "isAuthorParticipating": true,
+    "highlightedTitle": [
+      {
+        "type": "highlight",
+        "text": "Attention"
+      },
+      {
+        "type": "text",
+        "text": " Is All You Need"
+      }
+    ],
+    "highlightedSummary": [
+      {
+        "type": "text",
+        "text": "The dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks in an encoder-decoder configuration. The best\nperforming models also connect the encoder and decoder through an attention\nmechanism. We propose a new simple network architecture, the Transformer, based\nsolely on attention mechanisms, dispensing with recurrence and convolutions\nentirely. Experiments on two machine translation tasks show these models to be\nsuperior in quality while being more parallelizable and requiring significantly\nless time to train. Our model achieves 28.4 BLEU on the WMT 2014\nEnglish-to-German translation task, improving over the existing best results,\nincluding ensembles by over 2 BLEU. On the WMT 2014 English-to-French\ntranslation task, our model establishes a new single-model state-of-the-art\nBLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction\nof the training costs of the best models from the literature. We show that the\nTransformer generalizes well to other tasks by applying it successfully to\nEnglish constituency parsing both with large and limited training data."
+      }
+    ]
+  },
+  {
+    "paper": {
+      "id": "2108.12409",
+      "authors": [
+        {
+          "_id": "6411c77e6b75ddced38908a2",
+          "name": "Ofir Press",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77e6b75ddced38908a3",
+          "name": "Noah A. Smith",
+          "hidden": false
+        },
+        {
+          "_id": "6411c77e6b75ddced38908a4",
+          "name": "Mike Lewis",
+          "hidden": false
+        }
+      ],
+      "publishedAt": "2021-08-27T17:35:06.000Z",
+      "title": "Train Short, Test Long: Attention with Linear Biases Enables Input\n  Length Extrapolation",
+      "summary": "Since the introduction of the transformer model by Vaswani et al. (2017), a\nfundamental question has yet to be answered: how does a model achieve\nextrapolation at inference time for sequences that are longer than it saw\nduring training? We first show that extrapolation can be enabled by simply\nchanging the position representation method, though we find that current\nmethods do not allow for efficient extrapolation. We therefore introduce a\nsimpler and more efficient position method, Attention with Linear Biases\n(ALiBi). ALiBi does not add positional embeddings to word embeddings; instead,\nit biases query-key attention scores with a penalty that is proportional to\ntheir distance. We show that this method trains a 1.3 billion parameter model\non input sequences of length 1024 that extrapolates to input sequences of\nlength 2048, achieving the same perplexity as a sinusoidal position embedding\nmodel trained on inputs of length 2048 but training 11% faster and using 11%\nless memory. ALiBi's inductive bias towards recency also leads it to outperform\nmultiple strong position methods on the WikiText-103 benchmark.",
+      "upvotes": 5,
+      "discussionId": "641192353ea54b1aa7e2f2a8",
+      "ai_summary": "Attention with Linear Biases (ALiBi) is introduced as an efficient method for enabling extrapolation in transformers, achieving similar performance to sinusoidal embeddings while reducing training time and memory usage.",
+      "ai_keywords": [
+        "transformer model",
+        "extrapolation",
+        "position representation",
+        "Attention with Linear Biases (ALiBi)",
+        "query-key attention scores",
+        "positional embeddings",
+        "sinusoidal position embedding",
+        "WikiText-103 benchmark"
+      ],
+      "ai_summary_model": "Qwen/Qwen2.5-Coder-32B-Instruct"
+    },
+    "publishedAt": "2021-08-27T13:35:06.000Z",
+    "title": "Train Short, Test Long: Attention with Linear Biases Enables Input\n  Length Extrapolation",
+    "summary": "Since the introduction of the transformer model by Vaswani et al. (2017), a\nfundamental question has yet to be answered: how does a model achieve\nextrapolation at inference time for sequences that are longer than it saw\nduring training? We first show that extrapolation can be enabled by simply\nchanging the position representation method, though we find that current\nmethods do not allow for efficient extrapolation. We therefore introduce a\nsimpler and more efficient position method, Attention with Linear Biases\n(ALiBi). ALiBi does not add positional embeddings to word embeddings; instead,\nit biases query-key attention scores with a penalty that is proportional to\ntheir distance. We show that this method trains a 1.3 billion parameter model\non input sequences of length 1024 that extrapolates to input sequences of\nlength 2048, achieving the same perplexity as a sinusoidal position embedding\nmodel trained on inputs of length 2048 but training 11% faster and using 11%\nless memory. ALiBi's inductive bias towards recency also leads it to outperform\nmultiple strong position methods on the WikiText-103 benchmark.",
+    "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2108.12409.png",
+    "numComments": 0,
+    "upvoted": false,
+    "isAuthorParticipating": false,
+    "highlightedTitle": [
+      {
+        "type": "text",
+        "text": "Train Short, Test Long: "
+      },
+      {
+        "type": "highlight",
+        "text": "Attention"
+      },
+      {
+        "type": "text",
+        "text": " with Linear Biases Enables Input\n  Length Extrapolation"
+      }
+    ],
+    "highlightedSummary": [
+      {
+        "type": "text",
+        "text": "Since the introduction of the transformer model by Vaswani et al. (2017), a\nfundamental question has yet to be answered: how does a model achieve\nextrapolation at inference time for sequences that are longer than it saw\nduring training? We first show that extrapolation can be enabled by simply\nchanging the position representation method, though we find that current\nmethods do not allow for efficient extrapolation. We therefore introduce a\nsimpler and more efficient position method, Attention with Linear Biases\n(ALiBi). ALiBi does not add positional embeddings to word embeddings; instead,\nit biases query-key attention scores with a penalty that is proportional to\ntheir distance. We show that this method trains a 1.3 billion parameter model\non input sequences of length 1024 that extrapolates to input sequences of\nlength 2048, achieving the same perplexity as a sinusoidal position embedding\nmodel trained on inputs of length 2048 but training 11% faster and using 11%\nless memory. ALiBi's inductive bias towards recency also leads it to outperform\nmultiple strong position methods on the WikiText-103 benchmark."
+      }
+    ]
+  }
+]

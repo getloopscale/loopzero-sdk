@@ -1,0 +1,66 @@
+[
+  {
+    "name": "README.md",
+    "path": "packages/README.md",
+    "sha": "4a32056b5d5ccf19484f7b69659c38d44cb7271a",
+    "size": 6313,
+    "url": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages/README.md?ref=main",
+    "html_url": "https://github.com/getloopscale/loopzero-sdk/blob/main/packages/README.md",
+    "git_url": "https://api.github.com/repos/getloopscale/loopzero-sdk/git/blobs/4a32056b5d5ccf19484f7b69659c38d44cb7271a",
+    "download_url": "https://raw.githubusercontent.com/getloopscale/loopzero-sdk/main/packages/README.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages/README.md?ref=main",
+      "git": "https://api.github.com/repos/getloopscale/loopzero-sdk/git/blobs/4a32056b5d5ccf19484f7b69659c38d44cb7271a",
+      "html": "https://github.com/getloopscale/loopzero-sdk/blob/main/packages/README.md"
+    }
+  },
+  {
+    "name": "acp",
+    "path": "packages/acp",
+    "sha": "2b8ce580957891d63d5a5fda15dbede3a96cb686",
+    "size": 0,
+    "url": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages/acp?ref=main",
+    "html_url": "https://github.com/getloopscale/loopzero-sdk/tree/main/packages/acp",
+    "git_url": "https://api.github.com/repos/getloopscale/loopzero-sdk/git/trees/2b8ce580957891d63d5a5fda15dbede3a96cb686",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages/acp?ref=main",
+      "git": "https://api.github.com/repos/getloopscale/loopzero-sdk/git/trees/2b8ce580957891d63d5a5fda15dbede3a96cb686",
+      "html": "https://github.com/getloopscale/loopzero-sdk/tree/main/packages/acp"
+    }
+  },
+  {
+    "name": "cli",
+    "path": "packages/cli",
+    "sha": "358ce6f6d1af33dcaacb5245884a5b1da2a02315",
+    "size": 0,
+    "url": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages/cli?ref=main",
+    "html_url": "https://github.com/getloopscale/loopzero-sdk/tree/main/packages/cli",
+    "git_url": "https://api.github.com/repos/getloopscale/loopzero-sdk/git/trees/358ce6f6d1af33dcaacb5245884a5b1da2a02315",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages/cli?ref=main",
+      "git": "https://api.github.com/repos/getloopscale/loopzero-sdk/git/trees/358ce6f6d1af33dcaacb5245884a5b1da2a02315",
+      "html": "https://github.com/getloopscale/loopzero-sdk/tree/main/packages/cli"
+    }
+  },
+  {
+    "name": "codemod-sdk-2-0",
+    "path": "packages/codemod-sdk-2-0",
+    "sha": "eb8c72368f93146dbbdaba58d027e7fb34abcdc7",
+    "size": 0,
+    "url": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages/codemod-sdk-2-0?ref=main",
+    "html_url": "https://github.com/getloopscale/loopzero-sdk/tree/main/packages/codemod-sdk-2-0",
+    "git_url": "https://api.github.com/repos/getloopscale/loopzero-sdk/git/trees/eb8c72368f93146dbbdaba58d027e7fb34abcdc7",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/getloopscale/loopzero-sdk/contents/packages/codemod-sdk-2-0?ref=main",
+      "git": "https://api.github.com/repos/getloopscale/loopzero-sdk/git/trees/eb8c72368f93146dbbdaba58d027e7fb34abcdc7",
+      "html": "https://github.com/getloopscale/loopzero-sdk/tree/main/packages/codemod-sdk-2-0"
+    }
+  }
+]

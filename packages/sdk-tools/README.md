@@ -148,6 +148,57 @@ control character. Coordinates must lie inside the screen size read from the fra
 Pointer and typing actions run one at a time. A failure is thrown as an error naming the action and
 the cause, which the SDK returns to the model as a tool error.
 
+## GitHub and Hugging Face Hub tools
+
+Two subpath entries give an agent read access to GitHub and to the Hugging Face Hub. Both use the
+global `fetch` and add no dependency.
+
+```ts
+import { createGithubTools } from "loopzero-sdk-tools/github";
+import { createHuggingfaceTools } from "loopzero-sdk-tools/huggingface";
+
+const agent = await Agent.create({
+  model: { id: "openai/gpt-4o-mini" },
+  tools: [
+    ...createGithubTools({ token: process.env.GITHUB_TOKEN }), // github_read, github_search
+    ...createHuggingfaceTools({ token: process.env.HF_TOKEN }), // huggingface_search, huggingface_read, huggingface_papers
+  ],
+});
+```
+
+| Tool | Input | Returns |
+|---|---|---|
+| `github_read` | `url` (a github.com repository, `tree`, `blob`, `issues/<n>` or `pull/<n>` URL), or `repository` (`owner/repo`) with `path` and optional `ref`, or `repository` with `number`; `comments_page` | a file's text, a directory listing, or an issue or pull request with one page of comments (a pull request adds merge state, branches, diff size and review comments) |
+| `github_search` | `scope` (`code`, `issues`, `repositories`), `query` in GitHub search syntax, optional `repository`, `page`, `per_page` (1 to 30) | `total_count`, `incomplete_results`, `next_page` and compact items; code results carry the matching fragments |
+| `huggingface_search` | `kind` (`model`, `dataset`, `space`), optional `query`, `author`, `filter` (a Hub tag), `sort` (`downloads`, `likes`, `trending`, `created`, `modified`), `limit` (1 to 50) | ids, URLs, likes, downloads, tags and `has_more` |
+| `huggingface_read` | `kind`, `id`, optional `revision`, `include_card` | metadata, file names and the README card without its YAML header |
+| `huggingface_papers` | `arxiv_id` to read one paper, `query` to search, or neither for the daily list (optional `date`, `sort`); `limit` | paper ids, titles, authors and abstracts; a read adds the AI summary and the linked models, datasets and Spaces |
+
+The token is optional for both services. Without one, GitHub allows 60 requests per hour per IP
+and the Hub 500 per 5 minutes; with one, private repositories the token can see become readable.
+GitHub code search needs a token, so `github_search` answers `token_required` for `scope: "code"`
+without one and makes no request. The token is sent only to `https://api.github.com` or
+`https://huggingface.co` and never appears in a result.
+
+The model never picks the host. Each URL is built from validated parts of the input, and a
+redirect is followed only while it stays on the same origin (a renamed repository on either
+service redirects there). Every response is read up to `maxResponseBytes` (default 2 MiB) and
+every returned text has its own bound: file text, issue body, comment, card and abstract are each
+cut and flagged with a `*truncated` field. Files over 1 MB are refused as `too_large`, since the
+GitHub contents API does not return their text.
+
+Failures come back as `{ ok: false, error }` with a stable code: `invalid_arguments`,
+`unsupported_url`, `not_found`, `gone`, `unauthorized`, `forbidden`, `rate_limited`,
+`validation_failed`, `redirect_blocked`, `upstream_error`, `timeout`, `aborted`, `fetch_failed`,
+`invalid_response`, `too_large` or `token_required`. `rate_limited` carries `reset_at` and
+`retry_after_seconds` when the service sends them (GitHub's `x-ratelimit-reset` and
+`retry-after`, the Hub's `RateLimit` header). The Hub answers 401 both for a private repository
+and for one that does not exist, so its `unauthorized` result carries a `hint` saying so.
+
+Each factory is also exported on its own (`createGithubReadTool`, `createGithubSearchTool`,
+`createHuggingfaceSearchTool`, `createHuggingfaceReadTool`, `createHuggingfacePapersTool`) with
+options for the name, description, timeout and output bounds.
+
 ## API reference
 
 Every symbol this package exports, with the exact specifier to import it from, is in the generated

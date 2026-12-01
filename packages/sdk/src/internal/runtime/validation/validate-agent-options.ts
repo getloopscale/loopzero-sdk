@@ -10,6 +10,7 @@ import type {
 import type { McpServerConfig } from "../../../types/mcp.js";
 import { assertValidDoomLoopWindow } from "../../agent-loop/doom-loop-tracker.js";
 import { validatePruneToolResults } from "../../agent-loop/prune-tool-results.js";
+import { validateDecisionSettings } from "../../decision/decision-tool-for-agent.js";
 import { validateMcpToolFilter } from "../../mcp/tool-filter.js";
 import { resolveMaxFacts } from "../../memory/storage/fact-ceiling.js";
 import { validateOnDemandCatalogs } from "./on-demand-catalog.js";
@@ -54,6 +55,7 @@ export function validateAgentOptions(options: AgentOptions): void {
   validatePlugins(options);
   validateCustomTools(options);
   validateOnDemandCatalogs(options);
+  validateDecisionSettings(options);
   validateCredentialPoolShape(options);
   validatePruneToolResults(options.sendDefaults?.pruneToolResults);
 }

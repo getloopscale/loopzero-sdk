@@ -148,6 +148,78 @@ if (!breaker.shouldSkip("remote")) {
 }
 ```
 
+## Typed decisions: `evaluateDecision` and `decision_evaluate`
+
+`evaluateDecision` asks a model one question whose answer has a declared kind and returns the
+answer already checked against the question, with the model's reason. Code can branch on it.
+
+```ts
+import { evaluateDecision } from "loopzero-sdk";
+
+const route = await evaluateDecision(
+  {
+    kind: "choice",
+    question: "Which team should handle this ticket?",
+    context: ticketText,
+    options: { billing: "Invoices and refunds", support: "Outages and bugs" },
+  },
+  { model: "openrouter/google/gemini-2.5-flash-lite" },
+);
+route.value; // "billing" | "support"
+route.reason; // the model's justification
+```
+
+| `kind` | Fields | `value` |
+|---|---|---|
+| `"boolean"` | `question` | `boolean` |
+| `"choice"` | `question`, `options` (two or more labels, as an array or a record of label to description) | one of the labels |
+| `"score"` | `question`, `min`, `max`, optional `integer` | a number from `min` to `max`, inclusive |
+
+Every kind also takes `context` (a string, or any JSON value, serialized) and `instructions`. The
+context goes to the model inside `<evidence>` tags and the model is told to treat it as data.
+
+The result is `{ kind, value, reason, model, attempts, usage }`. Options: `model` (required),
+`apiKey`, `providers`, `cwd`, `signal` and `maxRetries` (0 to 5, default 2).
+
+The model answers through a forced tool call, as in `Agent.generateObject`, and the SDK then
+checks the answer itself: a choice must be one of the labels as spelled, a score must lie in the
+range (and be whole when `integer` is set), and the answer must carry a non-empty `reason`. Nothing
+is coerced; `"true"` is not `true`. A rejected answer is sent back to the model with the reason and
+retried up to `maxRetries` times. The errors are:
+
+- `DecisionRequestError` (`decision_invalid_request`): the question or options are invalid (one
+  choice, `min >= max`, a bad `maxRetries`, an empty model id). Thrown before any model call.
+- `DecisionAnswerError` (`decision_invalid_answer`): no attempt produced a valid answer.
+  `violations` lists each attempt with its kind (`no_answer`, `malformed_answer`,
+  `choice_not_in_options`, `score_out_of_range`, `score_not_integer`), detail and raw answer.
+- `DecisionRunError` (`decision_run_failed` or `decision_cancelled`): the run failed or `signal`
+  cancelled it. A failed run is not retried; `cause` is the run's error and `isRetryable` follows it.
+
+### The decision model of an agent
+
+`decisions` on `Agent.create` gives the agent the `decision_evaluate` tool, which takes the same
+question fields (`kind`, `question`, `context` as text, `instructions`, `options` as an array,
+`min`, `max`, `integer`) and returns `{"kind","value","reason","model"}` as JSON. A question that
+never gets a valid answer reaches the agent as a tool error, not as a value.
+
+```ts
+const agent = await Agent.create({
+  model: "openai/gpt-4o",
+  decisions: { model: "openrouter/google/gemini-2.5-flash-lite" },
+});
+```
+
+`decisions.model` absent: the tool uses the model of the run that calls it (a per-send `model`
+override included), then the agent's `model`. The tool reuses the agent's `apiKey`, `providers`
+and first `local.cwd`. `decisions: {}` is enough to turn the tool on. `Agent.create` refuses, with
+`invalid_decision_settings`, a `decisions` that is not an object, a bad `maxRetries`, a cloud
+agent, and a `tools` entry already named `decision_evaluate`. To give the tool to an agent by hand
+with a fixed model, use `DecisionEvaluateTool.create({ model })`.
+
+Each decision runs a short-lived agent with no builtin tools and memory off, so it leaves no
+transcript. A call costs at least two model round trips: the tool call and the reply that ends
+that run.
+
 ## Budgets: reserving in-flight spend
 
 `Budget.reserve` holds an estimate so concurrent calls cannot all pass a preflight that none has paid for:

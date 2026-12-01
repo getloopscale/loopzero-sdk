@@ -4670,7 +4670,7 @@
       },
       "AgentOptions": {
         "tier": "stable",
-        "declaration": "interface AgentOptions {\n    model?: string | ModelSelection;\n    apiKey?: string;\n    name?: string;\n    throwOnError?: boolean;\n    systemPrompt?: string | SystemPromptResolver;\n    sendDefaults?: Pick<SendOptions, \"toolResultGuard\" | \"pruneToolResults\" | \"perToolTimeoutMs\" | \"doomLoop\">;\n    local?: LocalOptions;\n    cloud?: CloudOptions;\n    mcpServers?: Record<string, McpServerConfig>;\n    mcpLifecycle?: \"run\" | \"session\";\n    onMcpElicitation?: McpElicitationHandler;\n    agents?: Record<string, AgentDefinition>;\n    agentId?: string;\n    context?: ContextSettings;\n    providers?: ProviderRoutingSettings;\n    modelFallback?: ModelFallbackOptions;\n    plugins?: PluginsSettings | readonly Plugin[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    skills?: SkillsSettings | SkillsResolver;\n    inputProcessors?: readonly Processor[];\n    outputProcessors?: readonly Processor[];\n    memory?: MemorySettings;\n    tools?: CustomTool[];\n    builtinTools?: readonly \"shell\"[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    toolSearch?: ToolSearchSettings;\n    reasoning?: boolean;\n    telemetry?: TelemetrySettings;\n    metadata?: Record<string, unknown>;\n    memoryContext?: MemoryContext;\n    maxRecallContextBytes?: number;\n    handoffs?: ReadonlyArray<SDKAgent | unknown>;\n    maxHandoffDepth?: number;\n    onBeforeCreate?: (event: {\n        conversationId: string;\n        userId?: string;\n    }) => Promise<void> | void;\n    sessionIdleResetMinutes?: number;\n    onBeforeSend?: (event: {\n        conversationId: string;\n        previousMessageCount: number;\n    }) => Promise<void> | void;\n    onToolStart?: (event: {\n        toolName: string;\n        args: unknown;\n        conversationId: string;\n        callId: string;\n    }) => void | Promise<void>;\n    onToolEnd?: (event: {\n        toolName: string;\n        args: unknown;\n        result: unknown;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n    }) => void | Promise<void>;\n    onToolError?: (event: {\n        toolName: string;\n        args: unknown;\n        error: Error;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n        attempt: number;\n    }) => void | Promise<void>;\n    budgetTracker?: BudgetTracker;\n    memoryProvider?: MemoryProvider;\n}"
+        "declaration": "interface AgentOptions {\n    model?: string | ModelSelection;\n    apiKey?: string;\n    name?: string;\n    throwOnError?: boolean;\n    systemPrompt?: string | SystemPromptResolver;\n    sendDefaults?: Pick<SendOptions, \"toolResultGuard\" | \"pruneToolResults\" | \"perToolTimeoutMs\" | \"doomLoop\">;\n    local?: LocalOptions;\n    cloud?: CloudOptions;\n    mcpServers?: Record<string, McpServerConfig>;\n    mcpLifecycle?: \"run\" | \"session\";\n    onMcpElicitation?: McpElicitationHandler;\n    agents?: Record<string, AgentDefinition>;\n    agentId?: string;\n    context?: ContextSettings;\n    providers?: ProviderRoutingSettings;\n    modelFallback?: ModelFallbackOptions;\n    plugins?: PluginsSettings | readonly Plugin[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    skills?: SkillsSettings | SkillsResolver;\n    inputProcessors?: readonly Processor[];\n    outputProcessors?: readonly Processor[];\n    memory?: MemorySettings;\n    tools?: CustomTool[];\n    builtinTools?: readonly \"shell\"[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    toolSearch?: ToolSearchSettings;\n    reasoning?: boolean;\n    decisions?: DecisionModelSettings;\n    telemetry?: TelemetrySettings;\n    metadata?: Record<string, unknown>;\n    memoryContext?: MemoryContext;\n    maxRecallContextBytes?: number;\n    handoffs?: ReadonlyArray<SDKAgent | unknown>;\n    maxHandoffDepth?: number;\n    onBeforeCreate?: (event: {\n        conversationId: string;\n        userId?: string;\n    }) => Promise<void> | void;\n    sessionIdleResetMinutes?: number;\n    onBeforeSend?: (event: {\n        conversationId: string;\n        previousMessageCount: number;\n    }) => Promise<void> | void;\n    onToolStart?: (event: {\n        toolName: string;\n        args: unknown;\n        conversationId: string;\n        callId: string;\n    }) => void | Promise<void>;\n    onToolEnd?: (event: {\n        toolName: string;\n        args: unknown;\n        result: unknown;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n    }) => void | Promise<void>;\n    onToolError?: (event: {\n        toolName: string;\n        args: unknown;\n        error: Error;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n        attempt: number;\n    }) => void | Promise<void>;\n    budgetTracker?: BudgetTracker;\n    memoryProvider?: MemoryProvider;\n}"
       },
       "AgentPromptResult": {
         "tier": "stable",
@@ -4760,6 +4760,10 @@
         "tier": "stable",
         "declaration": "type BlastRadiusReason = \"within-granted-scope\" | \"irreversible\" | \"scope-not-granted\" | \"scope-undeclared\";"
       },
+      "BooleanDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "interface BooleanDecisionQuestion extends DecisionQuestionBase {\n    kind: \"boolean\";\n}"
+      },
       "Budget": {
         "tier": "stable",
         "declaration": "declare class Budget {\n    private constructor();\n    static create(options: BudgetOptions): BudgetHandle;\n    static get(name: string): BudgetHandle | undefined;\n    static list(): readonly BudgetHandle[];\n    static delete(name: string): boolean;\n    static snapshot(): readonly BudgetSnapshot[];\n    static reserve(name: string, estimatedUsd: number): BudgetReservation;\n}",
@@ -4828,6 +4832,10 @@
       "BuiltinToolName": {
         "tier": "stable",
         "declaration": "type BuiltinToolName = \"shell\" | \"memory_search\" | \"memory_get\";"
+      },
+      "ChoiceDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "interface ChoiceDecisionQuestion<L extends string = string> extends DecisionQuestionBase {\n    kind: \"choice\";\n    options: readonly L[] | {\n        readonly [K in L]: string;\n    };\n}"
       },
       "CloudEnv": {
         "tier": "stable",
@@ -4985,9 +4993,53 @@
         "tier": "stable",
         "declaration": "interface Decision<L extends string> {\n    label: L;\n    scores: Record<L, number>;\n    source: \"local-onnx\";\n    modelSha256: string;\n}"
       },
+      "DecisionAnswerError": {
+        "tier": "stable",
+        "declaration": "declare class DecisionAnswerError extends LoopZeroAgentError {\n    readonly kind: DecisionKind;\n    readonly model: string;\n    readonly violations: readonly DecisionViolation[];\n    readonly name: string;\n    constructor(kind: DecisionKind, model: string, violations: readonly DecisionViolation[]);\n}"
+      },
       "DecisionChecksumError": {
         "tier": "stable",
         "declaration": "declare class DecisionChecksumError extends LoopZeroAgentError {\n    readonly modelPath: string;\n    readonly expected: string;\n    readonly actual: string;\n    readonly name: string;\n    constructor(modelPath: string, expected: string, actual: string);\n}"
+      },
+      "DecisionContext": {
+        "tier": "stable",
+        "declaration": "type DecisionContext = string | number | boolean | null | readonly unknown[] | {\n    readonly [key: string]: unknown;\n};"
+      },
+      "DecisionEvaluateTool": {
+        "tier": "stable",
+        "declaration": "declare class DecisionEvaluateTool {\n    private constructor();\n    static create(options: DecisionEvaluateToolOptions): CustomTool;\n}"
+      },
+      "DecisionEvaluateToolOptions": {
+        "tier": "stable",
+        "declaration": "type DecisionEvaluateToolOptions = Omit<EvaluateDecisionOptions, \"signal\">;"
+      },
+      "DecisionKind": {
+        "tier": "stable",
+        "declaration": "type DecisionKind = DecisionQuestion[\"kind\"];"
+      },
+      "DecisionModelSettings": {
+        "tier": "stable",
+        "declaration": "interface DecisionModelSettings {\n    model?: string | ModelSelection;\n    maxRetries?: number;\n}"
+      },
+      "DecisionQuestion": {
+        "tier": "stable",
+        "declaration": "type DecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string> | ScoreDecisionQuestion;"
+      },
+      "DecisionQuestionBase": {
+        "tier": "stable",
+        "declaration": "interface DecisionQuestionBase {\n    question: string;\n    context?: DecisionContext;\n    instructions?: string;\n}"
+      },
+      "DecisionRequestError": {
+        "tier": "stable",
+        "declaration": "declare class DecisionRequestError extends LoopZeroAgentError {\n    readonly detail: string;\n    readonly name: string;\n    constructor(detail: string);\n}"
+      },
+      "DecisionResult": {
+        "tier": "stable",
+        "declaration": "interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n}"
+      },
+      "DecisionRunError": {
+        "tier": "stable",
+        "declaration": "declare class DecisionRunError extends LoopZeroAgentError {\n    readonly model: string;\n    readonly status: string;\n    readonly name: string;\n    constructor(model: string, status: string, cause?: unknown);\n}"
       },
       "DecisionSession": {
         "tier": "stable",
@@ -4996,6 +5048,22 @@
       "DecisionTokens": {
         "tier": "stable",
         "declaration": "interface DecisionTokens {\n    inputIds: number[];\n    attentionMask?: number[];\n}"
+      },
+      "DecisionUsage": {
+        "tier": "stable",
+        "declaration": "interface DecisionUsage {\n    inputTokens: number;\n    outputTokens: number;\n}"
+      },
+      "DecisionValue": {
+        "tier": "stable",
+        "declaration": "type DecisionValue<Q extends DecisionQuestion> = Q extends {\n    kind: \"boolean\";\n} ? boolean : Q extends {\n    kind: \"score\";\n} ? number : Q extends {\n    options: readonly (infer L extends string)[];\n} ? L : Q extends {\n    options: infer R;\n} ? Extract<keyof R, string> : never;"
+      },
+      "DecisionViolation": {
+        "tier": "stable",
+        "declaration": "interface DecisionViolation {\n    attempt: number;\n    kind: DecisionViolationKind;\n    detail: string;\n    raw: unknown;\n}"
+      },
+      "DecisionViolationKind": {
+        "tier": "stable",
+        "declaration": "type DecisionViolationKind = \"no_answer\" | \"malformed_answer\" | \"choice_not_in_options\" | \"score_out_of_range\" | \"score_not_integer\";"
       },
       "DeclaredAction": {
         "tier": "stable",
@@ -5064,6 +5132,10 @@
       "ErrorMetadata": {
         "tier": "stable",
         "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
+      },
+      "EvaluateDecisionOptions": {
+        "tier": "stable",
+        "declaration": "interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n}"
       },
       "EventBus": {
         "tier": "stable",
@@ -5889,6 +5961,10 @@
         "tier": "stable",
         "declaration": "SOVEREIGN_ENV_KEYS: readonly [\n    \"LOOPZERO_HOME\",\n    \"LOOPZERO_AUTH_HOME\",\n    \"LOOPZERO_TRUSTED_PROVIDERS\",\n    \"LOOPZERO_REDACT_SECRETS\",\n    \"LOOPZERO_OAUTH_TX_SALT\"\n]"
       },
+      "ScoreDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "interface ScoreDecisionQuestion extends DecisionQuestionBase {\n    kind: \"score\";\n    min: number;\n    max: number;\n    integer?: boolean;\n}"
+      },
       "Security": {
         "tier": "stable",
         "declaration": "declare class Security {\n    private constructor();\n    static redact(text: unknown, opts?: {\n        codeFile?: boolean;\n    }): string;\n    static addPattern(re: RegExp): void;\n    static createMask(values: readonly string[], options?: {\n        placeholder?: string;\n        minLength?: number;\n    }): ExactValueMask;\n}"
@@ -6452,6 +6528,10 @@
       "evaluateBlastRadius": {
         "tier": "stable",
         "declaration": "declare function evaluateBlastRadius(input: BlastRadiusInput): BlastRadiusDecision;"
+      },
+      "evaluateDecision": {
+        "tier": "stable",
+        "declaration": "declare function evaluateDecision<const Q extends DecisionQuestion>(question: Q, options: EvaluateDecisionOptions): Promise<DecisionResult<Q>>;"
       },
       "extractRawId": {
         "tier": "stable",
@@ -6737,7 +6817,7 @@
       },
       "AgentOptions": {
         "tier": "stable",
-        "declaration": "interface AgentOptions {\n    model?: string | ModelSelection;\n    apiKey?: string;\n    name?: string;\n    throwOnError?: boolean;\n    systemPrompt?: string | SystemPromptResolver;\n    sendDefaults?: Pick<SendOptions, \"toolResultGuard\" | \"pruneToolResults\" | \"perToolTimeoutMs\" | \"doomLoop\">;\n    local?: LocalOptions;\n    cloud?: CloudOptions;\n    mcpServers?: Record<string, McpServerConfig>;\n    mcpLifecycle?: \"run\" | \"session\";\n    onMcpElicitation?: McpElicitationHandler;\n    agents?: Record<string, AgentDefinition>;\n    agentId?: string;\n    context?: ContextSettings;\n    providers?: ProviderRoutingSettings;\n    modelFallback?: ModelFallbackOptions;\n    plugins?: PluginsSettings | readonly Plugin[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    skills?: SkillsSettings | SkillsResolver;\n    inputProcessors?: readonly Processor[];\n    outputProcessors?: readonly Processor[];\n    memory?: MemorySettings;\n    tools?: CustomTool[];\n    builtinTools?: readonly \"shell\"[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    toolSearch?: ToolSearchSettings;\n    reasoning?: boolean;\n    telemetry?: TelemetrySettings;\n    metadata?: Record<string, unknown>;\n    memoryContext?: MemoryContext;\n    maxRecallContextBytes?: number;\n    handoffs?: ReadonlyArray<SDKAgent | unknown>;\n    maxHandoffDepth?: number;\n    onBeforeCreate?: (event: {\n        conversationId: string;\n        userId?: string;\n    }) => Promise<void> | void;\n    sessionIdleResetMinutes?: number;\n    onBeforeSend?: (event: {\n        conversationId: string;\n        previousMessageCount: number;\n    }) => Promise<void> | void;\n    onToolStart?: (event: {\n        toolName: string;\n        args: unknown;\n        conversationId: string;\n        callId: string;\n    }) => void | Promise<void>;\n    onToolEnd?: (event: {\n        toolName: string;\n        args: unknown;\n        result: unknown;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n    }) => void | Promise<void>;\n    onToolError?: (event: {\n        toolName: string;\n        args: unknown;\n        error: Error;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n        attempt: number;\n    }) => void | Promise<void>;\n    budgetTracker?: BudgetTracker;\n    memoryProvider?: MemoryProvider;\n}"
+        "declaration": "interface AgentOptions {\n    model?: string | ModelSelection;\n    apiKey?: string;\n    name?: string;\n    throwOnError?: boolean;\n    systemPrompt?: string | SystemPromptResolver;\n    sendDefaults?: Pick<SendOptions, \"toolResultGuard\" | \"pruneToolResults\" | \"perToolTimeoutMs\" | \"doomLoop\">;\n    local?: LocalOptions;\n    cloud?: CloudOptions;\n    mcpServers?: Record<string, McpServerConfig>;\n    mcpLifecycle?: \"run\" | \"session\";\n    onMcpElicitation?: McpElicitationHandler;\n    agents?: Record<string, AgentDefinition>;\n    agentId?: string;\n    context?: ContextSettings;\n    providers?: ProviderRoutingSettings;\n    modelFallback?: ModelFallbackOptions;\n    plugins?: PluginsSettings | readonly Plugin[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    skills?: SkillsSettings | SkillsResolver;\n    inputProcessors?: readonly Processor[];\n    outputProcessors?: readonly Processor[];\n    memory?: MemorySettings;\n    tools?: CustomTool[];\n    builtinTools?: readonly \"shell\"[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    toolSearch?: ToolSearchSettings;\n    reasoning?: boolean;\n    decisions?: DecisionModelSettings;\n    telemetry?: TelemetrySettings;\n    metadata?: Record<string, unknown>;\n    memoryContext?: MemoryContext;\n    maxRecallContextBytes?: number;\n    handoffs?: ReadonlyArray<SDKAgent | unknown>;\n    maxHandoffDepth?: number;\n    onBeforeCreate?: (event: {\n        conversationId: string;\n        userId?: string;\n    }) => Promise<void> | void;\n    sessionIdleResetMinutes?: number;\n    onBeforeSend?: (event: {\n        conversationId: string;\n        previousMessageCount: number;\n    }) => Promise<void> | void;\n    onToolStart?: (event: {\n        toolName: string;\n        args: unknown;\n        conversationId: string;\n        callId: string;\n    }) => void | Promise<void>;\n    onToolEnd?: (event: {\n        toolName: string;\n        args: unknown;\n        result: unknown;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n    }) => void | Promise<void>;\n    onToolError?: (event: {\n        toolName: string;\n        args: unknown;\n        error: Error;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n        attempt: number;\n    }) => void | Promise<void>;\n    budgetTracker?: BudgetTracker;\n    memoryProvider?: MemoryProvider;\n}"
       },
       "AgentPromptResult": {
         "tier": "stable",
@@ -6827,6 +6907,10 @@
         "tier": "stable",
         "declaration": "type BlastRadiusReason = \"within-granted-scope\" | \"irreversible\" | \"scope-not-granted\" | \"scope-undeclared\";"
       },
+      "BooleanDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "interface BooleanDecisionQuestion extends DecisionQuestionBase {\n    kind: \"boolean\";\n}"
+      },
       "Budget": {
         "tier": "stable",
         "declaration": "declare class Budget {\n    private constructor();\n    static create(options: BudgetOptions): BudgetHandle;\n    static get(name: string): BudgetHandle | undefined;\n    static list(): readonly BudgetHandle[];\n    static delete(name: string): boolean;\n    static snapshot(): readonly BudgetSnapshot[];\n    static reserve(name: string, estimatedUsd: number): BudgetReservation;\n}",
@@ -6895,6 +6979,10 @@
       "BuiltinToolName": {
         "tier": "stable",
         "declaration": "type BuiltinToolName = \"shell\" | \"memory_search\" | \"memory_get\";"
+      },
+      "ChoiceDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "interface ChoiceDecisionQuestion<L extends string = string> extends DecisionQuestionBase {\n    kind: \"choice\";\n    options: readonly L[] | {\n        readonly [K in L]: string;\n    };\n}"
       },
       "CloudEnv": {
         "tier": "stable",
@@ -7052,9 +7140,53 @@
         "tier": "stable",
         "declaration": "interface Decision<L extends string> {\n    label: L;\n    scores: Record<L, number>;\n    source: \"local-onnx\";\n    modelSha256: string;\n}"
       },
+      "DecisionAnswerError": {
+        "tier": "stable",
+        "declaration": "declare class DecisionAnswerError extends LoopZeroAgentError {\n    readonly kind: DecisionKind;\n    readonly model: string;\n    readonly violations: readonly DecisionViolation[];\n    readonly name: string;\n    constructor(kind: DecisionKind, model: string, violations: readonly DecisionViolation[]);\n}"
+      },
       "DecisionChecksumError": {
         "tier": "stable",
         "declaration": "declare class DecisionChecksumError extends LoopZeroAgentError {\n    readonly modelPath: string;\n    readonly expected: string;\n    readonly actual: string;\n    readonly name: string;\n    constructor(modelPath: string, expected: string, actual: string);\n}"
+      },
+      "DecisionContext": {
+        "tier": "stable",
+        "declaration": "type DecisionContext = string | number | boolean | null | readonly unknown[] | {\n    readonly [key: string]: unknown;\n};"
+      },
+      "DecisionEvaluateTool": {
+        "tier": "stable",
+        "declaration": "declare class DecisionEvaluateTool {\n    private constructor();\n    static create(options: DecisionEvaluateToolOptions): CustomTool;\n}"
+      },
+      "DecisionEvaluateToolOptions": {
+        "tier": "stable",
+        "declaration": "type DecisionEvaluateToolOptions = Omit<EvaluateDecisionOptions, \"signal\">;"
+      },
+      "DecisionKind": {
+        "tier": "stable",
+        "declaration": "type DecisionKind = DecisionQuestion[\"kind\"];"
+      },
+      "DecisionModelSettings": {
+        "tier": "stable",
+        "declaration": "interface DecisionModelSettings {\n    model?: string | ModelSelection;\n    maxRetries?: number;\n}"
+      },
+      "DecisionQuestion": {
+        "tier": "stable",
+        "declaration": "type DecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string> | ScoreDecisionQuestion;"
+      },
+      "DecisionQuestionBase": {
+        "tier": "stable",
+        "declaration": "interface DecisionQuestionBase {\n    question: string;\n    context?: DecisionContext;\n    instructions?: string;\n}"
+      },
+      "DecisionRequestError": {
+        "tier": "stable",
+        "declaration": "declare class DecisionRequestError extends LoopZeroAgentError {\n    readonly detail: string;\n    readonly name: string;\n    constructor(detail: string);\n}"
+      },
+      "DecisionResult": {
+        "tier": "stable",
+        "declaration": "interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n}"
+      },
+      "DecisionRunError": {
+        "tier": "stable",
+        "declaration": "declare class DecisionRunError extends LoopZeroAgentError {\n    readonly model: string;\n    readonly status: string;\n    readonly name: string;\n    constructor(model: string, status: string, cause?: unknown);\n}"
       },
       "DecisionSession": {
         "tier": "stable",
@@ -7063,6 +7195,22 @@
       "DecisionTokens": {
         "tier": "stable",
         "declaration": "interface DecisionTokens {\n    inputIds: number[];\n    attentionMask?: number[];\n}"
+      },
+      "DecisionUsage": {
+        "tier": "stable",
+        "declaration": "interface DecisionUsage {\n    inputTokens: number;\n    outputTokens: number;\n}"
+      },
+      "DecisionValue": {
+        "tier": "stable",
+        "declaration": "type DecisionValue<Q extends DecisionQuestion> = Q extends {\n    kind: \"boolean\";\n} ? boolean : Q extends {\n    kind: \"score\";\n} ? number : Q extends {\n    options: readonly (infer L extends string)[];\n} ? L : Q extends {\n    options: infer R;\n} ? Extract<keyof R, string> : never;"
+      },
+      "DecisionViolation": {
+        "tier": "stable",
+        "declaration": "interface DecisionViolation {\n    attempt: number;\n    kind: DecisionViolationKind;\n    detail: string;\n    raw: unknown;\n}"
+      },
+      "DecisionViolationKind": {
+        "tier": "stable",
+        "declaration": "type DecisionViolationKind = \"no_answer\" | \"malformed_answer\" | \"choice_not_in_options\" | \"score_out_of_range\" | \"score_not_integer\";"
       },
       "DeclaredAction": {
         "tier": "stable",
@@ -7131,6 +7279,10 @@
       "ErrorMetadata": {
         "tier": "stable",
         "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
+      },
+      "EvaluateDecisionOptions": {
+        "tier": "stable",
+        "declaration": "interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n}"
       },
       "EventBus": {
         "tier": "stable",
@@ -7956,6 +8108,10 @@
         "tier": "stable",
         "declaration": "SOVEREIGN_ENV_KEYS: readonly [\n    \"LOOPZERO_HOME\",\n    \"LOOPZERO_AUTH_HOME\",\n    \"LOOPZERO_TRUSTED_PROVIDERS\",\n    \"LOOPZERO_REDACT_SECRETS\",\n    \"LOOPZERO_OAUTH_TX_SALT\"\n]"
       },
+      "ScoreDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "interface ScoreDecisionQuestion extends DecisionQuestionBase {\n    kind: \"score\";\n    min: number;\n    max: number;\n    integer?: boolean;\n}"
+      },
       "Security": {
         "tier": "stable",
         "declaration": "declare class Security {\n    private constructor();\n    static redact(text: unknown, opts?: {\n        codeFile?: boolean;\n    }): string;\n    static addPattern(re: RegExp): void;\n    static createMask(values: readonly string[], options?: {\n        placeholder?: string;\n        minLength?: number;\n    }): ExactValueMask;\n}"
@@ -8519,6 +8675,10 @@
       "evaluateBlastRadius": {
         "tier": "stable",
         "declaration": "declare function evaluateBlastRadius(input: BlastRadiusInput): BlastRadiusDecision;"
+      },
+      "evaluateDecision": {
+        "tier": "stable",
+        "declaration": "declare function evaluateDecision<const Q extends DecisionQuestion>(question: Q, options: EvaluateDecisionOptions): Promise<DecisionResult<Q>>;"
       },
       "extractRawId": {
         "tier": "stable",

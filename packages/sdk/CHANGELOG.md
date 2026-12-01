@@ -16,6 +16,8 @@
 
 ### Added
 
+- `evaluateDecision` asks a model a boolean, choice or score question and returns a typed `value` with a `reason`. An answer outside the options or the range, or a malformed one, goes back to the model with the reason and then fails with `DecisionAnswerError`; `DecisionRequestError` and `DecisionRunError` cover invalid questions and failed or cancelled runs.
+- `decisions: { model?, maxRetries? }` on `Agent.create` gives the agent a `decision_evaluate` tool answered by the decision model, or by the run's own model when unset. `DecisionEvaluateTool.create` builds the tool by hand.
 - `loopzero-sdk/filesystem` exports `FilesystemOptionalOperations` (`deleteFile`, `rename`, `readFileBytes`), `supportsFilesystemOperation`, `requireFilesystemOperations` and `FilesystemUnsupportedOperationError` (`filesystem_unsupported_operation`). `LocalFilesystem` implements all three. `FilesystemBackend` is unchanged.
 - `toolSearch` agent option: MCP and custom tools are deferred behind a `tool_search` tool once the catalog passes a threshold. A found tool is declared and callable from the next model step.
 - `skills.search` option: the `<skills>` block lists only the chosen skills and the run gets `skill_search` and `skill_read` over the rest. `SkillSearchTool` and `searchSkills` expose the same search.

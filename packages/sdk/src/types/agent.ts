@@ -6,6 +6,7 @@
 
 import type { BudgetTracker } from "./budget-tracker.js";
 import type { ContextSettings } from "./context.js";
+import type { DecisionModelSettings } from "./decision.js";
 import type { HookApprovalGate } from "./hooks.js";
 import type { McpElicitationHandler, McpServerConfig } from "./mcp.js";
 import type { MemoryProvider } from "./memory-provider.js";
@@ -909,6 +910,13 @@ export interface AgentOptions {
    * so native and prompt-based reasoning never stack. See `ReasoningTools` in `loopzero-sdk-tools`.
    */
   reasoning?: boolean;
+  /**
+   * The decision model: a model role for bounded judgements. Setting it (even to `{}`) gives the
+   * agent the `decision_evaluate` tool, which answers a boolean, a choice among options or a score
+   * in a range, with a reason, validated before the agent sees it. `model` absent: the model of the
+   * run that calls the tool. Absent: no tool. See `evaluateDecision` for the same call from code.
+   */
+  decisions?: DecisionModelSettings;
   /**
    * Telemetry (OpenTelemetry) configuration. Default disabled. See
    * {@link TelemetrySettings} and ADR D34.

@@ -69,6 +69,26 @@
         "default": "./dist/github-link-preview.cjs"
       }
     },
+    "./github": {
+      "import": {
+        "types": "./dist/github.d.ts",
+        "default": "./dist/github.js"
+      },
+      "require": {
+        "types": "./dist/github.d.cts",
+        "default": "./dist/github.cjs"
+      }
+    },
+    "./huggingface": {
+      "import": {
+        "types": "./dist/huggingface.d.ts",
+        "default": "./dist/huggingface.js"
+      },
+      "require": {
+        "types": "./dist/huggingface.d.cts",
+        "default": "./dist/huggingface.cjs"
+      }
+    },
     "./screenshot-logbook": {
       "import": {
         "types": "./dist/screenshot-logbook.d.ts",
