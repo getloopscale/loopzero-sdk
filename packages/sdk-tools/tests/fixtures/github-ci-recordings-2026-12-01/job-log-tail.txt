@@ -1,0 +1,57 @@
+ts                          3963
+2026-12-01T12:34:07.2420662Z Cache hits (Assembler)                52
+2026-12-01T12:34:07.2420881Z Cache hits (C/C++)                  3863
+2026-12-01T12:34:07.2421098Z Cache hits (Rust)                     48
+2026-12-01T12:34:07.2421301Z Cache misses                        1175
+2026-12-01T12:34:07.2421832Z Cache misses (Assembler)               2
+2026-12-01T12:34:07.2422110Z Cache misses (C/C++)                1173
+2026-12-01T12:34:07.2422323Z Cache hits rate                    77.13 %
+2026-12-01T12:34:07.2422545Z Cache hits rate (Assembler)        96.30 %
+2026-12-01T12:34:07.2422770Z Cache hits rate (C/C++)            76.71 %
+2026-12-01T12:34:07.2422982Z Cache hits rate (Rust)            100.00 %
+2026-12-01T12:34:07.2423192Z Cache timeouts                         0
+2026-12-01T12:34:07.2423399Z Cache read errors                      0
+2026-12-01T12:34:07.2423612Z Forced recaches                        0
+2026-12-01T12:34:07.2423819Z Cache write errors                   890
+2026-12-01T12:34:07.2424029Z Cache errors                        1054
+2026-12-01T12:34:07.2424234Z Cache errors (Assembler)               2
+2026-12-01T12:34:07.2424445Z Cache errors (C/C++)                1052
+2026-12-01T12:34:07.2424672Z Compilations                        1175
+2026-12-01T12:34:07.2424883Z Compilation failures                   2
+2026-12-01T12:34:07.2425099Z Non-cacheable compilations             0
+2026-12-01T12:34:07.2425334Z Non-cacheable calls                  288
+2026-12-01T12:34:07.2425547Z Non-compilation calls                176
+2026-12-01T12:34:07.2425800Z Unsupported compiler calls             0
+2026-12-01T12:34:07.2426027Z Average cache write                0.299 s
+2026-12-01T12:34:07.2426249Z Average compiler                   3.928 s
+2026-12-01T12:34:07.2426462Z Average cache read hit             0.141 s
+2026-12-01T12:34:07.2426710Z Failed distributed compilations        0
+2026-12-01T12:34:07.2426878Z 
+2026-12-01T12:34:07.2426957Z Non-cacheable reasons:
+2026-12-01T12:34:07.2427145Z -E                                   266
+2026-12-01T12:34:07.2427396Z crate-type (bin)                      11
+2026-12-01T12:34:07.2427718Z crate-type (proc-macro)                6
+2026-12-01T12:34:07.2427948Z -                                      3
+2026-12-01T12:34:07.2428172Z missing input                          2
+2026-12-01T12:34:07.2428324Z 
+2026-12-01T12:34:07.2428647Z Cache location                  ghac, name: 7bc3736f5e7a4195d5c5bba944d60de025ee85b3b9a2ff6d041fb6caefe3ea7d, prefix: /sccache/
+2026-12-01T12:34:07.2429130Z Base directories                (none)
+2026-12-01T12:34:07.2429360Z Version (client)                0.19.0
+2026-12-01T12:34:07.2429500Z 
+2026-12-01T12:34:07.3497396Z Post job cleanup.
+2026-12-01T12:34:07.4191027Z [command]/usr/bin/git version
+2026-12-01T12:34:07.4226216Z git version 2.56.1
+2026-12-01T12:34:07.4253794Z Temporarily overriding HOME='/home/runner/work/_temp/6698c133-2162-4a13-b505-c8fb2892b50a' before making global git config changes
+2026-12-01T12:34:07.4254484Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T12:34:07.4257839Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/node/node/node
+2026-12-01T12:34:07.4287306Z Removing SSH command configuration
+2026-12-01T12:34:07.4292474Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T12:34:07.4324341Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T12:34:07.4608764Z Removing HTTP extra header
+2026-12-01T12:34:07.4615484Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T12:34:07.4657145Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T12:34:07.4952595Z Removing includeIf entries pointing to credentials config files
+2026-12-01T12:34:07.4959390Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T12:34:07.5025306Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T12:34:07.5437235Z Cleaning up orphan processes
+2026-12-01T12:34:07.5745059Z Terminate orphan process: pid (2913) (sccache)

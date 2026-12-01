@@ -1,0 +1,57 @@
+{
+  "commits-list": {
+    "url": "https://api.github.com/repos/getloopscale/loopzero/commits?sha=workspace&per_page=2 (author and committer objects cut to login, id, type); author email replaced with author@example.com",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "commit": {
+    "url": "https://api.github.com/repos/getloopscale/loopzero/commits/e8584ca22e2a24a688ff227e96026dd25da66713 (author and committer objects cut to login, id, type); author email replaced with author@example.com",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "runs-failure": {
+    "url": "https://api.github.com/repos/nodejs/node/actions/runs?status=failure&per_page=3 (run fields cut to the ones the tool reads)",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "runs-empty": {
+    "url": "https://api.github.com/repos/getloopscale/loopzero/actions/runs?per_page=5",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "jobs": {
+    "url": "https://api.github.com/repos/nodejs/node/actions/runs/46639787490/jobs?per_page=5",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "job": {
+    "url": "https://api.github.com/repos/nodejs/node/actions/jobs/142615621761",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "check-runs": {
+    "url": "https://api.github.com/repos/nodejs/node/commits/5e61a8c5b0aadc66afc69ede3a9fa9b9150fe21e/check-runs?filter=latest&per_page=100 (app cut to id, slug, name; check_suite to id; pull_requests dropped)",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "combined-status-empty": {
+    "url": "https://api.github.com/repos/nodejs/node/commits/5e61a8c5b0aadc66afc69ede3a9fa9b9150fe21e/status?per_page=100 (repository object dropped)",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "pull": {
+    "url": "https://api.github.com/repos/nodejs/node/pulls/66792 (fields the tool reads)",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "commit-missing": {
+    "url": "https://api.github.com/repos/getloopscale/loopzero/commits/does-not-exist-branch",
+    "status": 422,
+    "recorded": "2026-12-01"
+  },
+  "job-logs-anonymous": {
+    "url": "https://api.github.com/repos/nodejs/node/actions/jobs/142615621761/logs without a token",
+    "status": 403,
+    "recorded": "2026-12-01"
+  }
+}

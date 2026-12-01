@@ -1,0 +1,102 @@
+[
+  {
+    "sha": "d0a577d9c552087475251a172ae782c67e305b4a",
+    "node_id": "C_kwDOV-XKSdoAKGQwYTU3N2Q5YzU1MjA4NzQ3NTI1MWExNzJhZTc4MmM2N2UzMDViNGE",
+    "commit": {
+      "author": {
+        "name": "paulohenriquevn",
+        "email": "author@example.com",
+        "date": "2026-12-01T14:15:59Z"
+      },
+      "committer": {
+        "name": "paulohenriquevn",
+        "email": "author@example.com",
+        "date": "2026-12-01T14:15:59Z"
+      },
+      "message": "feat(host,agents,loopclaw): portals, a synthetic QA channel, guidance and skill libraries\n\nloopzero-host gains portals with model listing and headless inference\n(`loopzero-host/portals`, `/models`, `/infer`), a synthetic channel and\na QA lab that drive an app through the same path a chat platform does,\n`lzero://` workspace URIs, and an admin RPC route. loopzero-agents\ngains shared agent guidance around a persona, an auto-review tool, a\nper-person skill library and a set of creative skills.\n\nLoopClaw consumes all of it: `loopclaw infer`, portal commands, QA runs\non the synthetic channel, guidance files per agent, and the skill\nlibrary in direct chats.\n\nFixed in LoopClaw along the way:\n- A skill a person created in a chat was not offered on the next turn,\n  because the channel's options replaced the session's skill roots.\n- A chat agent routed by `LOOPCLAW_AGENTS` read the skills of the main\n  workspace instead of its own workspace's `skills` folder.\n\nThe synthetic channel is delivered with Discord's rendering until\nLoopClaw depends on a `loopzero-gateway-agent` release with the\n`renderings` option (loopzero-gateways b5eb6d0); the code says so where\nit does it.\n\nParity ledger: OC-124, OC-125, OC-140, OC-142, OC-143, OC-147, OC-154,\nOC-158, OC-160 and OC-161 move to shipped.",
+      "tree": {
+        "sha": "c8833260a3572351c5b1bf02612feb0e12aa2c03",
+        "url": "https://api.github.com/repos/getloopscale/loopzero/git/trees/c8833260a3572351c5b1bf02612feb0e12aa2c03"
+      },
+      "url": "https://api.github.com/repos/getloopscale/loopzero/git/commits/d0a577d9c552087475251a172ae782c67e305b4a",
+      "comment_count": 0,
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "url": "https://api.github.com/repos/getloopscale/loopzero/commits/d0a577d9c552087475251a172ae782c67e305b4a",
+    "html_url": "https://github.com/getloopscale/loopzero/commit/d0a577d9c552087475251a172ae782c67e305b4a",
+    "comments_url": "https://api.github.com/repos/getloopscale/loopzero/commits/d0a577d9c552087475251a172ae782c67e305b4a/comments",
+    "author": {
+      "login": "paulohenriquevn",
+      "id": 6766298,
+      "type": "User"
+    },
+    "committer": {
+      "login": "paulohenriquevn",
+      "id": 6766298,
+      "type": "User"
+    },
+    "parents": [
+      {
+        "sha": "b2275dab53e8a36e46496d1c597f2646d92cc009",
+        "url": "https://api.github.com/repos/getloopscale/loopzero/commits/b2275dab53e8a36e46496d1c597f2646d92cc009",
+        "html_url": "https://github.com/getloopscale/loopzero/commit/b2275dab53e8a36e46496d1c597f2646d92cc009"
+      }
+    ]
+  },
+  {
+    "sha": "b2275dab53e8a36e46496d1c597f2646d92cc009",
+    "node_id": "C_kwDOV-XKSdoAKGIyMjc1ZGFiNTNlOGEzNmU0NjQ5NmQxYzU5N2YyNjQ2ZDkyY2MwMDk",
+    "commit": {
+      "author": {
+        "name": "paulohenriquevn",
+        "email": "author@example.com",
+        "date": "2026-12-01T11:45:54Z"
+      },
+      "committer": {
+        "name": "paulohenriquevn",
+        "email": "author@example.com",
+        "date": "2026-12-01T11:45:54Z"
+      },
+      "message": "feat: browser pairing, Telegram Mini App, session tools, knowledge extraction\n\nloopzero-host gains two entry points. `/browser-access` pairs a\nbrowser by a short code an owner approves, gives it a revocable\nHttpOnly session cookie, and signs a Telegram Mini App user in after\nchecking `initData` against the bot token as Telegram documents it.\n`/sessions` lets an agent open a session, snooze one until a time,\nbind one to a project on its own Git worktree, and show a long turn as\none progress message edited as it goes.\n\nloopzero-agents learns from conversations: an extractor records the\nfacts and commitments a person stated, with the quoted source, and\nreplaces contradicted facts. Every change to the knowledge file is a\ncommit in a Git repository of its own, with a timeline per entity.\nDeep research runs as persisted background jobs that read PDF sources,\nresume after a restart and deliver the report to the chat that asked.\n\nLoopClaw wires all of it. Parity rows OC-129, OC-136, OC-137, OC-138\nand OC-146 close, each with a test against a real model or over real\nHTTP. OC-153 stays open: the Mini App has not been opened inside a\nTelegram client.\n\nFixed: under `LOOPCLAW_TOOL_PROFILE`, a chat agent lost the profile's\ntools, because the channel's own tool list replaced them.",
+      "tree": {
+        "sha": "119536340662921fff3ba9fc57669f770331b338",
+        "url": "https://api.github.com/repos/getloopscale/loopzero/git/trees/119536340662921fff3ba9fc57669f770331b338"
+      },
+      "url": "https://api.github.com/repos/getloopscale/loopzero/git/commits/b2275dab53e8a36e46496d1c597f2646d92cc009",
+      "comment_count": 0,
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "url": "https://api.github.com/repos/getloopscale/loopzero/commits/b2275dab53e8a36e46496d1c597f2646d92cc009",
+    "html_url": "https://github.com/getloopscale/loopzero/commit/b2275dab53e8a36e46496d1c597f2646d92cc009",
+    "comments_url": "https://api.github.com/repos/getloopscale/loopzero/commits/b2275dab53e8a36e46496d1c597f2646d92cc009/comments",
+    "author": {
+      "login": "paulohenriquevn",
+      "id": 6766298,
+      "type": "User"
+    },
+    "committer": {
+      "login": "paulohenriquevn",
+      "id": 6766298,
+      "type": "User"
+    },
+    "parents": [
+      {
+        "sha": "e6d1b849d3a0bce952537681088ee0c442af7a9e",
+        "url": "https://api.github.com/repos/getloopscale/loopzero/commits/e6d1b849d3a0bce952537681088ee0c442af7a9e",
+        "html_url": "https://github.com/getloopscale/loopzero/commit/e6d1b849d3a0bce952537681088ee0c442af7a9e"
+      }
+    ]
+  }
+]

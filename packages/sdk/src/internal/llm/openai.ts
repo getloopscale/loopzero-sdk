@@ -31,8 +31,13 @@ import type {
   LlmFinish,
   LlmRequest,
   LlmStopReason,
+  LlmTokenLogprob,
   LlmToolCallPart,
 } from "./types.js";
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
 
 /**
  * M45 — derive the chat-completions path from the baseUrl: a path already carrying a version segment
@@ -101,6 +106,18 @@ interface OpenAIDeltaChunk {
       }>;
     };
     finish_reason?: string | null;
+    /**
+     * Token log probabilities of this chunk's content, sent only when the request set
+     * `logprobs: true` (OpenRouter streams them per chunk, observed 2026-12-01). `null` when the
+     * upstream provider has none.
+     */
+    logprobs?: {
+      content?: Array<{
+        token?: unknown;
+        logprob?: unknown;
+        top_logprobs?: Array<{ token?: unknown; logprob?: unknown }>;
+      }> | null;
+    } | null;
   }>;
   usage?: {
     prompt_tokens?: number;
@@ -286,6 +303,8 @@ class OpenAIStreamAccumulator {
   /** The stream's `usage` object, a later chunk replacing an earlier one per top-level field. */
   private usage: NonNullable<OpenAIDeltaChunk["usage"]> = {};
   private readonly toolCalls = new Map<number, { id: string; name: string; args: string }>();
+  /** Token log probabilities collected from the chunks; empty when none arrived. */
+  private readonly tokenLogprobs: LlmTokenLogprob[] = [];
   /** R7: present only when recovery is enabled AND the request declares tools — holds suspected
    *  leaked-dialect content back from the `text_delta` stream. `undefined` ⇒ stream immediately. */
   private readonly suppress?: StreamSuppressionBuffer;
@@ -328,6 +347,7 @@ class OpenAIStreamAccumulator {
     const textEvent = this.applyContentDelta(choice.delta?.content);
     if (textEvent !== undefined) events.push(textEvent);
     this.mergeToolCallDeltas(choice.delta?.tool_calls);
+    this.collectLogprobs(choice.logprobs?.content);
     this.applyFinishReason(choice.finish_reason);
     // R7: at the terminal chunk, flush the held buffer's residual (held minus recoverable blocks)
     // AFTER this chunk's content was appended above — so `accumulatedText == finish.text`.
@@ -366,6 +386,21 @@ class OpenAIStreamAccumulator {
   finalizeHeldText(): LlmEvent | undefined {
     const emit = this.suppress?.drain(this.toolCalls.size > 0);
     return emit !== undefined ? { type: "text_delta", text: emit } : undefined;
+  }
+
+  private collectLogprobs(
+    content: NonNullable<NonNullable<OpenAIDeltaChunk["choices"]>[number]["logprobs"]>["content"],
+  ): void {
+    for (const entry of content ?? []) {
+      // A value that is not a finite number is not a probability; it is dropped, never guessed.
+      if (typeof entry.token !== "string" || !isFiniteNumber(entry.logprob)) continue;
+      const topLogprobs = (entry.top_logprobs ?? []).flatMap((alt) =>
+        typeof alt.token === "string" && isFiniteNumber(alt.logprob)
+          ? [{ token: alt.token, logprob: alt.logprob }]
+          : [],
+      );
+      this.tokenLogprobs.push({ token: entry.token, logprob: entry.logprob, topLogprobs });
+    }
   }
 
   private mergeToolCallDeltas(
@@ -431,7 +466,7 @@ class OpenAIStreamAccumulator {
         );
       }
     }
-    return makeLlmFinish({
+    const finish = makeLlmFinish({
       stopReason,
       text,
       toolCalls,
@@ -440,6 +475,8 @@ class OpenAIStreamAccumulator {
       outputTokens: this.usage.completion_tokens,
       reasoningTokens: this.usage.completion_tokens_details?.reasoning_tokens,
     });
+    if (this.tokenLogprobs.length > 0) finish.tokenLogprobs = [...this.tokenLogprobs];
+    return finish;
   }
 }
 
@@ -477,6 +514,16 @@ function applyToolsRequest(body: Record<string, unknown>, request: LlmRequest): 
   if (request.toolChoice !== undefined) body.tool_choice = request.toolChoice;
 }
 
+/** Ask for token log probabilities: `logprobs: true` plus the alternatives per token. */
+function applyLogprobsRequest(
+  body: Record<string, unknown>,
+  logprobs: LlmRequest["logprobs"],
+): void {
+  if (logprobs === undefined) return;
+  body.logprobs = true;
+  body.top_logprobs = logprobs.topLogprobs;
+}
+
 function buildOpenAIBody(request: LlmRequest, providerName?: string): Record<string, unknown> {
   const messages: Array<Record<string, unknown>> = [];
   const systemParts =
@@ -503,6 +550,7 @@ function buildOpenAIBody(request: LlmRequest, providerName?: string): Record<str
   applyToolsRequest(body, request);
   const responseFormat = encodeOpenAIResponseFormat(request.responseFormat);
   if (responseFormat !== undefined) body.response_format = responseFormat;
+  applyLogprobsRequest(body, request.logprobs);
   return body;
 }
 

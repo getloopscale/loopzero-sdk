@@ -797,6 +797,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `loopzero-sdk-tools/github`: `github_commits`, `github_actions` and `github_checks`, read-only tools for commit history and diffs, workflow runs, jobs and the tail of a job log, and the checks of a pull request or ref.
+- `huggingface_read` reads one repository file when given `path`; a file stored in LFS comes back as a pointer with its size.
+- `loopzero-sdk-tools/voice`: speech synthesis and transcription over OpenAI-compatible `/audio/speech` and `/audio/transcriptions`, and a transcriber that sends `input_audio` to a chat model, failing with a typed `VoiceProviderFailure`.
 - `loopzero-sdk-tools/xai-code-execution`: `createXaiCodeExecutionTool` (`code_execution`) runs a Python analysis task in xAI's server-side sandbox through the Responses API. It returns the answer, each interpreter run (code, logs, image URLs) and the usage, and fails with xAI's error body attached. The key is required and never read from the environment, since every call is billed.
 - `loopzero-sdk-tools/github`: `github_read` reads a file or directory at a ref, or an issue or pull request with its comments and review comments; `github_search` searches code, issues and pull requests, or repositories. The token is optional, goes only to `api.github.com` and is never returned. Failures are typed, and `rate_limited` names `reset_at` and `retry_after_seconds`.
 - `loopzero-sdk-tools/huggingface`: `huggingface_search`, `huggingface_read` and `huggingface_papers` search and read Hub models, datasets and Spaces, with the card text bounded, and list, search or read papers. The optional token goes only to `huggingface.co`.

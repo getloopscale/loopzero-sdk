@@ -188,3 +188,13 @@ export function encodeRepositoryPath(path: string): string | undefined {
   if (segments.some((s) => s === "" || s === "." || s === "..")) return undefined;
   return segments.map(encodeURIComponent).join("/");
 }
+
+/** Whether a paginated GitHub answer announces a next page (`Link: <...>; rel="next"`). */
+export function hasNextPageLink(headers: Headers): boolean {
+  return /<[^>]+>;\s*rel="next"/.test(headers.get("link") ?? "");
+}
+
+/** A commit SHA, full (40) or abbreviated (7 or more) hexadecimal characters. */
+export function isCommitSha(value: string): boolean {
+  return /^[0-9a-fA-F]{7,40}$/.test(value);
+}

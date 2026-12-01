@@ -4997,13 +4997,29 @@
         "tier": "stable",
         "declaration": "declare class DecisionAnswerError extends LoopZeroAgentError {\n    readonly kind: DecisionKind;\n    readonly model: string;\n    readonly violations: readonly DecisionViolation[];\n    readonly name: string;\n    constructor(kind: DecisionKind, model: string, violations: readonly DecisionViolation[]);\n}"
       },
+      "DecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: DecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: DecisionError;\n};"
+      },
       "DecisionChecksumError": {
         "tier": "stable",
         "declaration": "declare class DecisionChecksumError extends LoopZeroAgentError {\n    readonly modelPath: string;\n    readonly expected: string;\n    readonly actual: string;\n    readonly name: string;\n    constructor(modelPath: string, expected: string, actual: string);\n}"
       },
+      "DecisionConfidence": {
+        "tier": "stable",
+        "declaration": "type DecisionConfidence = {\n    available: true;\n    source: \"logprobs\";\n    probabilities: Record<string, number>;\n    valueProbability: number | null;\n    coveredMass: number;\n    unobservedOptions: string[];\n    probeAnswer: string | null;\n    agreesWithValue: boolean;\n} | {\n    available: false;\n    reason: DecisionConfidenceUnavailableReason;\n    detail: string;\n};"
+      },
+      "DecisionConfidenceUnavailableReason": {
+        "tier": "stable",
+        "declaration": "type DecisionConfidenceUnavailableReason = \"score_question\" | \"too_many_options\" | \"provider_returned_no_logprobs\" | \"probe_failed\";"
+      },
       "DecisionContext": {
         "tier": "stable",
         "declaration": "type DecisionContext = string | number | boolean | null | readonly unknown[] | {\n    readonly [key: string]: unknown;\n};"
+      },
+      "DecisionError": {
+        "tier": "stable",
+        "declaration": "type DecisionError = DecisionRequestError | DecisionAnswerError | DecisionRunError;"
       },
       "DecisionEvaluateTool": {
         "tier": "stable",
@@ -5035,7 +5051,7 @@
       },
       "DecisionResult": {
         "tier": "stable",
-        "declaration": "interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n}"
+        "declaration": "interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n    confidence?: DecisionConfidence;\n}"
       },
       "DecisionRunError": {
         "tier": "stable",
@@ -5135,7 +5151,11 @@
       },
       "EvaluateDecisionOptions": {
         "tier": "stable",
-        "declaration": "interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n}"
+        "declaration": "interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n    confidence?: boolean | {\n        topLogprobs: number;\n    };\n}"
+      },
+      "EvaluateDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "interface EvaluateDecisionsOptions extends EvaluateDecisionOptions {\n    concurrency?: number;\n}"
       },
       "EventBus": {
         "tier": "stable",
@@ -6532,6 +6552,10 @@
       "evaluateDecision": {
         "tier": "stable",
         "declaration": "declare function evaluateDecision<const Q extends DecisionQuestion>(question: Q, options: EvaluateDecisionOptions): Promise<DecisionResult<Q>>;"
+      },
+      "evaluateDecisions": {
+        "tier": "stable",
+        "declaration": "declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
       },
       "extractRawId": {
         "tier": "stable",
@@ -7144,13 +7168,29 @@
         "tier": "stable",
         "declaration": "declare class DecisionAnswerError extends LoopZeroAgentError {\n    readonly kind: DecisionKind;\n    readonly model: string;\n    readonly violations: readonly DecisionViolation[];\n    readonly name: string;\n    constructor(kind: DecisionKind, model: string, violations: readonly DecisionViolation[]);\n}"
       },
+      "DecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: DecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: DecisionError;\n};"
+      },
       "DecisionChecksumError": {
         "tier": "stable",
         "declaration": "declare class DecisionChecksumError extends LoopZeroAgentError {\n    readonly modelPath: string;\n    readonly expected: string;\n    readonly actual: string;\n    readonly name: string;\n    constructor(modelPath: string, expected: string, actual: string);\n}"
       },
+      "DecisionConfidence": {
+        "tier": "stable",
+        "declaration": "type DecisionConfidence = {\n    available: true;\n    source: \"logprobs\";\n    probabilities: Record<string, number>;\n    valueProbability: number | null;\n    coveredMass: number;\n    unobservedOptions: string[];\n    probeAnswer: string | null;\n    agreesWithValue: boolean;\n} | {\n    available: false;\n    reason: DecisionConfidenceUnavailableReason;\n    detail: string;\n};"
+      },
+      "DecisionConfidenceUnavailableReason": {
+        "tier": "stable",
+        "declaration": "type DecisionConfidenceUnavailableReason = \"score_question\" | \"too_many_options\" | \"provider_returned_no_logprobs\" | \"probe_failed\";"
+      },
       "DecisionContext": {
         "tier": "stable",
         "declaration": "type DecisionContext = string | number | boolean | null | readonly unknown[] | {\n    readonly [key: string]: unknown;\n};"
+      },
+      "DecisionError": {
+        "tier": "stable",
+        "declaration": "type DecisionError = DecisionRequestError | DecisionAnswerError | DecisionRunError;"
       },
       "DecisionEvaluateTool": {
         "tier": "stable",
@@ -7182,7 +7222,7 @@
       },
       "DecisionResult": {
         "tier": "stable",
-        "declaration": "interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n}"
+        "declaration": "interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n    confidence?: DecisionConfidence;\n}"
       },
       "DecisionRunError": {
         "tier": "stable",
@@ -7282,7 +7322,11 @@
       },
       "EvaluateDecisionOptions": {
         "tier": "stable",
-        "declaration": "interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n}"
+        "declaration": "interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n    confidence?: boolean | {\n        topLogprobs: number;\n    };\n}"
+      },
+      "EvaluateDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "interface EvaluateDecisionsOptions extends EvaluateDecisionOptions {\n    concurrency?: number;\n}"
       },
       "EventBus": {
         "tier": "stable",
@@ -8679,6 +8723,10 @@
       "evaluateDecision": {
         "tier": "stable",
         "declaration": "declare function evaluateDecision<const Q extends DecisionQuestion>(question: Q, options: EvaluateDecisionOptions): Promise<DecisionResult<Q>>;"
+      },
+      "evaluateDecisions": {
+        "tier": "stable",
+        "declaration": "declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
       },
       "extractRawId": {
         "tier": "stable",

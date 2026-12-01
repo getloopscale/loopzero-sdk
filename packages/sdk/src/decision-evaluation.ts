@@ -12,6 +12,14 @@
 
 import { LoopZeroAgentError } from "./errors-base.js";
 import {
+  confidenceFromProbe,
+  confidenceNotApplicable,
+  confidenceProbeRequest,
+  DEFAULT_CONFIDENCE_TOP_LOGPROBS,
+  MAX_CONFIDENCE_TOP_LOGPROBS,
+  runProbe,
+} from "./internal/decision/decision-confidence.js";
+import {
   checkDecisionAnswer,
   DECISION_SYSTEM_PROMPT,
   DEFAULT_DECISION_RETRIES,
@@ -21,10 +29,13 @@ import {
   decisionRequestProblem,
   retryBudgetProblem,
 } from "./internal/decision/decision-contract.js";
+import type { LlmClient } from "./internal/llm/types.js";
 import { normalizeModel } from "./internal/runtime/model-selection.js";
 import { disposeAndDeleteTransient, extractUsage } from "./internal/structured-output-helpers.js";
 import type { AgentOptions, CustomTool, SDKAgent } from "./types/agent.js";
 import type {
+  DecisionBatchOutcome,
+  DecisionConfidence,
   DecisionKind,
   DecisionQuestion,
   DecisionResult,
@@ -32,6 +43,7 @@ import type {
   DecisionValue,
   DecisionViolation,
   EvaluateDecisionOptions,
+  EvaluateDecisionsOptions,
 } from "./types/decision.js";
 
 /**
@@ -97,14 +109,39 @@ export class DecisionRunError extends LoopZeroAgentError {
   }
 }
 
+/** Any typed error a decision evaluation rejects with. @public */
+export type DecisionError = DecisionRequestError | DecisionAnswerError | DecisionRunError;
+
+/** The provider client the confidence probe talks to, and the model id as that provider knows it. */
+export interface DecisionProbeTarget {
+  client: LlmClient;
+  model: string;
+}
+
 /** How the evaluator reaches `Agent.create` / `Agent.delete` (injected so tests can script it). */
 export interface DecisionAgentDeps {
   create: (options: AgentOptions) => Promise<SDKAgent>;
   delete: (agentId: string) => Promise<void>;
+  /**
+   * Resolve the provider client for the confidence probe. Needed only when
+   * `EvaluateDecisionOptions.confidence` is set; absent, such a request fails as invalid.
+   */
+  probeTarget?: (options: EvaluateDecisionOptions) => DecisionProbeTarget;
+}
+
+function confidenceProblem(confidence: EvaluateDecisionOptions["confidence"]): string | undefined {
+  if (confidence === undefined || typeof confidence === "boolean") return undefined;
+  const top = confidence.topLogprobs;
+  return Number.isInteger(top) && top >= 1 && top <= MAX_CONFIDENCE_TOP_LOGPROBS
+    ? undefined
+    : `confidence.topLogprobs must be an integer from 1 to ${MAX_CONFIDENCE_TOP_LOGPROBS}, got ${top}`;
 }
 
 function assertAskable(question: DecisionQuestion, options: EvaluateDecisionOptions): string {
-  const problem = decisionRequestProblem(question) ?? retryBudgetProblem(options.maxRetries);
+  const problem =
+    decisionRequestProblem(question) ??
+    retryBudgetProblem(options.maxRetries) ??
+    confidenceProblem(options.confidence);
   if (problem !== undefined) throw new DecisionRequestError(problem);
   let modelId: string | undefined;
   try {
@@ -156,6 +193,49 @@ async function attemptOnce(
 }
 
 /**
+ * Run the confidence probe for an accepted answer. A cancelled run rejects like the decision does;
+ * any other failure of the probe is reported in the result (`probe_failed`, with the error's
+ * message), because the answer itself is valid and the caller asked for an extra measurement.
+ */
+async function measureConfidence(
+  question: DecisionQuestion,
+  value: boolean | string | number,
+  options: EvaluateDecisionOptions,
+  deps: DecisionAgentDeps,
+  usage: DecisionUsage,
+): Promise<DecisionConfidence> {
+  const notApplicable = confidenceNotApplicable(question);
+  if (notApplicable !== undefined) return notApplicable;
+  const probeTarget = deps.probeTarget;
+  if (probeTarget === undefined) {
+    throw new DecisionRequestError("confidence needs a probe target, and none was configured");
+  }
+  try {
+    const target = probeTarget(options);
+    const request = confidenceProbeRequest(target.model, question, topLogprobsOf(options));
+    const finish = await runProbe(target.client, request, options.signal);
+    usage.inputTokens += finish.inputTokens ?? 0;
+    usage.outputTokens += finish.outputTokens ?? 0;
+    return confidenceFromProbe(question, value, finish);
+  } catch (cause) {
+    if (isAborted(options.signal)) {
+      throw new DecisionRunError(normalizeModel(options.model)?.id ?? "", "cancelled", cause);
+    }
+    return {
+      available: false,
+      reason: "probe_failed",
+      detail: cause instanceof Error ? cause.message : String(cause),
+    };
+  }
+}
+
+function topLogprobsOf(options: EvaluateDecisionOptions): number {
+  return typeof options.confidence === "object"
+    ? options.confidence.topLogprobs
+    : DEFAULT_CONFIDENCE_TOP_LOGPROBS;
+}
+
+/**
  * Implementation of {@link evaluateDecision} over injected agent factories.
  *
  * @internal
@@ -201,7 +281,7 @@ export async function evaluateDecisionWith<const Q extends DecisionQuestion>(
         ? checkDecisionAnswer(question, capture.raw)
         : ({ ok: false, kind: "no_answer", detail: "you did not call the answer tool" } as const);
       if (checked.ok) {
-        return {
+        const result: DecisionResult<Q> = {
           kind: question.kind,
           value: checked.value as DecisionValue<Q>,
           reason: checked.reason,
@@ -209,6 +289,9 @@ export async function evaluateDecisionWith<const Q extends DecisionQuestion>(
           attempts: attempt,
           usage,
         };
+        if (options.confidence === undefined || options.confidence === false) return result;
+        result.confidence = await measureConfidence(question, checked.value, options, deps, usage);
+        return result;
       }
       violations.push({ attempt, kind: checked.kind, detail: checked.detail, raw: capture.raw });
       message = decisionCorrectionPrompt(question, checked.detail);
@@ -244,6 +327,80 @@ export async function evaluateDecision<const Q extends DecisionQuestion>(
   return evaluateDecisionWith(question, options, await agentFacadeDeps());
 }
 
+const DEFAULT_BATCH_CONCURRENCY = 4;
+const MAX_BATCH_CONCURRENCY = 32;
+
+function asDecisionError(err: unknown, options: EvaluateDecisionOptions): DecisionError {
+  if (
+    err instanceof DecisionRequestError ||
+    err instanceof DecisionAnswerError ||
+    err instanceof DecisionRunError
+  ) {
+    return err;
+  }
+  // Agent.create failing (no credential, unknown provider) is a failed run, cause kept.
+  const modelId = typeof options.model === "string" ? options.model : options.model.id;
+  return new DecisionRunError(modelId, isAborted(options.signal) ? "cancelled" : "error", err);
+}
+
+/**
+ * Implementation of {@link evaluateDecisions} over injected agent factories.
+ *
+ * @internal
+ */
+export async function evaluateDecisionsWith<const Q extends DecisionQuestion>(
+  questions: readonly Q[],
+  options: EvaluateDecisionsOptions,
+  deps: DecisionAgentDeps,
+): Promise<DecisionBatchOutcome<Q>[]> {
+  const { concurrency = DEFAULT_BATCH_CONCURRENCY, ...single } = options;
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > MAX_BATCH_CONCURRENCY) {
+    throw new DecisionRequestError(
+      `concurrency must be an integer from 1 to ${MAX_BATCH_CONCURRENCY}, got ${concurrency}`,
+    );
+  }
+  const outcomes: DecisionBatchOutcome<Q>[] = new Array(questions.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    for (let index = next++; index < questions.length; index = next++) {
+      const question = questions[index] as Q;
+      try {
+        const result = await evaluateDecisionWith(question, single, deps);
+        outcomes[index] = { index, ok: true, result };
+      } catch (err) {
+        outcomes[index] = { index, ok: false, error: asDecisionError(err, single) };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, questions.length) }, worker));
+  return outcomes;
+}
+
+/**
+ * Ask many decision questions of the same model, at most `concurrency` at a time, and get one
+ * outcome per question, in input order. A question that fails does not fail the batch: its
+ * outcome carries the typed error {@link evaluateDecision} would have thrown for it. Cancelling
+ * `signal` makes every unfinished item fail with {@link DecisionRunError} (`decision_cancelled`).
+ *
+ * ```ts
+ * const outcomes = await evaluateDecisions(
+ *   tickets.map((ticket) => ({ kind: "boolean", question: "Does this need a human?", context: ticket })),
+ *   { model: "openrouter/google/gemini-2.5-flash-lite", concurrency: 8 },
+ * );
+ * for (const o of outcomes) if (o.ok && o.result.value) escalate(tickets[o.index]);
+ * ```
+ *
+ * Throws {@link DecisionRequestError} only for an invalid `concurrency`, before any model call.
+ *
+ * @public
+ */
+export async function evaluateDecisions<const Q extends DecisionQuestion>(
+  questions: readonly Q[],
+  options: EvaluateDecisionsOptions,
+): Promise<DecisionBatchOutcome<Q>[]> {
+  return evaluateDecisionsWith(questions, options, await agentFacadeDeps());
+}
+
 /**
  * `Agent.create` / `Agent.delete` through the facade seam, resolved on use so this module does not
  * import `agent.ts`.
@@ -253,8 +410,12 @@ export async function evaluateDecision<const Q extends DecisionQuestion>(
 export async function agentFacadeDeps(): Promise<DecisionAgentDeps> {
   const { getAgentFacade } = await import("./internal/runtime/registry/agent-factory-registry.js");
   const facade = getAgentFacade();
+  const { resolveDecisionProbeTarget } = await import(
+    "./internal/decision/decision-probe-target.js"
+  );
   return {
     create: (agentOptions) => facade.create(agentOptions),
     delete: (agentId) => facade.delete(agentId),
+    probeTarget: resolveDecisionProbeTarget,
   };
 }

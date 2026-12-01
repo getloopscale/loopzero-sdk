@@ -78,9 +78,11 @@ export {
 } from "./decision-evaluate-tool.js";
 export {
   DecisionAnswerError,
+  type DecisionError,
   DecisionRequestError,
   DecisionRunError,
   evaluateDecision,
+  evaluateDecisions,
 } from "./decision-evaluation.js";
 export { type DefineProviderOptions, Provider } from "./define-provider.js";
 // SE23 — opt-in `skill_read` tool factory (model-facing lazy skill read).
@@ -499,6 +501,9 @@ export type { ImageBlock, ToolResultContentBlock } from "./types/content-blocks.
 export type {
   BooleanDecisionQuestion,
   ChoiceDecisionQuestion,
+  DecisionBatchOutcome,
+  DecisionConfidence,
+  DecisionConfidenceUnavailableReason,
   DecisionContext,
   DecisionKind,
   DecisionModelSettings,
@@ -510,6 +515,7 @@ export type {
   DecisionViolation,
   DecisionViolationKind,
   EvaluateDecisionOptions,
+  EvaluateDecisionsOptions,
   ScoreDecisionQuestion,
 } from "./types/decision.js";
 export type { EnvPolicy } from "./types/env-policy.js";

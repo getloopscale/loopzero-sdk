@@ -16,6 +16,8 @@
 
 ### Added
 
+- `evaluateDecisions` runs a batch of decisions with bounded concurrency and returns one result or typed error per question, in input order.
+- `confidence` on a decision reads the provider's log probabilities into per-answer probabilities, and says why when the provider returns none.
 - Builtin providers `abliteration/` (`ABLITERATION_API_KEY` or `ABLIT_KEY`), `particle/` (`PARTICLE_API_KEY`) and `requesty/` (`REQUESTY_API_KEY`), on their OpenAI-compatible Chat Completions APIs.
 - Builtin providers `bifrost/`, for a self-hosted Bifrost gateway (`http://localhost:8080/openai`, optional `BIFROST_VIRTUAL_KEY`, `BIFROST_BASE_URL`), and `omlx/`, for a local oMLX server (`http://localhost:8000`, optional `OMLX_API_KEY`, `OMLX_HOST`). Both work with no key.
 - Secret redaction masks Particle `pai-` API keys.

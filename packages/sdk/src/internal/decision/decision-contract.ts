@@ -132,7 +132,8 @@ function answerRule(question: DecisionQuestion): string {
   return `\`value\` is exactly one of these labels, spelled as written:\n${lines.join("\n")}`;
 }
 
-function contextText(context: DecisionQuestion["context"]): string | undefined {
+/** The evidence as the model reads it, or `undefined` when there is none. */
+export function contextText(context: DecisionQuestion["context"]): string | undefined {
   if (context === undefined) return undefined;
   return typeof context === "string" ? context : JSON.stringify(context, null, 2);
 }

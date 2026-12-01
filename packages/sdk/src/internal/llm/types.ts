@@ -172,6 +172,26 @@ export interface LlmRequest {
    * of the cached prefix.
    */
   promptCacheKey?: string;
+  /**
+   * Ask for the log probability of each output token and of the `topLogprobs` likeliest
+   * alternatives at each position (OpenAI-compatible `logprobs: true` + `top_logprobs`, 0 to 20).
+   * Only the chat-completions client sends it; every other client ignores it, and a provider that
+   * accepts the request may still return no log probabilities (OpenRouter with
+   * `google/gemini-2.5-flash-lite` answered `logprobs: null`, observed 2026-12-01). Read the
+   * answer from `LlmFinish.tokenLogprobs`; never assume it is there.
+   */
+  logprobs?: { topLogprobs: number };
+}
+
+/** One alternative token at an output position, with its natural-log probability. */
+export interface LlmTokenAlternative {
+  token: string;
+  logprob: number;
+}
+
+/** One output token with its log probability and, when asked, the likeliest alternatives. */
+export interface LlmTokenLogprob extends LlmTokenAlternative {
+  topLogprobs: LlmTokenAlternative[];
 }
 
 /**
@@ -230,6 +250,11 @@ export interface LlmFinish {
    * which block it belongs to.
    */
   thinking?: LlmThinkingPart;
+  /**
+   * Per-token log probabilities of the visible text, in output order. Present only when the
+   * request set `logprobs` AND the provider returned them; absent otherwise, never filled in.
+   */
+  tokenLogprobs?: LlmTokenLogprob[];
 }
 
 export interface LlmClient {

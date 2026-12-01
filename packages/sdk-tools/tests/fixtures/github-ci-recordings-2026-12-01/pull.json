@@ -1,0 +1,16 @@
+{
+  "number": 66792,
+  "state": "open",
+  "title": "fs: report errors from recursive watch events",
+  "html_url": "https://github.com/nodejs/node/pull/66792",
+  "draft": false,
+  "merged": false,
+  "head": {
+    "ref": "fs-recursive-watch-errors",
+    "sha": "5e61a8c5b0aadc66afc69ede3a9fa9b9150fe21e"
+  },
+  "base": {
+    "ref": "main",
+    "sha": "7ba22c28127e88d7ce5a207af15fff2fbca71d46"
+  }
+}

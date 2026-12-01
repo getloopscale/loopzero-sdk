@@ -15,6 +15,7 @@ export default defineConfig({
     goal: "src/goal-entry.ts",
     secrets: "src/secrets-entry.ts",
     "xai-code-execution": "src/xai-code-execution.ts",
+    voice: "src/voice-entry.ts",
   },
   format: ["esm", "cjs"],
   dts: {
@@ -31,6 +32,7 @@ export default defineConfig({
       goal: "src/goal-entry.ts",
       secrets: "src/secrets-entry.ts",
       "xai-code-execution": "src/xai-code-execution.ts",
+      voice: "src/voice-entry.ts",
     },
   },
   sourcemap: true,

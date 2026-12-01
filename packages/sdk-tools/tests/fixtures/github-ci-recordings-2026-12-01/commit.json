@@ -1,0 +1,69 @@
+{
+  "sha": "e8584ca22e2a24a688ff227e96026dd25da66713",
+  "node_id": "C_kwDOV-XKSdoAKGU4NTg0Y2EyMmUyYTI0YTY4OGZmMjI3ZTk2MDI2ZGQyNWRhNjY3MTM",
+  "commit": {
+    "author": {
+      "name": "paulohenriquevn",
+      "email": "author@example.com",
+      "date": "2026-11-30T23:21:40Z"
+    },
+    "committer": {
+      "name": "paulohenriquevn",
+      "email": "author@example.com",
+      "date": "2026-11-30T23:21:40Z"
+    },
+    "message": "test(lint): scan application changelogs and pending changesets\n\nThe English-only gate scanned the `[Unreleased]` section of the root\nCHANGELOG and no other draft. Each application keeps its own\n`[Unreleased]` section, and changesets writes every package entry from\nthe pending files in `.changeset/`. Both freeze into a released record\nat the next version cut, and Portuguese entries reached released\nsections that way.\n\nThe gate now scans the `[Unreleased]` section of each\n`apps/*/CHANGELOG.md` and every pending changeset, with the same\ndetector. One test feeds it a Portuguese changeset and expects an\noffender. The Swedish label the LoopClaw changelog quotes is allowed by\nname.\n\nRefs #12",
+    "tree": {
+      "sha": "960b93b3babaee84920c381a0d9e0ee7945aaace",
+      "url": "https://api.github.com/repos/getloopscale/loopzero/git/trees/960b93b3babaee84920c381a0d9e0ee7945aaace"
+    },
+    "url": "https://api.github.com/repos/getloopscale/loopzero/git/commits/e8584ca22e2a24a688ff227e96026dd25da66713",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/getloopscale/loopzero/commits/e8584ca22e2a24a688ff227e96026dd25da66713",
+  "html_url": "https://github.com/getloopscale/loopzero/commit/e8584ca22e2a24a688ff227e96026dd25da66713",
+  "comments_url": "https://api.github.com/repos/getloopscale/loopzero/commits/e8584ca22e2a24a688ff227e96026dd25da66713/comments",
+  "author": {
+    "login": "paulohenriquevn",
+    "id": 6766298,
+    "type": "User"
+  },
+  "committer": {
+    "login": "paulohenriquevn",
+    "id": 6766298,
+    "type": "User"
+  },
+  "parents": [
+    {
+      "sha": "0775842103948ada612eb256ea66a234f8961846",
+      "url": "https://api.github.com/repos/getloopscale/loopzero/commits/0775842103948ada612eb256ea66a234f8961846",
+      "html_url": "https://github.com/getloopscale/loopzero/commit/0775842103948ada612eb256ea66a234f8961846"
+    }
+  ],
+  "stats": {
+    "total": 74,
+    "additions": 73,
+    "deletions": 1
+  },
+  "files": [
+    {
+      "sha": "bd342a21ee70eb7277925ec3d5b33e0749373862",
+      "filename": "tests/lint/no-ptbr.test.ts",
+      "status": "modified",
+      "additions": 73,
+      "deletions": 1,
+      "changes": 74,
+      "blob_url": "https://github.com/getloopscale/loopzero/blob/e8584ca22e2a24a688ff227e96026dd25da66713/tests%2Flint%2Fno-ptbr.test.ts",
+      "raw_url": "https://github.com/getloopscale/loopzero/raw/e8584ca22e2a24a688ff227e96026dd25da66713/tests%2Flint%2Fno-ptbr.test.ts",
+      "contents_url": "https://api.github.com/repos/getloopscale/loopzero/contents/tests%2Flint%2Fno-ptbr.test.ts?ref=e8584ca22e2a24a688ff227e96026dd25da66713",
+      "patch": "@@ -72,7 +72,15 @@ const SCAN_ROOTS = ['packages', 'tests']\n  * Loanwords English legitimately borrows with their diacritics. `façade` is a\n  * locked term of the architecture vocabulary (\"Agent façade\"), so it is not a violation.\n  */\n-const WORD_ALLOWLIST = new Set(['façade', 'façades', 'naïve', 'café', 'résumé'])\n+const WORD_ALLOWLIST = new Set([\n+  'façade',\n+  'façades',\n+  'naïve',\n+  'café',\n+  'résumé',\n+  // The Swedish label the LoopClaw changelog quotes to show what its language switch displays.\n+  'inställningar',\n+])\n \n /** Files exempt from the scan, relative to the repository root. */\n /** B-065 — every CHANGELOG, root or per package. Released entries are immutable (Rule 6). */\n@@ -538,4 +546,68 @@ describe('codebase is English-only (no PT-BR)', () => {\n     }))\n     expect(offenders).toEqual([])\n   })\n+\n+  /**\n+   * The root file is not the only draft. Each application keeps its own `[Unreleased]` section, and\n+   * a package's changelog is written by changesets from the pending files in `.changeset/`, so those\n+   * files are the draft of every package entry. Both freeze into a released record at the next\n+   * version cut, which is the same reason the root section is scanned. Until this covered them,\n+   * Portuguese entries reached the released sections of five repositories (getloopscale/loopzero#12).\n+   */\n+  it(\"each application's CHANGELOG [Unreleased] section carries no Portuguese\", async () => {\n+    // english-only: the gate must name what it detects\n+    const apps = (await readdir(join(REPO_ROOT, 'apps'), { withFileTypes: true }))\n+      .filter((entry) => entry.isDirectory())\n+      .map((entry) => `apps/${entry.name}/CHANGELOG.md`)\n+    const scanned: string[] = []\n+    const offenders: Offender[] = []\n+\n+    for (const rel of apps) {\n+      let text: string\n+      try {\n+        text = await readFile(join(REPO_ROOT, rel), 'utf8')\n+      } catch (error) {\n+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue\n+        throw error\n+      }\n+      const lines = text.split('\\n')\n+      const start = lines.findIndex((l) => l.startsWith('## [Unreleased]'))\n+      if (start === -1) continue\n+      const after = lines.slice(start + 1).findIndex((l) => l.startsWith('## '))\n+      const end = after === -1 ? lines.length : start + 1 + after\n+      scanned.push(rel)\n+      offenders.push(\n+        ...scanText(rel, lines.slice(start, end).join('\\n')).map((o) => ({\n+          ...o,\n+          line: o.line + start,\n+        })),\n+      )\n+    }\n+\n+    // Non-vacuity floor: with no application section found, the loop above scans nothing.\n+    expect(scanned.length, 'no apps/*/CHANGELOG.md has an `[Unreleased]` section').toBeGreaterThan(\n+      0,\n+    )\n+    expect(offenders).toEqual([])\n+  })\n+\n+  it('pending changesets carry no Portuguese', async () => {\n+    // english-only: the gate must name what it detects\n+    // The directory must exist; having no pending changeset in it is the normal state after a cut.\n+    const entries = await readdir(join(REPO_ROOT, '.changeset'))\n+    const pending = entries.filter((name) => name.endsWith('.md') && name !== 'README.md')\n+    const offenders: Offender[] = []\n+    for (const name of pending) {\n+      const rel = `.changeset/${name}`\n+      offenders.push(...scanText(rel, await readFile(join(REPO_ROOT, rel), 'utf8')))\n+    }\n+    expect(offenders).toEqual([])\n+  })\n+\n+  it('reads a changeset written in Portuguese as an offender', () => {\n+    // english-only: the gate must name what it detects\n+    const changeset =\n+      \"---\\n'loopzero': patch\\n---\\n\\nA sessão não era retomada depois da reconexão.\\n\" // english-only: the gate must name what it detects\n+    expect(scanText('.changeset/example.md', changeset)).toHaveLength(1)\n+  })\n })"
+    }
+  ]
+}

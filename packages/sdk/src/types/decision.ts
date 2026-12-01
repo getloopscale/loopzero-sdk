@@ -107,9 +107,62 @@ export interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {
   model: string;
   /** Model attempts used, 1 when the first answer was valid. */
   attempts: number;
-  /** Token usage over all attempts. */
+  /** Token usage over all attempts, plus the confidence probe when one ran. */
   usage: DecisionUsage;
+  /**
+   * How sure the model was, from token log probabilities. Present only when
+   * `EvaluateDecisionOptions.confidence` was set; when the provider gives no log probabilities it
+   * says so (`available: false`) and carries no number.
+   */
+  confidence?: DecisionConfidence;
 }
+
+/**
+ * Why a decision carries no confidence:
+ * - `score_question`: a score has no closed set of answers to put probabilities on;
+ * - `too_many_options`: the probe names options with the letters A to Z, so at most 26;
+ * - `provider_returned_no_logprobs`: the provider answered without log probabilities (many do,
+ *   e.g. OpenRouter with `google/gemini-2.5-flash-lite`, observed 2026-12-01);
+ * - `probe_failed`: the probe request itself failed; `detail` carries the error message.
+ *
+ * @public
+ */
+export type DecisionConfidenceUnavailableReason =
+  | "score_question"
+  | "too_many_options"
+  | "provider_returned_no_logprobs"
+  | "probe_failed";
+
+/**
+ * Probabilities a model put on each answer of a boolean or choice question, read from the
+ * log probabilities of a one-token probe: the question again, with the options named A, B, ...,
+ * answered with a single letter. The probe is a second request, so its letter may differ from
+ * `DecisionResult.value`; `agreesWithValue` says whether it did.
+ *
+ * Probabilities are the provider's own, not renormalized: options outside the provider's top
+ * alternatives have no number and are listed in `unobservedOptions`, and `coveredMass` is how much
+ * probability the observed options hold together (1 minus what went to other tokens).
+ *
+ * @public
+ */
+export type DecisionConfidence =
+  | {
+      available: true;
+      source: "logprobs";
+      /** Probability per answer (`"true"`/`"false"` for a boolean, the labels for a choice). */
+      probabilities: Record<string, number>;
+      /** Probability of `DecisionResult.value`; `null` when it was not among the alternatives. */
+      valueProbability: number | null;
+      /** Sum of `probabilities`. */
+      coveredMass: number;
+      /** Answers the provider gave no probability for. */
+      unobservedOptions: string[];
+      /** The answer the probe's own token named, or `null` when it named none. */
+      probeAnswer: string | null;
+      /** Whether `probeAnswer` equals `DecisionResult.value`. */
+      agreesWithValue: boolean;
+    }
+  | { available: false; reason: DecisionConfidenceUnavailableReason; detail: string };
 
 /**
  * Why one model attempt was rejected:
@@ -167,4 +220,26 @@ export interface EvaluateDecisionOptions {
   maxRetries?: number;
   /** Cancels the evaluation; the promise rejects with `DecisionRunError` (`decision_cancelled`). */
   signal?: AbortSignal;
+  /**
+   * Also measure how sure the model was (`DecisionResult.confidence`) with one extra one-token
+   * request that asks for log probabilities. `true` asks for 10 alternatives per token; an object
+   * sets the count (1 to 20). Default: off, no extra request.
+   */
+  confidence?: boolean | { topLogprobs: number };
 }
+
+/** Options for `evaluateDecisions`: those of `evaluateDecision`, plus the concurrency bound. @public */
+export interface EvaluateDecisionsOptions extends EvaluateDecisionOptions {
+  /** Most decisions evaluated at once. Integer from 1 to 32. Default 4. */
+  concurrency?: number;
+}
+
+/**
+ * The outcome of one item of `evaluateDecisions`, at the item's position in the input. A failed
+ * item carries the same typed error `evaluateDecision` would have thrown for it.
+ *
+ * @public
+ */
+export type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> =
+  | { index: number; ok: true; result: DecisionResult<Q> }
+  | { index: number; ok: false; error: import("../decision-evaluation.js").DecisionError };

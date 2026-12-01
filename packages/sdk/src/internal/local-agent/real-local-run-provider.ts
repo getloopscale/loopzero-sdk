@@ -141,7 +141,9 @@ export function _resetPluginProviderAnnounce(): void {
  *
  * @internal
  */
-export function resolveRunProvider(options: CreateRealLocalRunOptions): {
+export function resolveRunProvider(
+  options: Pick<CreateRealLocalRunOptions, "model" | "agentOptions" | "pluginManager">,
+): {
   primary: string;
   effectiveModelId: string;
 } {

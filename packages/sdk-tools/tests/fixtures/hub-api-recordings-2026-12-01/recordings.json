@@ -118,5 +118,15 @@
     "url": "https://huggingface.co/google-bert/bert-base-uncased/raw/main/README.md",
     "status": 200,
     "recorded": "2026-12-01"
+  },
+  "hub-model-file-config": {
+    "url": "https://huggingface.co/openai-community/gpt2/raw/main/config.json",
+    "status": 200,
+    "recorded": "2026-12-01"
+  },
+  "hub-model-file-lfs-pointer": {
+    "url": "https://huggingface.co/openai-community/gpt2/raw/main/model.safetensors (the Git LFS pointer the raw endpoint serves for a stored file)",
+    "status": 200,
+    "recorded": "2026-12-01"
   }
 }

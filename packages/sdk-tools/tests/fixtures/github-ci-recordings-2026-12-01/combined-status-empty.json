@@ -1,0 +1,8 @@
+{
+  "state": "pending",
+  "statuses": [],
+  "sha": "5e61a8c5b0aadc66afc69ede3a9fa9b9150fe21e",
+  "total_count": 0,
+  "commit_url": "https://api.github.com/repos/nodejs/node/commits/5e61a8c5b0aadc66afc69ede3a9fa9b9150fe21e",
+  "url": "https://api.github.com/repos/nodejs/node/commits/5e61a8c5b0aadc66afc69ede3a9fa9b9150fe21e/status"
+}

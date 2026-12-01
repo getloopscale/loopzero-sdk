@@ -82,6 +82,15 @@ function segmentsOf(url: URL): string[] | undefined {
   }
 }
 
+/**
+ * The decoded path segments of a plain `https://github.com/...` URL (no credentials, no port), or
+ * `undefined` for anything else. Shared by the GitHub tools that accept a web URL.
+ */
+export function githubWebSegments(raw: string): string[] | undefined {
+  const parsed = parseGithubUrl(raw);
+  return parsed === undefined ? undefined : segmentsOf(parsed);
+}
+
 const UNSUPPORTED_URL: TargetProblem = {
   error: "unsupported_url",
   reason:

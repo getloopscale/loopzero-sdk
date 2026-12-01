@@ -8,7 +8,14 @@
  * `/{prefix}{repo_id}/raw/{revision}/README.md`. A renamed repository answers 307 with a relative
  * `Location` on huggingface.co (observed 2026-12-01 for `gpt2`), which the client follows.
  *
+ * With `path`, it reads that one file instead, from `/{prefix}{repo_id}/raw/{revision}/{path}` (the
+ * read-only half of what Hugging Face's MCP server offers as `hf_fs`). That endpoint serves a file
+ * stored in Git LFS or Xet as its LFS pointer (observed 2026-12-01 for `gpt2`'s
+ * `model.safetensors`), which is reported as `lfs_pointer` with its size, never as content.
+ *
  * Return shape (always a JSON string):
+ *   - with `path`: `{ ok: true, kind, id, revision, path, url, content, truncated, binary,
+ *        lfs_pointer, lfs_size }`
  *   - `{ ok: true, kind, id, url, author, sha, last_modified, private, gated, likes, downloads?,
  *        tags, ..., files, files_total, card_data, card, card_truncated }`
  *   - `{ ok: false, error, ... }` with `invalid_arguments`, `not_found`, `unauthorized` (also what
@@ -30,6 +37,7 @@ import {
   getText,
   requirePositiveInteger,
 } from "./internal/fixed-origin-client.js";
+import { encodeRepositoryPath } from "./internal/github-api.js";
 import {
   apiCollection,
   HUGGINGFACE_ORIGIN,
@@ -65,6 +73,8 @@ export interface CreateHuggingfaceReadToolOptions extends HuggingfaceClientOptio
   maxCardChars?: number;
   /** Most file names returned. Default 100. */
   maxFiles?: number;
+  /** Longest file text returned when `path` is given, in code points. Default 60000. */
+  maxFileChars?: number;
 }
 
 const inputSchema = z.object({
@@ -76,6 +86,11 @@ const inputSchema = z.object({
     .optional()
     .describe("Branch, tag or commit; default is the main revision."),
   include_card: z.boolean().optional().describe("Fetch the README card text (default true)."),
+  path: z
+    .string()
+    .max(1024)
+    .optional()
+    .describe("Read this one file of the repository instead, e.g. config.json."),
 });
 
 type ReadInput = z.infer<typeof inputSchema>;
@@ -83,6 +98,7 @@ type ReadInput = z.infer<typeof inputSchema>;
 interface Limits {
   maxCardChars: number;
   maxFiles: number;
+  maxFileChars: number;
 }
 
 function describe(limits: Limits): string {
@@ -93,7 +109,10 @@ function describe(limits: Limits): string {
     `${limits.maxFiles} names), files_total, card_data, card, card_truncated } where card is the ` +
     `README text without its YAML header, cut at ${limits.maxCardChars} characters (include_card: ` +
     "false skips it); models add pipeline_tag and library_name, Spaces add sdk, runtime_stage and " +
-    "host. Failures are { ok: false, error } with error not_found, unauthorized (the Hub's answer " +
+    "host. With path (a file name from files), returns that file's text instead as { ok, path, " +
+    `content, truncated, binary, lfs_pointer, lfs_size }, cut at ${limits.maxFileChars} characters; ` +
+    "a weight or other large file kept in LFS returns lfs_pointer: true and its size, no content. " +
+    "Failures are { ok: false, error } with error not_found, unauthorized (the Hub's answer " +
     "both for a repository that needs a token and for one that does not exist), forbidden (gated), " +
     "rate_limited (with reset_at and retry_after_seconds), invalid_arguments, timeout or another " +
     "stable code."
@@ -207,11 +226,78 @@ async function read(
   };
 }
 
+const LFS_POINTER_PREFIX = "version https://git-lfs.github.com/spec/v1\n";
+
+function lfsSize(text: string): number | null {
+  const match = /^size (\d+)$/m.exec(text);
+  return match?.[1] === undefined ? null : Number(match[1]);
+}
+
+async function readFile(
+  settings: FixedOriginClientSettings,
+  input: ReadInput,
+  encodedPath: string,
+  limits: Limits,
+  signal: AbortSignal | undefined,
+) {
+  const revision = input.revision ?? "main";
+  const webPath = `/${webPrefix(input.kind)}${input.id}`;
+  const { text } = await getText(
+    settings,
+    `${webPath}/raw/${encodeURIComponent(revision)}/${encodedPath}`,
+    { accept: "text/plain", signal },
+  );
+  const base = {
+    ok: true,
+    kind: input.kind,
+    id: input.id,
+    revision,
+    path: decodeURIComponent(encodedPath),
+    url: `${HUGGINGFACE_ORIGIN}${webPath}/blob/${encodeURIComponent(revision)}/${encodedPath}`,
+  };
+  if (text.startsWith(LFS_POINTER_PREFIX)) {
+    return {
+      ...base,
+      content: null,
+      truncated: false,
+      binary: false,
+      lfs_pointer: true,
+      lfs_size: lfsSize(text),
+    };
+  }
+  if (text.includes("\u0000")) {
+    return {
+      ...base,
+      content: null,
+      truncated: false,
+      binary: true,
+      lfs_pointer: false,
+      lfs_size: null,
+    };
+  }
+  const content = cutText(text, limits.maxFileChars);
+  return {
+    ...base,
+    content: content.text,
+    truncated: content.truncated,
+    binary: false,
+    lfs_pointer: false,
+    lfs_size: null,
+  };
+}
+
 function invalidInput(input: ReadInput): string | undefined {
   if (!isValidHubRepoId(input.id))
     return "id must be name or namespace/name with letters, digits, '.', '_' or '-'";
   if (input.revision !== undefined && !isUsableRefName(input.revision))
     return "revision is not a usable branch, tag or commit name";
+  if (input.path !== undefined) {
+    const encoded = encodeRepositoryPath(input.path);
+    if (encoded === undefined || encoded === "")
+      return "path must name a file: no empty, '.' or '..' segment, no control character";
+    if (input.include_card !== undefined)
+      return "include_card applies to a repository read, not to path";
+  }
   return undefined;
 }
 
@@ -230,6 +316,7 @@ export function createHuggingfaceReadTool(opts?: CreateHuggingfaceReadToolOption
   const limits: Limits = {
     maxCardChars: requirePositiveInteger(FACTORY, "maxCardChars", opts?.maxCardChars ?? 8000),
     maxFiles: requirePositiveInteger(FACTORY, "maxFiles", opts?.maxFiles ?? 100),
+    maxFileChars: requirePositiveInteger(FACTORY, "maxFileChars", opts?.maxFileChars ?? 60_000),
   };
   return Tool.create({
     name: opts?.name ?? "huggingface_read",
@@ -246,7 +333,12 @@ export function createHuggingfaceReadTool(opts?: CreateHuggingfaceReadToolOption
           reason,
         });
       try {
-        return JSON.stringify(await read(settings, input, limits, ctx?.signal));
+        const encodedPath = input.path === undefined ? undefined : encodeRepositoryPath(input.path);
+        return JSON.stringify(
+          encodedPath === undefined
+            ? await read(settings, input, limits, ctx?.signal)
+            : await readFile(settings, input, encodedPath, limits, ctx?.signal),
+        );
       } catch (err) {
         return failureResult(err, { kind: input.kind, id: input.id });
       }

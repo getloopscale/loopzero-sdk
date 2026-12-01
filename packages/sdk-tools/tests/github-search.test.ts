@@ -177,7 +177,7 @@ describe("github_search", () => {
 });
 
 describe("createGithubTools", () => {
-  it("builds_read_and_search_sharing_one_token", async () => {
+  it("builds_every_github_tool_sharing_one_token", async () => {
     const fake = routedFetch({
       [`${API}/search/code`]: () =>
         jsonResponse({ total_count: 0, incomplete_results: false, items: [] }),
@@ -192,7 +192,13 @@ describe("createGithubTools", () => {
     if (search === undefined) throw new Error("github_search missing");
     const { result } = await runTool(search, { scope: "code", query: "x" });
 
-    expect(tools.map((tool) => tool.name)).toEqual(["gh_read", "github_search"]);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      "gh_read",
+      "github_search",
+      "github_commits",
+      "github_actions",
+      "github_checks",
+    ]);
     expect(result).toMatchObject({ ok: true, total_count: 0 });
     expect(headersOf(fake.calls[0]).authorization).toBe(`Bearer ${TOKEN}`);
   });

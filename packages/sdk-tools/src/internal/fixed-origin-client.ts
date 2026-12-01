@@ -28,7 +28,9 @@ export type ApiFailureCode =
   | "aborted"
   | "fetch_failed"
   | "invalid_response"
-  | "too_large";
+  | "too_large"
+  | "job_in_progress"
+  | "log_unavailable";
 
 /** Extra, JSON-safe fields a failure carries next to its code. */
 export type ApiFailureDetail = Record<string, string | number | boolean | null>;
@@ -193,6 +195,52 @@ export async function getText(
   const { timeout, signal } = linkedSignal(settings.timeoutMs, options.signal);
   try {
     return await exchange(settings, start, headers, signal);
+  } catch (err) {
+    throw transportFailure(err, timeout, settings.timeoutMs);
+  }
+}
+
+/**
+ * GET `pathAndQuery` on the fixed origin WITHOUT following a redirect, and return the absolute
+ * `Location` it points to. For endpoints that answer with a redirect to signed storage on another
+ * host (GitHub's job-log download): the caller decides whether that host is acceptable and fetches
+ * it without the origin's credentials. A 2xx answer or a redirect with no `Location` is
+ * `invalid_response`; any other status goes through the origin's classifier.
+ */
+export async function getRedirectLocation(
+  settings: FixedOriginClientSettings,
+  pathAndQuery: string,
+  options: { signal?: AbortSignal | undefined } = {},
+): Promise<URL> {
+  const start = new URL(pathAndQuery, settings.origin);
+  if (start.origin !== settings.origin) {
+    throw new Error(`fixed-origin-client: "${pathAndQuery}" escapes ${settings.origin}`);
+  }
+  const { timeout, signal } = linkedSignal(settings.timeoutMs, options.signal);
+  try {
+    const response = await settings.fetchImpl(start.href, {
+      method: "GET",
+      redirect: "manual",
+      signal,
+      headers: { ...settings.headers },
+    });
+    if (isRedirect(response.status)) {
+      await response.body?.cancel();
+      const location = response.headers.get("location");
+      if (location === null || !URL.canParse(location, start.href)) {
+        throw new ApiRequestFailure("invalid_response", {
+          reason: "redirect without a usable location",
+        });
+      }
+      return new URL(location, start);
+    }
+    if (response.status >= 200 && response.status < 300) {
+      await response.body?.cancel();
+      throw new ApiRequestFailure("invalid_response", {
+        reason: `expected a redirect, got status ${response.status}`,
+      });
+    }
+    throw settings.classify(response, await readErrorBody(response), settings.now());
   } catch (err) {
     throw transportFailure(err, timeout, settings.timeoutMs);
   }
