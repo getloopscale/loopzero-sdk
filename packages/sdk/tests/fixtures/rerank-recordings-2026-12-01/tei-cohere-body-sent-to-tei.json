@@ -1,0 +1,20 @@
+{
+  "recorded_on": "2026-12-01",
+  "server": "ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4 serving BAAI/bge-reranker-base",
+  "protocol": "tei",
+  "request": {
+    "path": "/rerank",
+    "body": {
+      "model": "BAAI/bge-reranker-base",
+      "query": "How do I reset my password?",
+      "documents": [
+        "To reset your password, open Settings, then Security, and choose Reset password."
+      ]
+    }
+  },
+  "response": {
+    "status": 422,
+    "content_type": "text/plain; charset=utf-8",
+    "body": "Failed to deserialize the JSON body into the target type: missing field `texts` at line 1 column 169"
+  }
+}

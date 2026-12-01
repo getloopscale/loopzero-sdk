@@ -1,0 +1,34 @@
+{
+  "recorded_on": "2026-12-01",
+  "server": "michaelf34/infinity:0.0.80-cpu (engine torch) serving BAAI/bge-reranker-base",
+  "protocol": "cohere",
+  "request": {
+    "path": "/rerank",
+    "body": {
+      "model": "BAAI/bge-reranker-base",
+      "query": "How do I reset my password?",
+      "documents": ["Our office is closed on public holidays and reopens the next working day."]
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "object": "rerank",
+      "results": [
+        {
+          "relevance_score": 0.00003743142224266194,
+          "index": 0,
+          "document": null
+        }
+      ],
+      "model": "BAAI/bge-reranker-base",
+      "usage": {
+        "prompt_tokens": 100,
+        "total_tokens": 100
+      },
+      "id": "infinity-a0542249-e1c7-41d8-988a-883869aa4367",
+      "created": 1796140990
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "recorded_on": "2026-12-01",
+  "server": "ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4 serving BAAI/bge-reranker-base",
+  "protocol": "tei",
+  "request": {
+    "path": "/rerank",
+    "body": {
+      "query": "How do I reset my password?",
+      "texts": [
+        "To reset your password, open Settings, then Security, and choose Reset password.",
+        "Our office is closed on public holidays and reopens the next working day."
+      ],
+      "raw_scores": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": [
+      {
+        "index": 0,
+        "score": 5.4624863
+      },
+      {
+        "index": 1,
+        "score": -10.192965
+      }
+    ]
+  }
+}

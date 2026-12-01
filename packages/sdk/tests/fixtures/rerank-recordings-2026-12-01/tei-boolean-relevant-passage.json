@@ -1,0 +1,23 @@
+{
+  "recorded_on": "2026-12-01",
+  "server": "ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4 serving BAAI/bge-reranker-base",
+  "protocol": "tei",
+  "request": {
+    "path": "/rerank",
+    "body": {
+      "query": "How do I reset my password?",
+      "texts": ["To reset your password, open Settings, then Security, and choose Reset password."],
+      "raw_scores": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": [
+      {
+        "index": 0,
+        "score": 0.9957749
+      }
+    ]
+  }
+}

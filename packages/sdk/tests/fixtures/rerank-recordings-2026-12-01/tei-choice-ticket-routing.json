@@ -1,0 +1,35 @@
+{
+  "recorded_on": "2026-12-01",
+  "server": "ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4 serving BAAI/bge-reranker-base",
+  "protocol": "tei",
+  "request": {
+    "path": "/rerank",
+    "body": {
+      "query": "Checkout returns HTTP 500 for every customer since 09:00. Nobody can pay.",
+      "texts": [
+        "Invoices, refunds and changes to billing details",
+        "Outages, errors and bugs that stop customers from using the product",
+        "Questions about pricing plans before buying"
+      ],
+      "raw_scores": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": [
+      {
+        "index": 1,
+        "score": 0.0020591668
+      },
+      {
+        "index": 0,
+        "score": 0.0009976631
+      },
+      {
+        "index": 2,
+        "score": 0.00003735643
+      }
+    ]
+  }
+}

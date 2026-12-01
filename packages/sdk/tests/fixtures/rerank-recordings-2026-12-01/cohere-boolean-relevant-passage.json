@@ -1,0 +1,36 @@
+{
+  "recorded_on": "2026-12-01",
+  "server": "michaelf34/infinity:0.0.80-cpu (engine torch) serving BAAI/bge-reranker-base",
+  "protocol": "cohere",
+  "request": {
+    "path": "/rerank",
+    "body": {
+      "model": "BAAI/bge-reranker-base",
+      "query": "How do I reset my password?",
+      "documents": [
+        "To reset your password, open Settings, then Security, and choose Reset password."
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "object": "rerank",
+      "results": [
+        {
+          "relevance_score": 0.9957749247550964,
+          "index": 0,
+          "document": null
+        }
+      ],
+      "model": "BAAI/bge-reranker-base",
+      "usage": {
+        "prompt_tokens": 107,
+        "total_tokens": 107
+      },
+      "id": "infinity-dd9ace38-69f7-44d3-8fb8-7ab68e7a1ea5",
+      "created": 1796140990
+    }
+  }
+}

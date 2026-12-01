@@ -1,0 +1,55 @@
+{
+  "recorded_on": "2026-12-01",
+  "server": "ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4 serving BAAI/bge-reranker-base",
+  "protocol": "tei",
+  "request": {
+    "path": "/rerank",
+    "body": {
+      "query": "q",
+      "texts": [
+        "document 0",
+        "document 1",
+        "document 2",
+        "document 3",
+        "document 4",
+        "document 5",
+        "document 6",
+        "document 7",
+        "document 8",
+        "document 9",
+        "document 10",
+        "document 11",
+        "document 12",
+        "document 13",
+        "document 14",
+        "document 15",
+        "document 16",
+        "document 17",
+        "document 18",
+        "document 19",
+        "document 20",
+        "document 21",
+        "document 22",
+        "document 23",
+        "document 24",
+        "document 25",
+        "document 26",
+        "document 27",
+        "document 28",
+        "document 29",
+        "document 30",
+        "document 31",
+        "document 32"
+      ],
+      "raw_scores": false
+    }
+  },
+  "response": {
+    "status": 422,
+    "content_type": "application/json",
+    "body": {
+      "error": "batch size 33 > maximum allowed batch size 32",
+      "error_type": "Validation"
+    }
+  }
+}

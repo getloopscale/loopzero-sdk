@@ -16,6 +16,7 @@
 
 ### Added
 
+- `evaluateRerankDecision` answers boolean and choice decision questions with a reranker at `<baseUrl>/rerank`, in the Hugging Face TEI shape or the shape Cohere, Jina and Voyage share. It returns the raw relevance scores without a confidence, and fails with `RerankUnsupportedQuestionError` or `RerankBackendError`.
 - `evaluateDecisions` runs a batch of decisions with bounded concurrency and returns one result or typed error per question, in input order.
 - `confidence` on a decision reads the provider's log probabilities into per-answer probabilities, and says why when the provider returns none.
 - Builtin providers `abliteration/` (`ABLITERATION_API_KEY` or `ABLIT_KEY`), `particle/` (`PARTICLE_API_KEY`) and `requesty/` (`REQUESTY_API_KEY`), on their OpenAI-compatible Chat Completions APIs.

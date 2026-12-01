@@ -1,0 +1,48 @@
+{
+  "recorded_on": "2026-12-01",
+  "server": "michaelf34/infinity:0.0.80-cpu (engine torch) serving BAAI/bge-reranker-base",
+  "protocol": "cohere",
+  "request": {
+    "path": "/rerank",
+    "body": {
+      "model": "BAAI/bge-reranker-base",
+      "query": "Checkout returns HTTP 500 for every customer since 09:00. Nobody can pay.",
+      "documents": [
+        "Invoices, refunds and changes to billing details",
+        "Outages, errors and bugs that stop customers from using the product",
+        "Questions about pricing plans before buying"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "object": "rerank",
+      "results": [
+        {
+          "relevance_score": 0.0020591593347489834,
+          "index": 1,
+          "document": null
+        },
+        {
+          "relevance_score": 0.0009976616129279137,
+          "index": 0,
+          "document": null
+        },
+        {
+          "relevance_score": 0.00003735638892976567,
+          "index": 2,
+          "document": null
+        }
+      ],
+      "model": "BAAI/bge-reranker-base",
+      "usage": {
+        "prompt_tokens": 377,
+        "total_tokens": 377
+      },
+      "id": "infinity-4219b22b-a40f-40f3-b38c-c0a64309e81c",
+      "created": 1796140990
+    }
+  }
+}

@@ -5769,6 +5769,42 @@
         "tier": "stable",
         "declaration": "interface RecordSessionSummaryArgs {\n    readonly cwd: string;\n    readonly memoryRoot: MemoryRoot;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly userText: string;\n    readonly assistantText: string;\n    readonly status: \"finished\" | \"error\" | \"cancelled\";\n    readonly at: number;\n}"
       },
+      "RerankBackendError": {
+        "tier": "stable",
+        "declaration": "declare class RerankBackendError extends LoopZeroAgentError {\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number | undefined;\n    readonly body?: string | undefined;\n    readonly name: string;\n    constructor(reason: RerankFailureReason, endpoint: string, protocol: RerankProtocol, detail: string, statusCode?: number | undefined, body?: string | undefined, cause?: unknown);\n}"
+      },
+      "RerankDecisionError": {
+        "tier": "stable",
+        "declaration": "type RerankDecisionError = DecisionRequestError | RerankUnsupportedQuestionError | RerankBackendError;"
+      },
+      "RerankDecisionOptions": {
+        "tier": "stable",
+        "declaration": "interface RerankDecisionOptions {\n    protocol: RerankProtocol;\n    baseUrl: string;\n    model?: string;\n    apiKey?: string;\n    booleanThreshold?: number;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "RerankDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "type RerankDecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string>;"
+      },
+      "RerankDecisionResult": {
+        "tier": "stable",
+        "declaration": "interface RerankDecisionResult<Q extends RerankDecisionQuestion = RerankDecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string | null;\n    protocol: RerankProtocol;\n    scores: Record<string, number>;\n    booleanThreshold?: number;\n}"
+      },
+      "RerankFailureReason": {
+        "tier": "stable",
+        "declaration": "type RerankFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"cancelled\";"
+      },
+      "RerankProtocol": {
+        "tier": "stable",
+        "declaration": "type RerankProtocol = \"tei\" | \"cohere\";"
+      },
+      "RerankUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "declare class RerankUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: RerankUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: RerankUnsupportedReason, detail: string);\n}"
+      },
+      "RerankUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "type RerankUnsupportedReason = \"score_question\" | \"choice_instructions\";"
+      },
       "ResolvedProviderRoute": {
         "tier": "stable",
         "declaration": "interface ResolvedProviderRoute {\n    capability: string;\n    provider: string;\n    model?: string;\n    reason: string;\n}"
@@ -6556,6 +6592,10 @@
       "evaluateDecisions": {
         "tier": "stable",
         "declaration": "declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateRerankDecision": {
+        "tier": "stable",
+        "declaration": "declare function evaluateRerankDecision<const Q extends RerankDecisionQuestion>(question: Q, options: RerankDecisionOptions): Promise<RerankDecisionResult<Q>>;"
       },
       "extractRawId": {
         "tier": "stable",
@@ -7940,6 +7980,42 @@
         "tier": "stable",
         "declaration": "interface RecordSessionSummaryArgs {\n    readonly cwd: string;\n    readonly memoryRoot: MemoryRoot;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly userText: string;\n    readonly assistantText: string;\n    readonly status: \"finished\" | \"error\" | \"cancelled\";\n    readonly at: number;\n}"
       },
+      "RerankBackendError": {
+        "tier": "stable",
+        "declaration": "declare class RerankBackendError extends LoopZeroAgentError {\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number | undefined;\n    readonly body?: string | undefined;\n    readonly name: string;\n    constructor(reason: RerankFailureReason, endpoint: string, protocol: RerankProtocol, detail: string, statusCode?: number | undefined, body?: string | undefined, cause?: unknown);\n}"
+      },
+      "RerankDecisionError": {
+        "tier": "stable",
+        "declaration": "type RerankDecisionError = DecisionRequestError | RerankUnsupportedQuestionError | RerankBackendError;"
+      },
+      "RerankDecisionOptions": {
+        "tier": "stable",
+        "declaration": "interface RerankDecisionOptions {\n    protocol: RerankProtocol;\n    baseUrl: string;\n    model?: string;\n    apiKey?: string;\n    booleanThreshold?: number;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "RerankDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "type RerankDecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string>;"
+      },
+      "RerankDecisionResult": {
+        "tier": "stable",
+        "declaration": "interface RerankDecisionResult<Q extends RerankDecisionQuestion = RerankDecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string | null;\n    protocol: RerankProtocol;\n    scores: Record<string, number>;\n    booleanThreshold?: number;\n}"
+      },
+      "RerankFailureReason": {
+        "tier": "stable",
+        "declaration": "type RerankFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"cancelled\";"
+      },
+      "RerankProtocol": {
+        "tier": "stable",
+        "declaration": "type RerankProtocol = \"tei\" | \"cohere\";"
+      },
+      "RerankUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "declare class RerankUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: RerankUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: RerankUnsupportedReason, detail: string);\n}"
+      },
+      "RerankUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "type RerankUnsupportedReason = \"score_question\" | \"choice_instructions\";"
+      },
       "ResolvedProviderRoute": {
         "tier": "stable",
         "declaration": "interface ResolvedProviderRoute {\n    capability: string;\n    provider: string;\n    model?: string;\n    reason: string;\n}"
@@ -8727,6 +8803,10 @@
       "evaluateDecisions": {
         "tier": "stable",
         "declaration": "declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateRerankDecision": {
+        "tier": "stable",
+        "declaration": "declare function evaluateRerankDecision<const Q extends RerankDecisionQuestion>(question: Q, options: RerankDecisionOptions): Promise<RerankDecisionResult<Q>>;"
       },
       "extractRawId": {
         "tier": "stable",

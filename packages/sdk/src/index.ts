@@ -410,6 +410,13 @@ export {
   type RetentionPolicy,
   RetentionPolicyError,
 } from "./reap-plan.js";
+// Rerank decisions: boolean and choice questions answered by a `/rerank` server.
+export {
+  evaluateRerankDecision,
+  RerankBackendError,
+  type RerankDecisionError,
+  RerankUnsupportedQuestionError,
+} from "./rerank-decision.js";
 // M23 — schema normalizer (Zod default; JSON Schema / ArkType / Valibot adapters).
 export { type NormalizedJsonSchema, normalizeSchema } from "./schema-normalizer.js";
 // Personality presets (Hermes #26, ADRs D160-D169)
@@ -544,6 +551,14 @@ export type {
   ProcessorTripwire,
   ProcessorViolation,
 } from "./types/processors.js";
+export type {
+  RerankDecisionOptions,
+  RerankDecisionQuestion,
+  RerankDecisionResult,
+  RerankFailureReason,
+  RerankProtocol,
+  RerankUnsupportedReason,
+} from "./types/rerank-decision.js";
 // SE3 — multi-agent provenance. Explicit re-export so rollup-dts surfaces it in
 // the bundled .d.ts (the `export type *` star does not reliably propagate — same
 // reason as `CustomTool` above).
