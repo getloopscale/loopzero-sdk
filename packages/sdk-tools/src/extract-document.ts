@@ -31,10 +31,17 @@ import { extname } from "node:path";
 
 import type { CustomTool } from "loopzero-sdk";
 import { Tool } from "loopzero-sdk";
+import type { FilesystemProvider } from "loopzero-sdk/filesystem";
 import { z } from "zod";
 
+import {
+  assertReaderBackend,
+  readBinaryViaBackend,
+  settleBinaryRead,
+} from "./internal/backend-files.js";
 import { safePathJoin } from "./internal/path-guard.js";
-import { checkPathScope, isForbiddenAtAnyDepth } from "./path-scope.js";
+import { parseReaderLimits } from "./internal/reader-limits.js";
+import { localReaderRefusal } from "./path-scope.js";
 
 /** Default ceiling on the file read, in bytes on disk: 10 MB. */
 const DEFAULT_MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
@@ -71,12 +78,13 @@ export interface CreateExtractDocumentToolOptions {
   maxChars?: number;
   /** Engine that turns the bytes into text. Omitted ⇒ the optional peer `mammoth`, loaded lazily. */
   extractText?: DocumentTextExtractor;
+  /**
+   * Storage to read the document from in place of the local disk: a backend, or a resolver called
+   * per request. It must implement `readFileBytes`; the local disk is then never read, while the
+   * `projectRoot` confinement and `maxBytes` hold as before. Omitted ⇒ the local read, unchanged.
+   */
+  filesystem?: FilesystemProvider;
 }
-
-const limitsSchema = z.object({
-  maxBytes: z.number().int().positive(),
-  maxChars: z.number().int().positive(),
-});
 
 type DocumentErrorCode =
   | "path_traversal"
@@ -113,60 +121,62 @@ const json = (result: ExtractDocumentOk | ExtractDocumentFailure): string => JSO
  * @public
  */
 export function createExtractDocumentTool(options: CreateExtractDocumentToolOptions): CustomTool {
-  const { projectRoot } = options;
-  const limits = parseLimits(options);
+  const { projectRoot, filesystem } = options;
+  const limits = parseReaderLimits("createExtractDocumentTool", options, {
+    maxBytes: DEFAULT_MAX_DOCUMENT_BYTES,
+    maxChars: DEFAULT_MAX_DOCUMENT_CHARS,
+  });
   const extract = options.extractText;
+  const toolName = options.name ?? "extract_document";
+  assertReaderBackend(filesystem, toolName);
 
   return Tool.create({
-    name: options.name ?? "extract_document",
+    name: toolName,
     description:
       options.description ??
       "Extract the text of an office document (.docx) in the project. Returns the text, cut at a character limit.",
     inputSchema: z.object({
       path: z.string().describe("Path to the document, relative to the project root."),
     }),
-    handler: async (input: { path: string }): Promise<string> => {
-      // Same order as `view_image`: the shared scope guard (lexical and symlink escapes), then the
-      // any-depth secret guard, and only then a join that can no longer throw outside the envelope.
-      const refused = checkPathScope(input.path, projectRoot);
-      if (refused !== null) return refused;
-      if (isForbiddenAtAnyDepth(input.path)) {
-        return json({ ok: false, error: "path_traversal", path: input.path });
-      }
-      if (!isSupported(input.path)) {
-        return json({
-          ok: false,
-          error: "unsupported_document_type",
-          path: input.path,
-          supported: [...SUPPORTED_EXTENSIONS],
-        });
-      }
-
-      const outcome = readWithinBudget(safePathJoin(projectRoot, input.path), limits.maxBytes);
-      if (!outcome.ok) return json({ ...outcome.failure, path: input.path });
-
-      return json(await extractWithin(outcome.bytes, input.path, limits.maxChars, extract));
-    },
+    handler: async (input: { path: string }, ctx?: unknown): Promise<string> =>
+      settleBinaryRead(
+        filesystem === undefined
+          ? readDocumentLocally(projectRoot, input.path, limits.maxBytes)
+          : await readBinaryViaBackend(
+              { filesystem, ctx, toolName, projectRoot },
+              input.path,
+              limits.maxBytes,
+              DOCUMENT_BACKEND_READ,
+            ),
+        input.path,
+        (bytes) => extractWithin(bytes, input.path, limits.maxChars, extract),
+      ),
   }) as unknown as CustomTool;
+}
+
+const unsupportedType = (path: string): string =>
+  json({
+    ok: false,
+    error: "unsupported_document_type",
+    path,
+    supported: [...SUPPORTED_EXTENSIONS],
+  });
+
+/** The local read path, unchanged: the shared guards in `view_image`'s order, then the extension,
+ *  then a join that can no longer throw outside the envelope. A refusal comes back as its string. */
+function readDocumentLocally(
+  projectRoot: string,
+  path: string,
+  maxBytes: number,
+): ReadOutcome | string {
+  const refused = localReaderRefusal(path, projectRoot);
+  if (refused !== null) return refused;
+  if (!isSupported(path)) return unsupportedType(path);
+  return readWithinBudget(safePathJoin(projectRoot, path), maxBytes);
 }
 
 const isSupported = (path: string): boolean =>
   (SUPPORTED_EXTENSIONS as readonly string[]).includes(extname(path).toLowerCase());
-
-/** Validates the numeric options once, at construction, so a bad limit fails the factory call. */
-function parseLimits(options: CreateExtractDocumentToolOptions): z.infer<typeof limitsSchema> {
-  const parsed = limitsSchema.safeParse({
-    maxBytes: options.maxBytes ?? DEFAULT_MAX_DOCUMENT_BYTES,
-    maxChars: options.maxChars ?? DEFAULT_MAX_DOCUMENT_CHARS,
-  });
-  if (!parsed.success) {
-    const detail = parsed.error.issues
-      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-      .join("; ");
-    throw new RangeError(`createExtractDocumentTool: invalid options (${detail})`);
-  }
-  return parsed.data;
-}
 
 type ReadOutcome =
   | { readonly ok: true; readonly bytes: Uint8Array }
@@ -212,6 +222,18 @@ function readWithinBudget(absolute: string, maxBytes: number): ReadOutcome {
     closeSync(fd);
   }
 }
+
+/** How this tool reads through a backend: its failure codes, extension check and zip check. */
+const DOCUMENT_BACKEND_READ = {
+  codes: {
+    tooLarge: "document_too_large",
+    unreadable: "document_unreadable",
+    notAFile: "not_a_document",
+  },
+  precheck: (path: string): string | null => (isSupported(path) ? null : unsupportedType(path)),
+  accept: (bytes: Uint8Array): ReadOutcome =>
+    hasZipSignature(bytes) ? { ok: true, bytes } : NOT_A_DOCUMENT,
+} as const;
 
 /**
  * Opens the file, telling a missing file (`not_found`, which the model answers with another path)

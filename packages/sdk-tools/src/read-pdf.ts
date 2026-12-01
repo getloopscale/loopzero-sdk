@@ -26,10 +26,17 @@ import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 
 import type { CustomTool } from "loopzero-sdk";
 import { Tool } from "loopzero-sdk";
+import type { FilesystemProvider } from "loopzero-sdk/filesystem";
 import { z } from "zod";
 
+import {
+  assertReaderBackend,
+  readBinaryViaBackend,
+  settleBinaryRead,
+} from "./internal/backend-files.js";
 import { safePathJoin } from "./internal/path-guard.js";
-import { checkPathScope, isForbiddenAtAnyDepth } from "./path-scope.js";
+import { parseReaderLimits } from "./internal/reader-limits.js";
+import { localReaderRefusal } from "./path-scope.js";
 
 /** Default ceiling on the file read, in bytes on disk: 10 MB. */
 const DEFAULT_MAX_PDF_BYTES = 10 * 1024 * 1024;
@@ -63,12 +70,13 @@ export interface CreateReadPdfToolOptions {
   maxChars?: number;
   /** Engine that turns the bytes into text. Omitted ⇒ the optional peer `unpdf`, loaded lazily. */
   extractText?: PdfTextExtractor;
+  /**
+   * Read the PDF from this backend (or per-request resolver) instead of the local disk, which is
+   * then never touched. Needs the optional `readFileBytes` operation. Confinement to `projectRoot`
+   * and `maxBytes` still apply (`TOOL_BUILTIN_CONTRACT.md` § 3). Omitted ⇒ the local read.
+   */
+  filesystem?: FilesystemProvider;
 }
-
-const limitsSchema = z.object({
-  maxBytes: z.number().int().positive(),
-  maxChars: z.number().int().positive(),
-});
 
 type PdfErrorCode =
   | "path_traversal"
@@ -96,56 +104,52 @@ interface PdfFailureBody {
 
 type ReadPdfFailure = PdfFailureBody & { path: string };
 
-const json = (result: ReadPdfOk | ReadPdfFailure): string => JSON.stringify(result);
-
 /**
  * Read the text of a PDF inside the project root.
  *
  * @public
  */
 export function createReadPdfTool(options: CreateReadPdfToolOptions): CustomTool {
-  const { projectRoot } = options;
-  const limits = parseLimits(options);
+  const { projectRoot, filesystem } = options;
+  const limits = parseReaderLimits("createReadPdfTool", options, {
+    maxBytes: DEFAULT_MAX_PDF_BYTES,
+    maxChars: DEFAULT_MAX_PDF_CHARS,
+  });
   const extract = options.extractText;
+  const toolName = options.name ?? "read_pdf";
+  assertReaderBackend(filesystem, toolName);
 
   return Tool.create({
-    name: options.name ?? "read_pdf",
+    name: toolName,
     description:
       options.description ??
       "Read the text of a PDF file in the project. Returns the page count and the text, cut at a character limit.",
     inputSchema: z.object({
       path: z.string().describe("Path to the PDF, relative to the project root."),
     }),
-    handler: async (input: { path: string }): Promise<string> => {
-      // Same order as `view_image`: the shared scope guard (lexical and symlink escapes), then the
-      // any-depth secret guard, and only then a join that can no longer throw outside the envelope.
-      const refused = checkPathScope(input.path, projectRoot);
-      if (refused !== null) return refused;
-      if (isForbiddenAtAnyDepth(input.path)) {
-        return json({ ok: false, error: "path_traversal", path: input.path });
-      }
-
-      const outcome = readWithinBudget(safePathJoin(projectRoot, input.path), limits.maxBytes);
-      if (!outcome.ok) return json({ ...outcome.failure, path: input.path });
-
-      return json(await extractWithin(outcome.bytes, input.path, limits.maxChars, extract));
-    },
+    handler: async (input: { path: string }, ctx?: unknown): Promise<string> =>
+      settleBinaryRead(
+        filesystem === undefined
+          ? readPdfLocally(projectRoot, input.path, limits.maxBytes)
+          : await readBinaryViaBackend(
+              { filesystem, ctx, toolName, projectRoot },
+              input.path,
+              limits.maxBytes,
+              PDF_BACKEND_READ,
+            ),
+        input.path,
+        (bytes) => extractWithin(bytes, input.path, limits.maxChars, extract),
+      ),
   }) as unknown as CustomTool;
 }
 
-/** Validates the numeric options once, at construction, so a bad limit fails the factory call. */
-function parseLimits(options: CreateReadPdfToolOptions): z.infer<typeof limitsSchema> {
-  const parsed = limitsSchema.safeParse({
-    maxBytes: options.maxBytes ?? DEFAULT_MAX_PDF_BYTES,
-    maxChars: options.maxChars ?? DEFAULT_MAX_PDF_CHARS,
-  });
-  if (!parsed.success) {
-    const detail = parsed.error.issues
-      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-      .join("; ");
-    throw new RangeError(`createReadPdfTool: invalid options (${detail})`);
-  }
-  return parsed.data;
+/** The local read path, unchanged: the shared guards in `view_image`'s order, then a join that can
+ *  no longer throw outside the envelope. A guard's refusal comes back as its final string. */
+function readPdfLocally(projectRoot: string, path: string, maxBytes: number): ReadOutcome | string {
+  return (
+    localReaderRefusal(path, projectRoot) ??
+    readWithinBudget(safePathJoin(projectRoot, path), maxBytes)
+  );
 }
 
 type ReadOutcome =
@@ -174,14 +178,25 @@ function readWithinBudget(absolute: string, maxBytes: number): ReadOutcome {
     }
     const buffer = Buffer.alloc(stat.size);
     const bytes = new Uint8Array(buffer.subarray(0, readSync(fd, buffer, 0, stat.size, 0)));
-    if (Buffer.from(bytes.subarray(0, PDF_MAGIC.length)).toString("latin1") !== PDF_MAGIC) {
-      return { ok: false, failure: { ok: false, error: "not_a_pdf" } };
-    }
-    return { ok: true, bytes };
+    return checkPdfMagic(bytes);
   } finally {
     closeSync(fd);
   }
 }
+
+/** Refuse bytes that do not start with the PDF header, before any engine sees them. */
+function checkPdfMagic(bytes: Uint8Array): ReadOutcome {
+  if (Buffer.from(bytes.subarray(0, PDF_MAGIC.length)).toString("latin1") !== PDF_MAGIC) {
+    return { ok: false, failure: { ok: false, error: "not_a_pdf" } };
+  }
+  return { ok: true, bytes };
+}
+
+/** How this tool reads through a backend: its failure codes and its PDF header check. */
+const PDF_BACKEND_READ = {
+  codes: { tooLarge: "pdf_too_large", unreadable: "pdf_unreadable", notAFile: "not_a_pdf" },
+  accept: checkPdfMagic,
+} as const;
 
 /**
  * Opens the file, telling a missing file (`not_found`, which the model answers with another path)

@@ -36,8 +36,15 @@ import { extname } from "node:path";
 
 import type { CustomTool, ToolResultContentBlock } from "loopzero-sdk";
 import { Tool } from "loopzero-sdk";
+import type { FilesystemProvider } from "loopzero-sdk/filesystem";
 import { z } from "zod";
 
+import {
+  assertReaderBackend,
+  confinedReaderTarget,
+  readBytesWithinBudget,
+  resolveBackendWith,
+} from "./internal/backend-files.js";
 import { safePathJoin } from "./internal/path-guard.js";
 import { checkPathScope, isForbiddenAtAnyDepth } from "./path-scope.js";
 
@@ -79,7 +86,23 @@ export interface CreateViewImageToolOptions {
   description?: string;
   /** Ceiling in bytes, measured on disk. Omitted ⇒ {@link DEFAULT_MAX_IMAGE_BYTES}. */
   maxBytes?: number;
+  /**
+   * Optional pluggable filesystem backend (`loopzero-sdk/filesystem`), or a per-request resolver.
+   * When provided, the image is read through it (`stat`, then `readFileBytes`) and the local disk
+   * is never touched; omitted ⇒ the local `projectRoot` read, unchanged.
+   *
+   * The path is confined lexically to `projectRoot` and checked for secret segments, then handed to
+   * the backend relative to `projectRoot`; the backend applies its own boundary on top. `maxBytes`
+   * is checked against the backend's `stat` before the read and against the bytes returned after
+   * it. The backend must implement the optional operation `readFileBytes`: a concrete backend
+   * without it fails this factory call, and a resolver that returns one fails the tool call, both
+   * with `FilesystemUnsupportedOperationError`.
+   */
+  filesystem?: FilesystemProvider;
 }
+
+/** The optional backend operation a binary read needs. */
+const BACKEND_OPERATIONS = ["readFileBytes"] as const;
 
 interface ViewImageOk {
   ok: true;
@@ -109,18 +132,23 @@ const json = (result: ViewImageResult): string => JSON.stringify(result);
 
 /** Read an image from the project so the model can look at it. */
 export function createViewImageTool(options: CreateViewImageToolOptions): CustomTool {
-  const { projectRoot } = options;
+  const { projectRoot, filesystem } = options;
   const maxBytes = options.maxBytes ?? DEFAULT_MAX_IMAGE_BYTES;
+  const toolName = options.name ?? "view_image";
+  assertReaderBackend(filesystem, toolName);
 
   return Tool.create({
-    name: options.name ?? "view_image",
+    name: toolName,
     description:
       options.description ??
       "Read an image file from the project and show it to the model. Supports png, jpeg, gif and webp.",
     inputSchema: z.object({
       path: z.string().describe("Path to the image, relative to the project root."),
     }),
-    handler: (input: { path: string }) => {
+    handler: (input: { path: string }, ctx?: unknown): string | Promise<string> => {
+      if (filesystem !== undefined) {
+        return viewImageViaBackend(filesystem, ctx, toolName, projectRoot, input.path, maxBytes);
+      }
       // Reuse the shared guard rather than re-deriving confinement: the copies would have to agree
       // on what counts as an escape, and one fixed without the other reopens the hole in the
       // forgotten tool. `checkPathScope` returns the pre-formatted refusal or null.
@@ -170,6 +198,55 @@ export function createViewImageTool(options: CreateViewImageToolOptions): Custom
       ];
     },
   }) as unknown as CustomTool;
+}
+
+/**
+ * The backend read path: the same guards in the same order as the local one, but lexical (the
+ * local disk is not the storage), then a bounded `readFileBytes`. A missing file, a directory and
+ * an unreadable file all answer `not_found`, as `failureFor` does for the local read.
+ */
+async function viewImageViaBackend(
+  filesystem: FilesystemProvider,
+  ctx: unknown,
+  toolName: string,
+  projectRoot: string,
+  path: string,
+  maxBytes: number,
+): Promise<string> {
+  const target = confinedReaderTarget(projectRoot, path);
+  if (target === null) return json({ ok: false, error: "path_traversal", path });
+  const mediaType = MEDIA_TYPES.get(extname(path).toLowerCase());
+  if (mediaType === undefined) {
+    return json({
+      ok: false,
+      error: "unsupported_image_type",
+      path,
+      supported: [...MEDIA_TYPES.keys()],
+    });
+  }
+  const backend = await resolveBackendWith(filesystem, ctx, BACKEND_OPERATIONS, toolName);
+  const outcome = await readBytesWithinBudget(backend, target, maxBytes);
+  if (outcome.ok) {
+    return json({
+      ok: true,
+      path,
+      media_type: mediaType,
+      bytes: outcome.bytes.byteLength,
+      data: Buffer.from(outcome.bytes).toString("base64"),
+    });
+  }
+  if (outcome.reason === "path_traversal")
+    return json({ ok: false, error: "path_traversal", path });
+  if (outcome.reason === "too_large") {
+    return json({
+      ok: false,
+      error: "image_too_large",
+      path,
+      bytes: outcome.bytes,
+      limit_bytes: outcome.limit,
+    });
+  }
+  return json({ ok: false, error: "not_found", path });
 }
 
 /** Result of {@link readImageFile}. */

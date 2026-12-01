@@ -59,6 +59,16 @@ await agent.send("List the TypeScript files in src/ and read the largest one");
 createWriteFileTool({ projectRoot: "/", baseDir: "/home/me/app" }); // "hello.txt" -> /home/me/app/hello.txt
 ```
 
+### Storage other than the local disk
+
+The file tools take an optional `filesystem`: a `FilesystemBackend` from `loopzero-sdk/filesystem`, or a function that returns one per request. With it set, the tool reads and writes through the backend and never touches the local disk, so the agent's workspace can live on a remote host or in memory. `apply_patch` also needs the backend to implement `deleteFile` and `rename`, and `view_image`, `read_pdf` and `extract_document` need `readFileBytes`. These are optional backend operations; `LocalFilesystem` implements all three. A backend without one fails at construction (or, behind a resolver, on the first call) with `FilesystemUnsupportedOperationError` naming what is missing.
+
+```ts
+const fs = new LocalFilesystem({ basePath: "/srv/workspace" }); // or your own FilesystemBackend
+createApplyPatchTool({ projectRoot: "/srv/workspace", filesystem: fs });
+createViewImageTool({ projectRoot: "/srv/workspace", filesystem: fs });
+```
+
 ## Security guard rails
 
 All tools validate paths against the universal forbidden-path blocklist:

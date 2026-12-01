@@ -19,10 +19,12 @@
 
 import {
   readFile as fsReadFile,
+  rename as fsRename,
   stat as fsStat,
   writeFile as fsWriteFile,
   mkdir,
   readdir,
+  unlink,
 } from "node:fs/promises";
 import { dirname } from "node:path";
 
@@ -106,6 +108,62 @@ export class LocalFilesystem extends FilesystemBackend {
       throw this.mapError(err, path);
     }
   }
+
+  // The three optional operations are function-valued properties rather than methods so that
+  // adding them only adds optional members to this stable class's declaration. They are always
+  // present on a LocalFilesystem; `?` reflects the FilesystemOptionalOperations contract, under
+  // which callers check with `supportsFilesystemOperation` / `requireFilesystemOperations`.
+
+  /**
+   * Delete one file (`unlink`; a directory raises {@link FilesystemError}). Boundary first, then
+   * read-only, then {@link FileNotFoundError} for a missing file.
+   */
+  readonly deleteFile?: (path: string) => Promise<void> = async (path) => {
+    const abs = this.resolve(path);
+    this.assertWritable();
+    try {
+      await unlink(abs);
+    } catch (err) {
+      throw this.mapError(err, path);
+    }
+  };
+
+  /**
+   * Move `fromPath` to `toPath` (`fs.rename`, replacing a file at the destination), creating the
+   * destination's parents. Both paths are boundary-checked before the read-only check.
+   */
+  readonly rename?: (fromPath: string, toPath: string) => Promise<void> = async (
+    fromPath,
+    toPath,
+  ) => {
+    const fromAbs = this.resolve(fromPath);
+    const toAbs = this.resolve(toPath);
+    this.assertWritable();
+    // A missing source is reported by name before the destination's parents are created, so a
+    // failed move leaves no empty directory behind.
+    await this.statAbs(fromAbs, fromPath);
+    try {
+      await mkdir(dirname(toAbs), { recursive: true });
+      await fsRename(fromAbs, toAbs);
+    } catch (err) {
+      throw this.mapError(err, fromPath);
+    }
+  };
+
+  /** Read a file's raw bytes (no UTF-8 decoding). Throws {@link FileNotFoundError}. */
+  readonly readFileBytes?: (path: string) => Promise<Uint8Array> = async (path) => {
+    const abs = this.resolve(path);
+    try {
+      const buffer = await fsReadFile(abs);
+      // The caller owns the result and may detach its ArrayBuffer, so never hand out a view of a
+      // shared one (Node's small-buffer pool): copy unless the Buffer spans its whole ArrayBuffer.
+      return buffer.byteOffset === 0 && buffer.byteLength === buffer.buffer.byteLength
+        ? new Uint8Array(buffer.buffer, 0, buffer.byteLength)
+        : new Uint8Array(buffer);
+    } catch (err) {
+      throw this.mapError(err, path);
+    }
+  };
 
   private async statAbs(abs: string, relPath: string): Promise<FileStat> {
     try {

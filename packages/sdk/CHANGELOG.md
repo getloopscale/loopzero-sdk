@@ -16,6 +16,7 @@
 
 ### Added
 
+- `loopzero-sdk/filesystem` exports `FilesystemOptionalOperations` (`deleteFile`, `rename`, `readFileBytes`), `supportsFilesystemOperation`, `requireFilesystemOperations` and `FilesystemUnsupportedOperationError` (`filesystem_unsupported_operation`). `LocalFilesystem` implements all three. `FilesystemBackend` is unchanged.
 - `toolSearch` agent option: MCP and custom tools are deferred behind a `tool_search` tool once the catalog passes a threshold. A found tool is declared and callable from the next model step.
 - `skills.search` option: the `<skills>` block lists only the chosen skills and the run gets `skill_search` and `skill_read` over the rest. `SkillSearchTool` and `searchSkills` expose the same search.
 - `mcpNotifications(connection)` with `watchNotifications`, `subscribeResource`, `unsubscribeResource` and `setLogLevel`: typed MCP server notifications over stdio and the Streamable HTTP server-to-client stream. `routeMcpNotificationsToAgent` turns them into agent turns.

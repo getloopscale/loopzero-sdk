@@ -12,19 +12,35 @@
  * Return shape (always a JSON string — never throws on a bad patch):
  *   - `{ ok: true, files_patched: string[] }`
  *   - `{ ok: false, error: 'parse_error' | 'path_traversal' | 'forbidden_path' | 'not_found' |
- *        'patch_failed' | 'duplicate_target' | 'file_exists' | 'io_error' }`
+ *        'patch_failed' | 'duplicate_target' | 'file_exists' | 'read_only' | 'io_error' }`
  *
  * Security/robustness (M18 review): forbidden secrets (`.env`/`.git`/`node_modules`/`.loopscale`) are blocked
  * at ANY path depth and against absolute-path spelling; a file touched by two hunks is rejected
  * (`duplicate_target`); Add over an existing file is rejected (`file_exists`); Delete of a missing file
  * is `not_found`; any unexpected fs error maps to `io_error` (the handler never throws).
+ *
+ * Storage: the local `projectRoot` by default, or an injected `filesystem` provider. Planning and
+ * execution are written once against a small {@link PatchStore}; the two stores differ only in how
+ * a path is resolved and how each planned operation reaches storage.
  */
 
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, relative } from "node:path";
 import type { CustomTool } from "loopzero-sdk";
 import { Tool } from "loopzero-sdk";
+import {
+  FileNotFoundError,
+  type FilesystemProvider,
+  FilesystemSecurityError,
+} from "loopzero-sdk/filesystem";
 import { z } from "zod";
+import {
+  assertProviderOperations,
+  type BackendWith,
+  confineLexically,
+  resolveBackendWith,
+  toBackendPath,
+} from "./internal/backend-files.js";
 import { anchorPath, resolveBaseDir } from "./internal/base-dir.js";
 import {
   assertNoSymlinkEscape,
@@ -49,7 +65,24 @@ export interface CreateApplyPatchToolOptions {
    * `projectRoot` stays the boundary every resolved path is checked against.
    */
   baseDir?: string;
+  /**
+   * Optional pluggable filesystem backend (`loopzero-sdk/filesystem`), or a per-request resolver.
+   * When provided, every read, existence check, write, delete and move of the patch goes through
+   * it and the local disk is never touched; omitted ⇒ the local `projectRoot` path, unchanged.
+   *
+   * Each hunk path is anchored at `baseDir`, confined lexically to `projectRoot` and checked for
+   * forbidden segments, then handed to the backend relative to `projectRoot`; the backend applies
+   * its own boundary (symlinks included) on top. The backend must implement the optional
+   * operations `deleteFile` and `rename`: a concrete backend without them fails this factory call,
+   * and a resolver that returns one fails the tool call before anything is read, both with
+   * `FilesystemUnsupportedOperationError`. A read-only backend refuses the patch as `read_only`
+   * with zero writes.
+   */
+  filesystem?: FilesystemProvider;
 }
+
+/** The optional backend operations a patch can need: Delete File, and Move to. */
+const BACKEND_OPERATIONS = ["deleteFile", "rename"] as const;
 
 /**
  * Build the `apply_patch` tool over Codex's V4A patch grammar — one call that adds, updates, deletes
@@ -64,14 +97,17 @@ export interface CreateApplyPatchToolOptions {
  * Refusals: `parse_error`, `path_traversal`, `forbidden_path` (checked at every path segment here,
  * not just the first), `not_found`, `patch_failed` (context did not match), `duplicate_target` (two
  * hunks touching one file, which would silently lose the earlier edit), `file_exists` (Add over an
- * existing file) and `io_error` for anything the filesystem raises during the write phase.
+ * existing file), `read_only` (a read-only `filesystem` backend) and `io_error` for anything the
+ * filesystem raises during the write phase.
  */
 export function createApplyPatchTool(opts: CreateApplyPatchToolOptions): CustomTool {
-  const { projectRoot } = opts;
+  const { projectRoot, filesystem } = opts;
   const baseDir = resolveBaseDir("createApplyPatchTool", projectRoot, opts.baseDir);
+  const toolName = opts.name ?? "apply_patch";
+  assertProviderOperations(filesystem, BACKEND_OPERATIONS, toolName);
 
   return Tool.create({
-    name: opts.name ?? "apply_patch",
+    name: toolName,
     description:
       opts.description ??
       "Apply a Codex-style V4A patch. The patch is `*** Begin Patch` … `*** End Patch` wrapping one or " +
@@ -83,16 +119,49 @@ export function createApplyPatchTool(opts: CreateApplyPatchToolOptions): CustomT
     inputSchema: z.object({
       patch: z.string().min(1).describe("V4A patch: *** Begin Patch … *** End Patch."),
     }),
-    handler: async ({ patch }) => applyV4APatch(projectRoot, baseDir, patch),
+    handler: async ({ patch }, ctx) => {
+      if (filesystem === undefined) return applyV4APatch(localStore(projectRoot, baseDir), patch);
+      const backend = await resolveBackendWith(filesystem, ctx, BACKEND_OPERATIONS, toolName);
+      if (backend.readOnly) return JSON.stringify({ ok: false, error: "read_only" });
+      return applyV4APatch(backendStore(backend, projectRoot, baseDir), patch);
+    },
   });
 }
 
-/** A single filesystem mutation in the apply plan. A `move` is expressed as a write + an rm. */
-type FsOp = { write: { abs: string; content: string } } | { rm: string };
+/**
+ * One planned mutation, in a store's own path space. An `update` without a move is a `write`; a
+ * move carries the new content so a store can rename and rewrite, or write and remove.
+ */
+type PatchOp =
+  | { kind: "write"; target: string; content: string }
+  | { kind: "delete"; target: string }
+  | { kind: "move"; from: string; to: string; content: string };
 
-type PlanResult = { ops: FsOp[]; patched: string[] } | { error: string };
+type Refusal = { error: string };
 
-async function applyV4APatch(projectRoot: string, baseDir: string, patch: string): Promise<string> {
+type PlanResult = { ops: PatchOp[]; patched: string[] } | Refusal;
+
+/** Where a patch is read from and applied to. */
+interface PatchStore {
+  /** Resolve and security-check a hunk path into this store's path space, or refuse it. */
+  scope(file: string): { target: string } | Refusal;
+  /** Does `target` exist (any type)? */
+  exists(target: string, file: string): Promise<boolean>;
+  /** The UTF-8 content of `target`, or `undefined` when it does not exist. */
+  read(target: string, file: string): Promise<string | undefined>;
+  /** Apply the planned operations in order. */
+  execute(ops: PatchOp[]): Promise<void>;
+}
+
+/** A backend refused a path during planning (its own boundary, e.g. a symlink escape). */
+class BackendPathRefused extends Error {
+  constructor(readonly file: string) {
+    super(`filesystem backend refused path: ${file}`);
+    this.name = "BackendPathRefused";
+  }
+}
+
+async function applyV4APatch(store: PatchStore, patch: string): Promise<string> {
   let hunks: V4AHunk[];
   try {
     hunks = parseV4A(patch);
@@ -103,11 +172,14 @@ async function applyV4APatch(projectRoot: string, baseDir: string, patch: string
   // Plan (verify) the WHOLE patch before any write; then execute. First failure ⇒ zero writes. An
   // unexpected fs error during execute maps to a typed `io_error` (honors the always-JSON contract).
   try {
-    const plan = await buildPlan(projectRoot, baseDir, hunks);
+    const plan = await buildPlan(store, hunks);
     if ("error" in plan) return plan.error;
-    await executePlan(plan.ops);
+    await store.execute(plan.ops);
     return JSON.stringify({ ok: true, files_patched: plan.patched });
   } catch (err) {
+    if (err instanceof BackendPathRefused) {
+      return JSON.stringify({ ok: false, error: "path_traversal", path: err.file });
+    }
     return JSON.stringify({
       ok: false,
       error: "io_error",
@@ -125,21 +197,17 @@ function hunkTargets(hunk: V4AHunk): string[] {
 /** Read + compute + path-check every hunk into a write plan (no writes). First failure aborts. A file
  *  touched by two hunks is rejected (Codex forbids editing the same file twice — otherwise the second
  *  read sees the original and the first edit is silently lost). */
-async function buildPlan(
-  projectRoot: string,
-  baseDir: string,
-  hunks: V4AHunk[],
-): Promise<PlanResult> {
+async function buildPlan(store: PatchStore, hunks: V4AHunk[]): Promise<PlanResult> {
   const dup = firstDuplicateTarget(hunks);
   if (dup !== null) {
     return { error: JSON.stringify({ ok: false, error: "duplicate_target", path: dup }) };
   }
-  const ops: FsOp[] = [];
+  const ops: PatchOp[] = [];
   const patched: string[] = [];
   for (const hunk of hunks) {
-    const planned = await planHunk(projectRoot, baseDir, hunk);
+    const planned = await planHunk(store, hunk);
     if ("error" in planned) return planned;
-    ops.push(...planned.ops);
+    ops.push(planned.op);
     patched.push(hunk.kind === "update" ? (hunk.movePath ?? hunk.path) : hunk.path);
   }
   return { ops, patched };
@@ -157,67 +225,35 @@ function firstDuplicateTarget(hunks: V4AHunk[]): string | null {
   return null;
 }
 
-/** Execute the write plan (all reads/computes/checks already passed). */
-async function executePlan(ops: FsOp[]): Promise<void> {
-  for (const op of ops) {
-    if ("rm" in op) {
-      await rm(op.rm, { force: true });
-    } else {
-      await mkdir(dirname(op.write.abs), { recursive: true });
-      await writeFile(op.write.abs, op.write.content, "utf-8");
-    }
-  }
-}
-
-/** Does a path exist (any type)? */
-async function pathExists(abs: string): Promise<boolean> {
-  try {
-    await stat(abs);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Plan one hunk (Codex Hunk-kind dispatch) into filesystem ops, or an error JSON string. */
-async function planHunk(
-  projectRoot: string,
-  baseDir: string,
-  hunk: V4AHunk,
-): Promise<{ ops: FsOp[] } | { error: string }> {
-  const scope = v4aScope(projectRoot, baseDir, hunk.path);
+/** Plan one hunk (Codex Hunk-kind dispatch) into one operation, or an error JSON string. */
+async function planHunk(store: PatchStore, hunk: V4AHunk): Promise<{ op: PatchOp } | Refusal> {
+  const scope = store.scope(hunk.path);
   if ("error" in scope) return scope;
   if (hunk.kind === "add") {
     // Codex rejects Add over an existing file — never silently clobber.
-    if (await pathExists(scope.abs)) {
+    if (await store.exists(scope.target, hunk.path)) {
       return { error: JSON.stringify({ ok: false, error: "file_exists", path: hunk.path }) };
     }
-    return { ops: [{ write: { abs: scope.abs, content: hunk.content } }] };
+    return { op: { kind: "write", target: scope.target, content: hunk.content } };
   }
   if (hunk.kind === "delete") {
-    if (!(await pathExists(scope.abs))) {
+    if (!(await store.exists(scope.target, hunk.path))) {
       return { error: JSON.stringify({ ok: false, error: "not_found", path: hunk.path }) };
     }
-    return { ops: [{ rm: scope.abs }] };
+    return { op: { kind: "delete", target: scope.target } };
   }
-  return planUpdate(projectRoot, baseDir, hunk, scope.abs);
+  return planUpdate(store, hunk, scope.target);
 }
 
 /** Plan an Update hunk: read the OLD file, compute the new content, then write-in-place or move. */
 async function planUpdate(
-  projectRoot: string,
-  baseDir: string,
+  store: PatchStore,
   hunk: Extract<V4AHunk, { kind: "update" }>,
-  abs: string,
-): Promise<{ ops: FsOp[] } | { error: string }> {
-  let content: string;
-  try {
-    content = await readFile(abs, "utf-8");
-  } catch (err) {
-    if ((err as { code?: string }).code === "ENOENT") {
-      return { error: JSON.stringify({ ok: false, error: "not_found", path: hunk.path }) };
-    }
-    throw err;
+  target: string,
+): Promise<{ op: PatchOp } | Refusal> {
+  const content = await store.read(target, hunk.path);
+  if (content === undefined) {
+    return { error: JSON.stringify({ ok: false, error: "not_found", path: hunk.path }) };
   }
   let updated: string;
   try {
@@ -235,11 +271,103 @@ async function planUpdate(
     }
     throw err;
   }
-  if (!hunk.movePath) return { ops: [{ write: { abs, content: updated } }] };
-  const dest = v4aScope(projectRoot, baseDir, hunk.movePath);
+  if (!hunk.movePath) return { op: { kind: "write", target, content: updated } };
+  const dest = store.scope(hunk.movePath);
   if ("error" in dest) return dest;
-  // transform-then-rename: write the new content to the destination, remove the original.
-  return { ops: [{ write: { abs: dest.abs, content: updated } }, { rm: abs }] };
+  return { op: { kind: "move", from: target, to: dest.target, content: updated } };
+}
+
+/** The local `projectRoot` store: absolute paths, `node:fs/promises`, symlink-checked scope. */
+function localStore(projectRoot: string, baseDir: string): PatchStore {
+  return {
+    scope: (file) => {
+      const scoped = v4aScope(projectRoot, baseDir, file);
+      return "error" in scoped ? scoped : { target: scoped.abs };
+    },
+    exists: (abs) => pathExists(abs),
+    read: async (abs) => {
+      try {
+        return await readFile(abs, "utf-8");
+      } catch (err) {
+        if ((err as { code?: string }).code === "ENOENT") return undefined;
+        throw err;
+      }
+    },
+    execute: async (ops) => {
+      for (const op of ops) {
+        if (op.kind === "delete") {
+          await rm(op.target, { force: true });
+        } else if (op.kind === "write") {
+          await writeLocal(op.target, op.content);
+        } else {
+          // transform-then-rename: write the new content to the destination, remove the original.
+          await writeLocal(op.to, op.content);
+          await rm(op.from, { force: true });
+        }
+      }
+    },
+  };
+}
+
+async function writeLocal(abs: string, content: string): Promise<void> {
+  await mkdir(dirname(abs), { recursive: true });
+  await writeFile(abs, content, "utf-8");
+}
+
+/** Does a path exist (any type)? */
+async function pathExists(abs: string): Promise<boolean> {
+  try {
+    await stat(abs);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The injected-backend store: `projectRoot`-relative paths, every operation through the backend.
+ * Scope is checked lexically (no disk access, see `confineLexically`) and the backend's own boundary
+ * refusals surface as
+ * `path_traversal`. A move is a backend `rename` followed by a write of the new content.
+ */
+function backendStore(
+  backend: BackendWith<"deleteFile" | "rename">,
+  projectRoot: string,
+  baseDir: string,
+): PatchStore {
+  const refusedAs = (file: string) => (err: unknown) => {
+    if (err instanceof FilesystemSecurityError) throw new BackendPathRefused(file);
+    throw err;
+  };
+  return {
+    scope: (file) => {
+      const abs = confineLexically(projectRoot, baseDir, file);
+      if (abs === null) {
+        return { error: JSON.stringify({ ok: false, error: "path_traversal", path: file }) };
+      }
+      return (
+        forbiddenRefusal(projectRoot, file, abs) ?? { target: toBackendPath(projectRoot, abs) }
+      );
+    },
+    exists: (target, file) => backend.exists(target).catch(refusedAs(file)),
+    read: (target, file) =>
+      backend.readFile(target).catch((err: unknown) => {
+        if (err instanceof FileNotFoundError) return undefined;
+        return refusedAs(file)(err);
+      }),
+    execute: async (ops) => {
+      for (const op of ops) {
+        if (op.kind === "delete") {
+          await backend.deleteFile(op.target);
+        } else if (op.kind === "write") {
+          await backend.writeFile(op.target, op.content);
+        } else {
+          await backend.rename(op.from, op.to);
+          await backend.writeFile(op.to, op.content);
+        }
+      }
+    },
+  };
 }
 
 /** Sensitive path segments — secret-bearing dirs/files that must never be written at ANY depth. */
@@ -258,11 +386,7 @@ function isForbiddenRel(rel: string): boolean {
 /** Security-check a hunk path against the project root; returns the resolved abs path or an error JSON
  *  string. Resolves FIRST (rejecting traversal/symlink/absolute escape), then checks the resulting
  *  project-relative path for a forbidden segment at any depth (closes the nested/absolute `.env` hole). */
-function v4aScope(
-  projectRoot: string,
-  baseDir: string,
-  file: string,
-): { abs: string } | { error: string } {
+function v4aScope(projectRoot: string, baseDir: string, file: string): { abs: string } | Refusal {
   let abs: string;
   try {
     abs = safePathJoin(projectRoot, anchorPath(baseDir, file));
@@ -273,8 +397,14 @@ function v4aScope(
     }
     throw err;
   }
+  return forbiddenRefusal(projectRoot, file, abs) ?? { abs };
+}
+
+/** The `forbidden_path` refusal for a hunk path already confined to `projectRoot`, or null. Checks the
+ *  model's spelling and the resolved project-relative path, at any segment depth. */
+function forbiddenRefusal(projectRoot: string, file: string, abs: string): Refusal | null {
   if (isForbiddenPath(file) || isForbiddenRel(relative(projectRoot, abs))) {
     return { error: JSON.stringify({ ok: false, error: "forbidden_path", path: file }) };
   }
-  return { abs };
+  return null;
 }

@@ -124,7 +124,7 @@
     "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
   },
   "peerDependencies": {
-    "loopzero-sdk": ">=0.1.0 <1.0.0",
+    "loopzero-sdk": ">=0.2.0 <1.0.0",
     "mammoth": "^1.13.0",
     "simple-git": "^4.0.1",
     "unpdf": "^2.1.0",

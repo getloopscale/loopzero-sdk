@@ -40,6 +40,14 @@ path is byte-identical to before; conformance tests prove it):
 |---|---|---|
 | `read_file` / `list_dir` / `write_file` | `filesystem?` | `FilesystemProvider` |
 | `search_text` / `glob_files` / `edit_file` | `filesystem?` | `FilesystemProvider` |
+| `apply_patch` | `filesystem?` | `FilesystemProvider` whose backend implements `deleteFile` and `rename` |
+| `view_image` / `read_pdf` / `extract_document` | `filesystem?` | `FilesystemProvider` whose backend implements `readFileBytes` |
+
+A tool that needs an optional backend operation (`FilesystemOptionalOperations`) checks for it
+before doing any work: a concrete backend without it fails the factory call, and a per-request
+resolver that returns one fails the tool call, both with `FilesystemUnsupportedOperationError`
+naming the operation. With a backend configured these tools never touch the local disk: paths
+are confined to `projectRoot` lexically, and the backend enforces its own boundary on top.
 | `shell_exec` / `git_diff` | `sandbox?` | `SandboxProvider` |
 | `interactive_shell` / `write_stdin` | `interactive?` | `InteractiveProvider` |
 

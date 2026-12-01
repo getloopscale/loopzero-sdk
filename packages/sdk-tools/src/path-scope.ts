@@ -50,3 +50,18 @@ export function isForbiddenAtAnyDepth(path: string): boolean {
     return SENSITIVE_SEGMENTS.has(s) || /^\.env\./.test(s);
   });
 }
+
+/**
+ * The local guards every binary reader (`view_image`, `read_pdf`, `extract_document`) runs before
+ * joining a path: the shared scope guard (lexical and symlink escapes), then the any-depth secret
+ * guard. Returns the `path_traversal` refusal as its final JSON string, or null when the path may
+ * be joined against `projectRoot` without throwing.
+ */
+export function localReaderRefusal(path: string, projectRoot: string): string | null {
+  const refused = checkPathScope(path, projectRoot);
+  if (refused !== null) return refused;
+  if (isForbiddenAtAnyDepth(path)) {
+    return JSON.stringify({ ok: false, error: "path_traversal", path });
+  }
+  return null;
+}

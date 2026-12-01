@@ -128,8 +128,80 @@ export class StaleFileError extends LoopZeroAgentError {
 }
 
 /**
+ * Operations a {@link FilesystemBackend} MAY implement on top of the four abstract ones. A backend
+ * that implements one declares it as a method (or a function-valued property) with exactly this
+ * name and signature; {@link supportsFilesystemOperation} detects it at runtime.
+ *
+ * They are capabilities, not abstract members, so a backend written before they existed keeps
+ * compiling and a read-only store is not forced to stub a delete it cannot perform. A tool that
+ * needs one calls {@link requireFilesystemOperations} and fails early with
+ * {@link FilesystemUnsupportedOperationError} instead of half-applying its work.
+ *
+ * Every operation takes boundary-relative paths and raises the same typed errors as the abstract
+ * ones: {@link FilesystemSecurityError} for a path outside the boundary (checked first),
+ * {@link FilesystemReadOnlyError} for a mutation on a read-only backend, {@link FileNotFoundError}
+ * for a missing source, and {@link FilesystemError} for any other I/O failure.
+ *
+ * @public
+ */
+export interface FilesystemOptionalOperations {
+  /**
+   * Delete one file (not a directory). Throws {@link FileNotFoundError} when it does not exist
+   * and {@link FilesystemReadOnlyError} on a read-only backend.
+   */
+  deleteFile(path: string): Promise<void>;
+  /**
+   * Move a file from `fromPath` to `toPath`, creating the destination's parent directories and
+   * replacing a file already at `toPath`. Both paths are checked against the boundary. Throws
+   * {@link FileNotFoundError} (naming `fromPath`) when the source does not exist.
+   */
+  rename(fromPath: string, toPath: string): Promise<void>;
+  /**
+   * Read a file's raw bytes, for binary content (images, PDFs, office documents) that
+   * {@link FilesystemBackend.readFile}'s UTF-8 decoding would corrupt. Throws
+   * {@link FileNotFoundError}. The returned array belongs to the caller, who may transfer or
+   * detach its buffer (a PDF engine does), so return a fresh array, never a view of a cache.
+   */
+  readFileBytes(path: string): Promise<Uint8Array>;
+}
+
+/**
+ * The name of one {@link FilesystemOptionalOperations} member.
+ *
+ * @public
+ */
+export type FilesystemOptionalOperation = keyof FilesystemOptionalOperations;
+
+/**
+ * A tool or helper needs a {@link FilesystemOptionalOperations} member the configured backend
+ * does not implement. Raised before any work starts, so nothing is half-applied.
+ *
+ * @public
+ */
+export class FilesystemUnsupportedOperationError extends LoopZeroAgentError {
+  override readonly name = "FilesystemUnsupportedOperationError";
+  override readonly code = "filesystem_unsupported_operation" as const;
+  constructor(
+    public readonly operation: FilesystemOptionalOperation,
+    public readonly backendName: string,
+    public readonly consumer: string,
+  ) {
+    // not retryable: the backend does not grow the operation between attempts
+    super(
+      `${consumer} needs the filesystem operation "${operation}", which the backend ` +
+        `${backendName} does not implement. Add a ${operation}() method to the backend, or ` +
+        `do not give ${consumer} this backend.`,
+      { code: "filesystem_unsupported_operation", isRetryable: false },
+    );
+  }
+}
+
+/**
  * Pluggable filesystem backend. Implement the four abstract methods; `exists()`
- * and the `readOnly`/`basePath` accessors derive on the base class.
+ * and the `readOnly`/`basePath` accessors derive on the base class. A backend
+ * may also implement any of {@link FilesystemOptionalOperations} (delete,
+ * rename, binary read); tools that need them check with
+ * {@link requireFilesystemOperations}.
  *
  * @public
  */
@@ -196,6 +268,47 @@ export abstract class FilesystemBackend {
 export type FilesystemProvider<Ctx = unknown> =
   | FilesystemBackend
   | ((ctx: Ctx) => FilesystemBackend | Promise<FilesystemBackend>);
+
+/**
+ * True when `backend` implements the optional operation `operation` (a callable member with that
+ * name), narrowing its type so the operation can be called.
+ *
+ * ```ts
+ * if (supportsFilesystemOperation(fs, "deleteFile")) await fs.deleteFile("old.txt");
+ * ```
+ *
+ * @public
+ */
+export function supportsFilesystemOperation<Op extends FilesystemOptionalOperation>(
+  backend: FilesystemBackend,
+  operation: Op,
+): backend is FilesystemBackend & Pick<FilesystemOptionalOperations, Op> {
+  return typeof (backend as unknown as Record<string, unknown>)[operation] === "function";
+}
+
+/**
+ * Assert that `backend` implements every operation in `operations`, throwing
+ * {@link FilesystemUnsupportedOperationError} for the first one it lacks. `consumer` names who
+ * needs it (a tool name such as `"apply_patch"`) and appears in the message. Call it before doing
+ * any work, so a missing operation never leaves a job half-applied.
+ *
+ * @public
+ */
+export function requireFilesystemOperations<Op extends FilesystemOptionalOperation>(
+  backend: FilesystemBackend,
+  operations: readonly Op[],
+  consumer: string,
+): asserts backend is FilesystemBackend & Pick<FilesystemOptionalOperations, Op> {
+  for (const operation of operations) {
+    if (!supportsFilesystemOperation(backend, operation)) {
+      throw new FilesystemUnsupportedOperationError(
+        operation,
+        backend.constructor.name || "(anonymous backend)",
+        consumer,
+      );
+    }
+  }
+}
 
 /** Resolve a {@link FilesystemProvider} to a concrete backend for `ctx`. */
 export async function resolveFilesystem<Ctx>(

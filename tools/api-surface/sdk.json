@@ -1580,6 +1580,14 @@
         "tier": "stable",
         "declaration": "export declare class FilesystemError extends LoopZeroAgentError {\n    readonly path: string;\n    readonly name = \"FilesystemError\";\n    readonly code: \"filesystem_io\";\n    constructor(path: string, cause: unknown);\n}"
       },
+      "FilesystemOptionalOperation": {
+        "tier": "stable",
+        "declaration": "export type FilesystemOptionalOperation = keyof FilesystemOptionalOperations;"
+      },
+      "FilesystemOptionalOperations": {
+        "tier": "stable",
+        "declaration": "export interface FilesystemOptionalOperations {\n    deleteFile(path: string): Promise<void>;\n    rename(fromPath: string, toPath: string): Promise<void>;\n    readFileBytes(path: string): Promise<Uint8Array>;\n}"
+      },
       "FilesystemProvider": {
         "tier": "stable",
         "declaration": "export type FilesystemProvider<Ctx = unknown> = FilesystemBackend | ((ctx: Ctx) => FilesystemBackend | Promise<FilesystemBackend>);"
@@ -1592,9 +1600,13 @@
         "tier": "stable",
         "declaration": "export declare class FilesystemSecurityError extends LoopZeroAgentError {\n    readonly name = \"FilesystemSecurityError\";\n    readonly code: \"filesystem_security\";\n    constructor(message: string);\n}"
       },
+      "FilesystemUnsupportedOperationError": {
+        "tier": "stable",
+        "declaration": "export declare class FilesystemUnsupportedOperationError extends LoopZeroAgentError {\n    readonly operation: FilesystemOptionalOperation;\n    readonly backendName: string;\n    readonly consumer: string;\n    readonly name = \"FilesystemUnsupportedOperationError\";\n    readonly code: \"filesystem_unsupported_operation\";\n    constructor(operation: FilesystemOptionalOperation, backendName: string, consumer: string);\n}"
+      },
       "LocalFilesystem": {
         "tier": "stable",
-        "declaration": "export declare class LocalFilesystem extends FilesystemBackend {\n    constructor(config?: FilesystemConfig);\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    private statAbs;\n    private assertNotStale;\n    private resolve;\n    private mapError;\n}"
+        "declaration": "export declare class LocalFilesystem extends FilesystemBackend {\n    constructor(config?: FilesystemConfig);\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    readonly deleteFile?: (path: string) => Promise<void>;\n    readonly rename?: (fromPath: string, toPath: string) => Promise<void>;\n    readonly readFileBytes?: (path: string) => Promise<Uint8Array>;\n    private statAbs;\n    private assertNotStale;\n    private resolve;\n    private mapError;\n}"
       },
       "StaleFileError": {
         "tier": "stable",
@@ -1604,9 +1616,17 @@
         "tier": "stable",
         "declaration": "export interface WriteFileOptions {\n    readonly expectedMtime?: number;\n}"
       },
+      "requireFilesystemOperations": {
+        "tier": "stable",
+        "declaration": "export declare function requireFilesystemOperations<Op extends FilesystemOptionalOperation>(backend: FilesystemBackend, operations: readonly Op[], consumer: string): asserts backend is FilesystemBackend & Pick<FilesystemOptionalOperations, Op>;"
+      },
       "resolveFilesystem": {
         "tier": "stable",
         "declaration": "export declare function resolveFilesystem<Ctx>(provider: FilesystemProvider<Ctx>, ctx: Ctx): Promise<FilesystemBackend>;"
+      },
+      "supportsFilesystemOperation": {
+        "tier": "stable",
+        "declaration": "export declare function supportsFilesystemOperation<Op extends FilesystemOptionalOperation>(backend: FilesystemBackend, operation: Op): backend is FilesystemBackend & Pick<FilesystemOptionalOperations, Op>;"
       }
     },
     "./filesystem#require": {
@@ -1630,6 +1650,14 @@
         "tier": "stable",
         "declaration": "export declare class FilesystemError extends LoopZeroAgentError {\n    readonly path: string;\n    readonly name = \"FilesystemError\";\n    readonly code: \"filesystem_io\";\n    constructor(path: string, cause: unknown);\n}"
       },
+      "FilesystemOptionalOperation": {
+        "tier": "stable",
+        "declaration": "export type FilesystemOptionalOperation = keyof FilesystemOptionalOperations;"
+      },
+      "FilesystemOptionalOperations": {
+        "tier": "stable",
+        "declaration": "export interface FilesystemOptionalOperations {\n    deleteFile(path: string): Promise<void>;\n    rename(fromPath: string, toPath: string): Promise<void>;\n    readFileBytes(path: string): Promise<Uint8Array>;\n}"
+      },
       "FilesystemProvider": {
         "tier": "stable",
         "declaration": "export type FilesystemProvider<Ctx = unknown> = FilesystemBackend | ((ctx: Ctx) => FilesystemBackend | Promise<FilesystemBackend>);"
@@ -1642,9 +1670,13 @@
         "tier": "stable",
         "declaration": "export declare class FilesystemSecurityError extends LoopZeroAgentError {\n    readonly name = \"FilesystemSecurityError\";\n    readonly code: \"filesystem_security\";\n    constructor(message: string);\n}"
       },
+      "FilesystemUnsupportedOperationError": {
+        "tier": "stable",
+        "declaration": "export declare class FilesystemUnsupportedOperationError extends LoopZeroAgentError {\n    readonly operation: FilesystemOptionalOperation;\n    readonly backendName: string;\n    readonly consumer: string;\n    readonly name = \"FilesystemUnsupportedOperationError\";\n    readonly code: \"filesystem_unsupported_operation\";\n    constructor(operation: FilesystemOptionalOperation, backendName: string, consumer: string);\n}"
+      },
       "LocalFilesystem": {
         "tier": "stable",
-        "declaration": "export declare class LocalFilesystem extends FilesystemBackend {\n    constructor(config?: FilesystemConfig);\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    private statAbs;\n    private assertNotStale;\n    private resolve;\n    private mapError;\n}"
+        "declaration": "export declare class LocalFilesystem extends FilesystemBackend {\n    constructor(config?: FilesystemConfig);\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    readonly deleteFile?: (path: string) => Promise<void>;\n    readonly rename?: (fromPath: string, toPath: string) => Promise<void>;\n    readonly readFileBytes?: (path: string) => Promise<Uint8Array>;\n    private statAbs;\n    private assertNotStale;\n    private resolve;\n    private mapError;\n}"
       },
       "StaleFileError": {
         "tier": "stable",
@@ -1654,9 +1686,17 @@
         "tier": "stable",
         "declaration": "export interface WriteFileOptions {\n    readonly expectedMtime?: number;\n}"
       },
+      "requireFilesystemOperations": {
+        "tier": "stable",
+        "declaration": "export declare function requireFilesystemOperations<Op extends FilesystemOptionalOperation>(backend: FilesystemBackend, operations: readonly Op[], consumer: string): asserts backend is FilesystemBackend & Pick<FilesystemOptionalOperations, Op>;"
+      },
       "resolveFilesystem": {
         "tier": "stable",
         "declaration": "export declare function resolveFilesystem<Ctx>(provider: FilesystemProvider<Ctx>, ctx: Ctx): Promise<FilesystemBackend>;"
+      },
+      "supportsFilesystemOperation": {
+        "tier": "stable",
+        "declaration": "export declare function supportsFilesystemOperation<Op extends FilesystemOptionalOperation>(backend: FilesystemBackend, operation: Op): backend is FilesystemBackend & Pick<FilesystemOptionalOperations, Op>;"
       }
     },
     "./hooks-approval#import": {
