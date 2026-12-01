@@ -795,7 +795,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-(No unreleased changes.)
+### Added
+
+- `createApplyPatchTool`, `createViewImageTool`, `createReadPdfTool` and `createExtractDocumentTool` accept `filesystem`. Reads, writes, deletes and moves go through the injected backend and never touch the local disk; confinement to `projectRoot` and the size limits still apply.
+- `apply_patch` answers `read_only` for a read-only `filesystem` backend, with nothing written.
+
+### Changed
+
+- The `loopzero-sdk` peer range is `>=0.2.0 <1.0.0`.
 
 ## [0.1.0] — 2026-06-08
 
