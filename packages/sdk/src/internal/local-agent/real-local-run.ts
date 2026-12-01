@@ -187,8 +187,12 @@ function buildLoopInputs(
       personalityName: options.personalityName,
       subagents: options.subagents,
       effectiveModel: options.model,
+      skillTools: options.skillTools,
     }),
     ...(options.pluginManager !== undefined ? { pluginManager: options.pluginManager } : {}),
+    ...(options.agentOptions.toolSearch !== undefined
+      ? { toolSearch: options.agentOptions.toolSearch }
+      : {}),
     // D318 — forward SendOptions.signal to the agent loop so streamLlmTurn
     // can attach it to the LLM `fetch({ signal })` call.
     ...(options.sendOptions.signal !== undefined ? { signal: options.sendOptions.signal } : {}),

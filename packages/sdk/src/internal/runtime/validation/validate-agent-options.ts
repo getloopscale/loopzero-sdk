@@ -12,6 +12,7 @@ import { assertValidDoomLoopWindow } from "../../agent-loop/doom-loop-tracker.js
 import { validatePruneToolResults } from "../../agent-loop/prune-tool-results.js";
 import { validateMcpToolFilter } from "../../mcp/tool-filter.js";
 import { resolveMaxFacts } from "../../memory/storage/fact-ceiling.js";
+import { validateOnDemandCatalogs } from "./on-demand-catalog.js";
 
 /**
  * Pre-flight validation for `Agent.create()` options. Throws
@@ -52,6 +53,7 @@ export function validateAgentOptions(options: AgentOptions): void {
   validateMemory(options);
   validatePlugins(options);
   validateCustomTools(options);
+  validateOnDemandCatalogs(options);
   validateCredentialPoolShape(options);
   validatePruneToolResults(options.sendDefaults?.pruneToolResults);
 }

@@ -32,6 +32,22 @@ export function asServerRequest(message: unknown): ServerRequest | undefined {
   return message as ServerRequest;
 }
 
+/**
+ * Routes one message a server pushed outside any reply: a request is answered through `answer`,
+ * anything else goes to `deliver` (notifications reach their watchers there).
+ *
+ * @internal
+ */
+export function routeServerPush(
+  message: unknown,
+  answer: (request: ServerRequest) => Promise<void>,
+  deliver: (message: unknown) => unknown,
+): void {
+  const request = asServerRequest(message);
+  if (request !== undefined) void answer(request);
+  else deliver(message);
+}
+
 function matchesType(type: unknown, value: unknown): boolean {
   switch (type) {
     case "string":
@@ -89,8 +105,9 @@ async function runHandler(
 }
 
 /**
- * Builds the JSON-RPC response for one server request. Anything but `elicitation/create` with a
- * handler (and a revision that has elicitation) is `-32601`. Never throws. @internal
+ * Builds the JSON-RPC response for one server request. `ping` gets an empty result; anything but
+ * `elicitation/create` with a handler (and a revision that has elicitation) is `-32601`. Never
+ * throws. @internal
  */
 export async function answerServerRequest(
   request: ServerRequest,
@@ -102,6 +119,8 @@ export async function answerServerRequest(
   },
 ): Promise<Record<string, unknown>> {
   const { serverName, hooks, version, closed } = ctx;
+  // Either side may ping at any time, and the answer is an empty result (spec, "Ping").
+  if (request.method === "ping") return { jsonrpc: "2.0", id: request.id, result: {} };
   const handler = hooks.onElicitation;
   const allowed = version === undefined || supportsElicitation(version);
   if (request.method !== "elicitation/create" || handler === undefined || !allowed) {

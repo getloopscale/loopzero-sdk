@@ -5,6 +5,7 @@ import type { SDKUserMessage } from "../../types/run.js";
 import { UsageAccumulator } from "../budget/usage-accumulator.js";
 import type { LlmContentPart, LlmMessage } from "../llm/types.js";
 import { replayMessages } from "./replay-messages.js";
+import { applyToolSearch, calledToolNames } from "./tool-search.js";
 
 /**
  * M35 (multimodal) — build the first user turn's content: the text block plus one image part per attached
@@ -154,13 +155,23 @@ export async function initLoopContext(inputs: AgentLoopInputs): Promise<LoopCont
       });
     }
   }
+  // #523 — this used to map each turn to `[{ type: "text", text: msg.text }]`, and `text` is the FLAT
+  // projection: a tool call folds to `[tool call] NAME`. So a resumed session handed the model its
+  // own prior turn as prose containing the marker, and the model reproduced the pattern instead of
+  // calling the tool (getloopscale/loopzero#631). `replayMessages` uses the structured `parts` that
+  // `narrowToSessionMessage` has been returning all along, and falls back to this exact behaviour
+  // for a message that has none.
+  const priorMessages: LlmMessage[] = replayMessages(inputs.priorMessages ?? []);
+  // Tool search: the loop works with the VISIBLE list; deferred tools join it only through
+  // `tool_search`. A tool the conversation already called stays visible so its replay is declared.
+  const visibleTools = applyToolSearch(tools, inputs.toolSearch, calledToolNames(priorMessages));
   // loopzero#140 — a live log, not a plain array. Every `events.push(...)` in the loop now reports
   // as it happens; `AgentLoopOutput.events` is still an `SDKMessage[]` and every batch consumer is
   // unchanged. The subscriber is attached by the run that owns the loop.
   const events = createEventLog([
     buildSystemEvent(
       inputs,
-      tools.map((t) => t.name),
+      visibleTools.map((t) => t.name),
     ),
     buildUserEvent(inputs),
   ]);
@@ -178,13 +189,6 @@ export async function initLoopContext(inputs: AgentLoopInputs): Promise<LoopCont
     }
     events.subscribe(sink);
   }
-  // #523 — this used to map each turn to `[{ type: "text", text: msg.text }]`, and `text` is the FLAT
-  // projection: a tool call folds to `[tool call] NAME`. So a resumed session handed the model its
-  // own prior turn as prose containing the marker, and the model reproduced the pattern instead of
-  // calling the tool (getloopscale/loopzero#631). `replayMessages` uses the structured `parts` that
-  // `narrowToSessionMessage` has been returning all along, and falls back to this exact behaviour
-  // for a message that has none.
-  const priorMessages: LlmMessage[] = replayMessages(inputs.priorMessages ?? []);
   let memorySystemPromptAdditions: string | undefined;
   if (inputs.memoryProvider !== undefined && memoryProviderHandle !== undefined) {
     try {
@@ -218,7 +222,7 @@ export async function initLoopContext(inputs: AgentLoopInputs): Promise<LoopCont
             ...priorMessages,
             { role: "user", content: buildUserContent(inputs.userMessage, inputs.userImages) },
           ],
-    tools,
+    tools: visibleTools,
     finalText: "",
     finalStatus: "finished",
     doomLoop: createDoomLoopTracker(inputs.doomLoop),

@@ -16,6 +16,10 @@
 
 ### Added
 
+- `toolSearch` agent option: MCP and custom tools are deferred behind a `tool_search` tool once the catalog passes a threshold. A found tool is declared and callable from the next model step.
+- `skills.search` option: the `<skills>` block lists only the chosen skills and the run gets `skill_search` and `skill_read` over the rest. `SkillSearchTool` and `searchSkills` expose the same search.
+- `mcpNotifications(connection)` with `watchNotifications`, `subscribeResource`, `unsubscribeResource` and `setLogLevel`: typed MCP server notifications over stdio and the Streamable HTTP server-to-client stream. `routeMcpNotificationsToAgent` turns them into agent turns.
+- The MCP client answers a server `ping` with an empty result.
 - `SandboxBackend` gains an optional `openTerminal(command, { cols, rows, cwd })` that runs a command under a pseudo-terminal and returns a `SandboxTerminal` (`write`, `resize`, `onData`, `wait`, `kill`). `E2BSandbox` offers it when the handle has `pty`, and `DockerSandbox` offers it through a TTY exec. Other backends are unchanged.
 
 ### Changed

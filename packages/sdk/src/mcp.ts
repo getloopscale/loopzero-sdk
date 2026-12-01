@@ -1,6 +1,8 @@
 /**
  * Public MCP connection (`loopzero-sdk/mcp`): `connectMcpServer` hands an app a connected client for a server's tools,
- * resources and prompts. Nothing is injected into an agent's context; the app decides what to use.
+ * resources and prompts. `mcpNotifications(connection)` gives access to the notifications the server pushes.
+ * `routeMcpNotificationsToAgent` turns those notifications into agent turns, so an MCP server can
+ * trigger automation. Nothing is injected into an agent's context; the app decides what to use.
  *
  * @packageDocumentation
  */
@@ -10,9 +12,23 @@ import {
   type McpClient,
   SUPPORTED_MCP_PROTOCOL_VERSIONS,
 } from "./internal/mcp/client.js";
+import type { McpLogLevel, McpNotificationListener } from "./internal/mcp/notifications.js";
 import type { McpTool, McpToolCallResult } from "./internal/mcp/rpc-helpers.js";
 import type { McpServerConfig } from "./types/mcp.js";
 
+export type {
+  McpLogLevel,
+  McpNotificationBase,
+  McpNotificationListener,
+  McpServerNotification,
+} from "./internal/mcp/notifications.js";
+export {
+  describeMcpNotification,
+  type McpNotificationRoute,
+  type McpNotificationRouteOptions,
+  type McpNotificationSource,
+  routeMcpNotificationsToAgent,
+} from "./mcp-notification-route.js";
 export type { McpTool, McpToolCallResult };
 
 /** A resource a server publishes. */
@@ -62,7 +78,38 @@ export interface McpConnection {
   close(): Promise<void>;
 }
 
-type Capability = "resources" | "prompts";
+/**
+ * The notification side of a connection from {@link connectMcpServer}, returned by
+ * {@link mcpNotifications}. Kept apart from {@link McpConnection} so code that implements
+ * `McpConnection` itself (a test double, a proxy) keeps compiling.
+ */
+export interface McpServerNotifications {
+  /**
+   * Listens for the notifications the server pushes and resolves, once the channel is ready, to a
+   * function that stops listening. Over stdio they arrive on the server's stdout. Over http the
+   * client opens the server-to-client `GET` stream; a server that answers `405` rejects with
+   * `NetworkError` code `mcp_notification_stream_unsupported`. `onStreamLost` is called if an open
+   * http stream ends and cannot be reopened (code `mcp_notification_stream_lost`).
+   */
+  watchNotifications(
+    listener: McpNotificationListener,
+    options?: { onStreamLost?: (error: NetworkError) => void },
+  ): Promise<() => void>;
+  /**
+   * `resources/subscribe`: asks the server to send `resource_updated` when `uri` changes. Needs
+   * `resources.subscribe` in the server's capabilities, else `mcp_capability_missing`.
+   */
+  subscribeResource(uri: string): Promise<void>;
+  /** `resources/unsubscribe`: stops the updates `subscribeResource` asked for. */
+  unsubscribeResource(uri: string): Promise<void>;
+  /**
+   * `logging/setLevel`: the lowest level of `log_message` the server should send. Needs the
+   * `logging` capability, else `mcp_capability_missing`.
+   */
+  setLogLevel(level: McpLogLevel): Promise<void>;
+}
+
+type Capability = "resources" | "prompts" | "logging";
 
 function rpcResult(serverName: string, response: unknown): Record<string, unknown> {
   const msg = (response ?? {}) as {
@@ -78,7 +125,7 @@ function rpcResult(serverName: string, response: unknown): Record<string, unknow
   return msg.result ?? {};
 }
 
-class Connection implements McpConnection {
+class Connection implements McpConnection, McpServerNotifications {
   constructor(
     private readonly name: string,
     private readonly client: McpClient,
@@ -148,6 +195,48 @@ class Connection implements McpConnection {
       : { messages };
   }
 
+  async watchNotifications(
+    listener: McpNotificationListener,
+    options?: { onStreamLost?: (error: NetworkError) => void },
+  ): Promise<() => void> {
+    if (this.client.watchNotifications === undefined) {
+      throw new ConfigurationError(
+        `MCP server "${this.name}" client cannot receive notifications`,
+        {
+          code: "mcp_capability_missing",
+        },
+      );
+    }
+    return this.client.watchNotifications(listener, options?.onStreamLost);
+  }
+
+  async subscribeResource(uri: string): Promise<void> {
+    this.requireResourceSubscribe();
+    await this.rpc("resources", "resources/subscribe", { uri });
+  }
+
+  async unsubscribeResource(uri: string): Promise<void> {
+    this.requireResourceSubscribe();
+    await this.rpc("resources", "resources/unsubscribe", { uri });
+  }
+
+  async setLogLevel(level: McpLogLevel): Promise<void> {
+    await this.rpc("logging", "logging/setLevel", { level });
+  }
+
+  /** `resources/subscribe` is optional inside `resources`: the server opts in with `subscribe: true`. */
+  private requireResourceSubscribe(): void {
+    const resources = this.client.serverCapabilities?.resources as
+      | { subscribe?: unknown }
+      | undefined;
+    if (resources?.subscribe !== true) {
+      throw new ConfigurationError(
+        `MCP server "${this.name}" does not advertise resources.subscribe, so it cannot notify resource updates`,
+        { code: "mcp_capability_missing" },
+      );
+    }
+  }
+
   close(): Promise<void> {
     return this.client.close();
   }
@@ -169,4 +258,19 @@ export async function connectMcpServer(
     throw err;
   }
   return new Connection(name, client);
+}
+
+/**
+ * The notifications of a connection made by {@link connectMcpServer}: `watchNotifications`,
+ * `subscribeResource`, `unsubscribeResource` and `setLogLevel`. A connection that did not come from
+ * `connectMcpServer` throws `ConfigurationError` code `mcp_notifications_unavailable`.
+ */
+export function mcpNotifications(connection: McpConnection): McpServerNotifications {
+  if (!(connection instanceof Connection)) {
+    throw new ConfigurationError(
+      "mcpNotifications: this connection was not created by connectMcpServer, so it has no notification channel",
+      { code: "mcp_notifications_unavailable" },
+    );
+  }
+  return connection;
 }

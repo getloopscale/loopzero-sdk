@@ -75,6 +75,8 @@ export {
 export { type DefineProviderOptions, Provider } from "./define-provider.js";
 // SE23 — opt-in `skill_read` tool factory (model-facing lazy skill read).
 export { SkillReadTool } from "./define-skill-read-tool.js";
+// Skill search — `skill_search` over the same skills `skill_read` reads (`skills.search`).
+export { SkillSearchTool, type SkillSearchToolOptions } from "./define-skill-search-tool.js";
 export { type DefineToolSpec, Tool } from "./define-tool.js";
 export {
   auditEnvReachability,
@@ -477,6 +479,8 @@ export type {
   MemorySettings,
   ModelFallbackOptions,
   SDKAgent,
+  SkillSearchSettings,
+  ToolSearchSettings,
 } from "./types/agent.js";
 export type { AgentLike, RunLike } from "./types/agent-like.js";
 // SE7 — structured/multimodal tool-result content blocks (explicit for rollup-dts).

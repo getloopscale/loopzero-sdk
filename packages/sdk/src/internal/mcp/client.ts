@@ -1,5 +1,4 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
-import { isAbsolute } from "node:path";
 import { ConfigurationError, NetworkError } from "../../errors.js";
 import type {
   McpHttpServerConfig,
@@ -7,15 +6,17 @@ import type {
   McpStdioServerConfig,
 } from "../../types/mcp.js";
 import { resolveChildEnv } from "../runtime/lifecycle/env-policy.js";
-import { safePathJoin } from "../security/path-guard.js";
 import {
   asServerRequest,
   ElicitationScope,
   type McpClientHooks,
+  routeServerPush,
   type ServerRequest,
 } from "./elicitation.js";
 import { DEFAULT_MCP_TIMEOUT_MS, handshakeAwareTimeout } from "./handshake-timeout.js";
 import { postAnswer, readEventStreamReply } from "./http-sse.js";
+import { SharedNotificationStream } from "./notification-stream.js";
+import { type McpNotificationListener, NotificationHub } from "./notifications.js";
 import { resolveBearer } from "./oauth-bearer.js";
 import {
   type McpProtocolVersion,
@@ -32,6 +33,7 @@ import {
   rpcCallTool,
   rpcListTools,
 } from "./rpc-helpers.js";
+import { resolveMcpCwd } from "./stdio-cwd.js";
 import { withToolFilter } from "./tool-filter.js";
 
 /**
@@ -63,6 +65,16 @@ export interface McpClient {
   close(): Promise<void>;
   /** Raw JSON-RPC request; resolves to the whole response message (`result` / `error`). */
   call?(method: string, params: Record<string, unknown>): Promise<unknown>;
+  /**
+   * Registers a listener for server notifications and resolves to its removal once the channel is
+   * ready: at once over stdio, after the server accepted the `GET` stream over http (a `405`
+   * rejects with `mcp_notification_stream_unsupported`). `onStreamLost` hears an http stream that
+   * could not be reopened.
+   */
+  watchNotifications?(
+    listener: McpNotificationListener,
+    onStreamLost?: (error: NetworkError) => void,
+  ): Promise<() => void>;
 }
 
 export function createMcpClient(
@@ -94,6 +106,8 @@ abstract class BaseMcpClient implements McpClient {
 
   serverCapabilities: Record<string, unknown> | undefined;
   protected readonly elicitation: ElicitationScope;
+  /** Listeners of server notifications; they survive a reconnect and are cleared by `close()`. */
+  protected readonly notifications = new NotificationHub();
 
   protected constructor(hooks: McpClientHooks) {
     this.elicitation = new ElicitationScope(
@@ -135,6 +149,18 @@ abstract class BaseMcpClient implements McpClient {
 
   callTool(name: string, args: Record<string, unknown>): Promise<McpToolCallResult> {
     return rpcCallTool((method, params) => this.request(method, params), name, args);
+  }
+
+  watchNotifications(
+    listener: McpNotificationListener,
+    onStreamLost?: (error: NetworkError) => void,
+  ): Promise<() => void> {
+    return this.notifications.watch(listener, () => this.openNotificationChannel(onStreamLost));
+  }
+
+  /** Makes sure notifications can arrive. Stdio reads them from the child's stdout already. */
+  protected openNotificationChannel(_onStreamLost?: (error: NetworkError) => void): Promise<void> {
+    return Promise.resolve();
   }
 }
 
@@ -325,6 +351,7 @@ class StdioMcpClient extends BaseMcpClient {
 
   async close(): Promise<void> {
     this.elicitation.abort();
+    this.notifications.clear();
     // #59 — settle in-flight requests instead of leaking their timers/promises.
     this.rejectAllPending(new NetworkError(`MCP ${this.name} closed`, { code: "mcp_closed" }));
     // Clear the ref BEFORE kill so the exit handler's `this.child === child`
@@ -382,6 +409,8 @@ class StdioMcpClient extends BaseMcpClient {
       void this.answerOnStdio(serverRequest);
       return;
     }
+    // A `method` with no `id` is a notification: it goes to the watchers, if any.
+    if (this.notifications.deliver(this.name, message)) return;
     if (typeof message.method === "string") return;
     if (typeof message.id !== "number") return;
     const entry = this.pending.get(message.id);
@@ -471,6 +500,20 @@ class HttpMcpClient extends BaseMcpClient {
    */
   private sessionId: string | undefined;
   private readonly fetchImpl: typeof fetch;
+  /** The server-to-client `GET` stream, opened by the first watcher and shared by the rest. */
+  private readonly stream = new SharedNotificationStream(() => ({
+    serverName: this.name,
+    url: this.config.url,
+    fetchImpl: this.fetchImpl,
+    headers: () => this.buildHeaders(),
+    openTimeoutMs: this.config.requestTimeoutMs ?? DEFAULT_MCP_TIMEOUT_MS,
+    onMessage: (message) =>
+      routeServerPush(
+        message,
+        (request) => this.answerOverHttp(request),
+        (pushed) => this.notifications.deliver(this.name, pushed),
+      ),
+  }));
 
   constructor(
     name: string,
@@ -493,7 +536,15 @@ class HttpMcpClient extends BaseMcpClient {
 
   close(): Promise<void> {
     this.elicitation.abort();
+    this.notifications.clear();
+    this.stream.stop();
     return Promise.resolve();
+  }
+
+  protected override openNotificationChannel(
+    onStreamLost?: (error: NetworkError) => void,
+  ): Promise<void> {
+    return this.stream.open(onStreamLost);
   }
 
   /**
@@ -540,9 +591,10 @@ class HttpMcpClient extends BaseMcpClient {
     if (!contentType.includes("text/event-stream") || response.body === null) {
       return (await response.json()) as unknown;
     }
-    return readEventStreamReply(this.name, response.body, id, (request) =>
-      this.answerOverHttp(request),
-    );
+    return readEventStreamReply(this.name, response.body, id, {
+      answer: (request) => this.answerOverHttp(request),
+      notify: (message) => this.notifications.deliver(this.name, message),
+    });
   }
 
   /** POST the answer to a server request to the same endpoint, with the session header. */
@@ -609,17 +661,4 @@ class HttpMcpClient extends BaseMcpClient {
       throw cause;
     }
   }
-}
-
-/**
- * Resolve an MCP server `cwd` field safely. Absolute paths are returned
- * as-is (user explicitly chose absolute); relative paths are joined under
- * `process.cwd()` and prefix-checked via `safePathJoin`.
- *
- * @internal
- */
-function resolveMcpCwd(configCwd: string | undefined): string {
-  if (configCwd === undefined) return process.cwd();
-  if (isAbsolute(configCwd)) return configCwd;
-  return safePathJoin(process.cwd(), configCwd);
 }

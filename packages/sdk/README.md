@@ -479,6 +479,25 @@ const report = await explainSkills({
 `settingSources` defaults as in `Agent.create`: without `"project"` (or `"all"`) only `bundledDirs`
 and inline skills are read. A `SkillsResolver` function is not accepted.
 
+## Skill search
+
+With many skills, listing all of them in the `<skills>` block costs prompt space on every request. Set `skills.search` and the block lists only the skills you name in `alwaysListed`, plus one line saying how many more are installed. The run gets two tools over the same skills: `skill_search` finds skills by the words of a query, and `skill_read` loads one skill's instructions and references.
+
+```ts
+const agent = await Agent.create({
+  model: { id: "openai/gpt-4o-mini" },
+  local: { cwd, settingSources: ["project"] },
+  skills: { search: { threshold: 20, alwaysListed: ["deploy"], maxResults: 5 } },
+});
+```
+
+- `mode: "auto"` (the default) switches to search only when more than `threshold` skills (default 20) are visible to the model. `mode: "always"` switches whenever at least one skill is installed.
+- Search covers the skills the block would have listed: `enabled`, `disable-model-invocation` and `requires-bins` apply to it the same way.
+- A tool named `skill_search` or `skill_read` that you pass in `tools` is kept, and the SDK does not add its own.
+- A malformed setting makes `Agent.create` throw a `ConfigurationError` with code `skill_search_invalid`; a `SkillsResolver` that returns one fails the send with the same code. A cloud agent rejects the option with `cloud_on_demand_catalog_rejected`.
+
+To build the tools yourself, use `SkillSearchTool.create(skills, { maxResults })` next to `SkillReadTool.create(skills)`. `searchSkills(skills, query, { limit })` from `loopzero-sdk/skills` runs the same ranking: words in the name, the description and the category.
+
 ## Schedule with cron
 
 ```typescript
@@ -1049,6 +1068,25 @@ const report = loadProjectEnv(process.env, undefined, { extraSovereignKeys: ["AP
 already set in the shell is never listed in `set`. If there is no `.env` (or the load throws), `env`
 is left unchanged and the report is `{ set: [], refused: [] }`.
 
+## Tool search
+
+Several MCP servers can put dozens of tool schemas in every request. Set `toolSearch` and MCP tools and custom tools are deferred: the model is sent the builtins, the tools named in `alwaysLoaded` and a `tool_search` tool. A `tool_search` call loads the tools that match its query, and from the next step on they are declared and callable like any other tool.
+
+```ts
+const agent = await Agent.create({
+  model: { id: "anthropic/claude-sonnet-4-6" },
+  mcpServers: { github: { url: "https://mcp.example.com/github" }, linear: { command: "linear-mcp" } },
+  toolSearch: { threshold: 30, alwaysLoaded: ["mcp_github_create_issue"], maxResults: 5 },
+});
+```
+
+- `mode: "auto"` (the default) defers tools only when more than `threshold` of them (default 30) are deferrable. `mode: "always"` defers them whenever there is at least one.
+- Names in `alwaysLoaded` are the ones the model sees: a custom tool's `name`, or `mcp_<server>_<tool>` for an MCP tool.
+- The query matches words in the tool name, the description, the MCP server name and the server's own tool name. `select:<name>,<name>` loads tools by exact name and reports names that do not exist.
+- A deferred tool the model calls before finding it is refused as `Unknown tool` and never reaches the server. A tool already called earlier in the conversation stays loaded on later turns.
+- Loaded tools are appended to the end of the tool list, so the start of the request stays the same for prompt caching.
+- A malformed setting makes `Agent.create` throw `tool_search_invalid`. A catalog that already has a tool named `tool_search` fails the run with `tool_search_name_taken`. A cloud agent rejects the option with `cloud_on_demand_catalog_rejected`.
+
 ## MCP servers: filtering tools
 
 Many MCP servers list a risky tool next to the useful ones. Set `tools` on a server to choose what the model is offered. Names are the server's own. `include` keeps only the listed names, and `exclude` drops names after that.
@@ -1111,6 +1149,37 @@ const agent = await Agent.create({
 - The handler returns `accept` with `content`, `decline` or `cancel`. `signal` aborts when the run is cancelled or the client closes.
 - A handler that throws answers `cancel`. An `accept` whose content lacks a required key or has a primitive of the wrong type also answers `cancel`. Both are reported on the diagnostics channel; the second as `ConfigurationError` code `mcp_elicitation_invalid`.
 - URL-mode elicitation and sampling are not supported.
+
+### MCP notifications as triggers
+
+A server can push notifications: a subscribed resource changed, its tool, prompt or resource list changed, a log record, progress on a request. `mcpNotifications(connection)` returns the notification side of a connection made by `connectMcpServer`, and its `watchNotifications` hands them to you as typed events, narrowed by `kind`. A connection that `connectMcpServer` did not create throws `mcp_notifications_unavailable`.
+
+```ts
+import { connectMcpServer, mcpNotifications, routeMcpNotificationsToAgent } from "loopzero-sdk/mcp";
+
+const connection = await connectMcpServer("inbox", { url: "https://mcp.example.com/mcp" });
+const inbox = mcpNotifications(connection);
+await inbox.subscribeResource("mail://inbox");
+
+const stop = await inbox.watchNotifications((n) => {
+  if (n.kind === "resource_updated") console.log("changed:", n.uri);
+});
+
+// Or let each notification start an agent turn:
+const route = await routeMcpNotificationsToAgent(inbox, {
+  agent,
+  filter: (n) => n.kind === "resource_updated" && n.uri.startsWith("mail://"),
+  prompt: (n) => `New mail arrived (${n.kind}). Triage it.`,
+});
+```
+
+- The kinds are `resource_updated`, `resource_list_changed`, `tool_list_changed`, `prompt_list_changed`, `log_message`, `progress`, `cancelled`, and `other` for any other method or for a known one whose params do not match the spec.
+- Over stdio, notifications arrive on the server's stdout. Over HTTP, `watchNotifications` opens the Streamable HTTP server-to-client stream (`GET` on the endpoint) and resolves once the server accepts it. A server that answers `405` rejects it with a `NetworkError` of code `mcp_notification_stream_unsupported`. A stream that ends and cannot be reopened after two attempts calls `onStreamLost` with code `mcp_notification_stream_lost`. Notifications a server sends inside a request's own event stream are delivered too.
+- `subscribeResource(uri)` and `unsubscribeResource(uri)` need `resources.subscribe` in the server's capabilities; `setLogLevel(level)` needs `logging`. Without them the call rejects with `mcp_capability_missing`.
+- A listener that throws is reported on the diagnostics channel and the other listeners still run. The client answers a server `ping` with an empty result.
+- `routeMcpNotificationsToAgent` runs one turn per notification, one at a time in arrival order. By default it routes the four change kinds and uses `describeMcpNotification` as the message. A failed turn goes to `onError` (default: diagnostics) and routing continues. `stop()` stops listening; `idle()` waits for the queued turns.
+
+The client negotiates MCP revisions up to `2025-06-18`. The webhook events profile some servers offer (`events/subscribe`, signed deliveries) is a separate entry point, `loopzero-sdk/mcp-events`.
 
 ## Reading the managed settings document
 

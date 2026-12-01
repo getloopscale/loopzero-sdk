@@ -8,7 +8,12 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ConfigurationError } from "../../errors.js";
-import type { AgentDefinition, AgentOptions, ModelSelection } from "../../types/agent.js";
+import type {
+  AgentDefinition,
+  AgentOptions,
+  CustomTool,
+  ModelSelection,
+} from "../../types/agent.js";
 import type { DeferredToolCall, Run, SDKUserMessage, SendOptions } from "../../types/run.js";
 import type { MemoryToolSpec, SteerQueue } from "../agent-loop/types.js";
 import { resolveCallerApiKey } from "../env.js";
@@ -44,6 +49,7 @@ export function buildRealRunOptions(args: {
   personalityName?: string;
   steerQueue?: SteerQueue;
   resumeCalls?: ReadonlyArray<DeferredToolCall>;
+  skillTools?: ReadonlyArray<CustomTool> | undefined;
 }): Parameters<typeof createRealLocalRun>[0] {
   return {
     agentId: args.inputs.agentId,
@@ -68,6 +74,7 @@ export function buildRealRunOptions(args: {
     ...(args.personalityName !== undefined ? { personalityName: args.personalityName } : {}),
     ...(args.steerQueue !== undefined ? { steerQueue: args.steerQueue } : {}),
     ...(args.resumeCalls !== undefined ? { resumeCalls: args.resumeCalls } : {}),
+    skillTools: args.skillTools,
   };
 }
 
@@ -116,6 +123,8 @@ export async function dispatchLocalRun(args: {
   activePreset: PersonalityPreset | undefined;
   steerQueue?: SteerQueue;
   resumeCalls?: ReadonlyArray<DeferredToolCall>;
+  /** `skills.search` tools for this send; the fixture runtime has no tool loop and ignores them. */
+  skillTools?: ReadonlyArray<CustomTool> | undefined;
 }): Promise<Run> {
   // A pool given without `apiKey` is the caller's credential too: without it the run below would
   // go to the fixture responder and answer with no provider call (getloopscale/loopzero-sdk#2).
@@ -132,6 +141,7 @@ export async function dispatchLocalRun(args: {
         memoryTools: args.memoryTools,
         ...(args.steerQueue !== undefined ? { steerQueue: args.steerQueue } : {}),
         ...(args.resumeCalls !== undefined ? { resumeCalls: args.resumeCalls } : {}),
+        skillTools: args.skillTools,
         ...(args.activePreset?.tools !== undefined
           ? { personalityToolWhitelist: args.activePreset.tools }
           : {}),

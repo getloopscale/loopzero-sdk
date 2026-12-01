@@ -67,6 +67,8 @@ export interface CreateRealLocalRunOptions {
   priorMessages?: ReadonlyArray<SessionMessage>;
   /** Deferred calls this send resumes (read from the transcript); decisions come from `sendOptions`. */
   resumeCalls?: ReadonlyArray<import("../../types/run.js").DeferredToolCall>;
+  /** `skill_search` / `skill_read` from `skills.search`; a caller tool of the same name wins. */
+  skillTools?: ReadonlyArray<import("../../types/agent.js").CustomTool> | undefined;
   /** Memory tools to register with the LLM (Phase 6 of memory-system-peer-project-parity). */
   memoryTools?: ReadonlyArray<MemoryToolSpec>;
   /**

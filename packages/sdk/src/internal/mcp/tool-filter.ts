@@ -22,6 +22,7 @@ interface FilterableClient {
   callTool(name: string, args: Record<string, unknown>): Promise<unknown>;
   close(): Promise<void>;
   call?(method: string, params: Record<string, unknown>): Promise<unknown>;
+  watchNotifications?(...args: never[]): Promise<() => void>;
 }
 
 export type McpToolFilter = NonNullable<McpServerConfig["tools"]>;
@@ -114,6 +115,10 @@ export function withToolFilter<C extends FilterableClient>(
             return client.call?.(method, params);
           },
         }),
+    // Notifications are not tool calls; the filter has nothing to say about them.
+    ...(client.watchNotifications === undefined
+      ? {}
+      : { watchNotifications: client.watchNotifications.bind(client) }),
     async listTools() {
       const listed = await client.listTools();
       if (include !== undefined && !warned) {

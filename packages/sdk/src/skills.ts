@@ -11,6 +11,9 @@
  * prompt block (name + description XML-escaped; the skill body is not part of
  * the input type, so it cannot leak).
  *
+ * `searchSkills(skills, query)` ranks skills by the words of a query, the same search the
+ * `skill_search` tool runs when `skills.search` keeps skills out of the prompt.
+ *
  * `explainSkills(input)` reports which skills an agent would load, from which root, and which
  * were skipped, from the same walk the runtime performs.
  *
@@ -38,4 +41,8 @@ export {
   type SkillFrontmatter,
 } from "./internal/runtime/skills/skill-frontmatter.js";
 export type { SkillRoot, SkillRootKind } from "./internal/runtime/skills/skill-roots.js";
+export {
+  type SearchableSkill,
+  searchSkills,
+} from "./internal/runtime/skills/skill-search.js";
 export { buildSkillsBlock } from "./internal/runtime/skills/skills-block.js";

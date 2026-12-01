@@ -45,7 +45,7 @@ import { liveAgentRegistry } from "../runtime/registry/live-agent-registry.js";
 import type { SkillsHandle, SkillsManager } from "../runtime/skills/skills-manager.js";
 import { loadSubagents } from "../runtime/skills/subagents-loader.js";
 import {
-  assembleSystemPromptForSend as assembleSystemPromptForSendHelper,
+  assembleSendPrompt,
   buildSystemPromptContext as buildSystemPromptContextHelper,
   type LocalAssemblyInputs,
 } from "../runtime/system-prompt/local-assembly.js";
@@ -506,7 +506,7 @@ export class LocalAgent implements SDKAgent {
         runPreHook: (ut) => this.runPreHook(ut),
         resolveSystemPromptForSend: (ut, o, mf) => this.resolveSystemPrompt(ut, o, mf),
         assembleSystemPromptForSend: (request) =>
-          assembleSystemPromptForSendHelper({ ...request, inputs: this.assemblyInputs() }),
+          assembleSendPrompt({ ...request, inputs: this.assemblyInputs() }),
         dispatchRun: (args) => this.dispatchRun(args),
         currentModel: () => this.model,
       },
@@ -586,6 +586,7 @@ export class LocalAgent implements SDKAgent {
     memoryProviderOverride,
     model,
     resumeCalls,
+    skillTools,
   }: DispatchRunArgs): Promise<Run> {
     // SDK 2.0 Phase 1 physical Stage 2b — iter 23 KERNEL FLIP:
     // When `memoryProviderOverride` is supplied (env-flag path), inject
@@ -618,6 +619,7 @@ export class LocalAgent implements SDKAgent {
       activePreset: this.activePreset(),
       ...(this.activeTurn !== undefined ? { steerQueue: this.activeTurn.steer } : {}),
       ...(resumeCalls !== undefined ? { resumeCalls } : {}),
+      skillTools,
     });
   }
 

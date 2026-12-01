@@ -151,6 +151,8 @@ export interface RunToolCatalogInputs {
   readonly subagents: Record<string, AgentDefinition> | undefined;
   /** The per-send override applied, NOT `agentOptions.model` — they differ on an override. */
   readonly effectiveModel: ModelSelection | undefined;
+  /** `skills.search` tools; appended unless the caller already supplies a tool of that name. */
+  readonly skillTools?: ReadonlyArray<CustomTool> | undefined;
 }
 
 export function buildRunToolCatalogInput({
@@ -162,6 +164,7 @@ export function buildRunToolCatalogInput({
   personalityName,
   subagents,
   effectiveModel,
+  skillTools,
 }: RunToolCatalogInputs): {
   customTools?: ReadonlyArray<CustomToolSpec>;
   withheldBuiltinTools?: ReadonlyArray<BuiltinToolName>;
@@ -185,15 +188,10 @@ export function buildRunToolCatalogInput({
   const reasoningTools = reasoningActive(agentOptions.reasoning, effectiveModel)
     ? [createThinkTool()]
     : [];
-  if (
-    baseTools.length === 0 &&
-    subagentTools.length === 0 &&
-    pluginTools.length === 0 &&
-    reasoningTools.length === 0
-  ) {
-    return builtins;
-  }
-  const allTools = [...baseTools, ...subagentTools, ...pluginTools, ...reasoningTools];
+  const callerTools = [...baseTools, ...subagentTools, ...pluginTools, ...reasoningTools];
+  const searchTools = (skillTools ?? []).filter((t) => !callerTools.some((c) => c.name === t.name));
+  if (callerTools.length === 0 && searchTools.length === 0) return builtins;
+  const allTools = [...callerTools, ...searchTools];
   // loopzero#148 — note this very `map`: the SDK rebuilds each tool from four fields, so any
   // credential channel riding the tool object is dropped right here. It only used to survive
   // because the pre-rebuild sink mutated the original handler's closure. Credentials now travel on

@@ -631,6 +631,10 @@
         "declaration": "export interface ClientOptions {\n    baseUrl: string;\n    basePath?: string;\n    headers?: Record<string, string>;\n}",
         "deprecatedSince": "2026-11-20"
       },
+      "LoopZeroClient": {
+        "tier": "stable",
+        "declaration": "export declare class LoopZeroClient {\n    private readonly _baseUrl;\n    private readonly _basePath;\n    private readonly _headers;\n    constructor(opts: ClientOptions);\n    send(input: string): Promise<SendResponse>;\n    stream(input: string): AsyncGenerator<StreamEvent, void, void>;\n}"
+      },
       "SendResponse": {
         "tier": "stable",
         "declaration": "export interface SendResponse {\n    status: string;\n    output?: unknown;\n    error?: string;\n}"
@@ -638,10 +642,6 @@
       "StreamEvent": {
         "tier": "stable",
         "declaration": "export interface StreamEvent {\n    type: string;\n    text?: string;\n    [key: string]: unknown;\n}"
-      },
-      "LoopZeroClient": {
-        "tier": "stable",
-        "declaration": "export declare class LoopZeroClient {\n    private readonly _baseUrl;\n    private readonly _basePath;\n    private readonly _headers;\n    constructor(opts: ClientOptions);\n    send(input: string): Promise<SendResponse>;\n    stream(input: string): AsyncGenerator<StreamEvent, void, void>;\n}"
       }
     },
     "./client#require": {
@@ -650,6 +650,10 @@
         "declaration": "export interface ClientOptions {\n    baseUrl: string;\n    basePath?: string;\n    headers?: Record<string, string>;\n}",
         "deprecatedSince": "2026-11-23"
       },
+      "LoopZeroClient": {
+        "tier": "stable",
+        "declaration": "export declare class LoopZeroClient {\n    private readonly _baseUrl;\n    private readonly _basePath;\n    private readonly _headers;\n    constructor(opts: ClientOptions);\n    send(input: string): Promise<SendResponse>;\n    stream(input: string): AsyncGenerator<StreamEvent, void, void>;\n}"
+      },
       "SendResponse": {
         "tier": "stable",
         "declaration": "export interface SendResponse {\n    status: string;\n    output?: unknown;\n    error?: string;\n}"
@@ -657,10 +661,6 @@
       "StreamEvent": {
         "tier": "stable",
         "declaration": "export interface StreamEvent {\n    type: string;\n    text?: string;\n    [key: string]: unknown;\n}"
-      },
-      "LoopZeroClient": {
-        "tier": "stable",
-        "declaration": "export declare class LoopZeroClient {\n    private readonly _baseUrl;\n    private readonly _basePath;\n    private readonly _headers;\n    constructor(opts: ClientOptions);\n    send(input: string): Promise<SendResponse>;\n    stream(input: string): AsyncGenerator<StreamEvent, void, void>;\n}"
       }
     },
     "./compaction#import": {
@@ -1096,6 +1096,10 @@
         "tier": "stable",
         "declaration": "type KnownAgentRunErrorCode = ErrorCode | \"quota_exceeded\" | \"tool_runtime_error\" | \"aborted\" | \"invalid_model\" | \"safety_blocked\" | \"provider_unreachable\";"
       },
+      "LoopZeroAgentError": {
+        "tier": "stable",
+        "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
+      },
       "MemoryAdapterError": {
         "tier": "stable",
         "declaration": "declare class MemoryAdapterError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly adapterId: string;\n    constructor(message: string, options: {\n        adapterId: string;\n        code: MemoryAdapterErrorCode;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
@@ -1151,10 +1155,6 @@
       "TaskNotFoundError": {
         "tier": "stable",
         "declaration": "declare class TaskNotFoundError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly taskId: string;\n    constructor(taskId: string, options?: {\n        cause?: unknown;\n    });\n}"
-      },
-      "LoopZeroAgentError": {
-        "tier": "stable",
-        "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
       },
       "ToolCallBlockedError": {
         "tier": "stable",
@@ -1246,6 +1246,10 @@
         "tier": "stable",
         "declaration": "type KnownAgentRunErrorCode = ErrorCode | \"quota_exceeded\" | \"tool_runtime_error\" | \"aborted\" | \"invalid_model\" | \"safety_blocked\" | \"provider_unreachable\";"
       },
+      "LoopZeroAgentError": {
+        "tier": "stable",
+        "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
+      },
       "MemoryAdapterError": {
         "tier": "stable",
         "declaration": "declare class MemoryAdapterError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly adapterId: string;\n    constructor(message: string, options: {\n        adapterId: string;\n        code: MemoryAdapterErrorCode;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
@@ -1301,10 +1305,6 @@
       "TaskNotFoundError": {
         "tier": "stable",
         "declaration": "declare class TaskNotFoundError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly taskId: string;\n    constructor(taskId: string, options?: {\n        cause?: unknown;\n    });\n}"
-      },
-      "LoopZeroAgentError": {
-        "tier": "stable",
-        "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
       },
       "ToolCallBlockedError": {
         "tier": "stable",
@@ -1904,6 +1904,30 @@
         "tier": "stable",
         "declaration": "export interface McpConnection {\n    readonly protocolVersion: string;\n    listTools(): Promise<McpTool[]>;\n    callTool(name: string, args: Record<string, unknown>): Promise<McpToolCallResult>;\n    listResources(): Promise<McpResource[]>;\n    readResource(uri: string): Promise<McpResourceContents[]>;\n    listPrompts(): Promise<McpPrompt[]>;\n    getPrompt(name: string, args?: Record<string, string>): Promise<{\n        description?: string;\n        messages: McpPromptMessage[];\n    }>;\n    close(): Promise<void>;\n}"
       },
+      "McpLogLevel": {
+        "tier": "stable",
+        "declaration": "export type McpLogLevel = \"debug\" | \"info\" | \"notice\" | \"warning\" | \"error\" | \"critical\" | \"alert\" | \"emergency\";"
+      },
+      "McpNotificationBase": {
+        "tier": "stable",
+        "declaration": "export interface McpNotificationBase {\n    readonly serverName: string;\n    readonly method: string;\n}"
+      },
+      "McpNotificationListener": {
+        "tier": "stable",
+        "declaration": "export type McpNotificationListener = (notification: McpServerNotification) => void | Promise<void>;"
+      },
+      "McpNotificationRoute": {
+        "tier": "stable",
+        "declaration": "export interface McpNotificationRoute {\n    stop(): void;\n    idle(): Promise<void>;\n}"
+      },
+      "McpNotificationRouteOptions": {
+        "tier": "stable",
+        "declaration": "export interface McpNotificationRouteOptions {\n    agent: AgentLike;\n    kinds?: readonly NotificationKind[];\n    filter?: (notification: McpServerNotification) => boolean;\n    prompt?: (notification: McpServerNotification) => string | SDKUserMessage | undefined;\n    sendOptions?: SendOptions;\n    onRun?: (result: RunResult, notification: McpServerNotification) => void;\n    onError?: (error: unknown, notification: McpServerNotification | undefined) => void;\n}"
+      },
+      "McpNotificationSource": {
+        "tier": "stable",
+        "declaration": "export interface McpNotificationSource {\n    watchNotifications(listener: (notification: McpServerNotification) => void | Promise<void>, options?: {\n        onStreamLost?: (error: import(\"./chunk\").NetworkError) => void;\n    }): Promise<() => void>;\n}"
+      },
       "McpPrompt": {
         "tier": "stable",
         "declaration": "export interface McpPrompt {\n    name: string;\n    description?: string;\n    arguments?: {\n        name: string;\n        description?: string;\n        required?: boolean;\n    }[];\n}"
@@ -1920,6 +1944,14 @@
         "tier": "stable",
         "declaration": "export interface McpResourceContents {\n    uri: string;\n    mimeType?: string;\n    text?: string;\n    blob?: string;\n}"
       },
+      "McpServerNotification": {
+        "tier": "stable",
+        "declaration": "export type McpServerNotification = (McpNotificationBase & {\n    readonly kind: \"resource_updated\";\n    readonly uri: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"resource_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"tool_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"prompt_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"log_message\";\n    readonly level: McpLogLevel;\n    readonly logger?: string;\n    readonly data: unknown;\n}) | (McpNotificationBase & {\n    readonly kind: \"progress\";\n    readonly progressToken: string | number;\n    readonly progress: number;\n    readonly total?: number;\n    readonly message?: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"cancelled\";\n    readonly requestId: string | number;\n    readonly reason?: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"other\";\n    readonly params: unknown;\n});"
+      },
+      "McpServerNotifications": {
+        "tier": "stable",
+        "declaration": "export interface McpServerNotifications {\n    watchNotifications(listener: McpNotificationListener, options?: {\n        onStreamLost?: (error: NetworkError) => void;\n    }): Promise<() => void>;\n    subscribeResource(uri: string): Promise<void>;\n    unsubscribeResource(uri: string): Promise<void>;\n    setLogLevel(level: McpLogLevel): Promise<void>;\n}"
+      },
       "McpTool": {
         "tier": "stable",
         "declaration": "export interface McpTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n}"
@@ -1931,6 +1963,18 @@
       "connectMcpServer": {
         "tier": "stable",
         "declaration": "export declare function connectMcpServer(name: string, config: McpServerConfig): Promise<McpConnection>;"
+      },
+      "describeMcpNotification": {
+        "tier": "stable",
+        "declaration": "export declare function describeMcpNotification(notification: McpServerNotification): string;"
+      },
+      "mcpNotifications": {
+        "tier": "stable",
+        "declaration": "export declare function mcpNotifications(connection: McpConnection): McpServerNotifications;"
+      },
+      "routeMcpNotificationsToAgent": {
+        "tier": "stable",
+        "declaration": "export declare function routeMcpNotificationsToAgent(source: McpNotificationSource, options: McpNotificationRouteOptions): Promise<McpNotificationRoute>;"
       }
     },
     "./mcp#require": {
@@ -1938,6 +1982,30 @@
         "tier": "stable",
         "declaration": "export interface McpConnection {\n    readonly protocolVersion: string;\n    listTools(): Promise<McpTool[]>;\n    callTool(name: string, args: Record<string, unknown>): Promise<McpToolCallResult>;\n    listResources(): Promise<McpResource[]>;\n    readResource(uri: string): Promise<McpResourceContents[]>;\n    listPrompts(): Promise<McpPrompt[]>;\n    getPrompt(name: string, args?: Record<string, string>): Promise<{\n        description?: string;\n        messages: McpPromptMessage[];\n    }>;\n    close(): Promise<void>;\n}"
       },
+      "McpLogLevel": {
+        "tier": "stable",
+        "declaration": "export type McpLogLevel = \"debug\" | \"info\" | \"notice\" | \"warning\" | \"error\" | \"critical\" | \"alert\" | \"emergency\";"
+      },
+      "McpNotificationBase": {
+        "tier": "stable",
+        "declaration": "export interface McpNotificationBase {\n    readonly serverName: string;\n    readonly method: string;\n}"
+      },
+      "McpNotificationListener": {
+        "tier": "stable",
+        "declaration": "export type McpNotificationListener = (notification: McpServerNotification) => void | Promise<void>;"
+      },
+      "McpNotificationRoute": {
+        "tier": "stable",
+        "declaration": "export interface McpNotificationRoute {\n    stop(): void;\n    idle(): Promise<void>;\n}"
+      },
+      "McpNotificationRouteOptions": {
+        "tier": "stable",
+        "declaration": "export interface McpNotificationRouteOptions {\n    agent: AgentLike;\n    kinds?: readonly NotificationKind[];\n    filter?: (notification: McpServerNotification) => boolean;\n    prompt?: (notification: McpServerNotification) => string | SDKUserMessage | undefined;\n    sendOptions?: SendOptions;\n    onRun?: (result: RunResult, notification: McpServerNotification) => void;\n    onError?: (error: unknown, notification: McpServerNotification | undefined) => void;\n}"
+      },
+      "McpNotificationSource": {
+        "tier": "stable",
+        "declaration": "export interface McpNotificationSource {\n    watchNotifications(listener: (notification: McpServerNotification) => void | Promise<void>, options?: {\n        onStreamLost?: (error: import(\"./chunk\").NetworkError) => void;\n    }): Promise<() => void>;\n}"
+      },
       "McpPrompt": {
         "tier": "stable",
         "declaration": "export interface McpPrompt {\n    name: string;\n    description?: string;\n    arguments?: {\n        name: string;\n        description?: string;\n        required?: boolean;\n    }[];\n}"
@@ -1954,6 +2022,14 @@
         "tier": "stable",
         "declaration": "export interface McpResourceContents {\n    uri: string;\n    mimeType?: string;\n    text?: string;\n    blob?: string;\n}"
       },
+      "McpServerNotification": {
+        "tier": "stable",
+        "declaration": "export type McpServerNotification = (McpNotificationBase & {\n    readonly kind: \"resource_updated\";\n    readonly uri: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"resource_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"tool_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"prompt_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"log_message\";\n    readonly level: McpLogLevel;\n    readonly logger?: string;\n    readonly data: unknown;\n}) | (McpNotificationBase & {\n    readonly kind: \"progress\";\n    readonly progressToken: string | number;\n    readonly progress: number;\n    readonly total?: number;\n    readonly message?: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"cancelled\";\n    readonly requestId: string | number;\n    readonly reason?: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"other\";\n    readonly params: unknown;\n});"
+      },
+      "McpServerNotifications": {
+        "tier": "stable",
+        "declaration": "export interface McpServerNotifications {\n    watchNotifications(listener: McpNotificationListener, options?: {\n        onStreamLost?: (error: NetworkError) => void;\n    }): Promise<() => void>;\n    subscribeResource(uri: string): Promise<void>;\n    unsubscribeResource(uri: string): Promise<void>;\n    setLogLevel(level: McpLogLevel): Promise<void>;\n}"
+      },
       "McpTool": {
         "tier": "stable",
         "declaration": "export interface McpTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n}"
@@ -1965,6 +2041,18 @@
       "connectMcpServer": {
         "tier": "stable",
         "declaration": "export declare function connectMcpServer(name: string, config: McpServerConfig): Promise<McpConnection>;"
+      },
+      "describeMcpNotification": {
+        "tier": "stable",
+        "declaration": "export declare function describeMcpNotification(notification: McpServerNotification): string;"
+      },
+      "mcpNotifications": {
+        "tier": "stable",
+        "declaration": "export declare function mcpNotifications(connection: McpConnection): McpServerNotifications;"
+      },
+      "routeMcpNotificationsToAgent": {
+        "tier": "stable",
+        "declaration": "export declare function routeMcpNotificationsToAgent(source: McpNotificationSource, options: McpNotificationRouteOptions): Promise<McpNotificationRoute>;"
       }
     },
     "./messages#import": {
@@ -3464,10 +3552,6 @@
       }
     },
     "./server/errors-envelope#import": {
-      "MemoryAdapterError": {
-        "tier": "stable",
-        "declaration": "declare class MemoryAdapterError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly adapterId: string;\n    constructor(message: string, options: {\n        adapterId: string;\n        code: MemoryAdapterErrorCode;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
-      },
       "LoopZeroErrorCode": {
         "tier": "stable",
         "declaration": "type LoopZeroErrorCode = \"UNAUTHORIZED\" | \"RATE_LIMITED\" | \"INTERNAL_SERVER_ERROR\" | \"SERVICE_UNAVAILABLE\" | \"GATEWAY_TIMEOUT\" | \"AGENT_RUN_ERROR\" | \"PROVIDER_KEY_MISSING\" | \"BUDGET_EXCEEDED\" | \"CREDENTIAL_POOL_EXHAUSTED\";",
@@ -3477,6 +3561,10 @@
         "tier": "stable",
         "declaration": "interface LoopZeroErrorEnvelope<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}",
         "deprecatedSince": "2026-11-20"
+      },
+      "MemoryAdapterError": {
+        "tier": "stable",
+        "declaration": "declare class MemoryAdapterError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly adapterId: string;\n    constructor(message: string, options: {\n        adapterId: string;\n        code: MemoryAdapterErrorCode;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
       },
       "fromEnvelope": {
         "tier": "stable",
@@ -3490,10 +3578,6 @@
       }
     },
     "./server/errors-envelope#require": {
-      "MemoryAdapterError": {
-        "tier": "stable",
-        "declaration": "declare class MemoryAdapterError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly adapterId: string;\n    constructor(message: string, options: {\n        adapterId: string;\n        code: MemoryAdapterErrorCode;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
-      },
       "LoopZeroErrorCode": {
         "tier": "stable",
         "declaration": "type LoopZeroErrorCode = \"UNAUTHORIZED\" | \"RATE_LIMITED\" | \"INTERNAL_SERVER_ERROR\" | \"SERVICE_UNAVAILABLE\" | \"GATEWAY_TIMEOUT\" | \"AGENT_RUN_ERROR\" | \"PROVIDER_KEY_MISSING\" | \"BUDGET_EXCEEDED\" | \"CREDENTIAL_POOL_EXHAUSTED\";",
@@ -3503,6 +3587,10 @@
         "tier": "stable",
         "declaration": "interface LoopZeroErrorEnvelope<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}",
         "deprecatedSince": "2026-11-23"
+      },
+      "MemoryAdapterError": {
+        "tier": "stable",
+        "declaration": "declare class MemoryAdapterError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly adapterId: string;\n    constructor(message: string, options: {\n        adapterId: string;\n        code: MemoryAdapterErrorCode;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
       },
       "fromEnvelope": {
         "tier": "stable",
@@ -3528,6 +3616,10 @@
         "tier": "stable",
         "declaration": "export interface InvalidSkillInfo {\n    name: string;\n    source: string;\n    code: string;\n    message: string;\n}"
       },
+      "SearchableSkill": {
+        "tier": "stable",
+        "declaration": "export interface SearchableSkill {\n    name: string;\n    description: string;\n    category?: string;\n}"
+      },
       "Skill": {
         "tier": "stable",
         "declaration": "export interface Skill {\n    name: string;\n    description: string;\n    source: string;\n    category?: string;\n    dependencies?: string[];\n    requiresBins?: string[];\n    disableModelInvocation?: boolean;\n    userInvocable?: boolean;\n}"
@@ -3575,6 +3667,10 @@
       "resolveSkillRoots": {
         "tier": "stable",
         "declaration": "export declare function resolveSkillRoots(input: ExplainSkillsInput): Promise<SkillRoot[]>;"
+      },
+      "searchSkills": {
+        "tier": "stable",
+        "declaration": "export declare function searchSkills<T extends SearchableSkill>(skills: readonly T[], query: string, options?: {\n    limit?: number;\n}): T[];"
       }
     },
     "./skills#require": {
@@ -3590,6 +3686,10 @@
         "tier": "stable",
         "declaration": "export interface InvalidSkillInfo {\n    name: string;\n    source: string;\n    code: string;\n    message: string;\n}"
       },
+      "SearchableSkill": {
+        "tier": "stable",
+        "declaration": "export interface SearchableSkill {\n    name: string;\n    description: string;\n    category?: string;\n}"
+      },
       "Skill": {
         "tier": "stable",
         "declaration": "export interface Skill {\n    name: string;\n    description: string;\n    source: string;\n    category?: string;\n    dependencies?: string[];\n    requiresBins?: string[];\n    disableModelInvocation?: boolean;\n    userInvocable?: boolean;\n}"
@@ -3637,6 +3737,10 @@
       "resolveSkillRoots": {
         "tier": "stable",
         "declaration": "export declare function resolveSkillRoots(input: ExplainSkillsInput): Promise<SkillRoot[]>;"
+      },
+      "searchSkills": {
+        "tier": "stable",
+        "declaration": "export declare function searchSkills<T extends SearchableSkill>(skills: readonly T[], query: string, options?: {\n    limit?: number;\n}): T[];"
       }
     },
     "./subagents-loader#import": {
@@ -4526,7 +4630,7 @@
       },
       "AgentOptions": {
         "tier": "stable",
-        "declaration": "interface AgentOptions {\n    model?: string | ModelSelection;\n    apiKey?: string;\n    name?: string;\n    throwOnError?: boolean;\n    systemPrompt?: string | SystemPromptResolver;\n    sendDefaults?: Pick<SendOptions, \"toolResultGuard\" | \"pruneToolResults\" | \"perToolTimeoutMs\" | \"doomLoop\">;\n    local?: LocalOptions;\n    cloud?: CloudOptions;\n    mcpServers?: Record<string, McpServerConfig>;\n    mcpLifecycle?: \"run\" | \"session\";\n    onMcpElicitation?: McpElicitationHandler;\n    agents?: Record<string, AgentDefinition>;\n    agentId?: string;\n    context?: ContextSettings;\n    providers?: ProviderRoutingSettings;\n    modelFallback?: ModelFallbackOptions;\n    plugins?: PluginsSettings | readonly Plugin[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    skills?: SkillsSettings | SkillsResolver;\n    inputProcessors?: readonly Processor[];\n    outputProcessors?: readonly Processor[];\n    memory?: MemorySettings;\n    tools?: CustomTool[];\n    builtinTools?: readonly \"shell\"[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    reasoning?: boolean;\n    telemetry?: TelemetrySettings;\n    metadata?: Record<string, unknown>;\n    memoryContext?: MemoryContext;\n    maxRecallContextBytes?: number;\n    handoffs?: ReadonlyArray<SDKAgent | unknown>;\n    maxHandoffDepth?: number;\n    onBeforeCreate?: (event: {\n        conversationId: string;\n        userId?: string;\n    }) => Promise<void> | void;\n    sessionIdleResetMinutes?: number;\n    onBeforeSend?: (event: {\n        conversationId: string;\n        previousMessageCount: number;\n    }) => Promise<void> | void;\n    onToolStart?: (event: {\n        toolName: string;\n        args: unknown;\n        conversationId: string;\n        callId: string;\n    }) => void | Promise<void>;\n    onToolEnd?: (event: {\n        toolName: string;\n        args: unknown;\n        result: unknown;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n    }) => void | Promise<void>;\n    onToolError?: (event: {\n        toolName: string;\n        args: unknown;\n        error: Error;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n        attempt: number;\n    }) => void | Promise<void>;\n    budgetTracker?: BudgetTracker;\n    memoryProvider?: MemoryProvider;\n}"
+        "declaration": "interface AgentOptions {\n    model?: string | ModelSelection;\n    apiKey?: string;\n    name?: string;\n    throwOnError?: boolean;\n    systemPrompt?: string | SystemPromptResolver;\n    sendDefaults?: Pick<SendOptions, \"toolResultGuard\" | \"pruneToolResults\" | \"perToolTimeoutMs\" | \"doomLoop\">;\n    local?: LocalOptions;\n    cloud?: CloudOptions;\n    mcpServers?: Record<string, McpServerConfig>;\n    mcpLifecycle?: \"run\" | \"session\";\n    onMcpElicitation?: McpElicitationHandler;\n    agents?: Record<string, AgentDefinition>;\n    agentId?: string;\n    context?: ContextSettings;\n    providers?: ProviderRoutingSettings;\n    modelFallback?: ModelFallbackOptions;\n    plugins?: PluginsSettings | readonly Plugin[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    skills?: SkillsSettings | SkillsResolver;\n    inputProcessors?: readonly Processor[];\n    outputProcessors?: readonly Processor[];\n    memory?: MemorySettings;\n    tools?: CustomTool[];\n    builtinTools?: readonly \"shell\"[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    toolSearch?: ToolSearchSettings;\n    reasoning?: boolean;\n    telemetry?: TelemetrySettings;\n    metadata?: Record<string, unknown>;\n    memoryContext?: MemoryContext;\n    maxRecallContextBytes?: number;\n    handoffs?: ReadonlyArray<SDKAgent | unknown>;\n    maxHandoffDepth?: number;\n    onBeforeCreate?: (event: {\n        conversationId: string;\n        userId?: string;\n    }) => Promise<void> | void;\n    sessionIdleResetMinutes?: number;\n    onBeforeSend?: (event: {\n        conversationId: string;\n        previousMessageCount: number;\n    }) => Promise<void> | void;\n    onToolStart?: (event: {\n        toolName: string;\n        args: unknown;\n        conversationId: string;\n        callId: string;\n    }) => void | Promise<void>;\n    onToolEnd?: (event: {\n        toolName: string;\n        args: unknown;\n        result: unknown;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n    }) => void | Promise<void>;\n    onToolError?: (event: {\n        toolName: string;\n        args: unknown;\n        error: Error;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n        attempt: number;\n    }) => void | Promise<void>;\n    budgetTracker?: BudgetTracker;\n    memoryProvider?: MemoryProvider;\n}"
       },
       "AgentPromptResult": {
         "tier": "stable",
@@ -5136,6 +5240,18 @@
       "LocalOptions": {
         "tier": "stable",
         "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    registry?: boolean;\n}"
+      },
+      "LoopZero": {
+        "tier": "stable",
+        "declaration": "declare class LoopZero {\n    private constructor();\n    static me(options?: LoopZeroRequestOptions): Promise<SDKUser>;\n    static readonly models: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKModel[]>;\n        capabilities: (providerOrModelId: string) => ProviderCapabilities | undefined;\n    };\n    static readonly repositories: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKRepository[]>;\n    };\n    static readonly providers: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKProvider[]>;\n    };\n    static readonly inspect: {\n        builtinProviders: () => Array<{\n            readonly name: string;\n            readonly apiMode: string;\n            readonly authType: string;\n            readonly baseUrl: string;\n            readonly aliases?: ReadonlyArray<string>;\n            readonly envVars: ReadonlyArray<string>;\n        }>;\n        embeddingAdapters: () => Array<{\n            readonly id: string;\n            readonly transport: string;\n            readonly defaultModel: string;\n        }>;\n    };\n}"
+      },
+      "LoopZeroAgentError": {
+        "tier": "stable",
+        "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
+      },
+      "LoopZeroRequestOptions": {
+        "tier": "stable",
+        "declaration": "interface LoopZeroRequestOptions {\n    apiKey?: string;\n    provider?: string;\n}"
       },
       "ManagedSettings": {
         "tier": "stable",
@@ -5821,6 +5937,18 @@
         "tier": "stable",
         "declaration": "declare class SkillReadTool {\n    private constructor();\n    static create(skills: SkillReadSource): CustomTool;\n}"
       },
+      "SkillSearchSettings": {
+        "tier": "stable",
+        "declaration": "interface SkillSearchSettings {\n    mode?: \"auto\" | \"always\";\n    threshold?: number;\n    alwaysListed?: string[];\n    maxResults?: number;\n}"
+      },
+      "SkillSearchTool": {
+        "tier": "stable",
+        "declaration": "declare class SkillSearchTool {\n    private constructor();\n    static create(skills: SkillReadSource, options?: SkillSearchToolOptions): CustomTool;\n}"
+      },
+      "SkillSearchToolOptions": {
+        "tier": "stable",
+        "declaration": "interface SkillSearchToolOptions {\n    maxResults?: number;\n}"
+      },
       "SkillsResolver": {
         "tier": "stable",
         "declaration": "type SkillsResolver = (ctx: SkillsResolverContext) => SkillsSettings | Promise<SkillsSettings>;"
@@ -5831,7 +5959,7 @@
       },
       "SkillsSettings": {
         "tier": "stable",
-        "declaration": "interface SkillsSettings {\n    enabled?: string[];\n    autoInject?: boolean;\n    skillsDir?: string;\n    bundledDirs?: string[];\n    userDir?: string;\n    inline?: InlineSkill[];\n}"
+        "declaration": "interface SkillsSettings {\n    enabled?: string[];\n    autoInject?: boolean;\n    skillsDir?: string;\n    bundledDirs?: string[];\n    userDir?: string;\n    inline?: InlineSkill[];\n    search?: SkillSearchSettings;\n}"
       },
       "SovereignEnvKey": {
         "tier": "stable",
@@ -5989,18 +6117,6 @@
         "tier": "stable",
         "declaration": "interface TextDeltaUpdate {\n    type: \"text-delta\";\n    text: string;\n}"
       },
-      "LoopZero": {
-        "tier": "stable",
-        "declaration": "declare class LoopZero {\n    private constructor();\n    static me(options?: LoopZeroRequestOptions): Promise<SDKUser>;\n    static readonly models: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKModel[]>;\n        capabilities: (providerOrModelId: string) => ProviderCapabilities | undefined;\n    };\n    static readonly repositories: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKRepository[]>;\n    };\n    static readonly providers: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKProvider[]>;\n    };\n    static readonly inspect: {\n        builtinProviders: () => Array<{\n            readonly name: string;\n            readonly apiMode: string;\n            readonly authType: string;\n            readonly baseUrl: string;\n            readonly aliases?: ReadonlyArray<string>;\n            readonly envVars: ReadonlyArray<string>;\n        }>;\n        embeddingAdapters: () => Array<{\n            readonly id: string;\n            readonly transport: string;\n            readonly defaultModel: string;\n        }>;\n    };\n}"
-      },
-      "LoopZeroAgentError": {
-        "tier": "stable",
-        "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
-      },
-      "LoopZeroRequestOptions": {
-        "tier": "stable",
-        "declaration": "interface LoopZeroRequestOptions {\n    apiKey?: string;\n    provider?: string;\n}"
-      },
       "ThinkingCompletedUpdate": {
         "tier": "stable",
         "declaration": "interface ThinkingCompletedUpdate {\n    type: \"thinking-completed\";\n    thinkingDurationMs: number;\n}"
@@ -6088,6 +6204,10 @@
       "ToolResultTransformContext": {
         "tier": "stable",
         "declaration": "interface ToolResultTransformContext extends TransformContext {\n    toolCalls: readonly ToolCallSummary[];\n}"
+      },
+      "ToolSearchSettings": {
+        "tier": "stable",
+        "declaration": "interface ToolSearchSettings {\n    mode?: \"auto\" | \"always\";\n    threshold?: number;\n    alwaysLoaded?: string[];\n    maxResults?: number;\n}"
       },
       "ToolUseBlock": {
         "tier": "stable",
@@ -6577,7 +6697,7 @@
       },
       "AgentOptions": {
         "tier": "stable",
-        "declaration": "interface AgentOptions {\n    model?: string | ModelSelection;\n    apiKey?: string;\n    name?: string;\n    throwOnError?: boolean;\n    systemPrompt?: string | SystemPromptResolver;\n    sendDefaults?: Pick<SendOptions, \"toolResultGuard\" | \"pruneToolResults\" | \"perToolTimeoutMs\" | \"doomLoop\">;\n    local?: LocalOptions;\n    cloud?: CloudOptions;\n    mcpServers?: Record<string, McpServerConfig>;\n    mcpLifecycle?: \"run\" | \"session\";\n    onMcpElicitation?: McpElicitationHandler;\n    agents?: Record<string, AgentDefinition>;\n    agentId?: string;\n    context?: ContextSettings;\n    providers?: ProviderRoutingSettings;\n    modelFallback?: ModelFallbackOptions;\n    plugins?: PluginsSettings | readonly Plugin[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    skills?: SkillsSettings | SkillsResolver;\n    inputProcessors?: readonly Processor[];\n    outputProcessors?: readonly Processor[];\n    memory?: MemorySettings;\n    tools?: CustomTool[];\n    builtinTools?: readonly \"shell\"[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    reasoning?: boolean;\n    telemetry?: TelemetrySettings;\n    metadata?: Record<string, unknown>;\n    memoryContext?: MemoryContext;\n    maxRecallContextBytes?: number;\n    handoffs?: ReadonlyArray<SDKAgent | unknown>;\n    maxHandoffDepth?: number;\n    onBeforeCreate?: (event: {\n        conversationId: string;\n        userId?: string;\n    }) => Promise<void> | void;\n    sessionIdleResetMinutes?: number;\n    onBeforeSend?: (event: {\n        conversationId: string;\n        previousMessageCount: number;\n    }) => Promise<void> | void;\n    onToolStart?: (event: {\n        toolName: string;\n        args: unknown;\n        conversationId: string;\n        callId: string;\n    }) => void | Promise<void>;\n    onToolEnd?: (event: {\n        toolName: string;\n        args: unknown;\n        result: unknown;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n    }) => void | Promise<void>;\n    onToolError?: (event: {\n        toolName: string;\n        args: unknown;\n        error: Error;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n        attempt: number;\n    }) => void | Promise<void>;\n    budgetTracker?: BudgetTracker;\n    memoryProvider?: MemoryProvider;\n}"
+        "declaration": "interface AgentOptions {\n    model?: string | ModelSelection;\n    apiKey?: string;\n    name?: string;\n    throwOnError?: boolean;\n    systemPrompt?: string | SystemPromptResolver;\n    sendDefaults?: Pick<SendOptions, \"toolResultGuard\" | \"pruneToolResults\" | \"perToolTimeoutMs\" | \"doomLoop\">;\n    local?: LocalOptions;\n    cloud?: CloudOptions;\n    mcpServers?: Record<string, McpServerConfig>;\n    mcpLifecycle?: \"run\" | \"session\";\n    onMcpElicitation?: McpElicitationHandler;\n    agents?: Record<string, AgentDefinition>;\n    agentId?: string;\n    context?: ContextSettings;\n    providers?: ProviderRoutingSettings;\n    modelFallback?: ModelFallbackOptions;\n    plugins?: PluginsSettings | readonly Plugin[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    skills?: SkillsSettings | SkillsResolver;\n    inputProcessors?: readonly Processor[];\n    outputProcessors?: readonly Processor[];\n    memory?: MemorySettings;\n    tools?: CustomTool[];\n    builtinTools?: readonly \"shell\"[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    toolSearch?: ToolSearchSettings;\n    reasoning?: boolean;\n    telemetry?: TelemetrySettings;\n    metadata?: Record<string, unknown>;\n    memoryContext?: MemoryContext;\n    maxRecallContextBytes?: number;\n    handoffs?: ReadonlyArray<SDKAgent | unknown>;\n    maxHandoffDepth?: number;\n    onBeforeCreate?: (event: {\n        conversationId: string;\n        userId?: string;\n    }) => Promise<void> | void;\n    sessionIdleResetMinutes?: number;\n    onBeforeSend?: (event: {\n        conversationId: string;\n        previousMessageCount: number;\n    }) => Promise<void> | void;\n    onToolStart?: (event: {\n        toolName: string;\n        args: unknown;\n        conversationId: string;\n        callId: string;\n    }) => void | Promise<void>;\n    onToolEnd?: (event: {\n        toolName: string;\n        args: unknown;\n        result: unknown;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n    }) => void | Promise<void>;\n    onToolError?: (event: {\n        toolName: string;\n        args: unknown;\n        error: Error;\n        conversationId: string;\n        callId: string;\n        durationMs: number;\n        attempt: number;\n    }) => void | Promise<void>;\n    budgetTracker?: BudgetTracker;\n    memoryProvider?: MemoryProvider;\n}"
       },
       "AgentPromptResult": {
         "tier": "stable",
@@ -7187,6 +7307,18 @@
       "LocalOptions": {
         "tier": "stable",
         "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    registry?: boolean;\n}"
+      },
+      "LoopZero": {
+        "tier": "stable",
+        "declaration": "declare class LoopZero {\n    private constructor();\n    static me(options?: LoopZeroRequestOptions): Promise<SDKUser>;\n    static readonly models: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKModel[]>;\n        capabilities: (providerOrModelId: string) => ProviderCapabilities | undefined;\n    };\n    static readonly repositories: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKRepository[]>;\n    };\n    static readonly providers: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKProvider[]>;\n    };\n    static readonly inspect: {\n        builtinProviders: () => Array<{\n            readonly name: string;\n            readonly apiMode: string;\n            readonly authType: string;\n            readonly baseUrl: string;\n            readonly aliases?: ReadonlyArray<string>;\n            readonly envVars: ReadonlyArray<string>;\n        }>;\n        embeddingAdapters: () => Array<{\n            readonly id: string;\n            readonly transport: string;\n            readonly defaultModel: string;\n        }>;\n    };\n}"
+      },
+      "LoopZeroAgentError": {
+        "tier": "stable",
+        "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
+      },
+      "LoopZeroRequestOptions": {
+        "tier": "stable",
+        "declaration": "interface LoopZeroRequestOptions {\n    apiKey?: string;\n    provider?: string;\n}"
       },
       "ManagedSettings": {
         "tier": "stable",
@@ -7872,6 +8004,18 @@
         "tier": "stable",
         "declaration": "declare class SkillReadTool {\n    private constructor();\n    static create(skills: SkillReadSource): CustomTool;\n}"
       },
+      "SkillSearchSettings": {
+        "tier": "stable",
+        "declaration": "interface SkillSearchSettings {\n    mode?: \"auto\" | \"always\";\n    threshold?: number;\n    alwaysListed?: string[];\n    maxResults?: number;\n}"
+      },
+      "SkillSearchTool": {
+        "tier": "stable",
+        "declaration": "declare class SkillSearchTool {\n    private constructor();\n    static create(skills: SkillReadSource, options?: SkillSearchToolOptions): CustomTool;\n}"
+      },
+      "SkillSearchToolOptions": {
+        "tier": "stable",
+        "declaration": "interface SkillSearchToolOptions {\n    maxResults?: number;\n}"
+      },
       "SkillsResolver": {
         "tier": "stable",
         "declaration": "type SkillsResolver = (ctx: SkillsResolverContext) => SkillsSettings | Promise<SkillsSettings>;"
@@ -7882,7 +8026,7 @@
       },
       "SkillsSettings": {
         "tier": "stable",
-        "declaration": "interface SkillsSettings {\n    enabled?: string[];\n    autoInject?: boolean;\n    skillsDir?: string;\n    bundledDirs?: string[];\n    userDir?: string;\n    inline?: InlineSkill[];\n}"
+        "declaration": "interface SkillsSettings {\n    enabled?: string[];\n    autoInject?: boolean;\n    skillsDir?: string;\n    bundledDirs?: string[];\n    userDir?: string;\n    inline?: InlineSkill[];\n    search?: SkillSearchSettings;\n}"
       },
       "SovereignEnvKey": {
         "tier": "stable",
@@ -8040,18 +8184,6 @@
         "tier": "stable",
         "declaration": "interface TextDeltaUpdate {\n    type: \"text-delta\";\n    text: string;\n}"
       },
-      "LoopZero": {
-        "tier": "stable",
-        "declaration": "declare class LoopZero {\n    private constructor();\n    static me(options?: LoopZeroRequestOptions): Promise<SDKUser>;\n    static readonly models: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKModel[]>;\n        capabilities: (providerOrModelId: string) => ProviderCapabilities | undefined;\n    };\n    static readonly repositories: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKRepository[]>;\n    };\n    static readonly providers: {\n        list: (options?: LoopZeroRequestOptions) => Promise<SDKProvider[]>;\n    };\n    static readonly inspect: {\n        builtinProviders: () => Array<{\n            readonly name: string;\n            readonly apiMode: string;\n            readonly authType: string;\n            readonly baseUrl: string;\n            readonly aliases?: ReadonlyArray<string>;\n            readonly envVars: ReadonlyArray<string>;\n        }>;\n        embeddingAdapters: () => Array<{\n            readonly id: string;\n            readonly transport: string;\n            readonly defaultModel: string;\n        }>;\n    };\n}"
-      },
-      "LoopZeroAgentError": {
-        "tier": "stable",
-        "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
-      },
-      "LoopZeroRequestOptions": {
-        "tier": "stable",
-        "declaration": "interface LoopZeroRequestOptions {\n    apiKey?: string;\n    provider?: string;\n}"
-      },
       "ThinkingCompletedUpdate": {
         "tier": "stable",
         "declaration": "interface ThinkingCompletedUpdate {\n    type: \"thinking-completed\";\n    thinkingDurationMs: number;\n}"
@@ -8139,6 +8271,10 @@
       "ToolResultTransformContext": {
         "tier": "stable",
         "declaration": "interface ToolResultTransformContext extends TransformContext {\n    toolCalls: readonly ToolCallSummary[];\n}"
+      },
+      "ToolSearchSettings": {
+        "tier": "stable",
+        "declaration": "interface ToolSearchSettings {\n    mode?: \"auto\" | \"always\";\n    threshold?: number;\n    alwaysLoaded?: string[];\n    maxResults?: number;\n}"
       },
       "ToolUseBlock": {
         "tier": "stable",

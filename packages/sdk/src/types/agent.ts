@@ -3,11 +3,13 @@
  * declared — `tests/lint/types-name-their-owner.test.ts` re-derives it.
  *
  */
+
 import type { BudgetTracker } from "./budget-tracker.js";
 import type { ContextSettings } from "./context.js";
 import type { HookApprovalGate } from "./hooks.js";
 import type { McpElicitationHandler, McpServerConfig } from "./mcp.js";
 import type { MemoryProvider } from "./memory-provider.js";
+import type { SkillSearchSettings, ToolSearchSettings } from "./on-demand-catalog.js";
 import type { PluginsSettings, ProviderRoutingSettings } from "./providers.js";
 import type { SendOptions } from "./run.js";
 
@@ -46,7 +48,14 @@ export type {
   SDKArtifact,
   SDKPluginMetadata,
 } from "./sdk-agent.js";
-export type { InvalidateCacheOptions, PersonalityPreset, SDKAgent, SystemPromptSkillRef };
+export type {
+  InvalidateCacheOptions,
+  PersonalityPreset,
+  SDKAgent,
+  SkillSearchSettings,
+  SystemPromptSkillRef,
+  ToolSearchSettings,
+};
 
 /**
  * Which on-disk settings layers a local agent loads.
@@ -451,6 +460,16 @@ export interface SkillsSettings {
    * overrides a discovered file skill of the same name.
    */
   inline?: import("../create-skill.js").InlineSkill[];
+  /**
+   * Skill search: stop listing every skill in the `<skills>` block. When it is active, the block
+   * lists only {@link SkillSearchSettings.alwaysListed} and says how many more are installed, and
+   * the run gets two tools over the same skills the block would have listed: `skill_search` (find
+   * skills by query) and `skill_read` (load one skill's instructions and references). A tool of
+   * either name that the caller already passed in `tools` is kept and the SDK does not add its own.
+   * Absent ⇒ every skill is listed, as before. Local runtime only: a cloud agent rejects it with
+   * `cloud_on_demand_catalog_rejected`.
+   */
+  search?: SkillSearchSettings;
 }
 
 /**
@@ -869,6 +888,17 @@ export interface AgentOptions {
    * @public
    */
   withheldBuiltinTools?: readonly BuiltinToolName[];
+  /**
+   * Tool search: keep a large tool catalog out of the request. When it is active, MCP tools and
+   * custom tools are deferred: the model is sent only the tools named in
+   * {@link ToolSearchSettings.alwaysLoaded}, the builtins and a `tool_search` tool. A
+   * `tool_search` call loads the definitions of the tools that match its query, and from the next
+   * model step on those tools are declared and callable like any other. A deferred tool that was
+   * never found is refused as `Unknown tool`. Tools already called earlier in the conversation stay
+   * loaded on later turns. Absent ⇒ every tool is declared on every request, as before. Local
+   * runtime only: a cloud agent rejects it with `cloud_on_demand_catalog_rejected`.
+   */
+  toolSearch?: ToolSearchSettings;
   /**
    * SE37 — opt-in reasoning. When `true`, the agent gets a chain-of-thought
    * preamble prepended to its system prompt AND the `think` reasoning tool

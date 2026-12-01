@@ -255,6 +255,8 @@ export interface AgentLoopInputs {
   withheldBuiltinTools?: ReadonlyArray<BuiltinToolName>;
   /** getloopscale/loopzero-sdk#1117 — builtins opted into; `shell` is declared only when listed here. */
   builtinTools?: ReadonlyArray<"shell">;
+  /** `AgentOptions.toolSearch`: defer MCP and custom tools behind `tool_search`. Absent ⇒ off. */
+  toolSearch?: import("../../types/on-demand-catalog.js").ToolSearchSettings;
   /** Telemetry handle (D34). No-op when disabled. */
   telemetry?: import("../telemetry/tracer.js").TelemetryHandle;
   /**

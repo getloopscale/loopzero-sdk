@@ -152,7 +152,10 @@ function build(overrides: Partial<SendLockedInputs> = {}): {
     resolveSystemPromptForSend: () => Promise.resolve("BASE"),
     assembleSystemPromptForSend: ({ userText, baseSystemPrompt }) => {
       rec.assembled.push({ base: baseSystemPrompt, userText });
-      return Promise.resolve(`ASSEMBLED:${baseSystemPrompt ?? ""}`);
+      return Promise.resolve({
+        systemPrompt: `ASSEMBLED:${baseSystemPrompt ?? ""}`,
+        skillTools: [],
+      });
     },
     dispatchRun: (args) => {
       rec.order.push("dispatchRun");

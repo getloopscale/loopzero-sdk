@@ -16,6 +16,8 @@ export interface SystemPromptAssemblyContext extends SystemPromptContext {
   contextMaxTokens?: number;
   /** Whether the skills auto-injection block is enabled. */
   skillsAutoInject?: boolean;
+  /** Skills left out of the `<skills>` block because `skills.search` is active; 0 or absent otherwise. */
+  unlistedSkillCount?: number;
   /** Recalled memory facts; appended-only field per ADR D5. */
   memory: ReadonlyArray<MemoryFact>;
   /** Whether the memory auto-injection block is enabled. */

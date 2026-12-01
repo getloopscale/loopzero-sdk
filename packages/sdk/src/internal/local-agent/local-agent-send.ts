@@ -1,5 +1,5 @@
 import { AgentDisposedError, ConfigurationError } from "../../errors.js";
-import type { AgentOptions, ModelSelection } from "../../types/agent.js";
+import type { AgentOptions, CustomTool, ModelSelection } from "../../types/agent.js";
 import type { DeferredToolCall, Run, SDKUserMessage, SendOptions } from "../../types/run.js";
 import type { SessionStore } from "../../types/session-store.js";
 import { validatePruneToolResults } from "../agent-loop/prune-tool-results.js";
@@ -78,7 +78,10 @@ export interface SendLockedInputs {
     options: SendOptions,
     memoryFacts: ReadonlyArray<MemoryFact>,
   ) => Promise<string | undefined>;
-  assembleSystemPromptForSend: (request: SendAssemblyRequest) => Promise<string | undefined>;
+  /** The system prompt and the skill tools (`skills.search`) for one send, from one skills resolution. */
+  assembleSystemPromptForSend: (
+    request: SendAssemblyRequest,
+  ) => Promise<{ systemPrompt: string | undefined; skillTools: CustomTool[] }>;
   dispatchRun: (args: DispatchRunArgs) => Promise<Run>;
   /** The agent's model after this send's override, for naming the primary fallback attempt. */
   currentModel?: () => ModelSelection | undefined;
@@ -123,6 +126,8 @@ export interface DispatchRunArgs {
   readonly model?: ModelSelection | undefined;
   /** The deferred calls this dispatch resumes; the decisions are in `options.toolDecisions`. */
   readonly resumeCalls?: ReadonlyArray<DeferredToolCall> | undefined;
+  /** `skill_search` / `skill_read` added by `skills.search`; a caller tool of the same name wins. */
+  readonly skillTools?: ReadonlyArray<CustomTool> | undefined;
 }
 
 /**
@@ -283,7 +288,7 @@ export async function executeSendLocked(
   const effectiveMemoryProvider =
     inputs.options.memoryProvider ?? inputs.defaultMemoryProviderForLoop;
   const baseSystemPrompt = await inputs.resolveSystemPromptForSend(userText, options, memoryFacts);
-  const assembledSystemPrompt = await inputs.assembleSystemPromptForSend({
+  const assembled = await inputs.assembleSystemPromptForSend({
     userText,
     baseSystemPrompt,
     memoryFacts,
@@ -297,12 +302,13 @@ export async function executeSendLocked(
   const dispatchArgs: DispatchRunArgs = {
     message: adaptedMessage,
     options: composedOptions,
-    systemPrompt: assembledSystemPrompt,
+    systemPrompt: assembled.systemPrompt,
     memoryFacts,
     priorMessages,
     memoryTools,
     memoryProviderOverride: effectiveMemoryProvider,
     ...(resume !== undefined ? { resumeCalls: resume } : {}),
+    skillTools: assembled.skillTools,
   };
   const run = await dispatchWithFallback(inputs, dispatchArgs);
   // SE24 — output processors wrap INNER (they redact/block the model text) so the

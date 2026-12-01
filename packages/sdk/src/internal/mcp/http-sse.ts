@@ -12,7 +12,8 @@ function isReplyTo(message: { id?: unknown; method?: unknown }, id: number): boo
 /**
  * Reads a POST's event stream as events arrive: a server that asks for input waits for our answer
  * before it sends the reply, so buffering the whole body would deadlock. Server requests go to
- * `answer` (a POST) while the stream stays open; the first message that is not one is the reply.
+ * `push.answer` (a POST) while the stream stays open, notifications sent before the reply (progress,
+ * log, ...) go to `push.notify`, and the first message that is neither is the reply.
  *
  * @internal
  */
@@ -20,14 +21,18 @@ export async function readEventStreamReply(
   serverName: string,
   body: ReadableStream<Uint8Array>,
   id: number,
-  answer: (request: ServerRequest) => Promise<void>,
+  push: {
+    answer: (request: ServerRequest) => Promise<void>;
+    notify: (message: unknown) => void;
+  },
 ): Promise<unknown> {
   const posts: Promise<void>[] = [];
   try {
     for await (const data of readSseData(body)) {
       const message = JSON.parse(data) as { id?: unknown; method?: unknown };
       const serverRequest = asServerRequest(message);
-      if (serverRequest !== undefined) posts.push(answer(serverRequest));
+      if (serverRequest !== undefined) posts.push(push.answer(serverRequest));
+      else if (typeof message.method === "string") push.notify(message);
       else if (isReplyTo(message, id)) return message;
     }
   } finally {
