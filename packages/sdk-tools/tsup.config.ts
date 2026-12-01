@@ -14,6 +14,7 @@ export default defineConfig({
     "web-search-adapters": "src/web-search-adapters.ts",
     goal: "src/goal-entry.ts",
     secrets: "src/secrets-entry.ts",
+    "xai-code-execution": "src/xai-code-execution.ts",
   },
   format: ["esm", "cjs"],
   dts: {
@@ -29,6 +30,7 @@ export default defineConfig({
       "web-search-adapters": "src/web-search-adapters.ts",
       goal: "src/goal-entry.ts",
       secrets: "src/secrets-entry.ts",
+      "xai-code-execution": "src/xai-code-execution.ts",
     },
   },
   sourcemap: true,

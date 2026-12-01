@@ -129,6 +129,16 @@
         "default": "./dist/secrets.cjs"
       }
     },
+    "./xai-code-execution": {
+      "import": {
+        "types": "./dist/xai-code-execution.d.ts",
+        "default": "./dist/xai-code-execution.js"
+      },
+      "require": {
+        "types": "./dist/xai-code-execution.d.cts",
+        "default": "./dist/xai-code-execution.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

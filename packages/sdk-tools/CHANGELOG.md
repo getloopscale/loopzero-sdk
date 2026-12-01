@@ -797,6 +797,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `loopzero-sdk-tools/xai-code-execution`: `createXaiCodeExecutionTool` (`code_execution`) runs a Python analysis task in xAI's server-side sandbox through the Responses API. It returns the answer, each interpreter run (code, logs, image URLs) and the usage, and fails with xAI's error body attached. The key is required and never read from the environment, since every call is billed.
 - `loopzero-sdk-tools/github`: `github_read` reads a file or directory at a ref, or an issue or pull request with its comments and review comments; `github_search` searches code, issues and pull requests, or repositories. The token is optional, goes only to `api.github.com` and is never returned. Failures are typed, and `rate_limited` names `reset_at` and `retry_after_seconds`.
 - `loopzero-sdk-tools/huggingface`: `huggingface_search`, `huggingface_read` and `huggingface_papers` search and read Hub models, datasets and Spaces, with the card text bounded, and list, search or read papers. The optional token goes only to `huggingface.co`.
 - `createApplyPatchTool`, `createViewImageTool`, `createReadPdfTool` and `createExtractDocumentTool` accept `filesystem`. Reads, writes, deletes and moves go through the injected backend and never touch the local disk; confinement to `projectRoot` and the size limits still apply.

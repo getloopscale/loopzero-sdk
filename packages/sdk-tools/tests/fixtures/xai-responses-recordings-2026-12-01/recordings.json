@@ -1,0 +1,12 @@
+{
+  "xai-wrong-key": {
+    "url": "POST https://api.x.ai/v1/responses with a made-up bearer key and a code_interpreter body",
+    "status": 400,
+    "recorded": "2026-12-01"
+  },
+  "xai-missing-input": {
+    "url": "POST https://api.x.ai/v1/responses with no authorization header and the body {}",
+    "status": 422,
+    "recorded": "2026-12-01"
+  }
+}
