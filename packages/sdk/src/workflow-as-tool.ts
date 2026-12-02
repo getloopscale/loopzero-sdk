@@ -104,6 +104,16 @@ function toToolResult(run: WorkflowRun, toolName: string, reportSuspended: boole
     throw new WorkflowToolError(toolName, run.status, run.error);
   }
   const output = run.output;
+  // A refusal completes the run with the value held before the approval; returning that value as is
+  // would read as success, so the report says what was decided.
+  if (run.approval?.approved === false) {
+    return JSON.stringify({
+      status: "refused",
+      runId: run.id,
+      stepId: run.approval.stepId,
+      output: output ?? null,
+    });
+  }
   return typeof output === "string" ? output : JSON.stringify(output ?? null);
 }
 
@@ -142,7 +152,9 @@ export function workflowAsTool<T extends ZodType, TOutput = unknown>(
  * B-677 — a {@link CustomTool} that resumes a suspended run of `workflow` by its run id, with an
  * optional payload validated against the suspend step's schema. It returns the run's output like
  * {@link workflowAsTool}; a run that suspends again keeps the same run id and is reported or raised
- * per `spec.reportSuspended`. Snapshot errors (`WorkflowSnapshotNotFoundError` for an unknown or
+ * per `spec.reportSuspended`. A run refused at a `decision: "approved"` step returns
+ * `{"status":"refused","runId":…,"stepId":…,"output":…}`, `output` being the value held before the
+ * approval, so the model cannot read a refusal as a completed run. Snapshot errors (`WorkflowSnapshotNotFoundError` for an unknown or
  * already-resumed id, `WorkflowResumeWorkflowMismatchError` for a run another workflow suspended,
  * `WorkflowResumeStepNotFoundError` when `workflow` lacks the suspended step) and payload validation
  * errors propagate to the dispatch.

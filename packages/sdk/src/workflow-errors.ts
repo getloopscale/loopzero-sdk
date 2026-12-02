@@ -216,6 +216,30 @@ export class WorkflowResumeStepNotFoundError extends LoopZeroAgentError {
 }
 
 /**
+ * Thrown by `Workflow.resume()` (and so by `WorkflowSet.resume` and a `workflowResumeTool` tool) when
+ * a `decision: "approved"` suspend step is not given `{ approved: boolean }`. The snapshot is left in
+ * the store, so the run can be resumed again with a decision. `cause` carries the validation error.
+ * (A step's own `payloadSchema` still throws its `ZodError` as is: that schema is the caller's.)
+ *
+ * @public
+ */
+export class WorkflowResumePayloadError extends LoopZeroAgentError {
+  override readonly name = "WorkflowResumePayloadError";
+  constructor(
+    public readonly runId: string,
+    public readonly stepId: string,
+    public readonly detail: string,
+    options: { cause?: unknown } = {},
+  ) {
+    super(`Cannot resume run "${runId}" at step "${stepId}": ${detail}`, {
+      ...options,
+      code: "workflow_resume_payload_invalid",
+      isRetryable: false,
+    });
+  }
+}
+
+/**
  * Thrown by `Workflow.resume()` (and so by a `workflowResumeTool` tool) when the snapshot for the run
  * id was written by a workflow of another name. The snapshot is left in the store, so the workflow
  * that suspended the run can still resume it.

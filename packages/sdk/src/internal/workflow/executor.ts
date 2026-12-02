@@ -13,6 +13,7 @@ import type {
   Step,
   StepContext,
   StepResult,
+  WorkflowApprovalOutcome,
   WorkflowEvent,
   WorkflowOptions,
   WorkflowResumeOptions,
@@ -23,6 +24,7 @@ import type {
 import {
   WorkflowInputError,
   WorkflowOutputError,
+  WorkflowResumePayloadError,
   WorkflowResumeStepNotFoundError,
   WorkflowResumeWorkflowMismatchError,
   WorkflowSnapshotNotFoundError,
@@ -511,6 +513,27 @@ function keepsCheckpoint(snapshot: WorkflowSnapshot, options: WorkflowOptions): 
 
 const ApprovalDecisionSchema = z.object({ approved: z.boolean() });
 
+interface ResumePlan {
+  resumeInput: unknown;
+  remainingSteps: ReadonlyArray<Step>;
+  /** Set when the suspend step is a `decision: "approved"` step: the decision the payload carries. */
+  approval?: WorkflowApprovalOutcome;
+}
+
+/** The decision a payload carries for a `decision: "approved"` step; typed error when it carries none. */
+function readDecision(runId: string, stepId: string, payload: unknown): WorkflowApprovalOutcome {
+  const parsed = ApprovalDecisionSchema.safeParse(payload);
+  if (!parsed.success) {
+    throw new WorkflowResumePayloadError(
+      runId,
+      stepId,
+      "the step takes a decision, so the payload must be { approved: boolean }",
+      { cause: parsed.error },
+    );
+  }
+  return { stepId, approved: parsed.data.approved };
+}
+
 /**
  * Validate the resume payload against the suspend step and pick the resume input and steps. A
  * `decision: "approved"` step treats the payload as a decision: the run continues with the value held
@@ -521,7 +544,7 @@ function planResume(
   stepIdx: number,
   snapshot: WorkflowSnapshot,
   payload: unknown,
-): { resumeInput: unknown; remainingSteps: ReadonlyArray<Step> } {
+): ResumePlan {
   const suspendStep = steps[stepIdx];
   const after = steps.slice(stepIdx + 1);
   if (suspendStep?.kind !== "suspend") {
@@ -531,13 +554,29 @@ function planResume(
     };
   }
   if (suspendStep.decision === "approved") {
-    const { approved } = ApprovalDecisionSchema.parse(payload);
-    return { resumeInput: snapshot.accumulatedInput, remainingSteps: approved ? after : [] };
+    const approval = readDecision(snapshot.runId, suspendStep.id, payload);
+    return {
+      resumeInput: snapshot.accumulatedInput,
+      remainingSteps: approval.approved ? after : [],
+      approval,
+    };
   }
   suspendStep.payloadSchema?.parse(payload);
   return {
     resumeInput: payload !== undefined ? payload : snapshot.accumulatedInput,
     remainingSteps: after,
+  };
+}
+
+/** The completed result of a decision step, kept in `stepResults` so every decision of a run stays visible. */
+function decisionResult(approval: WorkflowApprovalOutcome): StepResult {
+  return {
+    stepId: approval.stepId,
+    kind: "suspend",
+    status: "completed",
+    attempts: 1,
+    durationMs: 0,
+    output: { approved: approval.approved },
   };
 }
 
@@ -574,20 +613,29 @@ export async function resumeWorkflow<TO>(opts: WorkflowResumeOptions): Promise<W
     throw new WorkflowResumeStepNotFoundError(snapshot.currentStepId, snapshot.workflowName);
   }
 
-  const { resumeInput, remainingSteps } = planResume(steps, stepIdx, snapshot, opts.payload);
+  const { resumeInput, remainingSteps, approval } = planResume(
+    steps,
+    stepIdx,
+    snapshot,
+    opts.payload,
+  );
 
   // Drop snapshot once we begin (single-shot semantics). A "running" checkpoint under step
   // durability stays: it is the crash record until the run completes, and a resume of a run that is
   // live here must not delete it before the single-flight lock rejects the call.
   if (!keepsCheckpoint(snapshot, options)) await store.delete(opts.runId);
 
-  return executeWorkflow<unknown, TO>(options, remainingSteps, resumeInput, {
+  const run = await executeWorkflow<unknown, TO>(options, remainingSteps, resumeInput, {
     signal: opts.signal,
     runId: opts.runId,
     // M3 #62 — restore prior step outputs so the resumed run is not lossy (internal seam).
-    initialStepResults: snapshot.stepResults,
+    initialStepResults:
+      approval === undefined
+        ? snapshot.stepResults
+        : [...snapshot.stepResults, decisionResult(approval)],
     // SE29 — restore shared state (v2 snapshot). A v1 snapshot has no `state` →
     // executeWorkflow falls back to `options.initialState`.
     ...(snapshot.state !== undefined ? { restoredState: snapshot.state } : {}),
   } as InternalRunOpts);
+  return approval === undefined ? run : { ...run, approval };
 }
