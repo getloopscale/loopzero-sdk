@@ -18,12 +18,13 @@ import {
   validateCredentialRules,
 } from "./egress-proxy.js";
 import { LocalSandbox } from "./local-sandbox.js";
-import { buildSeccompFilter } from "./seccomp.js";
+import { buildSeccompFilter, seccompArchOf } from "./seccomp.js";
 import {
-  nonX64SeccompWarning,
   rememberSeccompFile,
   removeDirOnExit,
   restrictedSeccompProgram,
+  seccompProgramForArch,
+  uncoveredArchSeccompWarning,
   wrapWithSeccompPath,
   wrapWithSeccompProgram,
 } from "./seccomp-delivery.js";
@@ -173,7 +174,7 @@ export function allowlistedEnv(source: NodeJS.ProcessEnv = process.env): Record<
  * `mode: "workspace-write"` adds the workspace root plus `/tmp` as the only writable paths, while
  * `"read-only"` adds none. The network is unshared unless `network: true`. The environment is cleared
  * and repopulated from {@link allowlistedEnv} unless an explicit `env` is passed. The seccomp syscall
- * filter is a second stage with two conditions on it — x86_64 only, and only when the network is
+ * filter is a second stage with two conditions on it — x86_64 and aarch64 only, and only when the network is
  * restricted — so `network: true` gives you bwrap's filesystem confinement and no syscall filter.
  * `mode: "danger-full-access"` skips the wrap entirely and this class behaves as plain
  * `LocalSandbox`.
@@ -195,8 +196,8 @@ export class LinuxSandbox extends LocalSandbox {
   private readonly bin: string;
   private readonly env: Record<string, string>;
   /** B-600 — the cBPF seccomp program, piped to `bwrap --seccomp 3` from memory (never a file a
-   * confined command could replace). `undefined` when the network is unrestricted or the arch is not
-   * x86_64 (honest fallback). */
+   * confined command could replace). `undefined` when the network is unrestricted or the arch has no
+   * syscall table, neither x86_64 nor aarch64 (honest fallback). */
   private readonly seccompProgram: Uint8Array | undefined;
   private readonly denyReadPaths: readonly string[] | undefined;
   /**
@@ -375,23 +376,28 @@ function refuseUnenforceableAllowlist(
 }
 
 let baseProgram: Buffer | null | undefined;
-/** The network-independent seccomp program (ptrace, io_uring and friends), x86_64 only. */
+/**
+ * The network-independent seccomp program (ptrace, io_uring and friends) for the host's
+ * architecture; none, with the shared warning, on an architecture with no syscall table.
+ */
 function baseSeccompProgram(): Uint8Array | undefined {
-  if (process.arch !== "x64") return undefined;
-  baseProgram ??= buildSeccompFilter({ networkRestricted: false });
-  return baseProgram;
+  if (baseProgram === undefined) {
+    baseProgram =
+      seccompProgramForArch(process.arch, (m) => console.warn(redactSecrets(m)), false) ?? null;
+  }
+  return baseProgram ?? undefined;
 }
 
-let warnedNonX64 = false;
+let warnedUncoveredArch = false;
 
 /**
  * M63 — the restricted-network seccomp program is DETERMINISTIC, so write it ONCE per process and
  * reuse the path across every LinuxSandbox (no per-instance temp accumulation).
  *
- * ARCH GUARD (review HIGH): `buildSeccompFilter` emits an x86_64 program whose arch guard KILLs every
- * syscall whose `seccomp_data.arch != AUDIT_ARCH_X86_64`. On a non-x86_64 host that would brick EVERY
- * sandboxed command (the first execve is killed) — and silently, because generation succeeds and bwrap
- * accepts it. So we REFUSE to install on non-x64 and WARN through the honest-downgrade channel (bwrap
+ * ARCH GUARD (review HIGH): each program's arch guard KILLs every syscall from another architecture,
+ * so a program for the wrong one would brick EVERY sandboxed command (the first execve is killed), and
+ * silently, because generation succeeds and bwrap accepts it. x64 and arm64 get their own program; on
+ * any other host we REFUSE to install and WARN through the honest-downgrade channel (bwrap
  * FS/network confinement still applies), exactly like the bwrap-missing fallback. `arch` is injectable
  * for tests. Cleaned on exit AND on SIGINT/SIGTERM (TUI Ctrl+C would otherwise leak the temp dir).
  *
@@ -399,17 +405,18 @@ let warnedNonX64 = false;
  * Use `wrapCommandForSandbox`'s `seccompProgram`, which keeps the program in memory.
  */
 export function seccompPathForArch(arch: string, warn: (m: string) => void): string | undefined {
-  if (arch !== "x64") {
-    if (!warnedNonX64) {
-      warnedNonX64 = true;
-      warn(nonX64SeccompWarning(arch));
+  const covered = seccompArchOf(arch);
+  if (covered === undefined) {
+    if (!warnedUncoveredArch) {
+      warnedUncoveredArch = true;
+      warn(uncoveredArchSeccompWarning(arch));
     }
     return undefined;
   }
   try {
     const dir = mkdtempSync(join(tmpdir(), "ab-seccomp-"));
     const path = join(dir, "filter.bpf");
-    const program = buildSeccompFilter({ networkRestricted: true });
+    const program = buildSeccompFilter({ networkRestricted: true, arch: covered });
     writeFileSync(path, program);
     rememberSeccompFile(path, program); // the wraps pipe these bytes, never the file's (B-600)
     removeDirOnExit(dir);
@@ -425,7 +432,7 @@ export function seccompPathForArch(arch: string, warn: (m: string) => void): str
 
 let seccompFilterPath: string | undefined | null; // undefined = not tried; null = resolved absent
 /**
- * M57 — the memoized x64-gated seccomp program, written once per process to a temp file.
+ * M57 — the memoized arch-gated seccomp program, written once per process to a temp file.
  *
  * @deprecated The SDK's own wraps no longer read this file (B-600): a file under `/tmp` is one a
  * `workspace-write` command can replace. Use `wrapCommandForSandbox`'s `seccompProgram`.

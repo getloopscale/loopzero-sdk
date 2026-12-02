@@ -2,13 +2,16 @@
 // kernel confinement is framework infrastructure, not the consumer's. Measured cost of the promotion: ZERO
 // no dependencies — only node:child_process, node:fs and node:path. The cBPF filter is a Buffer in pure JS.
 
+import { SandboxNotAvailableError } from "./types.js";
+
 /**
  * M63 — cBPF seccomp filter generator. Produces a raw `sock_filter[]` program (the exact
  * shape `bwrap --seccomp <fd>` consumes) so syscall confinement needs no
  * native helper — bwrap applies `PR_SET_NO_NEW_PRIVS` + the filter before `execve`.
  *
  * Semantics (landlock.rs:252-253): default action = ALLOW; per-syscall match = ERRNO(EPERM). KILL is
- * used ONLY by the architecture/x32 guard. x86_64 only in v1 (aarch64 is a documented delta).
+ * used ONLY by the architecture/x32 guard. One deny policy, one syscall table per architecture:
+ * x86_64 and, since OC-133, aarch64. Any other architecture has no table and is refused.
  */
 
 // BPF opcodes (linux/bpf_common.h)
@@ -31,8 +34,7 @@ const OFF_NR = 0;
 const OFF_ARCH = 4;
 const OFF_ARG0 = 16;
 
-const AUDIT_ARCH_X86_64 = 0xc000003e;
-const X32_BIT = 0x40000000; // nr >= this ⇒ x32 ABI ⇒ reject
+const X32_BIT = 0x40000000; // x86_64 only: nr >= this ⇒ x32 ABI ⇒ reject
 
 // seccomp return actions (linux/seccomp.h)
 const SECCOMP_RET_ALLOW = 0x7fff0000;
@@ -43,12 +45,18 @@ const SECCOMP_RET_KILL_PROCESS = 0x80000000;
 
 const AF_UNIX = 1;
 
-/** Always-denied, network-independent (landlock.rs:179-184). */
-const ALWAYS_DENIED = [101, 310, 311, 425, 426, 427]; // ptrace, process_vm_readv/writev, io_uring_setup/enter/register
 /**
- * Denied only when the network is restricted (landlock.rs:188-204). recvfrom(45)/sendmsg(46) are
- * NOT here — and, since #385, neither are `getsockname`(51), `getpeername`(52), `setsockopt`(54)
- * and `getsockopt`(55).
+ * The numbers one architecture's program names. The deny POLICY is the same on every architecture;
+ * only the numbers differ. The x86_64 numbers are `arch/x86/entry/syscalls/syscall_64.tbl`; the
+ * aarch64 ones are `include/uapi/asm-generic/unistd.h`.
+ *
+ * `alwaysDenied` (landlock.rs:179-184): ptrace, process_vm_readv, process_vm_writev,
+ * io_uring_setup, io_uring_enter, io_uring_register.
+ *
+ * `networkDenied` (landlock.rs:188-204), denied only when the network is restricted: connect,
+ * accept, accept4, bind, listen, shutdown, sendto, sendmmsg, recvmmsg. recvfrom and sendmsg are
+ * NOT here — and, since #385, neither are `getsockname`, `getpeername`, `setsockopt` and
+ * `getsockopt`.
  *
  * Those four take an ALREADY-OPEN fd rather than an address, and cBPF cannot dereference an fd to
  * learn the family behind it. Denying them therefore denied them on AF_UNIX as well — which is
@@ -67,10 +75,65 @@ const ALWAYS_DENIED = [101, 310, 311, 425, 426, 427]; // ptrace, process_vm_read
  * The blunt alternative — dropping the whole set, on the grounds that `--unshare-net` already
  * removes the network — would restore the output AND let a confined command open a connection the
  * moment a future mode runs the filter with the network on. This keeps the belt.
+ *
+ * `socketSyscalls`: socket(2) and socketpair(2), conditional on domain != AF_UNIX
+ * (landlock.rs:206-216).
+ *
+ * `auditArch` is the `seccomp_data.arch` the program accepts; a syscall from any other ABI
+ * (i386 on x86_64, AArch32 compat on aarch64) is killed. `x32Bit` exists on x86_64 only, whose
+ * x32 ABI shares the arch value and is told apart by this bit of the syscall number.
  */
-const NETWORK_DENIED = [42, 43, 288, 49, 50, 48, 44, 307, 299];
-/** socket(2) / socketpair(2) — conditional on domain != AF_UNIX (landlock.rs:206-216). */
-const SOCKET_SYSCALLS = [41, 53];
+interface SeccompSyscallTable {
+  readonly auditArch: number;
+  readonly x32Bit?: number;
+  readonly alwaysDenied: readonly number[];
+  readonly networkDenied: readonly number[];
+  readonly socketSyscalls: readonly number[];
+}
+
+/** An architecture a seccomp program can be built for, as Node's `process.arch` names it. */
+type SeccompArch = NonNullable<SeccompOptions["arch"]>;
+
+const SYSCALL_TABLES: Readonly<Record<SeccompArch, SeccompSyscallTable>> = {
+  x64: {
+    auditArch: 0xc000003e, // AUDIT_ARCH_X86_64
+    x32Bit: X32_BIT,
+    alwaysDenied: [101, 310, 311, 425, 426, 427],
+    networkDenied: [42, 43, 288, 49, 50, 48, 44, 307, 299],
+    socketSyscalls: [41, 53],
+  },
+  arm64: {
+    auditArch: 0xc00000b7, // AUDIT_ARCH_AARCH64: EM_AARCH64 | 64BIT | LE
+    alwaysDenied: [117, 270, 271, 425, 426, 427],
+    networkDenied: [203, 202, 242, 200, 201, 210, 206, 269, 243],
+    socketSyscalls: [198, 199],
+  },
+};
+
+/** The architectures with a syscall table, in the order an error message lists them. */
+export const SECCOMP_ARCHES: readonly SeccompArch[] = Object.keys(SYSCALL_TABLES) as SeccompArch[];
+
+/** `arch` (a `process.arch` value) when a program can be built for it, else `undefined`. */
+export function seccompArchOf(arch: string): SeccompArch | undefined {
+  return (SECCOMP_ARCHES as readonly string[]).includes(arch) ? (arch as SeccompArch) : undefined;
+}
+
+function syscallTableFor(arch = "x64"): SeccompSyscallTable {
+  const known = seccompArchOf(arch);
+  if (known === undefined) {
+    throw new SandboxNotAvailableError(
+      `seccomp: no syscall table for architecture ${arch}; covered architectures: ${SECCOMP_ARCHES.join(", ")}`,
+    );
+  }
+  return SYSCALL_TABLES[known];
+}
+
+/** The numbers denied outright: the always-denied set, plus the network set when restricted. */
+function deniedSyscalls(table: SeccompSyscallTable, networkRestricted: boolean): number[] {
+  return networkRestricted
+    ? [...table.alwaysDenied, ...table.networkDenied]
+    : [...table.alwaysDenied];
+}
 
 /** One `sock_filter` instruction: `{u16 code, u8 jt, u8 jf, u32 k}`. */
 interface Insn {
@@ -91,6 +154,12 @@ const jmp = (code: number, k: number, jt: number, jf: number): Insn => ({ code, 
 export interface SeccompOptions {
   /** When true (network off), also deny the socket set + non-AF_UNIX socket(). */
   networkRestricted: boolean;
+  /**
+   * The architecture whose syscall numbers the program names, as `process.arch` spells it.
+   * Defaults to `"x64"`. A program kills every syscall from another architecture, so it must match
+   * the kernel it runs on. Any value outside `"x64"` and `"arm64"` throws `SandboxNotAvailableError`.
+   */
+  arch?: "x64" | "arm64";
 }
 
 /**
@@ -122,23 +191,22 @@ export function buildSeccompFilter(opts: SeccompOptions): Buffer {
     body.push({ code, k, jt, jf });
   };
 
-  // --- arch guard: arch == x86_64 ? continue : KILL ---
+  const table = syscallTableFor(opts.arch);
+
+  // --- arch guard: arch == the table's ? continue : KILL ---
   push(LD_ABS_W, OFF_ARCH);
-  push(JEQ_K, AUDIT_ARCH_X86_64, 0, KILL); // if !=  → KILL
-  // --- x32 guard: nr >= 0x40000000 ? KILL : continue ---
+  push(JEQ_K, table.auditArch, 0, KILL); // if !=  → KILL
   push(LD_ABS_W, OFF_NR);
-  push(JGE_K, X32_BIT, KILL, 0); // if >= → KILL
+  // --- x32 guard (x86_64 only): nr >= 0x40000000 ? KILL : continue ---
+  if (table.x32Bit !== undefined) push(JGE_K, table.x32Bit, KILL, 0); // if >= → KILL
   // nr already loaded; keep it loaded for the deny checks.
 
   // --- unconditional denials → DENY ---
-  const denied = opts.networkRestricted
-    ? [...ALWAYS_DENIED, ...NETWORK_DENIED]
-    : [...ALWAYS_DENIED];
-  for (const nr of denied) push(JEQ_K, nr, DENY, 0); // if nr == syscall → DENY
+  for (const nr of deniedSyscalls(table, opts.networkRestricted)) push(JEQ_K, nr, DENY, 0); // if nr == syscall → DENY
 
-  // --- socket-family: socket(41)/socketpair(53) → allow only AF_UNIX (only when restricted) ---
+  // --- socket-family: socket/socketpair → allow only AF_UNIX (only when restricted) ---
   if (opts.networkRestricted) {
-    for (const sysno of SOCKET_SYSCALLS) {
+    for (const sysno of table.socketSyscalls) {
       // if nr == socket → check domain; else skip the 2 domain-check instructions
       push(JEQ_K, sysno, 0, 2); // match: fall through to the LD/JEQ; no-match: jump +2 (past them)
       push(LD_ABS_W, OFF_ARG0); // load domain (args[0] low dword)

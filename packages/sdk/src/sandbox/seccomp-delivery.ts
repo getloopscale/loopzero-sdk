@@ -10,40 +10,49 @@ import { rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 import { type SandboxMode, writableRootsFor } from "./bwrap.js";
-import { buildSeccompFilter } from "./seccomp.js";
+import { buildSeccompFilter, SECCOMP_ARCHES, seccompArchOf } from "./seccomp.js";
 import { shellEscapePosix } from "./shell-escape.js";
 
 /** The warning both arch guards print, the path route's and this one: one text, two latches. */
-export function nonX64SeccompWarning(arch: string): string {
+export function uncoveredArchSeccompWarning(arch: string): string {
   return (
-    `[sandbox] seccomp syscall filter unsupported on ${arch} (x86_64 only in v1) — running without ` +
-    "the filter; bwrap FS/network confinement still applies."
+    `[sandbox] seccomp syscall filter unsupported on ${arch} ` +
+    `(covered architectures: ${SECCOMP_ARCHES.join(", ")}); ` +
+    "running without the filter, bwrap FS/network confinement still applies."
   );
 }
 
-let warnedNonX64Program = false;
+let warnedUncoveredArchProgram = false;
 
 /**
- * The restricted-network program for `arch`, or `undefined` where it must not be installed.
+ * The program for `arch` (a `process.arch` value), or `undefined` where it must not be installed.
+ * `networkRestricted` picks the restricted-network program (the default) or the
+ * network-independent one.
  *
- * Same ARCH GUARD as `seccompPathForArch`: the program is x86_64 and KILLs every syscall from
- * another architecture, so on any other arch it is refused with one warning. The latch is this
- * function's own, so a process that also calls the deprecated path helper warns once from each.
+ * Same ARCH GUARD as `seccompPathForArch`: a program KILLs every syscall from another
+ * architecture, so an architecture with no syscall table (anything but x64 and arm64) gets none,
+ * with one warning. The latch is this function's own, so a process that also calls the deprecated
+ * path helper warns once from each.
  */
-export function seccompProgramForArch(arch: string, warn: (m: string) => void): Buffer | undefined {
-  if (arch !== "x64") {
-    if (!warnedNonX64Program) {
-      warnedNonX64Program = true;
-      warn(nonX64SeccompWarning(arch));
+export function seccompProgramForArch(
+  arch: string,
+  warn: (m: string) => void,
+  networkRestricted = true,
+): Buffer | undefined {
+  const covered = seccompArchOf(arch);
+  if (covered === undefined) {
+    if (!warnedUncoveredArchProgram) {
+      warnedUncoveredArchProgram = true;
+      warn(uncoveredArchSeccompWarning(arch));
     }
     return undefined;
   }
-  return buildSeccompFilter({ networkRestricted: true });
+  return buildSeccompFilter({ networkRestricted, arch: covered });
 }
 
 let memoizedProgram: Buffer | null | undefined; // undefined = not built yet; null = resolved absent
 
-/** The restricted-network program, built once per process and x64-gated. Never mutated. */
+/** The restricted-network program, built once per process for the host's architecture. Never mutated. */
 export function restrictedSeccompProgram(warn: (m: string) => void): Buffer | undefined {
   if (memoizedProgram === undefined)
     memoizedProgram = seccompProgramForArch(process.arch, warn) ?? null;

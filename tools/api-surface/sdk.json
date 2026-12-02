@@ -3094,7 +3094,7 @@
       },
       "SeccompOptions": {
         "tier": "stable",
-        "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n}"
+        "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n    arch?: \"x64\" | \"arm64\";\n}"
       },
       "allowlistedEnv": {
         "tier": "stable",
@@ -3342,7 +3342,7 @@
       },
       "SeccompOptions": {
         "tier": "stable",
-        "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n}"
+        "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n    arch?: \"x64\" | \"arm64\";\n}"
       },
       "allowlistedEnv": {
         "tier": "stable",
