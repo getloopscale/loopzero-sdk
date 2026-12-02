@@ -130,6 +130,7 @@ export async function finalizeLoopOutput(
     conversation: ctx.conversation,
     ...(usage !== undefined ? { usage } : {}),
     ...(cost !== undefined ? { cost } : {}),
+    ...(ctx.servedServiceTier !== undefined ? { servedServiceTier: ctx.servedServiceTier } : {}),
     ...(ctx.error !== undefined ? { error: ctx.error } : {}),
     ...(ctx.stoppedAtIterationLimit === true ? { stoppedAtIterationLimit: true } : {}),
     ...(ctx.stoppedByDoomLoop === true ? { stoppedByDoomLoop: true } : {}),

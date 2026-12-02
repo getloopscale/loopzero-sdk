@@ -318,6 +318,8 @@ export interface AgentLoopOutput {
    * `"estimated"` / `"unknown"` / `"included"` per D377.
    */
   cost?: import("../../types/usage.js").CostBreakdown;
+  /** The service tier the provider reported on the latest round that named one. */
+  servedServiceTier?: string;
   /**
    * Structured error from transport / provider failure (Finding B fix).
    * When set, `finalStatus === "error"`. Downstream surfaces (runtime,

@@ -19,6 +19,7 @@ import { netOfCache } from "../budget/normalize-usage.js";
 import { mapOpenAICompatibleError } from "../error-mappers/openai-compatible.js";
 import { boundFetch } from "../runtime-fetch.js";
 import { collapseSystemText, makeLlmFinish, parseToolArguments } from "./finish.js";
+import { refuseUnsupportedServiceTier } from "./service-tier.js";
 import { parseSseStream, withResponseHeadersTimeout } from "./sse.js";
 import { toStringToolResultContent } from "./tool-result-content.js";
 import type {
@@ -574,6 +575,7 @@ export class ResponsesApiClient implements LlmClient {
     signal: AbortSignal,
   ): AsyncGenerator<LlmEvent, LlmFinish, void> {
     const providerId = this.options.providerName ?? "openai";
+    refuseUnsupportedServiceTier(request, providerId);
     const response = await this.post(request, signal);
     if (!response.ok) throw await this.errorFor(response, providerId);
 

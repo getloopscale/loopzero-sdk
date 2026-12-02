@@ -306,6 +306,9 @@ async function runIteration(
   const llmOutput = await streamLlmTurn(inputs, ctx);
   await inputs.pluginManager?.runPostLlmCallHooks(hookCtx);
   accumulateUsage(ctx.usage, llmOutput);
+  // The last round that named a tier is the run's answer: a later downgrade must show.
+  if (llmOutput.servedServiceTier !== undefined)
+    ctx.servedServiceTier = llmOutput.servedServiceTier;
   trackTurnUsage(inputs, llmOutput);
   return continueOrTerminate(inputs, ctx, llmOutput);
 }

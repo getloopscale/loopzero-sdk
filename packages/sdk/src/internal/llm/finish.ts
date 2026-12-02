@@ -118,6 +118,8 @@ export function makeLlmFinish(state: {
   reasoningTokens?: number;
   /** loopzero#122 — the turn's thinking block, with its provider signature when one was issued. */
   thinking?: import("./types.js").LlmThinkingPart;
+  /** The service tier the provider reported serving, already normalized (`service-tier.ts`). */
+  servedServiceTier?: string;
 }): LlmFinish {
   const finish: LlmFinish = {
     stopReason: state.stopReason,
@@ -133,5 +135,6 @@ export function makeLlmFinish(state: {
   assign(finish, "cacheWriteTokens", state.cacheWriteTokens);
   assign(finish, "reasoningTokens", state.reasoningTokens);
   if (state.thinking !== undefined) finish.thinking = state.thinking;
+  if (state.servedServiceTier !== undefined) finish.servedServiceTier = state.servedServiceTier;
   return finish;
 }

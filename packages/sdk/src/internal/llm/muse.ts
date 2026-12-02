@@ -35,6 +35,7 @@ import {
   type TurnCompletedParams,
 } from "./muse-protocol.js";
 import { createStdioMuseTransport, type MuseTransport } from "./muse-transport.js";
+import { refuseUnsupportedServiceTier } from "./service-tier.js";
 import type { LlmClient, LlmEvent, LlmFinish, LlmRequest } from "./types.js";
 
 /** A tool-permission request raised by Muse mid-turn, in the shape the public `onApproval` takes. */
@@ -157,6 +158,7 @@ export class MuseClient implements LlmClient {
     request: LlmRequest,
     signal: AbortSignal,
   ): AsyncGenerator<LlmEvent, LlmFinish, void> {
+    refuseUnsupportedServiceTier(request, this.name);
     const session = await this.transport.open(signal);
     const conn = new MuseConnection(
       session,

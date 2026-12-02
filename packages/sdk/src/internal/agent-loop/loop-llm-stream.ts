@@ -3,6 +3,8 @@ import { isAnthropicFamilyModel } from "../llm/model-capabilities.js";
 import { derivePromptCacheKey } from "../llm/prompt-cache-key.js";
 import type {
   LlmClient,
+  LlmFinish,
+  LlmRequest,
   LlmSystemBlock,
   LlmThinkingPart,
   LlmTool,
@@ -41,6 +43,8 @@ export interface LlmTurnOutput {
    * that class of leak unrepresentable.
    */
   thinking?: LlmThinkingPart;
+  /** The service tier the provider reported serving this round on, when it named one. */
+  servedServiceTier?: string;
 }
 
 /**
@@ -178,6 +182,7 @@ export async function streamLlmTurn(
       // Step-cap force-close: forward the per-run tool gate (`"none"` on a ceiling round forces a
       // text close even though tools are advertised). Absent ⇒ provider default (auto).
       ...(inputs.toolChoice !== undefined ? { toolChoice: inputs.toolChoice } : {}),
+      ...serviceTierRequest(inputs),
       // getloopscale/loopzero-sdk#383 — the prompt-cache key, derived HERE and from `inputs.agentId`
       // because this is the one place that sees the session identity on every round. `agentId` is
       // the run's session identity (`Agent.getOrCreate(sessionId)`), so the derived key is identical
@@ -234,7 +239,20 @@ export async function streamLlmTurn(
     cacheWriteTokens: result.cacheWriteTokens,
     reasoningTokens: result.reasoningTokens,
     ...(thinking !== undefined ? { thinking } : {}),
+    ...servedServiceTierOf(result),
   };
+}
+
+/** The run's service tier, on every round; the client maps it to its wire or refuses it. */
+function serviceTierRequest(inputs: AgentLoopInputs): Pick<LlmRequest, "serviceTier"> {
+  const tier = inputs.model.serviceTier;
+  return tier !== undefined ? { serviceTier: tier } : {};
+}
+
+function servedServiceTierOf(finish: LlmFinish): Pick<LlmTurnOutput, "servedServiceTier"> {
+  return finish.servedServiceTier !== undefined
+    ? { servedServiceTier: finish.servedServiceTier }
+    : {};
 }
 
 interface CollectedEvents {

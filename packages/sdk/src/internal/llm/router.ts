@@ -575,6 +575,8 @@ function selectTransport(
     // env var. It reached only `ollama` and `chat_completions`; here a run aimed at localhost went
     // to api.anthropic.com with the caller's key and said nothing (B-150).
     opts.baseUrl = baseUrl ?? process.env.ANTHROPIC_API_BASE_URL ?? profile.baseUrl;
+    // A custom provider on this wire is not Anthropic: its name decides whether a tier is honoured.
+    opts.providerName = profile.name;
     // M45 — feed the provider transform + static extraHeaders (mirror of the M41 chat_completions wiring),
     // so anthropic_messages providers can carry headers (anthropic-beta) and refresh-aware fetches (M46).
     return withTransform(opts, (o) => new AnthropicClient(o));

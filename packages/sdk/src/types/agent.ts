@@ -22,6 +22,7 @@ export type {
   CustomTool,
   ModelParameterValue,
   ModelSelection,
+  ServiceTier,
   ToolContextMessage,
 } from "./agent-prims.js";
 

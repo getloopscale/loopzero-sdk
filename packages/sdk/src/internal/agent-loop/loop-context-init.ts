@@ -71,6 +71,8 @@ export interface LoopContext {
   /** Per-run doom-loop detector; `undefined` when disabled via `SendOptions.doomLoop: false`. */
   doomLoop?: DoomLoopTracker;
   usage: UsageAccumulator;
+  /** The service tier the provider reported on the latest round that named one. */
+  servedServiceTier?: string;
   error?: import("./types.js").AgentLoopErrorDetail;
   nudgeAttempts: number;
   /** M1-4: count of honored `stop`-hook feedback re-prompts, bounded by MAX_STOP_FEEDBACK_ATTEMPTS. */

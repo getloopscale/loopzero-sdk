@@ -28,6 +28,7 @@ import {
 } from "./openai-logprobs.js";
 import { toOpenAIMessages } from "./openai-messages.js";
 import { encodeOpenRouterSystemContent } from "./openrouter-system.js";
+import { chatCompletionsServiceTier, normalizeServedServiceTier } from "./service-tier.js";
 import { parseSseStream, withResponseHeadersTimeout } from "./sse.js";
 import { wrapTransportError } from "./transport-error.js";
 import type {
@@ -132,6 +133,8 @@ interface OpenAIDeltaChunk {
    * (getloopscale/loopcode#31).
    */
   error?: { message?: string; code?: number | string; type?: string };
+  /** The tier that served the request (OpenAI, OpenRouter); OpenRouter sends it on the last chunk. */
+  service_tier?: string | null;
 }
 
 export class OpenAIClient implements LlmClient {
@@ -180,13 +183,15 @@ export class OpenAIClient implements LlmClient {
     // M41 — merge extra/dynamic headers (spread last: a provider that owns its auth may override base headers).
     if (this.options.extraHeaders !== undefined) Object.assign(headers, this.options.extraHeaders);
     const providerId = this.options.providerName ?? this.name;
+    // Built outside the `try`: a refused service tier is a configuration error, not a transport one.
+    const requestBody = JSON.stringify(buildOpenAIBody(request, providerId));
     let response: Response;
     try {
       response = await this.fetchImpl(`${this.baseUrl}${this.chatPath}`, {
         method: "POST",
         signal,
         headers,
-        body: JSON.stringify(buildOpenAIBody(request, providerId)),
+        body: requestBody,
       });
     } catch (fetchErr) {
       // T1.1: Ollama-specific transport error mapping (ECONNREFUSED / ENOTFOUND).
@@ -232,6 +237,9 @@ export class OpenAIClient implements LlmClient {
       // model was actually given. Empty set (no tools) recovers nothing.
       new Set(request.tools?.map((tool) => tool.name) ?? []),
     );
+    if (providerId === "google") {
+      accumulator.noteServiceTierHeader(response.headers.get("x-gemini-service-tier"));
+    }
     let sawDone = false;
     // #371 — reading the BODY can fail too (socket destroyed mid-stream), and only the initial
     // `fetch` was wrapped. Undici's raw "terminated" reached the caller with no provider, no
@@ -318,9 +326,19 @@ class OpenAIStreamAccumulator {
         : undefined;
   }
 
+  /** The tier the response reports; the body field wins over the Gemini header. */
+  private servedServiceTier: string | undefined;
+
+  /** The Gemini OpenAI-compatible endpoint reports the tier in a header, not in the body. */
+  noteServiceTierHeader(value: string | null): void {
+    this.servedServiceTier ??= normalizeServedServiceTier(value);
+  }
+
   consume(chunk: OpenAIDeltaChunk): LlmEvent[] {
     const events: LlmEvent[] = [];
     this.applyUsage(chunk.usage);
+    const served = normalizeServedServiceTier(chunk.service_tier);
+    if (served !== undefined) this.servedServiceTier = served;
     for (const choice of chunk.choices ?? []) {
       events.push(...this.applyChoice(choice));
     }
@@ -450,6 +468,7 @@ class OpenAIStreamAccumulator {
       ...splitChatCompletionsPrompt(this.usage),
       outputTokens: this.usage.completion_tokens,
       reasoningTokens: this.usage.completion_tokens_details?.reasoning_tokens,
+      servedServiceTier: this.servedServiceTier,
     });
     if (this.tokenLogprobs.length > 0) finish.tokenLogprobs = [...this.tokenLogprobs];
     return finish;
@@ -517,7 +536,21 @@ function buildOpenAIBody(request: LlmRequest, providerName?: string): Record<str
   const responseFormat = encodeOpenAIResponseFormat(request.responseFormat);
   if (responseFormat !== undefined) body.response_format = responseFormat;
   applyLogprobsRequest(body, request.logprobs);
+  applyServiceTierRequest(body, request, providerName);
   return body;
+}
+
+/**
+ * Put the requested service tier on the body as `service_tier`, or throw `service_tier_unsupported`
+ * for a provider with no such tier, which happens before anything is sent.
+ */
+function applyServiceTierRequest(
+  body: Record<string, unknown>,
+  request: LlmRequest,
+  providerName: string | undefined,
+): void {
+  const serviceTier = chatCompletionsServiceTier(request.serviceTier, providerName ?? "openai");
+  if (serviceTier !== undefined) body.service_tier = serviceTier;
 }
 
 /**

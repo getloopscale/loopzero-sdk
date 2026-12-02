@@ -499,6 +499,7 @@ export type {
   MemorySettings,
   ModelFallbackOptions,
   SDKAgent,
+  ServiceTier,
   SkillSearchSettings,
   ToolSearchSettings,
 } from "./types/agent.js";

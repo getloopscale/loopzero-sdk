@@ -30,6 +30,7 @@ import {
 } from "./anthropic-shared.js";
 import { resolveBedrockToken } from "./bedrock-token-cache.js";
 import { makeLlmFinish } from "./finish.js";
+import { refuseUnsupportedServiceTier } from "./service-tier.js";
 import type { LlmClient, LlmEvent, LlmFinish, LlmRequest } from "./types.js";
 
 export interface BedrockAnthropicClientOptions {
@@ -67,6 +68,7 @@ export class BedrockAnthropicClient implements LlmClient {
     request: LlmRequest,
     signal: AbortSignal,
   ): AsyncGenerator<LlmEvent, LlmFinish, void> {
+    refuseUnsupportedServiceTier(request, this.name);
     const region = inferRegionFromModelId(request.model) ?? process.env.AWS_REGION ?? "us-east-1";
     const token = await this.resolveTokenOrThrow(region);
 

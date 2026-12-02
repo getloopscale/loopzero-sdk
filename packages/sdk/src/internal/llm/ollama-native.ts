@@ -15,6 +15,7 @@ import { mapOllamaHttpError, mapOllamaTransportError } from "../error-mappers/ol
 import { mapOpenAICompatibleError } from "../error-mappers/openai-compatible.js";
 import { boundFetch } from "../runtime-fetch.js";
 import { collapseSystemText, makeLlmFinish } from "./finish.js";
+import { refuseUnsupportedServiceTier } from "./service-tier.js";
 import { toStringToolResultContent } from "./tool-result-content.js";
 import { wrapTransportError } from "./transport-error.js";
 import type {
@@ -87,6 +88,7 @@ export class OllamaNativeClient implements LlmClient {
     request: LlmRequest,
     signal: AbortSignal,
   ): AsyncGenerator<LlmEvent, LlmFinish, void> {
+    refuseUnsupportedServiceTier(request, this.name);
     const headers: Record<string, string> = { "content-type": "application/json" };
     if (this.options.apiKey !== undefined && this.options.apiKey.length > 0) {
       headers.authorization = `Bearer ${this.options.apiKey}`;

@@ -4,6 +4,7 @@ import { mapAnthropicError } from "../error-mappers/anthropic.js";
 import { boundFetch } from "../runtime-fetch.js";
 import { buildAnthropicCommonBody, mapAnthropicStopReason } from "./anthropic-shared.js";
 import { makeLlmFinish, parseToolArguments } from "./finish.js";
+import { anthropicSpeed, normalizeServedServiceTier } from "./service-tier.js";
 import { parseSseStream, withResponseHeadersTimeout } from "./sse.js";
 import { wrapTransportError } from "./transport-error.js";
 import type {
@@ -38,6 +39,11 @@ export interface AnthropicClientOptions {
    * a provider that owns its auth CAN override them by design.
    */
   extraHeaders?: Record<string, string>;
+  /**
+   * The provider profile this client serves (default `"anthropic"`). Another provider that speaks
+   * the Messages wire is not Anthropic, so a service tier is refused for it (`service-tier.ts`).
+   */
+  providerName?: string;
 }
 
 interface AnthropicTextDelta {
@@ -99,6 +105,10 @@ interface AnthropicMessageDelta {
     output_tokens?: number;
     cache_creation_input_tokens?: number;
     cache_read_input_tokens?: number;
+    /** Fast mode: `"fast"` or `"standard"`. */
+    speed?: string;
+    /** The legacy Priority Tier report: `"priority"`, `"standard"` or `"batch"`. */
+    service_tier?: string;
   };
 }
 
@@ -138,7 +148,7 @@ export class AnthropicClient implements LlmClient {
     request: LlmRequest,
     signal: AbortSignal,
   ): AsyncGenerator<LlmEvent, LlmFinish, void> {
-    const body = buildAnthropicBody(request);
+    const body = buildAnthropicBody(request, this.options.providerName ?? this.name);
     const headers: Record<string, string> = {
       "content-type": "application/json",
       "x-api-key": this.options.apiKey,
@@ -256,6 +266,7 @@ class AnthropicStreamAccumulator {
   private outputTokens?: number;
   private cacheReadTokens?: number;
   private cacheWriteTokens?: number;
+  private servedServiceTier?: string;
   private readonly toolCalls = new Map<number, LlmToolCallPart>();
   private readonly toolBuffers = new Map<number, string>();
   /**
@@ -282,6 +293,7 @@ class AnthropicStreamAccumulator {
       const usage = (event as AnthropicMessageStart).message?.usage;
       if (typeof usage?.input_tokens === "number") this.inputTokens = usage.input_tokens;
       this.readCacheCounters(usage);
+      this.readServedServiceTier(usage);
     }
     return [];
   }
@@ -359,6 +371,7 @@ class AnthropicStreamAccumulator {
     }
     if (md.usage?.output_tokens !== undefined) this.outputTokens = md.usage.output_tokens;
     this.readCacheCounters(md.usage);
+    this.readServedServiceTier(md.usage);
   }
 
   /**
@@ -374,6 +387,15 @@ class AnthropicStreamAccumulator {
     if (typeof write === "number" && write > 0) this.cacheWriteTokens = write;
     const read = usage?.cache_read_input_tokens;
     if (typeof read === "number" && read > 0) this.cacheReadTokens = read;
+  }
+
+  /**
+   * The tier the response reports, from the same two events as the cache counters. Fast mode's
+   * `speed` outranks the legacy Priority Tier `service_tier`; an absent report keeps the earlier one.
+   */
+  private readServedServiceTier(usage: AnthropicMessageDelta["usage"]): void {
+    const served = normalizeServedServiceTier(usage?.speed ?? usage?.service_tier);
+    if (served !== undefined) this.servedServiceTier = served;
   }
 
   /** M2 #61 — whether the terminal `message_delta` (stop_reason) was seen. */
@@ -399,6 +421,7 @@ class AnthropicStreamAccumulator {
       // request used `cache_control: {type:"ephemeral"}` on system blocks.
       cacheReadTokens: this.cacheReadTokens,
       cacheWriteTokens: this.cacheWriteTokens,
+      servedServiceTier: this.servedServiceTier,
       // loopzero#122 — carry the thinking block + its signature so the turn can be replayed.
       ...(this.thinking !== undefined
         ? { thinking: { type: "thinking" as const, ...this.thinking } }
@@ -414,10 +437,13 @@ class AnthropicStreamAccumulator {
  */
 export const __testing__AnthropicAccumulator = AnthropicStreamAccumulator;
 
-function buildAnthropicBody(request: LlmRequest): Record<string, unknown> {
+function buildAnthropicBody(request: LlmRequest, provider: string): Record<string, unknown> {
+  // Throws `service_tier_unsupported` before anything is sent when the tier has no mapping here.
+  const speed = anthropicSpeed(request.serviceTier, provider);
   return {
     model: request.model,
     stream: true,
     ...buildAnthropicCommonBody(request),
+    ...(speed !== undefined ? { speed } : {}),
   };
 }

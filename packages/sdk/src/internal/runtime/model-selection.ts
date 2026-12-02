@@ -11,13 +11,14 @@
  */
 
 import { ConfigurationError } from "../../errors.js";
-import type { ModelSelection } from "../../types/agent-prims.js";
+import type { ModelSelection, ServiceTier } from "../../types/agent-prims.js";
 
 /** Normalize a model selection: a bare string id → `{ id }`; a valid object/undefined pass through. */
 export function normalizeModel(m: string | ModelSelection | undefined): ModelSelection | undefined {
   if (m === undefined) return m;
   if (typeof m !== "string") {
     refuseEmptyThinkingParam(m);
+    refuseUnknownServiceTier(m);
     return m;
   }
   const id = m.trim();
@@ -28,6 +29,23 @@ export function normalizeModel(m: string | ModelSelection | undefined): ModelSel
     );
   }
   return { id };
+}
+
+const SERVICE_TIERS: ReadonlySet<unknown> = new Set<ServiceTier>(["default", "flex", "priority"]);
+
+/**
+ * A tier the SDK does not know would reach a provider as whatever string the caller typed, so it is
+ * refused here, before any request. Checked at runtime because a JavaScript caller is not held to
+ * the {@link ServiceTier} type.
+ */
+function refuseUnknownServiceTier(selection: ModelSelection): void {
+  const tier: unknown = selection.serviceTier;
+  if (tier === undefined || SERVICE_TIERS.has(tier)) return;
+  throw new ConfigurationError(
+    `model.serviceTier "${String(tier)}" is not a service tier; use "default", "flex" or ` +
+      '"priority", or leave it out to send no tier',
+    { code: "invalid_service_tier" },
+  );
 }
 
 /**

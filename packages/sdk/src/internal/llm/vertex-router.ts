@@ -10,6 +10,7 @@
  */
 
 import { inferModelDialect } from "../providers/builtin/vertex.js";
+import { refuseUnsupportedServiceTier } from "./service-tier.js";
 import type { LlmClient, LlmEvent, LlmFinish, LlmRequest } from "./types.js";
 import { VertexAnthropicClient } from "./vertex-anthropic.js";
 import { VertexGeminiClient } from "./vertex-gemini.js";
@@ -28,6 +29,7 @@ export class VertexRouterClient implements LlmClient {
     request: LlmRequest,
     signal: AbortSignal,
   ): AsyncGenerator<LlmEvent, LlmFinish, void> {
+    refuseUnsupportedServiceTier(request, this.name);
     const dialect = inferModelDialect(request.model);
     if (dialect === "anthropic") {
       const inner = new VertexAnthropicClient(this.options);
