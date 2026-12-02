@@ -65,6 +65,7 @@ describe("MEMORY_EMBEDDING_ADAPTERS catalog", () => {
       "jina",
       "mistral",
       "ollama",
+      "omlx",
       "openai",
       "openrouter",
       "voyage",

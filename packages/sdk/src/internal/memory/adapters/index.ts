@@ -53,6 +53,10 @@ export {
   ollamaMemoryEmbeddingProviderAdapter,
 } from "./ollama-embedding.js";
 export {
+  DEFAULT_OMLX_EMBEDDING_MODEL,
+  omlxMemoryEmbeddingProviderAdapter,
+} from "./omlx-embedding.js";
+export {
   createOpenAiCompatibleRuntime,
   type EmbeddingDialect,
   type OpenAiCompatibleConfig,

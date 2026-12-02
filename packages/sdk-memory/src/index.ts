@@ -108,6 +108,7 @@ export * from "./internal/embedding/gemini-embedding.js";
 export * from "./internal/embedding/jina-embedding.js";
 export * from "./internal/embedding/mistral-embedding.js";
 export * from "./internal/embedding/ollama-embedding.js";
+export * from "./internal/embedding/omlx-embedding.js";
 // Iter 73: thirtieth Stage 3 file move — openai-compatible adapter
 // runtime (276 LOC) + inlined adapter-http-error mapper (160 LOC).
 // `createOpenAiCompatibleRuntime(cfg, options)` is the shared factory

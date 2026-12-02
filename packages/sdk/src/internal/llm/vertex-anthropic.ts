@@ -32,6 +32,7 @@ import {
   resolveVertexAccessToken,
   resolveVertexLocation,
   resolveVertexProjectId,
+  withVertexQuotaProject,
 } from "./vertex-auth.js";
 
 export interface VertexAnthropicClientOptions {
@@ -52,7 +53,7 @@ export class VertexAnthropicClient implements LlmClient {
   private readonly fetchImpl: typeof fetch;
 
   constructor(private readonly options: VertexAnthropicClientOptions) {
-    this.fetchImpl = boundFetch(options.fetch);
+    this.fetchImpl = withVertexQuotaProject(boundFetch(options.fetch));
   }
 
   private resolveProjectOrThrow(): string {

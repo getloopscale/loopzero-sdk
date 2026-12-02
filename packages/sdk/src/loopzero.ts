@@ -8,7 +8,7 @@ import {
 import { listLocalModelsViaOpenAiCompat } from "./internal/catalog/local-models.js";
 import { resolveApiKey } from "./internal/env.js";
 import { httpRequest } from "./internal/http.js";
-import { resolveBaseUrlEnvOverride } from "./internal/llm/router.js";
+import { resolveBaseUrlEnvOverride } from "./internal/llm/provider-base-url.js";
 import { MEMORY_EMBEDDING_ADAPTERS } from "./internal/memory/adapters/catalog.js";
 import {
   getCatalogCapabilities,

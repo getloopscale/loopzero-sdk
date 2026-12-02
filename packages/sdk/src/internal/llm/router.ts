@@ -16,10 +16,13 @@ import { MuseClient, type MuseClientOptions } from "./muse.js";
 import { OllamaNativeClient } from "./ollama-native.js";
 import { OpenAIClient } from "./openai.js";
 import { PoolAwareLlmClient } from "./pool-aware-client.js";
+import { assertBaseUrlResolved, resolveBaseUrlEnvOverride } from "./provider-base-url.js";
 import { ResponsesApiClient } from "./responses.js";
 import { RetryingLlmClient } from "./retrying-client.js";
 import type { LlmClient } from "./types.js";
 import { VertexRouterClient } from "./vertex-router.js";
+
+export { resolveBaseUrlEnvOverride } from "./provider-base-url.js";
 
 /**
  * Provider router (T4.3, ADRs D105-D107).
@@ -309,35 +312,6 @@ function buildPoolOrSingle(args: {
   return selectTransport(profile, apiKey, perCallBaseUrl, routerOptions.muse);
 }
 
-/**
- * Base-URL override read from the environment, for the providers that document one.
- *
- * `ollama` is deliberately absent. It never reached this switch: `selectTransport` returns
- * `OllamaNativeClient` for it before the `chat_completions` body runs, so `OLLAMA_HOST` is read at
- * that earlier branch instead. The arm that used to sit here was unreachable and read like the
- * mechanism implementing `OLLAMA_HOST` — a decoy that cost a measurement pass (B-097).
- *
- * Exported for `models.list`, whose keyless listing must ask the server turns are sent to.
- */
-export function resolveBaseUrlEnvOverride(providerName: string): string | undefined {
-  switch (providerName) {
-    case "openai":
-      return process.env.OPENAI_API_BASE_URL;
-    case "openrouter":
-      return process.env.OPENROUTER_API_BASE_URL;
-    case "lmstudio":
-      return process.env.LMSTUDIO_HOST;
-    case "llamacpp":
-      return process.env.LLAMACPP_HOST;
-    case "omlx":
-      return process.env.OMLX_HOST;
-    case "bifrost":
-      return process.env.BIFROST_BASE_URL;
-    default:
-      return undefined;
-  }
-}
-
 // EC-C: one-shot warn keyed by provider name.
 const warnedNoAuthApiKeys = new Set<string>();
 function warnNoAuthApiKeysIgnoredOnce(provider: string): void {
@@ -554,6 +528,7 @@ function selectTransport(
     if (envOverride !== undefined) opts.baseUrl = envOverride;
     // #332 — last, so the model's own endpoint outranks the process-wide env var above.
     if (baseUrl !== undefined) opts.baseUrl = baseUrl;
+    assertBaseUrlResolved(profile, opts.baseUrl);
     // M41 — feed the provider transform: `fetch` (refresh-aware transport) + `headers` merged over the
     // profile's static `extraHeaders`. OpenAIClient now honors `extraHeaders` (was ignored) — additive-safe:
     // no builtin sets it on chat_completions.

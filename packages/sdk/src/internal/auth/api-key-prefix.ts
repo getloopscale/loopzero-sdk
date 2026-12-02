@@ -20,6 +20,9 @@ const PREFIXES: Readonly<Record<string, string>> = {
   // https://docs.getbifrost.ai/api-reference/openai-integration/create-chat-completion-openai-format.md
   // (read 2026-12-01). Without this entry they resolve to "openai" through `sk-`.
   "sk-bf-": "bifrost",
+  // Neon AI Gateway credentials: `export NEON_AI_GATEWAY_TOKEN=nt_live_...`,
+  // https://neon.com/docs/ai-gateway/get-started.md (read 2026-12-02).
+  nt_live_: "neon",
   "sk-or-": "openrouter",
   "sk-ant-": "anthropic",
   "sk-": "openai",

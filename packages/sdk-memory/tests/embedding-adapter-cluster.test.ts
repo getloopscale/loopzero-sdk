@@ -138,6 +138,7 @@ describe("sdk-memory embedding-adapter cluster (iter 74)", () => {
         "jina",
         "mistral",
         "ollama",
+        "omlx",
         "openai",
         "openrouter",
         "voyage",

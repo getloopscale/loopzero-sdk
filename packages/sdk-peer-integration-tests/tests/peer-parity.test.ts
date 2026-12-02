@@ -229,7 +229,7 @@ describe("sdk-core ↔ sdk-memory behavior parity (iter 79, Phase 4 #4)", () => 
       expect(promisedButUnserved, "core advertises these; the peer would reject them").toEqual([]);
     });
 
-    it("test_the_canonical_catalog_is_the_ten_providers_of_ADR_D11_D183_and_T4_10", () => {
+    it("test_the_canonical_catalog_is_the_ten_providers_of_ADR_D11_D183_and_T4_10_plus_omlx", () => {
       // Pinned explicitly so a DROP on either side is as visible as an addition. The subset
       // assertion above cannot see a provider that vanishes from both.
       const canonical = [
@@ -240,6 +240,7 @@ describe("sdk-core ↔ sdk-memory behavior parity (iter 79, Phase 4 #4)", () => 
         "jina",
         "mistral",
         "ollama",
+        "omlx",
         "openai",
         "openrouter",
         "voyage",

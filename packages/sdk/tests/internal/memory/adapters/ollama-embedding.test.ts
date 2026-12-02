@@ -44,8 +44,8 @@ describe("ollamaMemoryEmbeddingProviderAdapter (D183)", () => {
 
   it("catalog includes ollama + T4.10 expansion adapters", () => {
     expect(MEMORY_EMBEDDING_ADAPTERS.ollama).toBe(ollamaMemoryEmbeddingProviderAdapter);
-    // T4.10: 6 original + 4 new (azure-openai, cohere, jina, gemini) = 10
-    expect(Object.keys(MEMORY_EMBEDDING_ADAPTERS).length).toBe(10);
+    // T4.10: 6 original + 4 new (azure-openai, cohere, jina, gemini) = 10, plus omlx = 11
+    expect(Object.keys(MEMORY_EMBEDDING_ADAPTERS).length).toBe(11);
   });
 
   it("create() works without OLLAMA_API_KEY (sentinel fallback)", async () => {
