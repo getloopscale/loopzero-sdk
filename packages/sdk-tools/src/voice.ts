@@ -1,5 +1,6 @@
 /**
- * `loopzero-sdk-tools/voice`: speech synthesis and transcription backends (OC-102, OC-103).
+ * `loopzero-sdk-tools/voice`: speech synthesis and transcription backends (OC-102, OC-103), over
+ * HTTP or, for transcription, with whisper.cpp's `whisper-cli` on the local machine.
  *
  * Its own entry rather than the barrel: `dist/index.js` has a gzip budget, and an app that only
  * runs file tools should not load HTTP clients it never calls.
@@ -37,3 +38,8 @@ export {
   type Transcription,
   type TranscriptionCallOptions,
 } from "./transcription.js";
+export {
+  createWhisperCliTranscriber,
+  DEFAULT_WHISPER_CLI_TIMEOUT_MS,
+  type WhisperCliTranscriberOptions,
+} from "./whisper-cli.js";

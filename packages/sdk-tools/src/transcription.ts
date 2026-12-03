@@ -163,8 +163,13 @@ function resolveTranscriber(factory: string, opts: TranscriberOptions): Resolved
   return { endpoint, model, maxAudioBytes };
 }
 
-/** Refuse a clip no backend should send: not bytes, empty, too large, or of an unknown type. */
-function checkClip(clip: AudioClip, maxAudioBytes: number): string {
+/**
+ * Refuse a clip no backend should send: not bytes, empty, too large, or of an unknown type.
+ * Answers the clip's format name. Shared by every transcription backend.
+ *
+ * @internal
+ */
+export function checkClip(clip: AudioClip, maxAudioBytes: number): string {
   if (!(clip?.data instanceof Uint8Array)) {
     throw new VoiceProviderFailure("transcription", "invalid_request", {
       reason: "data_not_bytes",

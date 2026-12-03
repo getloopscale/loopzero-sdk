@@ -30,7 +30,11 @@ export type VoiceFailureCode =
   | "invalid_response"
   | "unsupported_audio_type"
   | "empty_audio"
-  | "empty_transcript";
+  | "empty_transcript"
+  /** A local backend's program (`whisper-cli`, `ffmpeg`) is not installed or not executable. */
+  | "binary_not_found"
+  /** A local backend's program exited with a non-zero status or was killed by a signal. */
+  | "process_failed";
 
 /** Extra, JSON-safe fields a failure carries next to its code. */
 export type VoiceFailureDetail = Record<string, string | number | boolean | null>;
