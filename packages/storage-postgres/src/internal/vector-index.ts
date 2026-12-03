@@ -32,16 +32,24 @@ export interface AnnIndexPlan {
  * process building it agrees on it.
  */
 export function annIndexPlan(model: string, dimension: number): AnnIndexPlan | undefined {
-  if (!Number.isInteger(dimension) || dimension < 1) return undefined;
-  if (dimension > HNSW_HALFVEC_MAX_DIMENSIONS) return undefined;
   const digest = createHash("sha256")
     .update(`${model}\u0000${dimension}`)
     .digest("hex")
     .slice(0, 16);
+  return hnswPlan(dimension, `memory_embeddings_hnsw_${digest}`);
+}
+
+/**
+ * The HNSW plan for vectors of `dimension` under `indexName`, or `undefined` when pgvector cannot
+ * index that many dimensions.
+ */
+export function hnswPlan(dimension: number, indexName: string): AnnIndexPlan | undefined {
+  if (!Number.isInteger(dimension) || dimension < 1) return undefined;
+  if (dimension > HNSW_HALFVEC_MAX_DIMENSIONS) return undefined;
   return {
     elementType: dimension <= HNSW_VECTOR_MAX_DIMENSIONS ? "vector" : "halfvec",
     dimension,
-    indexName: `memory_embeddings_hnsw_${digest}`,
+    indexName,
   };
 }
 
@@ -70,22 +78,58 @@ export async function ensureAnnIndex(
   model: string,
   plan: AnnIndexPlan,
 ): Promise<void> {
-  const opclass = plan.elementType === "vector" ? "vector_cosine_ops" : "halfvec_cosine_ops";
+  await buildHnswIndex(client, schemaName, {
+    lockScope: "migrate:memory_vectors:hnsw",
+    table: `${quotedSchema}.memory_embeddings`,
+    plan,
+    distance: "cosine",
+    predicate: `model = ${sqlLiteral(model)} AND dimension = ${String(plan.dimension)}`,
+    afterCreate: (tx) =>
+      tx.query(
+        `INSERT INTO ${quotedSchema}.memory_vector_indexes (model, dimension, index_name, element_type) ` +
+          "VALUES ($1, $2, $3, $4) ON CONFLICT (model, dimension) DO NOTHING",
+        [model, plan.dimension, plan.indexName, plan.elementType],
+      ),
+  });
+}
+
+/** One partial HNSW index over the `embedding` column of a table. */
+export interface HnswIndexSpec {
+  /** The advisory-lock scope, so two processes building the same index build it once. */
+  readonly lockScope: `migrate:${string}`;
+  /** The schema-qualified, quoted table. */
+  readonly table: string;
+  readonly plan: AnnIndexPlan;
+  /** Cosine for the facts of `PostgresMemory`; L2 for the memory index, as sqlite-vec measures. */
+  readonly distance: "cosine" | "l2";
+  /** The rows the index holds, written into the DDL (it takes no parameters). */
+  readonly predicate: string;
+  /** Runs in the same transaction after the index exists. */
+  readonly afterCreate?: (client: PostgresQueryable) => Promise<unknown>;
+}
+
+/**
+ * Build the HNSW index of `spec` if it is missing, under an advisory lock and in one transaction. A
+ * plain `CREATE INDEX` blocks writes to the table while it builds, which on an empty or small table
+ * is immediate and on a large one is the one-off cost of turning the index on.
+ */
+export async function buildHnswIndex(
+  client: PostgresQueryable,
+  schemaName: string,
+  spec: HnswIndexSpec,
+): Promise<void> {
+  const { plan } = spec;
+  const opclass = `${plan.elementType}_${spec.distance === "cosine" ? "cosine" : "l2"}_ops`;
   await client.query("BEGIN");
   try {
     await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [
-      advisoryLockKey(schemaName, "migrate:memory_vectors:hnsw", plan.indexName),
+      advisoryLockKey(schemaName, spec.lockScope, plan.indexName),
     ]);
     await client.query(
-      `CREATE INDEX IF NOT EXISTS "${plan.indexName}" ON ${quotedSchema}.memory_embeddings ` +
-        `USING hnsw (${annExpression(plan)} ${opclass}) ` +
-        `WHERE model = ${sqlLiteral(model)} AND dimension = ${String(plan.dimension)}`,
+      `CREATE INDEX IF NOT EXISTS "${plan.indexName}" ON ${spec.table} ` +
+        `USING hnsw (${annExpression(plan)} ${opclass}) WHERE ${spec.predicate}`,
     );
-    await client.query(
-      `INSERT INTO ${quotedSchema}.memory_vector_indexes (model, dimension, index_name, element_type) ` +
-        "VALUES ($1, $2, $3, $4) ON CONFLICT (model, dimension) DO NOTHING",
-      [model, plan.dimension, plan.indexName, plan.elementType],
-    );
+    await spec.afterCreate?.(client);
     await client.query("COMMIT");
   } catch (err) {
     await rollbackOrAttach(client, err);

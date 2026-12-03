@@ -73,7 +73,11 @@ export type PostgresStorageOperation =
   | "readTask"
   | "backup"
   | "restore"
-  | "importSessions";
+  | "importSessions"
+  | "openIndex"
+  | "readIndex"
+  | "writeIndex"
+  | "searchIndex";
 
 /**
  * A query against PostgreSQL failed: the server is unreachable, the credentials were refused, or

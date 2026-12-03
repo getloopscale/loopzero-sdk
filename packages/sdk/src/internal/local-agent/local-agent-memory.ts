@@ -1,4 +1,5 @@
 import type { AgentOptions } from "../../types/agent.js";
+import type { MemoryIndexStore } from "../../types/memory-index-store.js";
 import type { MemoryToolSpec } from "../agent-loop/types.js";
 import { diag } from "../diagnostics.js";
 import { globalSingleton } from "../global-singleton.js";
@@ -58,15 +59,7 @@ export class LocalAgentMemory {
       // ONE resolution per agent, shared by the index and the read tool. They used to derive a
       // root each, and `appendFact` derived a third — see `storage/memory-root.ts` (#463).
       const memoryRoot = this.memoryRoot();
-      const openOpts: {
-        cwd: string;
-        memoryRoot: MemoryRoot;
-        embedding?: EmbeddingRuntime;
-        backend?: "sqlite-vec" | "lance";
-      } = { cwd: this.workspaceCwd, memoryRoot };
-      if (embedding !== undefined) openOpts.embedding = embedding;
-      if (cfg?.backend !== undefined) openOpts.backend = cfg.backend;
-      this.index = await IndexManager.open(openOpts);
+      this.index = await IndexManager.open(this.indexOpenOptions(memoryRoot, embedding));
       await this.index.sync();
       this.toolsCache = [
         createMemorySearchTool({ index: this.index }),
@@ -86,6 +79,27 @@ export class LocalAgentMemory {
       }
       return undefined;
     }
+  }
+
+  /** What `IndexManager.open` gets from `memory.index`: the backend, the store, the embedding. */
+  private indexOpenOptions(
+    memoryRoot: MemoryRoot,
+    embedding: EmbeddingRuntime | undefined,
+  ): {
+    cwd: string;
+    memoryRoot: MemoryRoot;
+    embedding?: EmbeddingRuntime;
+    backend?: "sqlite-vec" | "lance";
+    store?: MemoryIndexStore;
+  } {
+    const cfg = this.options.memory?.index;
+    return {
+      cwd: this.workspaceCwd,
+      memoryRoot,
+      ...(embedding !== undefined ? { embedding } : {}),
+      ...(cfg?.backend !== undefined ? { backend: cfg.backend } : {}),
+      ...(cfg?.store !== undefined ? { store: cfg.store } : {}),
+    };
   }
 
   async runActiveMemoryIfEnabled(

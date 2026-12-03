@@ -339,6 +339,8 @@ export {
   type DreamingSweepOptions,
   type DreamingSweepResult,
   Memory,
+  type MemoryIndexHandle,
+  type OpenMemoryIndexOptions,
 } from "./memory.js";
 // Memory adapter helpers (ADR D141)
 export { extractRawId, mkMemoryId } from "./memory-adapter-helpers.js";
@@ -542,6 +544,18 @@ export type { JudgeResult, Verdict } from "./types/goal-events.js";
 export type { HookApprovalGate, HookApprovalRequest } from "./types/hooks.js";
 // Type contract
 export type * from "./types/index.js";
+// OC-131 — the memory index storage port, named explicitly for rollup-dts (same reason as above).
+export type {
+  MemoryIndexChunk,
+  MemoryIndexChunkRow,
+  MemoryIndexEmbeddingIdentity,
+  MemoryIndexFile,
+  MemoryIndexOpenRequest,
+  MemoryIndexSession,
+  MemoryIndexStore,
+  MemoryIndexTextMatch,
+  MemoryIndexVectorMatch,
+} from "./types/memory-index-store.js";
 export type { LlmCallContext, ToolContext } from "./types/plugin.js";
 // SE24 — guardrail processor pipeline (inputProcessors / outputProcessors).
 export type {

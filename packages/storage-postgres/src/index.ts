@@ -28,6 +28,10 @@ export {
   postgresMemory,
 } from "./postgres-memory.js";
 export {
+  PostgresMemoryIndexStore,
+  type PostgresMemoryIndexStoreOptions,
+} from "./postgres-memory-index-store.js";
+export {
   PostgresSessionStore,
   type PostgresSessionStoreOptions,
 } from "./postgres-session-store.js";

@@ -5513,6 +5513,46 @@
         "tier": "stable",
         "declaration": "type MemoryId = string & {\n    readonly __brand: \"MemoryId\";\n};"
       },
+      "MemoryIndexChunk": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexChunk {\n    readonly startLine: number;\n    readonly endLine: number;\n    readonly text: string;\n    readonly hash: string;\n}"
+      },
+      "MemoryIndexChunkRow": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexChunkRow {\n    readonly chunkId: number;\n    readonly relPath: string;\n    readonly source: \"memory\" | \"wiki\" | \"sessions\";\n    readonly startLine: number;\n    readonly endLine: number;\n    readonly text: string;\n}"
+      },
+      "MemoryIndexEmbeddingIdentity": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexEmbeddingIdentity {\n    readonly providerId: string;\n    readonly model: string;\n    readonly dimension: number;\n}"
+      },
+      "MemoryIndexFile": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexFile {\n    readonly absPath: string;\n    readonly relPath: string;\n    readonly hash: string;\n    readonly mtimeMs: number;\n    readonly source: \"memory\" | \"wiki\" | \"sessions\";\n}"
+      },
+      "MemoryIndexHandle": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexHandle {\n    sync(): Promise<{\n        filesScanned: number;\n        filesUpdated: number;\n        chunksWritten: number;\n        chunksEmbedded: number;\n        supported: boolean;\n    }>;\n    search(query: string, options?: {\n        maxResults?: number;\n        minScore?: number;\n        sources?: ReadonlyArray<\"memory\" | \"sessions\" | \"wiki\">;\n    }): Promise<ReadonlyArray<{\n        path: string;\n        startLine: number;\n        endLine: number;\n        score: number;\n        textScore: number;\n        vectorScore?: number;\n        snippet: string;\n        source: \"memory\" | \"sessions\" | \"wiki\";\n        citation: string;\n    }>>;\n    status(): {\n        backend: \"fts-only\" | \"hybrid\";\n        filesIndexed: number;\n        chunksIndexed: number;\n        lastSyncMs?: number;\n        countsExact: boolean;\n    };\n    close(): Promise<void> | void;\n}"
+      },
+      "MemoryIndexOpenRequest": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexOpenRequest {\n    readonly memoryRoot: string;\n    readonly embedding?: MemoryIndexEmbeddingIdentity;\n}"
+      },
+      "MemoryIndexSession": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexSession {\n    counts(): Promise<{\n        files: number;\n        chunks: number;\n    }>;\n    indexedFiles(): Promise<ReadonlyMap<string, string>>;\n    replaceFile(file: MemoryIndexFile, chunks: ReadonlyArray<MemoryIndexChunk>): Promise<void>;\n    removeFile(absPath: string): Promise<void>;\n    textSearch(query: string, limit: number): Promise<MemoryIndexTextMatch[]>;\n    substringSearch(query: string, limit: number): Promise<MemoryIndexChunkRow[]>;\n    chunksById(ids: ReadonlyArray<number>): Promise<MemoryIndexChunkRow[]>;\n    chunksWithoutEmbedding(): Promise<Array<{\n        chunkId: number;\n        text: string;\n    }>>;\n    writeEmbeddings(rows: ReadonlyArray<{\n        chunkId: number;\n        vector: ReadonlyArray<number>;\n    }>): Promise<void>;\n    nearestChunks(vector: ReadonlyArray<number>, limit: number): Promise<MemoryIndexVectorMatch[]>;\n}"
+      },
+      "MemoryIndexStore": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexStore {\n    openIndex(request: MemoryIndexOpenRequest): Promise<MemoryIndexSession>;\n}"
+      },
+      "MemoryIndexTextMatch": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexTextMatch extends MemoryIndexChunkRow {\n    readonly relevance: number;\n}"
+      },
+      "MemoryIndexVectorMatch": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexVectorMatch {\n    readonly chunkId: number;\n    readonly distance: number;\n}"
+      },
       "MemoryMirrorOptions": {
         "tier": "stable",
         "declaration": "interface MemoryMirrorOptions {\n    write?: boolean;\n    recall?: \"local\" | \"adapters-first\";\n}"
@@ -5547,7 +5587,7 @@
       },
       "MemorySettings": {
         "tier": "stable",
-        "declaration": "interface MemorySettings {\n    enabled: boolean;\n    review?: MemoryReviewOptions;\n    mirror?: MemoryMirrorOptions;\n    namespace?: string;\n    userId?: string;\n    scope?: \"agent\" | \"user\" | \"team\";\n    storePath?: string;\n    directory?: string;\n    maxFacts?: number;\n    autoInject?: boolean;\n    index?: {\n        tools?: boolean;\n        backend?: \"sqlite-vec\" | \"lance\";\n        embedding?: {\n            provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\";\n            model?: string;\n        };\n    };\n    activeRecall?: {\n        enabled?: boolean;\n        queryMode?: \"message\" | \"recent\" | \"full\";\n        timeoutMs?: number;\n        maxSummaryChars?: number;\n        persistTranscripts?: boolean;\n    };\n}"
+        "declaration": "interface MemorySettings {\n    enabled: boolean;\n    review?: MemoryReviewOptions;\n    mirror?: MemoryMirrorOptions;\n    namespace?: string;\n    userId?: string;\n    scope?: \"agent\" | \"user\" | \"team\";\n    storePath?: string;\n    directory?: string;\n    maxFacts?: number;\n    autoInject?: boolean;\n    index?: {\n        tools?: boolean;\n        backend?: \"sqlite-vec\" | \"lance\";\n        embedding?: {\n            provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\";\n            model?: string;\n        };\n        store?: MemoryIndexStore;\n    };\n    activeRecall?: {\n        enabled?: boolean;\n        queryMode?: \"message\" | \"recent\" | \"full\";\n        timeoutMs?: number;\n        maxSummaryChars?: number;\n        persistTranscripts?: boolean;\n    };\n}"
       },
       "MemoryToolSchema": {
         "tier": "stable",
@@ -5620,6 +5660,10 @@
       "OffCapability": {
         "tier": "stable",
         "declaration": "interface OffCapability extends WiringOffReason {\n    readonly capability: string;\n}"
+      },
+      "OpenMemoryIndexOptions": {
+        "tier": "stable",
+        "declaration": "interface OpenMemoryIndexOptions {\n    cwd: string;\n    filePath?: string;\n    embedding?: {\n        provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\" | \"ollama\";\n        model?: string;\n    };\n    backend?: \"sqlite-vec\" | \"lance\";\n    store?: MemoryIndexStore;\n}"
       },
       "OutputProcessorContext": {
         "tier": "stable",
@@ -7744,6 +7788,46 @@
         "tier": "stable",
         "declaration": "type MemoryId = string & {\n    readonly __brand: \"MemoryId\";\n};"
       },
+      "MemoryIndexChunk": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexChunk {\n    readonly startLine: number;\n    readonly endLine: number;\n    readonly text: string;\n    readonly hash: string;\n}"
+      },
+      "MemoryIndexChunkRow": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexChunkRow {\n    readonly chunkId: number;\n    readonly relPath: string;\n    readonly source: \"memory\" | \"wiki\" | \"sessions\";\n    readonly startLine: number;\n    readonly endLine: number;\n    readonly text: string;\n}"
+      },
+      "MemoryIndexEmbeddingIdentity": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexEmbeddingIdentity {\n    readonly providerId: string;\n    readonly model: string;\n    readonly dimension: number;\n}"
+      },
+      "MemoryIndexFile": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexFile {\n    readonly absPath: string;\n    readonly relPath: string;\n    readonly hash: string;\n    readonly mtimeMs: number;\n    readonly source: \"memory\" | \"wiki\" | \"sessions\";\n}"
+      },
+      "MemoryIndexHandle": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexHandle {\n    sync(): Promise<{\n        filesScanned: number;\n        filesUpdated: number;\n        chunksWritten: number;\n        chunksEmbedded: number;\n        supported: boolean;\n    }>;\n    search(query: string, options?: {\n        maxResults?: number;\n        minScore?: number;\n        sources?: ReadonlyArray<\"memory\" | \"sessions\" | \"wiki\">;\n    }): Promise<ReadonlyArray<{\n        path: string;\n        startLine: number;\n        endLine: number;\n        score: number;\n        textScore: number;\n        vectorScore?: number;\n        snippet: string;\n        source: \"memory\" | \"sessions\" | \"wiki\";\n        citation: string;\n    }>>;\n    status(): {\n        backend: \"fts-only\" | \"hybrid\";\n        filesIndexed: number;\n        chunksIndexed: number;\n        lastSyncMs?: number;\n        countsExact: boolean;\n    };\n    close(): Promise<void> | void;\n}"
+      },
+      "MemoryIndexOpenRequest": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexOpenRequest {\n    readonly memoryRoot: string;\n    readonly embedding?: MemoryIndexEmbeddingIdentity;\n}"
+      },
+      "MemoryIndexSession": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexSession {\n    counts(): Promise<{\n        files: number;\n        chunks: number;\n    }>;\n    indexedFiles(): Promise<ReadonlyMap<string, string>>;\n    replaceFile(file: MemoryIndexFile, chunks: ReadonlyArray<MemoryIndexChunk>): Promise<void>;\n    removeFile(absPath: string): Promise<void>;\n    textSearch(query: string, limit: number): Promise<MemoryIndexTextMatch[]>;\n    substringSearch(query: string, limit: number): Promise<MemoryIndexChunkRow[]>;\n    chunksById(ids: ReadonlyArray<number>): Promise<MemoryIndexChunkRow[]>;\n    chunksWithoutEmbedding(): Promise<Array<{\n        chunkId: number;\n        text: string;\n    }>>;\n    writeEmbeddings(rows: ReadonlyArray<{\n        chunkId: number;\n        vector: ReadonlyArray<number>;\n    }>): Promise<void>;\n    nearestChunks(vector: ReadonlyArray<number>, limit: number): Promise<MemoryIndexVectorMatch[]>;\n}"
+      },
+      "MemoryIndexStore": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexStore {\n    openIndex(request: MemoryIndexOpenRequest): Promise<MemoryIndexSession>;\n}"
+      },
+      "MemoryIndexTextMatch": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexTextMatch extends MemoryIndexChunkRow {\n    readonly relevance: number;\n}"
+      },
+      "MemoryIndexVectorMatch": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexVectorMatch {\n    readonly chunkId: number;\n    readonly distance: number;\n}"
+      },
       "MemoryMirrorOptions": {
         "tier": "stable",
         "declaration": "interface MemoryMirrorOptions {\n    write?: boolean;\n    recall?: \"local\" | \"adapters-first\";\n}"
@@ -7778,7 +7862,7 @@
       },
       "MemorySettings": {
         "tier": "stable",
-        "declaration": "interface MemorySettings {\n    enabled: boolean;\n    review?: MemoryReviewOptions;\n    mirror?: MemoryMirrorOptions;\n    namespace?: string;\n    userId?: string;\n    scope?: \"agent\" | \"user\" | \"team\";\n    storePath?: string;\n    directory?: string;\n    maxFacts?: number;\n    autoInject?: boolean;\n    index?: {\n        tools?: boolean;\n        backend?: \"sqlite-vec\" | \"lance\";\n        embedding?: {\n            provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\";\n            model?: string;\n        };\n    };\n    activeRecall?: {\n        enabled?: boolean;\n        queryMode?: \"message\" | \"recent\" | \"full\";\n        timeoutMs?: number;\n        maxSummaryChars?: number;\n        persistTranscripts?: boolean;\n    };\n}"
+        "declaration": "interface MemorySettings {\n    enabled: boolean;\n    review?: MemoryReviewOptions;\n    mirror?: MemoryMirrorOptions;\n    namespace?: string;\n    userId?: string;\n    scope?: \"agent\" | \"user\" | \"team\";\n    storePath?: string;\n    directory?: string;\n    maxFacts?: number;\n    autoInject?: boolean;\n    index?: {\n        tools?: boolean;\n        backend?: \"sqlite-vec\" | \"lance\";\n        embedding?: {\n            provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\";\n            model?: string;\n        };\n        store?: MemoryIndexStore;\n    };\n    activeRecall?: {\n        enabled?: boolean;\n        queryMode?: \"message\" | \"recent\" | \"full\";\n        timeoutMs?: number;\n        maxSummaryChars?: number;\n        persistTranscripts?: boolean;\n    };\n}"
       },
       "MemoryToolSchema": {
         "tier": "stable",
@@ -7851,6 +7935,10 @@
       "OffCapability": {
         "tier": "stable",
         "declaration": "interface OffCapability extends WiringOffReason {\n    readonly capability: string;\n}"
+      },
+      "OpenMemoryIndexOptions": {
+        "tier": "stable",
+        "declaration": "interface OpenMemoryIndexOptions {\n    cwd: string;\n    filePath?: string;\n    embedding?: {\n        provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\" | \"ollama\";\n        model?: string;\n    };\n    backend?: \"sqlite-vec\" | \"lance\";\n    store?: MemoryIndexStore;\n}"
       },
       "OutputProcessorContext": {
         "tier": "stable",

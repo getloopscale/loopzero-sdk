@@ -2,6 +2,7 @@ import { MEMORY_EMBEDDING_ADAPTERS } from "./internal/memory/adapters/catalog.js
 import { runDreamingSweep as runDreamingSweepInternal } from "./internal/memory/dreaming/run.js";
 import { tryLoadSdkMemoryPeer } from "./internal/memory/sdk-memory-peer-loader.js";
 import { type MemoryRoot, resolveMemoryRoot } from "./internal/memory/storage/memory-root.js";
+import type { MemoryIndexStore } from "./types/memory-index-store.js";
 
 /**
  * Public handle to an open memory index. Mirrors the internal `MemoryIndex`
@@ -146,6 +147,13 @@ export interface OpenMemoryIndexOptions {
   };
   /** Default `"sqlite-vec"`. Set to `"lance"` to opt into LanceDB (peer dep). */
   backend?: "sqlite-vec" | "lance";
+  /**
+   * Keep the index in this store instead of the SQLite file under the memory root, for example a
+   * `PostgresMemoryIndexStore` from `loopzero-storage-postgres`. No SQLite file is created, and
+   * search returns what the SQLite index would. Refused with `filePath` or `backend: "lance"`
+   * (`ConfigurationError` `memory_index_store_conflict`). The caller owns the store and disposes it.
+   */
+  store?: MemoryIndexStore;
 }
 
 /**
@@ -177,6 +185,8 @@ export const Memory = {
    *   `backend: "lance"` is requested without `embedding`.
    * @throws ConfigurationError({code:"lance_backend_unavailable"}) when
    *   `backend: "lance"` is requested but the peer dep is absent.
+   * @throws ConfigurationError({code:"memory_index_store_conflict"}) when
+   *   `store` is given together with `filePath` or `backend: "lance"`.
    *
    * @public
    */
@@ -259,6 +269,7 @@ interface IndexOpenArgs {
   filePath?: string;
   embedding?: unknown;
   backend?: "sqlite-vec" | "lance";
+  store?: MemoryIndexStore;
 }
 
 /** Build the args object for IndexManager.open from user-facing options. */
@@ -268,6 +279,7 @@ function buildIndexOpenArgs(opts: OpenMemoryIndexOptions, embedding: unknown): I
     ...(opts.filePath !== undefined ? { filePath: opts.filePath } : {}),
     ...(embedding !== undefined ? { embedding } : {}),
     ...(opts.backend !== undefined ? { backend: opts.backend } : {}),
+    ...(opts.store !== undefined ? { store: opts.store } : {}),
   };
 }
 

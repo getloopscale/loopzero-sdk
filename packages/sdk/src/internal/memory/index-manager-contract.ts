@@ -1,3 +1,4 @@
+import type { MemoryIndexStore } from "../../types/memory-index-store.js";
 import type { EmbeddingRuntime } from "./embedding-adapter.js";
 import type { MemoryRoot } from "./storage/memory-root.js";
 
@@ -36,9 +37,9 @@ export interface MemorySearchHit {
   endLine: number;
   /** Combined score (hybrid when vector backend active, else just textScore). */
   score: number;
-  /** FTS5 BM25 score normalized to 0..1 (higher = better). */
+  /** Keyword relevance (BM25) normalized to 0..1 as `bm25 / (1 + bm25)` (higher = better). */
   textScore: number;
-  /** sqlite-vec distance normalized to 0..1 (higher = better). Omitted when vector backend disabled. */
+  /** L2 vector distance normalized to 0..1 as `1 / (1 + d)` (higher = better). Omitted when vector backend disabled. */
   vectorScore?: number;
   snippet: string;
   source: "memory" | "sessions" | "wiki";
@@ -95,6 +96,12 @@ export interface OpenIndexOptions {
   filePath?: string;
   /** When provided, vector index is enabled in hybrid mode. */
   embedding?: EmbeddingRuntime;
-  /** Vector backend. Default and only value today: `"sqlite-vec"`. */
+  /** Vector backend. Default `"sqlite-vec"`; `"lance"` opts into LanceDB. */
   backend?: MemoryBackend;
+  /**
+   * Keep the index in this store instead of the SQLite file under the memory root. Search behaves
+   * as on SQLite. Refused together with `filePath` or `backend: "lance"`, which name another place
+   * for the same index.
+   */
+  store?: MemoryIndexStore;
 }
