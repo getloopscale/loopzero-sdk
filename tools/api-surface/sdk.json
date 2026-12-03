@@ -5701,6 +5701,66 @@
         "tier": "stable",
         "declaration": "interface ModelVariant {\n    params: Array<{\n        id: string;\n        value: string;\n    }>;\n    displayName: string;\n    description?: string;\n    isDefault?: boolean;\n}"
       },
+      "NativeBooleanEstimate": {
+        "tier": "stable",
+        "declaration": "interface NativeBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n    confidence?: number;\n}"
+      },
+      "NativeChoiceEstimate": {
+        "tier": "stable",
+        "declaration": "interface NativeChoiceEstimate {\n    kind: \"choice\";\n    probabilities: Record<string, number>;\n    confidence?: number;\n}"
+      },
+      "NativeDecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: NativeDecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: NativeDecisionErrorKind;\n};"
+      },
+      "NativeDecisionError": {
+        "tier": "stable",
+        "declaration": "declare class NativeDecisionError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly provider: NativeDecisionProvider;\n    readonly reason: NativeDecisionFailureReason;\n    readonly endpoint: string;\n    readonly model: string;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: NativeDecisionFailure);\n}"
+      },
+      "NativeDecisionErrorKind": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionErrorKind = DecisionRequestError | NativeUnsupportedQuestionError | NativeDecisionError | AuthenticationError;"
+      },
+      "NativeDecisionEstimate": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionEstimate = NativeBooleanEstimate | NativeChoiceEstimate | NativeScoreEstimate;"
+      },
+      "NativeDecisionFailure": {
+        "tier": "stable",
+        "declaration": "interface NativeDecisionFailure {\n    provider: NativeDecisionProvider;\n    reason: NativeDecisionFailureReason;\n    endpoint: string;\n    model: string;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "NativeDecisionFailureReason": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"refused\" | \"cancelled\";"
+      },
+      "NativeDecisionOptions": {
+        "tier": "stable",
+        "declaration": "interface NativeDecisionOptions {\n    provider: NativeDecisionProvider;\n    model?: string;\n    apiKey?: string;\n    baseUrl?: string;\n    booleanThreshold?: number;\n    images?: readonly string[];\n    store?: boolean;\n    reasoning?: \"off\" | \"auto\" | \"on\";\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "NativeDecisionProvider": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionProvider = \"celeris\" | \"fastino\" | \"levanto\" | \"nace\" | \"subq\";"
+      },
+      "NativeDecisionResult": {
+        "tier": "stable",
+        "declaration": "interface NativeDecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    provider: NativeDecisionProvider;\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    estimate: NativeDecisionEstimate;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n    booleanThreshold?: number;\n}"
+      },
+      "NativeDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "interface NativeDecisionsOptions extends NativeDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "NativeScoreEstimate": {
+        "tier": "stable",
+        "declaration": "interface NativeScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence?: number;\n}"
+      },
+      "NativeUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "declare class NativeUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly provider: NativeDecisionProvider;\n    readonly reason: NativeUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(provider: NativeDecisionProvider, reason: NativeUnsupportedReason, detail: string);\n}"
+      },
+      "NativeUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "type NativeUnsupportedReason = \"score_not_integer\" | \"too_many_options\" | \"too_many_levels\";"
+      },
       "NetworkError": {
         "tier": "stable",
         "declaration": "declare class NetworkError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
@@ -6772,6 +6832,14 @@
       "evaluateLiquidDecisions": {
         "tier": "stable",
         "declaration": "declare function evaluateLiquidDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: LiquidDecisionsOptions): Promise<LiquidDecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateNativeDecision": {
+        "tier": "stable",
+        "declaration": "declare function evaluateNativeDecision<const Q extends DecisionQuestion>(question: Q, options: NativeDecisionOptions): Promise<NativeDecisionResult<Q>>;"
+      },
+      "evaluateNativeDecisions": {
+        "tier": "stable",
+        "declaration": "declare function evaluateNativeDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: NativeDecisionsOptions): Promise<NativeDecisionBatchOutcome<Q>[]>;"
       },
       "evaluateRerankDecision": {
         "tier": "stable",
@@ -8044,6 +8112,66 @@
         "tier": "stable",
         "declaration": "interface ModelVariant {\n    params: Array<{\n        id: string;\n        value: string;\n    }>;\n    displayName: string;\n    description?: string;\n    isDefault?: boolean;\n}"
       },
+      "NativeBooleanEstimate": {
+        "tier": "stable",
+        "declaration": "interface NativeBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n    confidence?: number;\n}"
+      },
+      "NativeChoiceEstimate": {
+        "tier": "stable",
+        "declaration": "interface NativeChoiceEstimate {\n    kind: \"choice\";\n    probabilities: Record<string, number>;\n    confidence?: number;\n}"
+      },
+      "NativeDecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: NativeDecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: NativeDecisionErrorKind;\n};"
+      },
+      "NativeDecisionError": {
+        "tier": "stable",
+        "declaration": "declare class NativeDecisionError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly provider: NativeDecisionProvider;\n    readonly reason: NativeDecisionFailureReason;\n    readonly endpoint: string;\n    readonly model: string;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: NativeDecisionFailure);\n}"
+      },
+      "NativeDecisionErrorKind": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionErrorKind = DecisionRequestError | NativeUnsupportedQuestionError | NativeDecisionError | AuthenticationError;"
+      },
+      "NativeDecisionEstimate": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionEstimate = NativeBooleanEstimate | NativeChoiceEstimate | NativeScoreEstimate;"
+      },
+      "NativeDecisionFailure": {
+        "tier": "stable",
+        "declaration": "interface NativeDecisionFailure {\n    provider: NativeDecisionProvider;\n    reason: NativeDecisionFailureReason;\n    endpoint: string;\n    model: string;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "NativeDecisionFailureReason": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"refused\" | \"cancelled\";"
+      },
+      "NativeDecisionOptions": {
+        "tier": "stable",
+        "declaration": "interface NativeDecisionOptions {\n    provider: NativeDecisionProvider;\n    model?: string;\n    apiKey?: string;\n    baseUrl?: string;\n    booleanThreshold?: number;\n    images?: readonly string[];\n    store?: boolean;\n    reasoning?: \"off\" | \"auto\" | \"on\";\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "NativeDecisionProvider": {
+        "tier": "stable",
+        "declaration": "type NativeDecisionProvider = \"celeris\" | \"fastino\" | \"levanto\" | \"nace\" | \"subq\";"
+      },
+      "NativeDecisionResult": {
+        "tier": "stable",
+        "declaration": "interface NativeDecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    provider: NativeDecisionProvider;\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    estimate: NativeDecisionEstimate;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n    booleanThreshold?: number;\n}"
+      },
+      "NativeDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "interface NativeDecisionsOptions extends NativeDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "NativeScoreEstimate": {
+        "tier": "stable",
+        "declaration": "interface NativeScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence?: number;\n}"
+      },
+      "NativeUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "declare class NativeUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly provider: NativeDecisionProvider;\n    readonly reason: NativeUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(provider: NativeDecisionProvider, reason: NativeUnsupportedReason, detail: string);\n}"
+      },
+      "NativeUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "type NativeUnsupportedReason = \"score_not_integer\" | \"too_many_options\" | \"too_many_levels\";"
+      },
       "NetworkError": {
         "tier": "stable",
         "declaration": "declare class NetworkError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}"
@@ -9115,6 +9243,14 @@
       "evaluateLiquidDecisions": {
         "tier": "stable",
         "declaration": "declare function evaluateLiquidDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: LiquidDecisionsOptions): Promise<LiquidDecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateNativeDecision": {
+        "tier": "stable",
+        "declaration": "declare function evaluateNativeDecision<const Q extends DecisionQuestion>(question: Q, options: NativeDecisionOptions): Promise<NativeDecisionResult<Q>>;"
+      },
+      "evaluateNativeDecisions": {
+        "tier": "stable",
+        "declaration": "declare function evaluateNativeDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: NativeDecisionsOptions): Promise<NativeDecisionBatchOutcome<Q>[]>;"
       },
       "evaluateRerankDecision": {
         "tier": "stable",

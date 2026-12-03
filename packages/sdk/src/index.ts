@@ -369,6 +369,18 @@ export {
   type MigrateResult,
   migrateSqliteToLance,
 } from "./migrate.js";
+// Native decisions: Celeris, Fastino, Levanto, Nace and SubQ decision models over `/systemone`.
+export {
+  evaluateNativeDecision,
+  evaluateNativeDecisions,
+  type NativeDecisionBatchOutcome,
+} from "./native-decision.js";
+export {
+  NativeDecisionError,
+  type NativeDecisionErrorKind,
+  type NativeDecisionFailure,
+  NativeUnsupportedQuestionError,
+} from "./native-decision-errors.js";
 export {
   applyMode,
   type PermissionAction,
@@ -579,6 +591,18 @@ export type {
   MemoryIndexTextMatch,
   MemoryIndexVectorMatch,
 } from "./types/memory-index-store.js";
+export type {
+  NativeBooleanEstimate,
+  NativeChoiceEstimate,
+  NativeDecisionEstimate,
+  NativeDecisionFailureReason,
+  NativeDecisionOptions,
+  NativeDecisionProvider,
+  NativeDecisionResult,
+  NativeDecisionsOptions,
+  NativeScoreEstimate,
+  NativeUnsupportedReason,
+} from "./types/native-decision.js";
 export type { LlmCallContext, ToolContext } from "./types/plugin.js";
 // SE24 — guardrail processor pipeline (inputProcessors / outputProcessors).
 export type {

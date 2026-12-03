@@ -428,6 +428,23 @@ Liquid's `d1.2` and `d1.2-ultra` answer typed questions with calibrated probabil
 - `images` (PNG, JPEG, WebP) and `audio` (WAV, MP3, FLAC, OGG), up to 8 each as base64 `data:` URLs, go to every question of the request.
 - A body of 4.5 MB or more, Liquid's limit, is refused before it is sent. Failures and refusals reject with `LiquidDecisionError`, whose body never carries the API key.
 
+## Native decision models: Celeris, Fastino, Levanto, Nace, SubQ
+
+Five more decision models serve the same System One wire as Liquid, so the SDK answers `DecisionQuestion`s with them through one pair of functions: `evaluateNativeDecision(question, { provider })` and `evaluateNativeDecisions(questions, { provider })`, with `provider` one of `celeris`, `fastino`, `levanto`, `nace` or `subq`. The result has the same `kind`, `value`, `reason` and `model`, plus `provider`, the provider's `estimate` and the request's `usage`. Questions that share a `context` go in one request, up to each provider's limit.
+
+| Provider | Default model | Key | Questions per request | Options | Score levels | Images |
+|---|---|---|---|---|---|---|
+| `celeris` | `celeris-1.1-decision` | `CELERIS_API_KEY` | 512 | 512 | 64 | 8, sent as `x_celeris.images` |
+| `fastino` | `fastino/GLiDE` | `FASTINO_API_KEY`, sent as `X-API-Key` | 256 | 255 | 255 | 4, as `image_url` parts of the state |
+| `levanto` | `levanto-sage-2` | `LEVANTO_API_KEY` | 64 | 256 | 26 | none |
+| `nace` | `drex-max-v1.2` | `NACE_API_KEY` | 512 | 255 | 255 | 8 |
+| `subq` | `subq-snap-1.3` | `SUBQ_API_KEY` | 256 | 10000 | 10 | 16, as `{ mediaType, base64 }` |
+
+- A score needs `integer: true`, and a question past the provider's limits is refused with `NativeUnsupportedQuestionError` before any request. Celeris (8 MiB), Nace (4194304 bytes) and SubQ (13 MiB) refuse an oversized body before it is sent.
+- `store` is Fastino's own option and defaults to `false` here, so Fastino keeps nothing; `reasoning` (`off`, `auto`, `on`) is Levanto's. Either one with another provider is refused rather than ignored.
+- A Fastino score reads GLiDE's `expected_level`, the weighted position, rather than its `score`, which is the most probable level.
+- Failures and refusals reject with `NativeDecisionError` (`provider`, `reason`, `statusCode`, `body`), whose body never carries the API key; 408, 425, 429 and 5xx are marked retryable.
+
 Bifrost (a self-hosted gateway) and oMLX (a local MLX server for Apple Silicon) are `authType: "none"`, like LM Studio: the key comes only from `BIFROST_VIRTUAL_KEY` or `OMLX_API_KEY` (a key in the router's `apiKeys` is ignored), and with neither set the request carries a placeholder bearer. `BIFROST_BASE_URL` takes the gateway's OpenAI base (`http://gw:8080/openai`, with or without `/v1`); `OMLX_HOST` takes the server address (`http://mac-studio.local:8000`). A model's `url` outranks both.
 
 oMLX also serves `/v1/embeddings`, but it is not a memory embedding provider here: the embedding catalog needs a fixed table of model ids and vector widths, and oMLX serves whatever models its directory holds.

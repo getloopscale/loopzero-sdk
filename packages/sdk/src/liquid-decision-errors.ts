@@ -5,8 +5,8 @@
 
 import { DecisionRequestError } from "./decision-evaluation.js";
 import { AuthenticationError } from "./errors.js";
-import type { ErrorCode } from "./errors-base.js";
 import { LoopZeroAgentError } from "./errors-base.js";
+import { systemOneErrorOptions } from "./internal/decision/system-one-failure-codes.js";
 import type {
   LiquidDecisionFailureReason,
   LiquidUnsupportedReason,
@@ -21,22 +21,6 @@ const FAILURE_CODES: Record<LiquidDecisionFailureReason, { code: string }> = {
   refused: { code: "liquid_decision_refused" },
   cancelled: { code: "liquid_decision_cancelled" },
 };
-
-function providerErrorCode(reason: LiquidDecisionFailureReason, statusCode?: number): ErrorCode {
-  if (reason === "timeout") return "timeout";
-  if (reason === "network") return "network";
-  if (statusCode === 401 || statusCode === 403) return "auth_failed";
-  if (statusCode === 429) return "rate_limit";
-  if (statusCode !== undefined && statusCode >= 500) return "server_error";
-  if (statusCode !== undefined && statusCode >= 400) return "invalid_request";
-  return "unknown";
-}
-
-function isRetryableFailure(reason: LiquidDecisionFailureReason, statusCode?: number): boolean {
-  if (reason === "timeout" || reason === "network") return true;
-  if (reason !== "http_status" || statusCode === undefined) return false;
-  return statusCode === 408 || statusCode === 429 || statusCode >= 500;
-}
 
 /** What a failed Liquid request carries into {@link LiquidDecisionError}. @public */
 export interface LiquidDecisionFailure {
@@ -73,19 +57,15 @@ export class LiquidDecisionError extends LoopZeroAgentError {
   readonly statusCode?: number;
   readonly body?: string;
   constructor(failure: LiquidDecisionFailure) {
-    const { reason, endpoint, model, detail, statusCode, body, cause } = failure;
-    super(`liquid decision (${model}) to ${endpoint} failed (${reason}): ${detail}`, {
-      code: FAILURE_CODES[reason].code,
-      isRetryable: isRetryableFailure(reason, statusCode),
-      cause,
-      metadata: {
+    const { reason, endpoint, model, detail, statusCode, body } = failure;
+    super(
+      `liquid decision (${model}) to ${endpoint} failed (${reason}): ${detail}`,
+      systemOneErrorOptions({
+        ...failure,
+        code: FAILURE_CODES[reason].code,
         provider: "liquid-ai",
-        endpoint,
-        code: providerErrorCode(reason, statusCode),
-        ...(statusCode !== undefined ? { statusCode } : {}),
-        ...(body !== undefined ? { raw: body } : {}),
-      },
-    });
+      }),
+    );
     this.reason = reason;
     this.endpoint = endpoint;
     this.model = model;
