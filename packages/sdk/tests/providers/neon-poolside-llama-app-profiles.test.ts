@@ -21,7 +21,7 @@ import { ConfigurationError } from "../../src/errors.js";
 import { LoopZero } from "../../src/index.js";
 import { providerFromApiKeyPrefix } from "../../src/internal/auth/api-key-prefix.js";
 import { _resetNoAuthApiKeyWarnings, resolveProviderChain } from "../../src/internal/llm/router.js";
-import type { LlmClient, LlmEvent } from "../../src/internal/llm/types.js";
+import type { LlmClient, LlmEvent, LlmMessage } from "../../src/internal/llm/types.js";
 import {
   _resetBuiltinsRegistered,
   registerBuiltins,
@@ -68,12 +68,15 @@ function stubFetch(sse: string, capture: WireCapture): void {
   }) as unknown as typeof fetch);
 }
 
-async function drain(client: LlmClient, model: string): Promise<LlmEvent[]> {
+const ONE_USER_MESSAGE: LlmMessage[] = [{ role: "user", content: [{ type: "text", text: "hi" }] }];
+
+async function drain(
+  client: LlmClient,
+  model: string,
+  messages: LlmMessage[] = ONE_USER_MESSAGE,
+): Promise<LlmEvent[]> {
   const events: LlmEvent[] = [];
-  const gen = client.stream(
-    { model, messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }] },
-    new AbortController().signal,
-  );
+  const gen = client.stream({ model, messages }, new AbortController().signal);
   let r = await gen.next();
   while (!r.done) {
     events.push(r.value);
@@ -88,6 +91,7 @@ async function sendOneTurn(options: {
   baseUrl?: string;
   model?: string;
   sse?: string;
+  messages?: LlmMessage[];
 }): Promise<WireCapture & { events: LlmEvent[] }> {
   const capture: WireCapture = { url: "", headers: {}, body: {} };
   stubFetch(options.sse ?? PLAIN_SSE, capture);
@@ -96,7 +100,7 @@ async function sendOneTurn(options: {
     ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
   });
   if (client === undefined) throw new Error(`no client resolved for "${options.provider}"`);
-  const events = await drain(client, options.model ?? "m");
+  const events = await drain(client, options.model ?? "m", options.messages);
   return { ...capture, events };
 }
 
@@ -236,6 +240,81 @@ describe("poolside: Laguna models on Poolside-hosted inference", () => {
 
     expect(text(events, "reasoning_delta")).toBe("The user wants");
     expect(text(events, "text_delta")).toBe("Channels");
+  });
+
+  // https://docs.poolside.ai/api/openai-api-examples.md, read 2026-12-03, "Preserve reasoning in
+  // agentic workflows": preserve `reasoning_content` from assistant responses in follow-up requests,
+  // because dropping it can prevent the model from reasoning in later steps. The history below is
+  // that page's "Send a tool result" example, with the reasoning the first response carried.
+  const TOOL_ROUND_HISTORY: LlmMessage[] = [
+    {
+      role: "user",
+      content: [{ type: "text", text: "what is the weather forecast for San Francisco" }],
+    },
+    {
+      role: "assistant",
+      content: [
+        { type: "thinking", text: "The user wants a forecast, so I call get_forecast." },
+        {
+          type: "tool_use",
+          id: "call_abc123",
+          name: "get_forecast",
+          input: { city: "San Francisco" },
+        },
+      ],
+    },
+    {
+      role: "user",
+      content: [{ type: "tool_result", toolUseId: "call_abc123", content: '{"temperature": 25}' }],
+    },
+  ];
+
+  it("poolside sends the assistant turn's reasoning back as reasoning_content", async () => {
+    process.env.POOLSIDE_API_KEY = "pool-example-not-real";
+
+    const { body } = await sendOneTurn({ provider: "poolside", messages: TOOL_ROUND_HISTORY });
+
+    const messages = body.messages as Array<Record<string, unknown>>;
+    expect(messages[1]).toEqual({
+      role: "assistant",
+      content: "",
+      reasoning_content: "The user wants a forecast, so I call get_forecast.",
+      tool_calls: [
+        {
+          id: "call_abc123",
+          type: "function",
+          function: { name: "get_forecast", arguments: '{"city":"San Francisco"}' },
+        },
+      ],
+    });
+  });
+
+  it("poolside sends no reasoning_content for an assistant turn that had no reasoning", async () => {
+    process.env.POOLSIDE_API_KEY = "pool-example-not-real";
+    const history: LlmMessage[] = [
+      { role: "user", content: [{ type: "text", text: "hi" }] },
+      { role: "assistant", content: [{ type: "text", text: "Hello." }] },
+      { role: "user", content: [{ type: "text", text: "again" }] },
+    ];
+
+    const { body } = await sendOneTurn({ provider: "poolside", messages: history });
+
+    expect((body.messages as Array<Record<string, unknown>>)[1]).toEqual({
+      role: "assistant",
+      content: "Hello.",
+    });
+  });
+
+  it("a chat-completions provider that does not ask for it never receives reasoning_content", async () => {
+    // Native OpenAI rejects unknown message fields, so the replay stays opt-in per profile.
+    process.env.NEON_AI_GATEWAY_TOKEN = "nt_live_example_not_real";
+    process.env.NEON_AI_GATEWAY_BASE_URL = NEON_HOST;
+
+    const { body } = await sendOneTurn({ provider: "neon", messages: TOOL_ROUND_HISTORY });
+
+    expect((body.messages as Array<Record<string, unknown>>)[1]).not.toHaveProperty(
+      "reasoning_content",
+    );
   });
 
   it("poolside without a key fails with provider_unresolved naming POOLSIDE_API_KEY", () => {

@@ -5385,6 +5385,62 @@
         "tier": "stable",
         "declaration": "interface LayerValues extends DeclaredLayer {\n    readonly values: Readonly<Record<string, unknown>>;\n}"
       },
+      "LiquidBooleanEstimate": {
+        "tier": "stable",
+        "declaration": "interface LiquidBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n}"
+      },
+      "LiquidChoiceEstimate": {
+        "tier": "stable",
+        "declaration": "interface LiquidChoiceEstimate {\n    kind: \"choice\";\n    probabilities: Record<string, number>;\n    confidence: number;\n}"
+      },
+      "LiquidDecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "type LiquidDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: LiquidDecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: LiquidDecisionErrorKind;\n};"
+      },
+      "LiquidDecisionError": {
+        "tier": "stable",
+        "declaration": "declare class LiquidDecisionError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: LiquidDecisionFailureReason;\n    readonly endpoint: string;\n    readonly model: string;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: LiquidDecisionFailure);\n}"
+      },
+      "LiquidDecisionErrorKind": {
+        "tier": "stable",
+        "declaration": "type LiquidDecisionErrorKind = DecisionRequestError | LiquidUnsupportedQuestionError | LiquidDecisionError | AuthenticationError;"
+      },
+      "LiquidDecisionEstimate": {
+        "tier": "stable",
+        "declaration": "type LiquidDecisionEstimate = LiquidBooleanEstimate | LiquidChoiceEstimate | LiquidScoreEstimate;"
+      },
+      "LiquidDecisionFailure": {
+        "tier": "stable",
+        "declaration": "interface LiquidDecisionFailure {\n    reason: LiquidDecisionFailureReason;\n    endpoint: string;\n    model: string;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "LiquidDecisionFailureReason": {
+        "tier": "stable",
+        "declaration": "type LiquidDecisionFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"refused\" | \"cancelled\";"
+      },
+      "LiquidDecisionOptions": {
+        "tier": "stable",
+        "declaration": "interface LiquidDecisionOptions {\n    model: string;\n    apiKey?: string;\n    baseUrl?: string;\n    booleanThreshold?: number;\n    images?: readonly string[];\n    audio?: readonly string[];\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "LiquidDecisionResult": {
+        "tier": "stable",
+        "declaration": "interface LiquidDecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    estimate: LiquidDecisionEstimate;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n    booleanThreshold?: number;\n}"
+      },
+      "LiquidDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "interface LiquidDecisionsOptions extends LiquidDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "LiquidScoreEstimate": {
+        "tier": "stable",
+        "declaration": "interface LiquidScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence: number;\n}"
+      },
+      "LiquidUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "declare class LiquidUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: LiquidUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: LiquidUnsupportedReason, detail: string);\n}"
+      },
+      "LiquidUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "type LiquidUnsupportedReason = \"score_not_integer\";"
+      },
       "ListAgentsOptions": {
         "tier": "stable",
         "declaration": "type ListAgentsOptions = {\n    limit?: number;\n    cursor?: string;\n} & ({\n    runtime?: undefined;\n} | {\n    runtime: \"local\";\n    cwd?: string;\n} | {\n    runtime: \"cloud\";\n    includeArchived?: boolean;\n    apiKey?: string;\n});"
@@ -5621,9 +5677,13 @@
         "tier": "stable",
         "declaration": "interface ModelFallbackOptions {\n    models: string[];\n    when?: \"no-output\";\n}"
       },
+      "ModelListCost": {
+        "tier": "stable",
+        "declaration": "interface ModelListCost {\n    input?: number;\n    output?: number;\n    cacheRead?: number;\n    cacheWrite?: number;\n}"
+      },
       "ModelListItem": {
         "tier": "stable",
-        "declaration": "interface ModelListItem {\n    id: string;\n    name?: string;\n    displayName: string;\n    description?: string;\n    parameters?: ModelParameterDefinition[];\n    variants?: ModelVariant[];\n}"
+        "declaration": "interface ModelListItem {\n    id: string;\n    name?: string;\n    displayName: string;\n    description?: string;\n    parameters?: ModelParameterDefinition[];\n    variants?: ModelVariant[];\n    contextWindow?: number;\n    maxOutputTokens?: number;\n    costPerMillionTokens?: ModelListCost;\n    supportsReasoning?: boolean;\n    supportsVision?: boolean;\n    supportsToolCalling?: boolean;\n}"
       },
       "ModelParameterDefinition": {
         "tier": "stable",
@@ -5807,7 +5867,7 @@
       },
       "ProviderProfile": {
         "tier": "stable",
-        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n}"
+        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n    replayReasoningContent?: boolean;\n}"
       },
       "ProviderRoute": {
         "tier": "stable",
@@ -6704,6 +6764,14 @@
       "evaluateDecisions": {
         "tier": "stable",
         "declaration": "declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateLiquidDecision": {
+        "tier": "stable",
+        "declaration": "declare function evaluateLiquidDecision<const Q extends DecisionQuestion>(question: Q, options: LiquidDecisionOptions): Promise<LiquidDecisionResult<Q>>;"
+      },
+      "evaluateLiquidDecisions": {
+        "tier": "stable",
+        "declaration": "declare function evaluateLiquidDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: LiquidDecisionsOptions): Promise<LiquidDecisionBatchOutcome<Q>[]>;"
       },
       "evaluateRerankDecision": {
         "tier": "stable",
@@ -7660,6 +7728,62 @@
         "tier": "stable",
         "declaration": "interface LayerValues extends DeclaredLayer {\n    readonly values: Readonly<Record<string, unknown>>;\n}"
       },
+      "LiquidBooleanEstimate": {
+        "tier": "stable",
+        "declaration": "interface LiquidBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n}"
+      },
+      "LiquidChoiceEstimate": {
+        "tier": "stable",
+        "declaration": "interface LiquidChoiceEstimate {\n    kind: \"choice\";\n    probabilities: Record<string, number>;\n    confidence: number;\n}"
+      },
+      "LiquidDecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "type LiquidDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: LiquidDecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: LiquidDecisionErrorKind;\n};"
+      },
+      "LiquidDecisionError": {
+        "tier": "stable",
+        "declaration": "declare class LiquidDecisionError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: LiquidDecisionFailureReason;\n    readonly endpoint: string;\n    readonly model: string;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: LiquidDecisionFailure);\n}"
+      },
+      "LiquidDecisionErrorKind": {
+        "tier": "stable",
+        "declaration": "type LiquidDecisionErrorKind = DecisionRequestError | LiquidUnsupportedQuestionError | LiquidDecisionError | AuthenticationError;"
+      },
+      "LiquidDecisionEstimate": {
+        "tier": "stable",
+        "declaration": "type LiquidDecisionEstimate = LiquidBooleanEstimate | LiquidChoiceEstimate | LiquidScoreEstimate;"
+      },
+      "LiquidDecisionFailure": {
+        "tier": "stable",
+        "declaration": "interface LiquidDecisionFailure {\n    reason: LiquidDecisionFailureReason;\n    endpoint: string;\n    model: string;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "LiquidDecisionFailureReason": {
+        "tier": "stable",
+        "declaration": "type LiquidDecisionFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"refused\" | \"cancelled\";"
+      },
+      "LiquidDecisionOptions": {
+        "tier": "stable",
+        "declaration": "interface LiquidDecisionOptions {\n    model: string;\n    apiKey?: string;\n    baseUrl?: string;\n    booleanThreshold?: number;\n    images?: readonly string[];\n    audio?: readonly string[];\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "LiquidDecisionResult": {
+        "tier": "stable",
+        "declaration": "interface LiquidDecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    estimate: LiquidDecisionEstimate;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n    booleanThreshold?: number;\n}"
+      },
+      "LiquidDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "interface LiquidDecisionsOptions extends LiquidDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "LiquidScoreEstimate": {
+        "tier": "stable",
+        "declaration": "interface LiquidScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence: number;\n}"
+      },
+      "LiquidUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "declare class LiquidUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: LiquidUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: LiquidUnsupportedReason, detail: string);\n}"
+      },
+      "LiquidUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "type LiquidUnsupportedReason = \"score_not_integer\";"
+      },
       "ListAgentsOptions": {
         "tier": "stable",
         "declaration": "type ListAgentsOptions = {\n    limit?: number;\n    cursor?: string;\n} & ({\n    runtime?: undefined;\n} | {\n    runtime: \"local\";\n    cwd?: string;\n} | {\n    runtime: \"cloud\";\n    includeArchived?: boolean;\n    apiKey?: string;\n});"
@@ -7896,9 +8020,13 @@
         "tier": "stable",
         "declaration": "interface ModelFallbackOptions {\n    models: string[];\n    when?: \"no-output\";\n}"
       },
+      "ModelListCost": {
+        "tier": "stable",
+        "declaration": "interface ModelListCost {\n    input?: number;\n    output?: number;\n    cacheRead?: number;\n    cacheWrite?: number;\n}"
+      },
       "ModelListItem": {
         "tier": "stable",
-        "declaration": "interface ModelListItem {\n    id: string;\n    name?: string;\n    displayName: string;\n    description?: string;\n    parameters?: ModelParameterDefinition[];\n    variants?: ModelVariant[];\n}"
+        "declaration": "interface ModelListItem {\n    id: string;\n    name?: string;\n    displayName: string;\n    description?: string;\n    parameters?: ModelParameterDefinition[];\n    variants?: ModelVariant[];\n    contextWindow?: number;\n    maxOutputTokens?: number;\n    costPerMillionTokens?: ModelListCost;\n    supportsReasoning?: boolean;\n    supportsVision?: boolean;\n    supportsToolCalling?: boolean;\n}"
       },
       "ModelParameterDefinition": {
         "tier": "stable",
@@ -8082,7 +8210,7 @@
       },
       "ProviderProfile": {
         "tier": "stable",
-        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n}"
+        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n    replayReasoningContent?: boolean;\n}"
       },
       "ProviderRoute": {
         "tier": "stable",
@@ -8979,6 +9107,14 @@
       "evaluateDecisions": {
         "tier": "stable",
         "declaration": "declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateLiquidDecision": {
+        "tier": "stable",
+        "declaration": "declare function evaluateLiquidDecision<const Q extends DecisionQuestion>(question: Q, options: LiquidDecisionOptions): Promise<LiquidDecisionResult<Q>>;"
+      },
+      "evaluateLiquidDecisions": {
+        "tier": "stable",
+        "declaration": "declare function evaluateLiquidDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: LiquidDecisionsOptions): Promise<LiquidDecisionBatchOutcome<Q>[]>;"
       },
       "evaluateRerankDecision": {
         "tier": "stable",

@@ -416,6 +416,18 @@ These five speak OpenAI-compatible Chat Completions and are registered as builti
 
 Requesty requests carry `HTTP-Referer: https://getloopscale.com` and `X-Title: loopzero`, the analytics headers Requesty documents. For Particle's US-only endpoint (`https://us.api.particle.ai/v1`) or Requesty's EU endpoint (`https://router.eu.requesty.ai/v1`), set the model's `url`.
 
+`LoopZero.models.list({ provider: "requesty" })` lists Requesty's managed policies from `GET https://router.requesty.ai/v1/models/managed`: every chat model `requesty/<id>` can route to, `@eu` policies included, with each one's context window, output limit, price per million tokens and reasoning, vision and tool-calling flags. Requesty documents that endpoint as public, so `REQUESTY_API_KEY` is sent when it is set and is not required. A value a row does not give is left out, never filled with 0.
+
+## Liquid AI decision models
+
+Liquid's `d1.2` and `d1.2-ultra` answer typed questions with calibrated probabilities and no generated text, through `POST https://api.liquid.ai/decisions/v1/systemone`. They are not chat models, so they are a decision backend rather than a provider prefix: `evaluateLiquidDecision(question, { model: "d1.2" })` takes the same `DecisionQuestion` as `evaluateDecision` and `evaluateRerankDecision` and returns `kind`, `value`, `reason` and `model`, plus Liquid's `estimate` (the probability of yes, the distribution over the options, or the position on the scale, with Liquid's `confidence`). `evaluateLiquidDecisions(questions, options)` asks every question that shares a `context` in one request, up to 128, so Liquid bills that context once.
+
+- The key comes from `apiKey`, then `LIQUID_API_KEY`, then `LIQUIDAI_API_KEY`.
+- A boolean answers `true` when the probability of yes reaches `booleanThreshold` (default 0.5).
+- A score needs `integer: true`: its levels are the whole numbers from `min` to `max`, and the value is Liquid's weighted position, rounded. A score without it is refused with `LiquidUnsupportedQuestionError`.
+- `images` (PNG, JPEG, WebP) and `audio` (WAV, MP3, FLAC, OGG), up to 8 each as base64 `data:` URLs, go to every question of the request.
+- A body of 4.5 MB or more, Liquid's limit, is refused before it is sent. Failures and refusals reject with `LiquidDecisionError`, whose body never carries the API key.
+
 Bifrost (a self-hosted gateway) and oMLX (a local MLX server for Apple Silicon) are `authType: "none"`, like LM Studio: the key comes only from `BIFROST_VIRTUAL_KEY` or `OMLX_API_KEY` (a key in the router's `apiKeys` is ignored), and with neither set the request carries a placeholder bearer. `BIFROST_BASE_URL` takes the gateway's OpenAI base (`http://gw:8080/openai`, with or without `/v1`); `OMLX_HOST` takes the server address (`http://mac-studio.local:8000`). A model's `url` outranks both.
 
 oMLX also serves `/v1/embeddings`, but it is not a memory embedding provider here: the embedding catalog needs a fixed table of model ids and vector widths, and oMLX serves whatever models its directory holds.

@@ -16,6 +16,9 @@
 
 ### Added
 
+- `LoopZero.models.list({ provider: "requesty" })` lists Requesty's managed policies from `/v1/models/managed`, including `@eu` ids, with context window, output limit, price per million tokens and capability flags on the new optional `ModelListItem` fields (parity row OC-119).
+- Poolside requests send each assistant turn's reasoning back as `reasoning_content`, as Poolside's docs ask for agentic workflows, and any provider profile can opt in with `replayReasoningContent: true` (parity row OC-119).
+- `evaluateLiquidDecision` and `evaluateLiquidDecisions` answer `DecisionQuestion`s with Liquid AI's d1 decision models, batching questions that share a context, with typed `LiquidDecisionError` and `LiquidUnsupportedQuestionError` failures (parity row OC-119).
 - `local.usageStore` accepts a `UsageRecordStore`; the agent appends one `RunUsageRecord` per run that reported usage, and a failed write goes to the diagnostics channel without failing the run.
 - `Task.configure({ customStore })` runs the task registry on a caller-built `TaskStore`, now exported from `loopzero-sdk`; passing `store` and `customStore` together throws `ConfigurationError`.
 - `evaluateRerankDecision` answers boolean and choice decision questions with a reranker at `<baseUrl>/rerank`, in the Hugging Face TEI shape or the shape Cohere, Jina and Voyage share. It returns the raw relevance scores without a confidence, and fails with `RerankUnsupportedQuestionError` or `RerankBackendError`.

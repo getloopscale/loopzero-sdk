@@ -76,6 +76,8 @@ export interface OpenAIClientOptions {
   extraHeaders?: Record<string, string>;
   /** M45 — explicit chat-completions path (from `ProviderProfile.chatCompletionsPath`). */
   chatCompletionsPath?: string;
+  /** Send each assistant turn's reasoning back as `reasoning_content` (`ProviderProfile.replayReasoningContent`). */
+  replayReasoningContent?: boolean;
 }
 
 interface OpenAIDeltaChunk {
@@ -176,7 +178,11 @@ export class OpenAIClient implements LlmClient {
     if (this.options.extraHeaders !== undefined) Object.assign(headers, this.options.extraHeaders);
     const providerId = this.options.providerName ?? this.name;
     // Built outside the `try`: a refused service tier is a configuration error, not a transport one.
-    const requestBody = JSON.stringify(buildOpenAIBody(request, providerId));
+    const requestBody = JSON.stringify(
+      buildOpenAIBody(request, providerId, {
+        replayReasoningContent: this.options.replayReasoningContent === true,
+      }),
+    );
     let response: Response;
     try {
       response = await this.fetchImpl(`${this.baseUrl}${this.chatPath}`, {

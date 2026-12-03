@@ -30,4 +30,8 @@ export const POOLSIDE = openAiCompatibleProfile({
   fallbackModels: ["poolside/laguna-s-2.1"],
   hostname: "inference.poolside.ai",
   signupUrl: "https://platform.poolside.ai",
+  // https://docs.poolside.ai/api/openai-api-examples.md, "Preserve reasoning in agentic workflows"
+  // (read 2026-12-03): keep `reasoning_content` on the assistant turns sent back, or the model can
+  // stop reasoning in later steps.
+  replayReasoningContent: true,
 });

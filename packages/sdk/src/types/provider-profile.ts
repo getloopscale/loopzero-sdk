@@ -130,4 +130,16 @@ export interface ProviderProfile {
    * fields to that endpoint. Ignored by every other `apiMode`.
    */
   encryptedReasoning?: boolean;
+  /**
+   * Opt-in reasoning replay for `apiMode: "chat_completions"`. When `true`, each assistant turn in
+   * the history that carried reasoning is sent back with that text in a `reasoning_content` field,
+   * next to its `content` and `tool_calls`.
+   *
+   * Some reasoning models need it: Poolside documents that dropping previous `reasoning_content`
+   * "can prevent the model from reasoning in later steps" (`docs.poolside.ai/api/openai-api-examples.md`,
+   * read 2026-12-03), and the builtin `poolside` profile sets it. Default off, because the field is
+   * not part of the OpenAI message schema and a strict endpoint rejects it. Ignored by every other
+   * `apiMode`.
+   */
+  replayReasoningContent?: boolean;
 }

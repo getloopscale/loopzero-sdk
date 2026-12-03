@@ -512,6 +512,8 @@ function selectTransport(
     if (profile.extractToolCallsFromContent === true) {
       opts.extractToolCallsFromContent = true;
     }
+    // Reasoning replay in the history (`reasoning_content`), declared per-profile (default off).
+    if (profile.replayReasoningContent === true) opts.replayReasoningContent = true;
     // M45 — explicit chat-completions path override (data-only escape for unversioned shapes).
     if (profile.chatCompletionsPath !== undefined) {
       opts.chatCompletionsPath = profile.chatCompletionsPath;

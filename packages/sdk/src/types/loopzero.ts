@@ -48,6 +48,35 @@ export interface ModelListItem {
   description?: string;
   parameters?: ModelParameterDefinition[];
   variants?: ModelVariant[];
+  // The fields below are filled only by a source that publishes them (Requesty's managed policies
+  // do). Each is absent when the source did not give a valid value: absent means unknown, never 0.
+  /** Largest prompt plus completion, in tokens. */
+  contextWindow?: number;
+  /** Largest completion, in tokens. */
+  maxOutputTokens?: number;
+  /** Prices in USD per 1 million tokens, one key per bucket the source priced. */
+  costPerMillionTokens?: ModelListCost;
+  /** Whether the model can reason before it answers. */
+  supportsReasoning?: boolean;
+  /** Whether the model accepts image input. */
+  supportsVision?: boolean;
+  /** Whether the model can call tools. */
+  supportsToolCalling?: boolean;
+}
+
+/**
+ * Prices of one listed model, in USD per 1 million tokens. A bucket the source did not price is
+ * absent, so a caller that needs a number decides on its own what an unknown price means.
+ *
+ * @public
+ */
+export interface ModelListCost {
+  input?: number;
+  output?: number;
+  /** Reading a cached prompt token. */
+  cacheRead?: number;
+  /** Writing a prompt token to the cache. */
+  cacheWrite?: number;
 }
 
 /**

@@ -20,7 +20,9 @@ export const REQUESTY = openAiCompatibleProfile({
   name: "requesty",
   displayName: "Requesty",
   baseUrl: "https://router.requesty.ai/v1",
-  modelsUrl: "https://router.requesty.ai/v1/models",
+  // Managed policies, the ids a bare `requesty/<id>` routes (models-managed-list.md, read 2026-12-03).
+  // `LoopZero.models.list({ provider: "requesty" })` reads it (internal/catalog/requesty-models.ts).
+  modelsUrl: "https://router.requesty.ai/v1/models/managed",
   envVars: ["REQUESTY_API_KEY"],
   fallbackModels: ["gpt-6-luna"],
   hostname: "router.requesty.ai",

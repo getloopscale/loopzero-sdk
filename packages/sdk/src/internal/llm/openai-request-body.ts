@@ -7,7 +7,7 @@
 
 import { collapseSystemText } from "./finish.js";
 import { applyLogprobsRequest } from "./openai-logprobs.js";
-import { toOpenAIMessages } from "./openai-messages.js";
+import { type OpenAIMessageEncoding, toOpenAIMessages } from "./openai-messages.js";
 import { encodeOpenRouterSystemContent } from "./openrouter-system.js";
 import { chatCompletionsServiceTier } from "./service-tier.js";
 import type { LlmRequest } from "./types.js";
@@ -49,6 +49,7 @@ function applyToolsRequest(body: Record<string, unknown>, request: LlmRequest): 
 export function buildOpenAIBody(
   request: LlmRequest,
   providerName?: string,
+  encoding: OpenAIMessageEncoding = {},
 ): Record<string, unknown> {
   const messages: Array<Record<string, unknown>> = [];
   const systemParts =
@@ -57,7 +58,7 @@ export function buildOpenAIBody(
   if (systemParts !== undefined) messages.push({ role: "system", content: systemParts });
   else if (systemText.length > 0) messages.push({ role: "system", content: systemText });
   for (const message of request.messages) {
-    for (const out of toOpenAIMessages(message)) messages.push(out);
+    for (const out of toOpenAIMessages(message, encoding)) messages.push(out);
   }
   const body: Record<string, unknown> = {
     model: request.model,

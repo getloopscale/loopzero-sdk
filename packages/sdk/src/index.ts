@@ -326,6 +326,18 @@ export {
   type LayerValues,
   verifyLayerOrdering,
 } from "./layer-fold.js";
+// Liquid decisions: decision questions answered by Liquid AI's d1 models over `/systemone`.
+export {
+  evaluateLiquidDecision,
+  evaluateLiquidDecisions,
+  type LiquidDecisionBatchOutcome,
+} from "./liquid-decision.js";
+export {
+  LiquidDecisionError,
+  type LiquidDecisionErrorKind,
+  type LiquidDecisionFailure,
+  LiquidUnsupportedQuestionError,
+} from "./liquid-decision-errors.js";
 // Subscription primitives (G8 — ADRs D422-D429) live at the dedicated
 // `loopzero-sdk/subscription` sub-export to keep them off the main `index.ts`
 // DTS bundle (same isolation pattern as `path-safety` per tsup.config.ts
@@ -544,6 +556,17 @@ export type { JudgeResult, Verdict } from "./types/goal-events.js";
 export type { HookApprovalGate, HookApprovalRequest } from "./types/hooks.js";
 // Type contract
 export type * from "./types/index.js";
+export type {
+  LiquidBooleanEstimate,
+  LiquidChoiceEstimate,
+  LiquidDecisionEstimate,
+  LiquidDecisionFailureReason,
+  LiquidDecisionOptions,
+  LiquidDecisionResult,
+  LiquidDecisionsOptions,
+  LiquidScoreEstimate,
+  LiquidUnsupportedReason,
+} from "./types/liquid-decision.js";
 // OC-131 — the memory index storage port, named explicitly for rollup-dts (same reason as above).
 export type {
   MemoryIndexChunk,
