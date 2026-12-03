@@ -1,5 +1,7 @@
 import type { MemoryContext } from "loopzero-sdk";
 
+import { type AnnIndexPlan, annExpression } from "./vector-index.js";
+
 // SQL of the memory family, kept apart from the adapter so the adapter reads as behaviour.
 //
 // Scope: a fact belongs to one user and, optionally, one tenant, agent and session. A recall sees the
@@ -8,9 +10,17 @@ import type { MemoryContext } from "loopzero-sdk";
 // of them. The fragment below is repeated inside each candidate query rather than factored into a
 // CTE, because a CTE referenced several times is materialised and would hide the GIN index.
 
-/** The scope predicate over alias `f`, binding `$1`..`$4`. */
+/**
+ * The scope predicate over alias `f`, binding `$1`..`$4`.
+ *
+ * The tenant test is spelled as `=` or `IS NULL`, not `IS NOT DISTINCT FROM`, because the planner
+ * has no selectivity estimate for the latter: it guessed one row for a scope that held 50,000, and
+ * then scanned every fact of the scope instead of the HNSW index (measured on pgvector 0.8, OC-131).
+ * With a custom plan the parameter is folded and the planner sees `tenant_id = 'x'` or
+ * `tenant_id IS NULL`, which its column statistics answer.
+ */
 const SCOPE =
-  "f.user_id = $1 AND f.tenant_id IS NOT DISTINCT FROM $2 " +
+  "f.user_id = $1 AND (f.tenant_id = $2 OR ($2::text IS NULL AND f.tenant_id IS NULL)) " +
   "AND ($3::text IS NULL OR f.agent_id = $3) AND ($4::text IS NULL OR f.session_id = $4)";
 
 /** The four scope parameters, in the order {@link SCOPE} binds them. */
@@ -48,18 +58,27 @@ export function textRecallSql(s: string): string {
 
 /**
  * Hybrid recall: the keyword candidates above plus the `$6` nearest facts by cosine distance to the
- * query vector `$7`, among embeddings of model `$8` and dimension `$9`. The search is exact (a scan
- * of the scope's embeddings), as the SQLite index's is.
+ * query vector `$7`, among embeddings of model `$8`.
+ *
+ * Without `plan` the vector half is exact, a scan of the scope's embeddings of dimension `$9`. With
+ * `plan` it orders by the same cast expression and predicate the model's HNSW index was built with
+ * (the dimension written into the text, because a type modifier cannot be a parameter), so the
+ * planner can answer it from the index; it then binds only `$1`..`$8`.
  */
-export function hybridRecallSql(s: string): string {
+export function hybridRecallSql(s: string, plan?: AnnIndexPlan): string {
+  const distance =
+    plan === undefined
+      ? "e.embedding <=> $7::vector"
+      : `${annExpression(plan, "e")} <=> $7::${plan.elementType}(${String(plan.dimension)})`;
+  const dimension = plan === undefined ? "$9" : String(plan.dimension);
   return (
     "WITH text_hits AS (SELECT f.fact_id, ts_rank_cd(f.search_text, q.query) AS rank " +
     `FROM ${s}.memory_facts f, websearch_to_tsquery('simple', $5) AS q(query) ` +
     `WHERE ${SCOPE} AND f.search_text @@ q.query ORDER BY rank DESC LIMIT $6), ` +
-    "vector_hits AS (SELECT e.fact_id, 1 - (e.embedding <=> $7::vector) AS similarity " +
+    `vector_hits AS (SELECT e.fact_id, 1 - (${distance}) AS similarity ` +
     `FROM ${s}.memory_embeddings e JOIN ${s}.memory_facts f USING (fact_id) ` +
-    `WHERE ${SCOPE} AND e.model = $8 AND e.dimension = $9 ` +
-    "ORDER BY e.embedding <=> $7::vector LIMIT $6) " +
+    `WHERE ${SCOPE} AND e.model = $8 AND e.dimension = ${dimension} ` +
+    `ORDER BY ${distance} LIMIT $6) ` +
     `${RESULT}, v.similarity::float8 AS similarity FROM ${s}.memory_facts f ` +
     "LEFT JOIN text_hits t USING (fact_id) LEFT JOIN vector_hits v USING (fact_id) " +
     "WHERE t.fact_id IS NOT NULL OR v.fact_id IS NOT NULL"

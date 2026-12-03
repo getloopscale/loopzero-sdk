@@ -40,6 +40,16 @@ export const MEMORY_VECTOR_TRACK: MigrationTrack = {
         `CREATE INDEX memory_embeddings_model ON ${s}.memory_embeddings (model, dimension)`,
       ],
     },
+    {
+      version: 2,
+      name: "memory_vector_indexes",
+      // OC-131: the HNSW indexes are built per (model, dimension) when a store with that embedder
+      // opens (`internal/vector-index.ts`), because the column has no fixed dimension. This table
+      // records which exist, so a status page and an operator can see what is indexed and how.
+      statements: (s) => [
+        `CREATE TABLE ${s}.memory_vector_indexes (model TEXT NOT NULL, dimension INTEGER NOT NULL, index_name TEXT NOT NULL UNIQUE, element_type TEXT NOT NULL CHECK (element_type IN ('vector', 'halfvec')), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (model, dimension))`,
+      ],
+    },
   ],
 };
 

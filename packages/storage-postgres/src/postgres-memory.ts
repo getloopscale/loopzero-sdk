@@ -31,6 +31,12 @@ import { applyMigrations } from "./internal/migrations.js";
 import type { PostgresPoolClient } from "./internal/pool.js";
 import { type PostgresConnectionOptions, PostgresStoreBase } from "./internal/store-base.js";
 import { ensureVectorExtension } from "./internal/vector-extension.js";
+import {
+  type AnnIndexPlan,
+  annIndexPlan,
+  ensureAnnIndex,
+  hasIterativeScan,
+} from "./internal/vector-index.js";
 
 /** The adapter id: the prefix of every {@link MemoryId} this adapter mints. */
 export const POSTGRES_MEMORY_ADAPTER_ID = "postgres";
@@ -65,6 +71,18 @@ export interface PostgresMemoryOptions extends PostgresConnectionOptions {
   readonly vectorWeight?: number;
   /** Hybrid weight of the keyword score, 0..1. Default 0.4. */
   readonly textWeight?: number;
+  /**
+   * How vectors are searched. `"hnsw"` (the default) builds a pgvector HNSW index for the
+   * embedder's model and dimension when the store opens, over `vector` up to 2,000 dimensions and
+   * over `halfvec` up to 4,000; above that the search stays exact. `"exact"` scans every vector of
+   * the scope, which returns the true nearest facts at a cost that grows with the store.
+   */
+  readonly vectorIndex?: "hnsw" | "exact";
+  /**
+   * The HNSW candidate list per search (`hnsw.ef_search`), 1..1000. Default 100: higher finds more
+   * of the true nearest facts and costs more time. Ignored with `vectorIndex: "exact"`.
+   */
+  readonly efSearch?: number;
 }
 
 /**
@@ -91,6 +109,11 @@ export interface PostgresMemoryStatus {
   readonly embeddings: ReadonlyArray<{ model: string; dimension: number; count: number }>;
   /** Whether this instance has an embedder, so recall is hybrid rather than keyword-only. */
   readonly vectorSearch: boolean;
+  /**
+   * How this instance searches vectors: through an HNSW index, by an exact scan (asked for, or
+   * a dimension pgvector cannot index), or not at all (no embedder). Read once the store opened.
+   */
+  readonly vectorIndex: "hnsw" | "exact" | "none";
 }
 
 const CAPABILITIES: MemoryAdapterCapabilities = {
@@ -103,6 +126,7 @@ const CAPABILITIES: MemoryAdapterCapabilities = {
 };
 
 const CANDIDATES_PER_KIND = 50;
+const DEFAULT_EF_SEARCH = 100;
 const DEFAULT_RECALL = 10;
 const LIST_PAGE = 100;
 
@@ -151,7 +175,8 @@ function factOf(row: FactRow | RecallRow, score?: number): MemoryFact {
  *
  * Recall ranks keyword matches by `ts_rank_cd` (normalised to `rank / (rank + 1)`) and, with an
  * embedder, by cosine similarity to the query among vectors of the same model; a fact found either
- * way is scored `vectorWeight * vector + textWeight * keyword`. The vector search is exact.
+ * way is scored `vectorWeight * vector + textWeight * keyword`. The vector search goes through a
+ * pgvector HNSW index for the embedder's model (see {@link PostgresMemoryOptions.vectorIndex}).
  *
  * Failures are `MemoryAdapterError` with `adapterId: "postgres"`: `invalid_input` for empty content
  * or an id minted by another adapter, `not_found` for a delete of a missing id, `network` when the
@@ -165,6 +190,12 @@ export class PostgresMemory extends PostgresStoreBase implements MemoryAdapter {
   private readonly embedder: PostgresMemoryEmbedder | undefined;
   private readonly vectorWeight: number;
   private readonly textWeight: number;
+  private readonly wantsAnnIndex: boolean;
+  private readonly efSearch: number;
+  /** The HNSW index recall uses, set once the store opened; undefined means an exact scan. */
+  private annPlan: AnnIndexPlan | undefined;
+  /** Whether pgvector can keep scanning the index past `ef_search` until the scope fills the limit. */
+  private iterativeScan = false;
 
   constructor(options: PostgresMemoryOptions) {
     super("PostgresMemory", options, [MEMORY_TRACK]);
@@ -176,6 +207,20 @@ export class PostgresMemory extends PostgresStoreBase implements MemoryAdapter {
     }
     this.vectorWeight = vectorWeight / (vectorWeight + textWeight);
     this.textWeight = textWeight / (vectorWeight + textWeight);
+    const vectorIndex = options.vectorIndex ?? "hnsw";
+    if (vectorIndex !== "hnsw" && vectorIndex !== "exact") {
+      throw invalid(
+        `PostgresMemory vectorIndex must be "hnsw" or "exact", got ${String(vectorIndex)}`,
+      );
+    }
+    this.wantsAnnIndex = vectorIndex === "hnsw";
+    const efSearch = options.efSearch ?? DEFAULT_EF_SEARCH;
+    if (!Number.isInteger(efSearch) || efSearch < 1 || efSearch > 1000) {
+      throw invalid(
+        `PostgresMemory efSearch must be an integer from 1 to 1000, got ${String(efSearch)}`,
+      );
+    }
+    this.efSearch = efSearch;
   }
 
   protected override async migrate(client: PostgresPoolClient): Promise<void> {
@@ -183,6 +228,14 @@ export class PostgresMemory extends PostgresStoreBase implements MemoryAdapter {
     if (this.embedder === undefined) return;
     await ensureVectorExtension(client, this.schemaName);
     await applyMigrations(client, this.schemaName, this.quotedSchema, MEMORY_VECTOR_TRACK);
+    const plan = this.wantsAnnIndex
+      ? annIndexPlan(this.embedder.model, this.embedder.dimension)
+      : undefined;
+    if (plan !== undefined) {
+      await ensureAnnIndex(client, this.schemaName, this.quotedSchema, this.embedder.model, plan);
+      this.iterativeScan = await hasIterativeScan(client);
+    }
+    this.annPlan = plan;
   }
 
   /** Always true: the options were checked when the adapter was built. */
@@ -302,12 +355,10 @@ export class PostgresMemory extends PostgresStoreBase implements MemoryAdapter {
     const vector = (await this.embed([query], "recall"))?.[0];
     const rows = await (vector === undefined || this.embedder === undefined
       ? this.query<RecallRow>("recallMemory", textRecallSql(this.quotedSchema), base)
-      : this.query<RecallRow>("recallMemory", hybridRecallSql(this.quotedSchema), [
-          ...base,
-          vectorLiteral(vector),
-          this.embedder.model,
+      : this.hybridRecall(
+          [...base, vectorLiteral(vector), this.embedder.model],
           this.embedder.dimension,
-        ])
+        )
     ).catch((err: unknown) => {
       throw asAdapterError(err, "recall");
     });
@@ -322,6 +373,27 @@ export class PostgresMemory extends PostgresStoreBase implements MemoryAdapter {
       .sort((a, b) => b.score - a.score || b.row.created_at.getTime() - a.row.created_at.getTime())
       .slice(0, k)
       .map(({ row, score }) => factOf(row, score));
+  }
+
+  /**
+   * The hybrid query. Through the HNSW index it runs in its own transaction, so the search settings
+   * (`SET LOCAL`) apply to this query alone and never leak into a pooled connection.
+   */
+  private async hybridRecall(params: unknown[], dimension: number): Promise<RecallRow[]> {
+    await this.ready();
+    const plan = this.annPlan;
+    if (plan === undefined) {
+      return this.query<RecallRow>("recallMemory", hybridRecallSql(this.quotedSchema), [
+        ...params,
+        dimension,
+      ]);
+    }
+    return this.transaction("recallMemory", async (client) => {
+      await client.query(`SET LOCAL hnsw.ef_search = ${String(this.efSearch)}`);
+      if (this.iterativeScan) await client.query("SET LOCAL hnsw.iterative_scan = relaxed_order");
+      const { rows } = await client.query(hybridRecallSql(this.quotedSchema, plan), params);
+      return rows as RecallRow[];
+    });
   }
 
   async delete(id: MemoryId): Promise<void> {
@@ -397,6 +469,8 @@ export class PostgresMemory extends PostgresStoreBase implements MemoryAdapter {
       facts: Number(facts?.count ?? 0),
       embeddings: embeddings.map((e) => ({ ...e, count: Number(e.count) })),
       vectorSearch: this.embedder !== undefined,
+      vectorIndex:
+        this.embedder === undefined ? "none" : this.annPlan === undefined ? "exact" : "hnsw",
     };
   }
 

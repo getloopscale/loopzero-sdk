@@ -174,6 +174,7 @@ describe.skipIf(NO_PG)("PostgresMemory vector and hybrid search (pgvector)", () 
       facts: 2,
       embeddings: [{ model: "concept-test-v1", dimension: 16, count: 2 }],
       vectorSearch: true,
+      vectorIndex: "hnsw",
     });
   });
 
