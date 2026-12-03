@@ -343,7 +343,9 @@ export class LocalAgent implements SDKAgent {
     // concurrent sends to the SAME agentId cannot interleave user/assistant
     // records mid-turn AND `agent.dispose()` can never return before the
     // summary write finishes (ADR D20).
-    return this.enqueueSend(message, options, sendSpan);
+    // The arrival time is taken before the send mutex and the model call can wait: the transcript
+    // dates the user message by it, not by when the turn is written after the reply.
+    return this.enqueueSend(message, options, sendSpan, new Date());
   }
 
   /** Queue one send behind the lock, or fold it into the running turn / pending batch. */
@@ -351,6 +353,7 @@ export class LocalAgent implements SDKAgent {
     message: string | SDKUserMessage,
     options: SendOptions,
     sendSpan: OTelSpan,
+    receivedAt: Date,
   ): Promise<Run> {
     const mode = options.queueMode ?? "followup";
     const text = typeof message === "string" ? message : message.text;
@@ -383,7 +386,7 @@ export class LocalAgent implements SDKAgent {
           return this.runLockedSendCycle(
             joinCollected(messages),
             options,
-            sendSpan,
+            { sendSpan, receivedAt },
             resolve,
             reject,
           ).finally(release);
@@ -394,7 +397,13 @@ export class LocalAgent implements SDKAgent {
     }
     return new Promise<Run>((resolve, reject) => {
       void withCwdMutex(key, () =>
-        this.runLockedSendCycle(message, options, sendSpan, resolve, reject).finally(release),
+        this.runLockedSendCycle(
+          message,
+          options,
+          { sendSpan, receivedAt },
+          resolve,
+          reject,
+        ).finally(release),
       );
     });
   }
@@ -423,7 +432,7 @@ export class LocalAgent implements SDKAgent {
   private async runLockedSendCycle(
     message: string | SDKUserMessage,
     options: SendOptions,
-    sendSpan: OTelSpan,
+    turn: { sendSpan: OTelSpan; receivedAt: Date },
     resolve: (run: Run) => void,
     reject: (err: unknown) => void,
   ): Promise<void> {
@@ -441,9 +450,12 @@ export class LocalAgent implements SDKAgent {
     try {
       run = await this.sendLocked(message, options);
     } catch (err) {
-      sendSpan.recordException(err);
-      sendSpan.setStatus({ code: 2, message: err instanceof Error ? err.message : String(err) });
-      sendSpan.end();
+      turn.sendSpan.recordException(err);
+      turn.sendSpan.setStatus({
+        code: 2,
+        message: err instanceof Error ? err.message : String(err),
+      });
+      turn.sendSpan.end();
       this.activeTurn = undefined;
       rej(err);
       reject(err);
@@ -458,6 +470,7 @@ export class LocalAgent implements SDKAgent {
       await runPostRunLifecycle({
         run,
         userText,
+        userSentAt: turn.receivedAt,
         ...resumedFlag(options),
         agentId: this.agentId,
         workspaceCwd: this.workspaceCwd,
@@ -478,7 +491,7 @@ export class LocalAgent implements SDKAgent {
         usageStore: this.options.local?.usageStore,
       });
     } finally {
-      sendSpan.end();
+      turn.sendSpan.end();
       this.activeTurn = undefined;
       this.followUpUnsteered(steer.closeAndTake());
     }

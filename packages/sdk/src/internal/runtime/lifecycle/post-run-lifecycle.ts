@@ -37,6 +37,8 @@ import { readRunResolving } from "./throw-on-error-run.js";
 export interface PostRunLifecycleInputs {
   run: Run;
   userText: string;
+  /** When the send received `userText`; the transcript's user record carries this time. */
+  userSentAt?: Date | undefined;
   /** The send resumed deferred tool calls: no user message is written, the results are the turn. */
   resumed?: boolean;
   agentId: string;
@@ -185,6 +187,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
       if (partial !== undefined) {
         persistTurnToTranscript(sessionStore, transcriptLoc, agentId, {
           userText,
+          userSentAt: inputs.userSentAt,
           conversation: partial,
           ...(inputs.resumed === true ? { resumed: true } : {}),
         });
@@ -236,6 +239,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
     agentId,
     {
       userText,
+      userSentAt: inputs.userSentAt,
       conversation,
       ...(inputs.resumed === true ? { resumed: true } : {}),
       // A run that ended on deferred calls keeps them as the transcript's tail: compacting would

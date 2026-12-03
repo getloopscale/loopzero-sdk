@@ -42,6 +42,11 @@ function seedTranscript(
 /** The turn to persist: the user's text plus the rich per-turn conversation view. */
 export interface PersistTurnInput {
   userText: string;
+  /**
+   * When the send received the user message. The turn is persisted after the reply, so without it
+   * the user record would carry the time of the write, later than the assistant record.
+   */
+  userSentAt?: Date | undefined;
   /** The turn resumes deferred calls: its first conversation turn holds their results, no user text is written. */
   resumed?: boolean;
   /** The turn ended on these unanswered tool calls; they are marked so a later send can resume them. */
@@ -292,7 +297,7 @@ export async function persistTurn(
     model: loc.model,
     ...(loc.memoryPartition !== undefined ? { memoryPartition: loc.memoryPartition } : {}),
   });
-  if (turn.resumed !== true) transcript.appendUserTurn(turn.userText);
+  if (turn.resumed !== true) transcript.appendUserTurn(turn.userText, turn.userSentAt);
   appendConversation(transcript, turn.conversation);
   if (turn.deferredToolCalls !== undefined && turn.deferredToolCalls.length > 0) {
     transcript.appendDeferredCalls(

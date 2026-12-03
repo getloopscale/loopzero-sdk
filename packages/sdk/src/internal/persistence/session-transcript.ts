@@ -107,13 +107,14 @@ export class SessionTranscript {
 
   #push(
     rec: Omit<SessionRecord, "uuid" | "parentUuid" | "sessionId" | "timestamp">,
+    at: Date = new Date(),
   ): SessionRecord {
     const full: SessionRecord = {
       ...rec,
       uuid: randomUUID(),
       parentUuid: this.#last,
       sessionId: this.#opts.sessionId,
-      timestamp: new Date().toISOString(),
+      timestamp: at.toISOString(),
       isSidechain: false,
       userType: "external",
       cwd: this.#opts.cwd,
@@ -127,11 +128,19 @@ export class SessionTranscript {
     return full;
   }
 
-  appendUserTurn(text: string): SessionRecord {
-    return this.#push({
-      type: "user",
-      message: { role: "user", content: [{ type: "text", text: red(text) }] },
-    });
+  /**
+   * Appends a user message. `sentAt` is when the message arrived: the turn is written after the
+   * reply, so stamping the record at append time would date the question after its answer.
+   * Without it the record is stamped now, which is right for text written as it arrives.
+   */
+  appendUserTurn(text: string, sentAt?: Date): SessionRecord {
+    return this.#push(
+      {
+        type: "user",
+        message: { role: "user", content: [{ type: "text", text: red(text) }] },
+      },
+      sentAt,
+    );
   }
 
   appendAssistantTurn(turn: AssistantTurn): SessionRecord {
