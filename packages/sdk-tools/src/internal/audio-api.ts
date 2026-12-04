@@ -34,7 +34,16 @@ export type VoiceFailureCode =
   /** A local backend's program (`whisper-cli`, `ffmpeg`) is not installed or not executable. */
   | "binary_not_found"
   /** A local backend's program exited with a non-zero status or was killed by a signal. */
-  | "process_failed";
+  | "process_failed"
+  /**
+   * A realtime stream's WebSocket handshake failed. Node's WebSocket does not expose the HTTP
+   * status of a refused upgrade, so a bad key, a missing model and a network error look alike.
+   */
+  | "connect_failed"
+  /** A realtime stream's WebSocket closed abnormally and was not, or could no longer be, reopened. */
+  | "connection_closed"
+  /** A realtime stream's outgoing buffer would pass its ceiling: the provider is not reading. */
+  | "send_buffer_full";
 
 /** Extra, JSON-safe fields a failure carries next to its code. */
 export type VoiceFailureDetail = Record<string, string | number | boolean | null>;
@@ -99,6 +108,8 @@ export const DEFAULT_VOICE_TIMEOUT_MS = 60_000;
 /** Settings every backend resolves once, at build time. */
 export interface ResolvedEndpoint {
   readonly apiKey: string;
+  /** The scheme before the key in `authorization`. Omitted ⇒ `Bearer`; Deepgram takes `Token`. */
+  readonly authorizationScheme?: "Bearer" | "Token";
   readonly baseUrl: string;
   readonly timeoutMs: number;
   readonly fetchImpl: VoiceFetch;
@@ -136,7 +147,32 @@ export function requireNonEmpty(factory: string, name: string, value: unknown): 
 }
 
 /** A request body and its content type; `FormData` sets its own boundary header. */
-export type VoiceRequestBody = { json: unknown } | { form: FormData };
+export type VoiceRequestBody =
+  | { json: unknown }
+  | { form: FormData }
+  | { bytes: Uint8Array; contentType: string };
+
+function encodeBody(body: VoiceRequestBody): {
+  contentType?: string;
+  payload: NonNullable<RequestInit["body"]>;
+} {
+  if ("json" in body) {
+    return { contentType: "application/json", payload: JSON.stringify(body.json) };
+  }
+  if ("form" in body) return { payload: body.form };
+  return { contentType: body.contentType, payload: body.bytes as Uint8Array<ArrayBuffer> };
+}
+
+/** What replaces a secret wherever upstream text echoes it. */
+export const REDACTED = "[REDACTED]";
+
+/**
+ * `text` with every occurrence of `secret` replaced by {@link REDACTED}. Applied to the whole text
+ * before any cut, so a cut can never leave a prefix of the secret behind.
+ */
+export function redactSecret(text: string, secret: string): string {
+  return secret === "" ? text : text.split(secret).join(REDACTED);
+}
 
 /**
  * POST `body` to `<baseUrl><path>` and return the 2xx response, its body still unread. A non-2xx
@@ -151,11 +187,12 @@ export async function postVoiceRequest(
   signal: AbortSignal,
 ): Promise<Response> {
   const headers: Record<string, string> = {
-    authorization: `Bearer ${endpoint.apiKey}`,
+    authorization: `${endpoint.authorizationScheme ?? "Bearer"} ${endpoint.apiKey}`,
     accept,
     "user-agent": "loopzero-sdk-tools",
   };
-  if ("json" in body) headers["content-type"] = "application/json";
+  const encoded = encodeBody(body);
+  if (encoded.contentType !== undefined) headers["content-type"] = encoded.contentType;
   let response: Response;
   try {
     response = await endpoint.fetchImpl(`${endpoint.baseUrl}${path}`, {
@@ -163,7 +200,7 @@ export async function postVoiceRequest(
       redirect: "manual",
       signal,
       headers,
-      body: "json" in body ? JSON.stringify(body.json) : body.form,
+      body: encoded.payload,
     });
   } catch (err) {
     throw transportFailure(operation, err, signal, endpoint.timeoutMs);
@@ -173,13 +210,23 @@ export async function postVoiceRequest(
     throw new VoiceProviderFailure(operation, "redirect_blocked", { status: response.status });
   }
   if (!response.ok) {
-    const message = await readErrorMessage(operation, response, signal);
-    throw new VoiceProviderFailure(operation, STATUS_CODES[response.status] ?? "upstream_error", {
-      status: response.status,
-      ...(message === "" ? {} : { provider_message: message }),
-    });
+    throw await httpFailure(operation, response, { signal, apiKey: endpoint.apiKey });
   }
   return response;
+}
+
+/** The failure of a non-2xx answer: its status, and the provider's code and message if any. */
+async function httpFailure(
+  operation: VoiceProviderFailure["operation"],
+  response: Response,
+  context: { signal: AbortSignal; apiKey: string },
+): Promise<VoiceProviderFailure> {
+  const { message, code } = await readErrorMessage(operation, response, context);
+  return new VoiceProviderFailure(operation, STATUS_CODES[response.status] ?? "upstream_error", {
+    status: response.status,
+    ...(code === undefined ? {} : { provider_code: code }),
+    ...(message === "" ? {} : { provider_message: message }),
+  });
 }
 
 /** Map a thrown transport error to a failure: the deadline, the caller's abort, or the network. */
@@ -243,33 +290,65 @@ export async function readBoundedJson(
   }
 }
 
+/** The JSON shapes of an error body the backends know. */
+type ErrorBody = {
+  error?: { message?: unknown } | string;
+  err_code?: unknown;
+  err_msg?: unknown;
+  category?: unknown;
+  message?: unknown;
+} | null;
+
+/** The first string among `values`, cut to the message length. */
+function firstText(...values: unknown[]): string | undefined {
+  const found = values.find((value): value is string => typeof value === "string" && value !== "");
+  return found?.slice(0, ERROR_TEXT_CHARS);
+}
+
+/** Message and code of a parsed error body; `undefined` message when it names none. */
+function errorFields(body: ErrorBody): { message?: string; code?: string } {
+  const error = body?.error;
+  const message = firstText(
+    typeof error === "string" ? error : error?.message,
+    body?.err_msg,
+    body?.message,
+  );
+  const code = firstText(body?.err_code, body?.category);
+  return { ...(message === undefined ? {} : { message }), ...(code === undefined ? {} : { code }) };
+}
+
 /**
- * The provider's own message from an error body: OpenAI and OpenRouter answer
- * `{ error: { message } }`; a plain-text body is kept as is. Cut to 300 characters.
+ * The provider's own message from an error body, and its code when it carries one. OpenAI and
+ * OpenRouter answer `{ error: { message } }`; Deepgram answers `{ err_code, err_msg }` or
+ * `{ category, message, details }` (https://developers.deepgram.com/docs/errors, read
+ * 2026-12-03); a plain-text body is kept as is. The key is redacted from the whole body before the
+ * message is cut to 300 characters.
  */
 async function readErrorMessage(
   operation: VoiceProviderFailure["operation"],
   response: Response,
-  signal: AbortSignal,
-): Promise<string> {
+  context: { signal: AbortSignal; apiKey: string },
+): Promise<{ message: string; code?: string }> {
   let text: string;
   try {
     text = new TextDecoder().decode(await readBoundedBytes(operation, response, ERROR_BODY_BYTES));
   } catch (err) {
     // An error body over the cap, or one cut by the deadline, is dropped: the status alone still
     // classifies the failure. Any other error is a bug and is not hidden.
-    if (err instanceof VoiceProviderFailure || signal.aborted) return "";
+    if (err instanceof VoiceProviderFailure || context.signal.aborted) return { message: "" };
     throw err;
   }
+  text = redactSecret(text, context.apiKey);
+  let fields: { message?: string; code?: string } = {};
   try {
-    const body = JSON.parse(text) as { error?: { message?: unknown } | string } | null;
-    const error = body?.error;
-    if (typeof error === "string") return error.slice(0, ERROR_TEXT_CHARS);
-    if (typeof error?.message === "string") return error.message.slice(0, ERROR_TEXT_CHARS);
+    fields = errorFields(JSON.parse(text) as ErrorBody);
   } catch {
     // Not JSON: the text itself is the message.
   }
-  return text.trim().slice(0, ERROR_TEXT_CHARS);
+  return {
+    message: fields.message ?? text.trim().slice(0, ERROR_TEXT_CHARS),
+    ...(fields.code === undefined ? {} : { code: fields.code }),
+  };
 }
 
 /** A media type without its parameters, lower-cased: `audio/ogg; codecs=opus` ⇒ `audio/ogg`. */
