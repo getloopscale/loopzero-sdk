@@ -222,7 +222,7 @@ describe("createDeepgramTranscriber", () => {
   });
 
   it("names the detected language when Deepgram returns one", async () => {
-    const answer = structuredClone(channels(["Olá."])) as {
+    const answer = structuredClone(channels(["Bom dia."])) as {
       results: { channels: Array<Record<string, unknown>> };
     };
     const first = answer.results.channels[0];

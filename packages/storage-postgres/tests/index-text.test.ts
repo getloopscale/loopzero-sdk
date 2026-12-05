@@ -19,7 +19,7 @@ describe("tokenize", () => {
   });
 
   it("removes diacritics from Latin letters", () => {
-    expect(tokenize("Café São Paulo")).toEqual(["cafe", "sao", "paulo"]);
+    expect(tokenize("Café Brasília João")).toEqual(["cafe", "brasilia", "joao"]);
   });
 
   it("keeps a run of CJK characters as one token, as unicode61 does", () => {

@@ -1148,9 +1148,11 @@ Every export is stable unless its declaration carries `@experimental`; experimen
 ### `loopzero-sdk/a2a`
 
 - `A2AIdentity`
+- `A2AIdentityFileError`
 - `A2AUntrustedPeerError`
 - `SealedDropReason`
 - `SealedMailboxToolsOptions`
+- `JsonIdentityStoreOptions`
 - `SequenceStore`
 - `TrustedPeers`
 - `generateA2AIdentity`
