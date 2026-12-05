@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { InteractiveBackend, StartInteractiveOptions } from "loopzero-sdk/interactive";
@@ -162,10 +162,13 @@ if (skipReason) console.warn(`confined-pty integration test skipped: ${skipReaso
 describe("confined backend, real PTY + bubblewrap", () => {
   it.skipIf(skipReason !== undefined)("proves confinement on this host", async () => {
     const root = mkdtempSync(join(tmpdir(), "confined-root-"));
-    const outside = join(process.cwd(), `.confined-outside-${process.pid}`);
+    // `workspace-write` leaves /tmp writable, so a checkout under /tmp probes from the home directory.
+    const base = process.cwd().startsWith("/tmp/") ? homedir() : process.cwd();
+    const outside = join(base, `.confined-outside-${process.pid}`);
     const backend = createConfinedPtyBackend({ root, mode: "workspace-write" });
     const r = await probeConfinement(backend, { inside: join(root, "in"), outside });
     rmSync(root, { recursive: true, force: true });
+    rmSync(outside, { force: true });
     // Namespaces may be forbidden in CI containers; accept any definite, non-leaking answer.
     expect(r.confined || r.reason !== "wrote_outside").toBe(true);
   });
