@@ -1,5 +1,101 @@
 # Changelog
 
+## 0.2.0
+
+### Minor Changes
+
+- `jsonIdentityStore` reads an identity file in the older `{ identity: { publicKey, privateKey } }` shape and rewrites it as `{ publicKey, privateKey }` on load. Legacy `sent` / `received` counters in that file are merged into `options.sequencesFile`, keeping the higher counter per peer. Content that cannot be used (not JSON, no key pair, a key that is not a raw X25519 key, a public key that does not match the private key, legacy counters with nowhere to go) throws `A2AIdentityFileError` (code `a2a_identity_file_invalid`) naming the file and leaves it unchanged; no new key is generated in its place. Loads now take a lock file per identity file, so separate processes are coordinated when `proper-lockfile` is installed.
+
+- [`603e425`](https://github.com/getloopscale/loopzero-sdk/commit/603e425086564ec3fe3927891c43a9ed76211b47) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Add five OpenAI-compatible model providers as builtins.
+  
+  - `abliteration/` (`https://api.abliteration.ai/v1`, `ABLITERATION_API_KEY` or `ABLIT_KEY`), `particle/` (`https://api.particle.ai/v1`, `PARTICLE_API_KEY`) and `requesty/` (`https://router.requesty.ai/v1`, `REQUESTY_API_KEY`, sent with the `HTTP-Referer` and `X-Title` analytics headers).
+  - `bifrost/` for a self-hosted Bifrost gateway (`http://localhost:8080/openai`, optional `BIFROST_VIRTUAL_KEY`, `BIFROST_BASE_URL` to move it) and `omlx/` for a local oMLX server (`http://localhost:8000`, optional `OMLX_API_KEY`, `OMLX_HOST` to move it). Both need no key, like LM Studio.
+  - `providerFromApiKeyPrefix` attributes `sk-bf-` keys to `bifrost` instead of `openai`.
+  - Secret redaction masks Particle `pai-` keys.
+
+- Add decision batches and decision confidence.
+  
+  - `evaluateDecisions(questions, { concurrency })` evaluates many decision questions with at most `concurrency` (1 to 32, default 4) running at once, and returns one outcome per question in input order: `{ index, ok: true, result }` or `{ index, ok: false, error }` with the typed error `evaluateDecision` would have thrown.
+  - `confidence: true` (or `{ topLogprobs }`) on `evaluateDecision` and `evaluateDecisions` sends one extra one-token request asking for log probabilities and returns `result.confidence` with the probability of each answer. When the provider returns no log probabilities, `confidence` says `available: false` and carries no number. Score questions get no confidence.
+
+- [`09726aa`](https://github.com/getloopscale/loopzero-sdk/commit/09726aa6fc3733c074a728e4edb54cde85b62ee9) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Let `apply_patch`, `view_image`, `read_pdf` and `extract_document` run against an injected filesystem backend.
+  
+  - `loopzero-sdk/filesystem` gains optional backend operations: `deleteFile`, `rename` and `readFileBytes` (`FilesystemOptionalOperations`). Backends that implement only the four abstract methods still compile. `supportsFilesystemOperation` checks for one, and `requireFilesystemOperations` throws `FilesystemUnsupportedOperationError` (code `filesystem_unsupported_operation`) naming the first one missing. `LocalFilesystem` implements all three.
+  - `createApplyPatchTool`, `createViewImageTool`, `createReadPdfTool` and `createExtractDocumentTool` take an optional `filesystem` provider, the same type the read, write and edit tools take. With it set, every read, write, delete and move goes through the backend and the local disk is not touched. Paths are still confined to `projectRoot` and checked for secret segments, and the size limits are checked against the backend's `stat` and against the bytes it returns. Without it, behaviour is unchanged.
+  - `apply_patch` returns `read_only` for a read-only backend, with nothing written.
+  - `loopzero-sdk-tools` now needs `loopzero-sdk` 0.2.0 or later.
+
+- Add a storage seam for the memory index. `memory.index.store` (and `store` on `Memory.openIndex`) takes a `MemoryIndexStore`, and the index keeps its chunks, keyword index and vectors there instead of in `<memory root>/.index/memory.sqlite`, which is then never created. Corpus walk, scoring, hybrid blending and the CJK fallback stay in the SDK, so every store ranks the same way. `addMemoryFact` and `removeMemoryFact` keep the store current when their settings carry `index.store`. A store given together with `filePath` or `backend: "lance"` is refused with `ConfigurationError` code `memory_index_store_conflict`. The new types `MemoryIndexStore`, `MemoryIndexSession` and their row shapes are exported from `loopzero-sdk`, and so are `MemoryIndexHandle` and `OpenMemoryIndexOptions`, the result and options of `Memory.openIndex`, which were documented as public but could not be imported.
+
+- Add the native decision providers of parity row OC-118: `evaluateNativeDecision` and `evaluateNativeDecisions` answer `DecisionQuestion`s with the decision models of Celeris, Fastino, Levanto, Nace and SubQ over each one's `/systemone` endpoint, batching questions that share a context, with typed `NativeDecisionError` and `NativeUnsupportedQuestionError` failures. They share the System One codec, transport and batching with `evaluateLiquidDecision`, whose behaviour does not change.
+
+- Add three model providers as builtins, local oMLX embeddings, and a Vertex quota project.
+  
+  - `neon/` for the Neon AI Gateway of a branch: `NEON_AI_GATEWAY_TOKEN` as the bearer and `NEON_AI_GATEWAY_BASE_URL` as the branch host. A branch has no shared endpoint, so with neither that variable nor the model's `url` set the router refuses the provider with `ConfigurationError` code `provider_base_url_missing`, which names the variable. `providerFromApiKeyPrefix` attributes `nt_live_` tokens to `neon`.
+  - `poolside/` for Poolside-hosted Laguna models (`https://inference.poolside.ai/v1`, `POOLSIDE_API_KEY`). Model ids keep their own prefix: `poolside/poolside/laguna-s-2.1`.
+  - `llama-app/` for llama.cpp's desktop app (`http://127.0.0.1:9931`, optional `LLAMA_APP_API_KEY`, `LLAMA_APP_HOST` to move it). It needs no key, like LM Studio, and its models compress with themselves.
+  - The `omlx` memory embedding adapter sends `POST /v1/embeddings` to a local oMLX server, with `bge-m3` as the default model, and reuses `OMLX_HOST` and `OMLX_API_KEY`.
+  - Vertex requests carry `x-goog-user-project` when `GOOGLE_CLOUD_QUOTA_PROJECT` is set, for Gemini and for Claude.
+  
+  Fixed: a Chat Completions stream whose `delta.content` arrived as an array of typed blocks lost that chunk's text. Neon AI Gateway documents this shape for some Claude and Gemini models. The text of each `text` block now reaches the answer.
+
+- `ModelSelection.serviceTier` (`"default"`, `"flex"` or `"priority"`) asks the provider for a processing tier on the same model, for every run of an agent or, through `SendOptions.model`, from one send on. OpenAI, OpenRouter and the `gemini` OpenRouter route receive it as `service_tier`; the `google` Gemini endpoint receives `"flex"` and `"priority"` as `service_tier` and nothing for `"default"`; Anthropic receives `"priority"` as `speed: "fast"`. Any other provider, and `"flex"` on Anthropic, fails the run with a `ConfigurationError` (code `service_tier_unsupported`) naming the provider before the request is sent. `"default"` sends nothing to a provider that has no tiers. An unknown value is refused at `Agent.create` and at the send with code `invalid_service_tier`. `RunResult.servedServiceTier` reports the tier the provider says it served, which can be `"default"` when a `"priority"` request was downgraded. New exported type `ServiceTier`.
+
+- Close the remaining model provider gaps of parity row OC-119.
+  
+  - `LoopZero.models.list({ provider: "requesty" })` lists Requesty's managed policies from `/v1/models/managed`, with context window, output limit, price per million tokens and capability flags. `ModelListItem` gains the optional `contextWindow`, `maxOutputTokens`, `costPerMillionTokens`, `supportsReasoning`, `supportsVision` and `supportsToolCalling` fields.
+  - Poolside requests send each assistant turn's reasoning back as `reasoning_content`, as Poolside's docs ask for agentic workflows. Other profiles can opt in with `replayReasoningContent: true`.
+  - `evaluateLiquidDecision` and `evaluateLiquidDecisions` answer `DecisionQuestion`s with Liquid AI's d1 decision models over `/decisions/v1/systemone`, with typed `LiquidDecisionError` and `LiquidUnsupportedQuestionError` failures.
+
+- Add `evaluateRerankDecision`, which answers boolean and choice decision questions with a reranker behind `<baseUrl>/rerank`.
+  
+  - `protocol: "tei"` speaks the Hugging Face Text Embeddings Inference shape (`texts`, a bare array of `{ index, score }`). `protocol: "cohere"` speaks the shape Cohere, Jina, Voyage and Infinity share (`model` and `documents`, then `results[]` or `data[]` of `{ index, relevance_score }`).
+  - A choice question sends its context as the query and one document per option, and the best-scored option wins. A boolean question sends its context as the query and its instructions as the document, and answers `true` when the score reaches `booleanThreshold`, which you set yourself.
+  - The result carries the raw scores and no `confidence`. Reranker scores are independent and uncalibrated, so they are never normalized into a distribution.
+  - Score questions and choice questions with instructions fail with `RerankUnsupportedQuestionError` before any request is sent. Failed requests fail with `RerankBackendError`, whose `reason` is `http_status`, `timeout`, `network`, `invalid_response` (including scores outside 0..1) or `cancelled`. Its constructor takes one `RerankBackendFailure` record, also exported.
+
+- The Linux sandbox now installs its seccomp syscall filter on arm64 hosts as well as x86_64. `buildSeccompFilter` takes an optional `arch` (`"x64"`, the default, or `"arm64"`), and `LinuxSandbox` picks the host's architecture. The aarch64 program denies the same syscalls as the x86_64 one, using the aarch64 syscall numbers, and kills any syscall from another ABI, AArch32 compat included. Before this, an arm64 host ran the sandbox without the filter and printed a warning. A host on any other architecture still runs without the filter, and the warning now lists the covered architectures. Passing `buildSeccompFilter` an architecture it has no syscall table for throws `SandboxNotAvailableError`. The x86_64 program is byte for byte the same as before.
+
+- [`a4cbd73`](https://github.com/getloopscale/loopzero-sdk/commit/a4cbd73c6aab8f40735be6ab216491f42c9c7de7) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Add tool search, skill search and MCP notifications.
+  
+  - `toolSearch` on `Agent.create` defers MCP and custom tools behind a `tool_search` tool once the catalog passes a threshold; a found tool is declared and callable from the next model step.
+  - `skills.search` lists only the chosen skills in the `<skills>` block and gives the run `skill_search` and `skill_read` over the rest. `SkillSearchTool` and `searchSkills` expose the same search.
+  - `mcpNotifications(connection)` gives a `connectMcpServer` connection `watchNotifications`, `subscribeResource`, `unsubscribeResource` and `setLogLevel`, with typed notification events over stdio and the Streamable HTTP server-to-client stream. `routeMcpNotificationsToAgent` turns notifications into agent turns. The MCP client now answers a server `ping` with an empty result.
+
+- [`3407fd6`](https://github.com/getloopscale/loopzero-sdk/commit/3407fd638347e1d05cb59a7e023c4b4b55a6358a) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Add typed model decisions.
+  
+  - `evaluateDecision(question, options)` asks a model a boolean, choice or score question and returns `{ kind, value, reason, model, attempts, usage }`, with `value` typed from the question. The answer is checked against the question; a rejected answer is retried with the reason up to `maxRetries` times (default 2), then fails with `DecisionAnswerError`. `DecisionRequestError` and `DecisionRunError` cover an invalid question and a failed or cancelled run.
+  - `decisions: { model?, maxRetries? }` on `Agent.create` gives the agent a `decision_evaluate` tool answered by the decision model, or by the run's own model when `model` is unset. `DecisionEvaluateTool.create({ model })` builds the same tool by hand.
+
+- Add two storage seams so an external store can hold more than sessions.
+  
+  - `local.usageStore` takes a `UsageRecordStore`: after every run that reported usage, the agent appends one `RunUsageRecord` (run id, agent, model, status, token usage, cost). The append is best-effort, like a session append, and a failure is reported on the diagnostics channel. The agent never disposes the store.
+  - `Task.configure({ customStore })` runs the task registry on a `TaskStore` the caller built. The `TaskStore` interface is now exported from `loopzero-sdk` as well as `loopzero-sdk/task-store`.
+
+- Workflows: a refused approval is now visible. A run resumed through a `decision: "approved"` step carries `approval: { stepId, approved }`, every decision stays in `stepResults` as a completed `suspend` result, and `workflowResumeTool` returns `{"status":"refused",...}` for a refusal instead of the held value. A decision payload that is not `{ approved: boolean }` now throws `WorkflowResumePayloadError` (code `workflow_resume_payload_invalid`) instead of a `ZodError`, and the snapshot stays resumable.
+  
+  Workflow definitions take `rules` (`WorkflowDefinitionRules`: name and step-id patterns, `maxSteps`, `maxPromptLength`, `reservedNames`, `unknownKeys: "ignore"`) in `parseWorkflowDefinition`, `Workflow.fromDefinition` and `loadWorkflowDir`, and `approvalDecision` sets the decision mode of approval steps that do not set one. `loadWorkflowDir` now rejects a file whose workflow name an earlier file already took, naming both files. `Workflow.fromDefinition` documents its resume contract.
+
+### Patch Changes
+
+- The `huggingface` route now sends requests to `https://router.huggingface.co/v1`, the OpenAI-compatible base URL Hugging Face documents. The old host, `api-inference.huggingface.co`, no longer resolves, so every `huggingface/<model>` turn failed with `fetch failed` ([#3](https://github.com/getloopscale/loopzero-sdk/issues/3)).
+  
+  An HTTP 402 from an OpenAI-compatible provider now fails with the code `<provider>_quota_exceeded` instead of `<provider>_unknown`, and the message carries the provider's reason when the body's `error` is a plain string, as Hugging Face sends it: `huggingface API error: quota_exceeded (HTTP 402): Purchase pre-paid credits to continue using Inference Providers. ...`. The error is still not retryable.
+
+- Fix the keyword ranking of the memory index. FTS5 reports `bm25()` as a negative number, more negative meaning more relevant, and the index turned it into `textScore` as `1 / (1 + |bm25|)`, which gave the weakest match the highest score: a chunk that mentioned the query once in a long paragraph ranked above a chunk about the query. `textScore` is now `bm25 / (1 + bm25)` on the magnitude, so a stronger match scores higher, still between 0 and 1.
+
+- `meta/*` models (Muse Code) work again with Muse 1.4.x. The client sent the old `{"type":"turn"}` line message, which `muse serve` 1.4.25 rejects with a JSON-RPC error. The client ignored that error, so a turn hung until the caller gave up ([#4](https://github.com/getloopscale/loopzero-sdk/issues/4)).
+  
+  - The client now speaks Muse's JSON-RPC 2.0 session protocol: `initialize`, `session/start` (the system text becomes the session's developer prompt), `turn/start`, then the streamed `item/delta` notifications until `turn/completed`. `muse serve` runs with `--no-session-log`, so Muse writes no session to disk.
+  - A JSON-RPC error, or a reply that is not JSON-RPC, fails the turn at once with an `AgentRunError` (`provider: "meta"`) that quotes what Muse sent. A failed turn maps Muse's reason too: a billing failure is `quota_exceeded`, and `authRequired` is the existing `muse_not_signed_in` error.
+  - A turn has a deadline of 10 minutes, handshake included. When it passes, the turn fails with code `timeout`.
+  - Tool approvals go through `providers.muse.onApproval` as before. Muse's `approval/request` gets an acknowledgement, and the client answers with the approve or deny choice Muse offered.
+  - The `meta` provider's fallback model is now `muse-spark-1.3`, a model that `muse serve` lists. The old fallback, `muse-code`, is not a Muse model.
+
+- A session transcript dates a user message with the time `send` received it. The record used to carry the time the turn was written, after the reply, so the user message was stamped later than the assistant answer it caused. This holds for every `SessionStore`, since each one keeps the record as written. Transcripts written before this change read as before.
+
+- Require `ws` 8.23.0 or newer as the optional peer. Earlier 8.x releases answer every ping with an automatic pong without a bound, which lets a peer exhaust the process memory (GHSA-37g9-w4hg-h9qr).
+
 ## 0.1.2
 
 ### Patch Changes
