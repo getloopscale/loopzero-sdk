@@ -143,7 +143,11 @@ export class SessionTranscript {
     );
   }
 
-  appendAssistantTurn(turn: AssistantTurn): SessionRecord {
+  /**
+   * Appends a model reply. `at` is when the run ended: the turn is written after the caller's wait
+   * resolves, so a write-time stamp can fall after a message the caller sent next.
+   */
+  appendAssistantTurn(turn: AssistantTurn, at?: Date): SessionRecord {
     const content: Block[] = [];
     if (turn.thinking) {
       // loopzero#122 — the signature is computed by the provider over the ORIGINAL text, so it is
@@ -170,20 +174,24 @@ export class SessionTranscript {
     for (const c of turn.toolCalls ?? []) {
       content.push({ type: "tool_use", id: c.id, name: c.name, input: redactValue(c.input) });
     }
-    return this.#push({
-      type: "assistant",
-      message: {
-        id: randomUUID(),
-        type: "message",
-        role: "assistant",
-        model: this.#opts.model,
-        content,
+    return this.#push(
+      {
+        type: "assistant",
+        message: {
+          id: randomUUID(),
+          type: "message",
+          role: "assistant",
+          model: this.#opts.model,
+          content,
+        },
       },
-    });
+      at,
+    );
   }
 
   appendToolResults(
     results: Array<{ toolUseId: string; content: string; isError?: boolean }>,
+    at?: Date,
   ): SessionRecord {
     const content: Block[] = results.map((r) => ({
       type: "tool_result",
@@ -191,7 +199,7 @@ export class SessionTranscript {
       content: red(r.content),
       is_error: r.isError === true,
     }));
-    return this.#push({ type: "user", message: { role: "user", content } });
+    return this.#push({ type: "user", message: { role: "user", content } }, at);
   }
 
   /** Marks the unanswered `tool_use` blocks a deferred run ended on, with their schema version. */

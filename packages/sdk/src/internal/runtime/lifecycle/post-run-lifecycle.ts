@@ -170,6 +170,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
   try {
     result = await readRunResolving(run);
   } catch {
+    const repliedAt = new Date();
     // M93 — persists what the turn HAS ALREADY PRODUCED before leaving.
     //
     // The `flushSessionWrites` below has always been here, and always drained an **empty** set:
@@ -188,6 +189,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
         persistTurnToTranscript(sessionStore, transcriptLoc, agentId, {
           userText,
           userSentAt: inputs.userSentAt,
+          repliedAt,
           conversation: partial,
           ...(inputs.resumed === true ? { resumed: true } : {}),
         });
@@ -202,6 +204,9 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
     return;
   }
 
+  // Taken before anything else is awaited: the caller's wait() resolved with the run, and it may
+  // send again before this turn is written.
+  const repliedAt = new Date();
   await recordRunUsage(inputs, result);
 
   if (result.result !== undefined) {
@@ -240,6 +245,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
     {
       userText,
       userSentAt: inputs.userSentAt,
+      repliedAt,
       conversation,
       ...(inputs.resumed === true ? { resumed: true } : {}),
       // A run that ended on deferred calls keeps them as the transcript's tail: compacting would

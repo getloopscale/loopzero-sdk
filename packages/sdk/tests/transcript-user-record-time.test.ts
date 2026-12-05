@@ -25,6 +25,7 @@ import {
 import { clearAllSessions, flushSessionWrites } from "../src/internal/session/agent-session.js";
 import { persistTurn } from "../src/internal/session/agent-session-store.js";
 import type { SessionRecord, SessionStore } from "../src/types/session-store.js";
+import type { UsageRecordStore } from "../src/types/usage-record-store.js";
 import {
   blockStop,
   messageDelta,
@@ -143,6 +144,33 @@ describe("a transcript's user record carries the time the send received it", () 
     expect(userAt).toBeLessThanOrEqual(sentAt + RECEIPT_EPSILON_MS);
     expect(userAt).toBeLessThanOrEqual(modelCalledAt);
     expect(userAt).toBeLessThan(assistantAt);
+  });
+
+  it("dates a reply by when the run ended, so the next message never comes out before it", async () => {
+    const cwd = process.cwd();
+    const store = new InMemorySessionStore();
+    // The turn is written after the caller's wait() resolves, behind the usage write. A slow usage
+    // store holds the write long enough for the caller to send again first, as a busy host does.
+    const slowUsage: UsageRecordStore = {
+      appendUsage: () => new Promise((resolve) => setTimeout(resolve, 100)),
+    };
+    const agent = await Agent.create({
+      apiKey: "real-not-fixture",
+      model: { id: "claude-sonnet-4-6" },
+      local: { cwd, sessionStore: store, usageStore: slowUsage },
+    });
+
+    await (await agent.send("first")).wait();
+    await (await agent.send("second")).wait();
+    await agent.dispose();
+    await flushSessionWrites();
+
+    const conversation = (await store.readRecords(agent.agentId)).filter(
+      (r) => (r.type === "user" || r.type === "assistant") && r.message !== undefined,
+    );
+    expect(conversation.map((r) => r.type)).toEqual(["user", "assistant", "user", "assistant"]);
+    const times = conversation.map((r) => Date.parse(r.timestamp));
+    expect([...times].sort((a, b) => a - b)).toEqual(times);
   });
 });
 
