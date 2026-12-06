@@ -1,0 +1,33 @@
+{
+  "source": "mcp-webhook-events 0.2.0 (standardwebhooks 1.4.2), recorded 2026-12-06",
+  "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "callbackUrl": "http://127.0.0.1:36527/mcp-events/token",
+  "subscribeResult": {
+    "id": "sub_244d1ac8acd86f85bf2d11ccc3ce87d4",
+    "refreshBefore": "2026-12-13T22:27:00Z",
+    "cursor": null,
+    "truncated": false
+  },
+  "posts": [
+    {
+      "headers": {
+        "content-type": "application/json",
+        "webhook-id": "msg_verification_f18dee62a7816428",
+        "webhook-timestamp": "1796596020",
+        "webhook-signature": "v1,shsMzDcqLW4oRzRpaIRmOQQQgkDzK68ScMq4OQarrww=",
+        "x-mcp-subscription-id": "sub_244d1ac8acd86f85bf2d11ccc3ce87d4"
+      },
+      "body": "{\"challenge\":\"HPikAeO8Jrx0ASF-_gSyFKW6u6am-GSgqwwIhl5rPV4\",\"type\":\"verification\"}"
+    },
+    {
+      "headers": {
+        "content-type": "application/json",
+        "webhook-id": "evt_f6e2966bdd6fe982df49be78",
+        "webhook-timestamp": "1796596020",
+        "webhook-signature": "v1,RqdhcljgbswLMTUR/CUqYt5pj5ziVDRyidmTREbS2M0=",
+        "x-mcp-subscription-id": "sub_244d1ac8acd86f85bf2d11ccc3ce87d4"
+      },
+      "body": "{\"cursor\":null,\"data\":{\"summary\":\"Customer replied\",\"ticket_id\":\"T-1\"},\"eventId\":\"evt_f6e2966bdd6fe982df49be78\",\"name\":\"ticket.updated\",\"timestamp\":\"2026-12-06T22:27:00Z\"}"
+    }
+  ]
+}

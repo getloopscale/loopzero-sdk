@@ -1300,7 +1300,30 @@ const route = await routeMcpNotificationsToAgent(inbox, {
 - A listener that throws is reported on the diagnostics channel and the other listeners still run. The client answers a server `ping` with an empty result.
 - `routeMcpNotificationsToAgent` runs one turn per notification, one at a time in arrival order. By default it routes the four change kinds and uses `describeMcpNotification` as the message. A failed turn goes to `onError` (default: diagnostics) and routing continues. `stop()` stops listening; `idle()` waits for the queued turns.
 
-The client negotiates MCP revisions up to `2025-06-18`. The webhook events profile some servers offer (`events/subscribe`, signed deliveries) is a separate entry point, `loopzero-sdk/mcp-events`.
+The client negotiates MCP revisions up to `2025-06-18`. Server events with webhook delivery (the MCP Events extension, SEP-3415, also used by ChatGPT) are a separate entry point, `loopzero-sdk/mcp-events`:
+
+```ts
+import { createMcpEventSubscriber } from "loopzero-sdk/mcp-events";
+
+const events = createMcpEventSubscriber({
+  server: { type: "http", url: "https://tickets.example.com/mcp" },
+  callbackOrigin: "https://hooks.example.com",
+});
+const subscription = await events.subscribe({
+  events: ["ticket.updated"],
+  arguments: { ticket_id: "T-1" },
+  onEvent: ({ event }) => console.log(event.name, event.data),
+});
+// later
+await subscription.unsubscribe();
+await events.close();
+```
+
+- `subscribe` sends one `events/subscribe` per name with a fresh `whsec_` secret and answers the server's verification challenge. With `events` omitted it subscribes to every event `events/list` offers with webhook delivery.
+- Each delivery is checked against its Standard Webhooks headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`), with five minutes of clock skew allowed. A bad signature gets `401`, and a retried `webhook-id` is answered `200` without calling `onEvent` again.
+- A subscription is renewed before the `refreshBefore` the server granted. A failed renewal goes to `onError` and is retried until the grant runs out.
+- A server that follows the extension accepts only HTTPS callbacks on public addresses, so `callbackOrigin` has to be a public HTTPS origin that reaches the receiver (`host` and `port` pick where it listens).
+- Poll and push delivery and replay cursors are not supported.
 
 ## Reading the managed settings document
 

@@ -1882,15 +1882,28 @@
     "./mcp-events#import": {
       "MCP_EVENT_SIGNATURE_HEADER": {
         "tier": "stable",
-        "declaration": "MCP_EVENT_SIGNATURE_HEADER = \"x-mcp-signature\""
+        "declaration": "MCP_EVENT_SIGNATURE_HEADER = \"x-mcp-signature\"",
+        "deprecatedSince": "2026-12-06"
+      },
+      "MCP_EVENT_SUBSCRIPTION_HEADER": {
+        "tier": "stable",
+        "declaration": "MCP_EVENT_SUBSCRIPTION_HEADER = \"x-mcp-subscription-id\""
+      },
+      "MCP_EVENT_TIMESTAMP_TOLERANCE_SECONDS": {
+        "tier": "stable",
+        "declaration": "MCP_EVENT_TIMESTAMP_TOLERANCE_SECONDS: number"
       },
       "McpEventDelivery": {
         "tier": "stable",
         "declaration": "export interface McpEventDelivery {\n    subscriptionId: string;\n    event: Record<string, unknown>;\n}"
       },
+      "McpEventSignatureHeaders": {
+        "tier": "stable",
+        "declaration": "export interface McpEventSignatureHeaders {\n    id: string | undefined;\n    timestamp: string | undefined;\n    signature: string | undefined;\n}"
+      },
       "McpEventSubscribeOptions": {
         "tier": "stable",
-        "declaration": "export interface McpEventSubscribeOptions {\n    events?: string[];\n    onEvent: (delivery: McpEventDelivery) => void | Promise<void>;\n}"
+        "declaration": "export interface McpEventSubscribeOptions {\n    events?: string[];\n    arguments?: Record<string, unknown>;\n    onEvent: (delivery: McpEventDelivery) => void | Promise<void>;\n    onError?: (error: Error) => void;\n}"
       },
       "McpEventSubscriber": {
         "tier": "stable",
@@ -1902,7 +1915,19 @@
       },
       "McpEventSubscription": {
         "tier": "stable",
-        "declaration": "export interface McpEventSubscription {\n    subscriptionId: string;\n    unsubscribe(): Promise<void>;\n}"
+        "declaration": "export interface McpEventSubscription {\n    subscriptionId: string;\n    readonly subscriptions?: readonly McpEventSubscriptionGrant[];\n    unsubscribe(): Promise<void>;\n}"
+      },
+      "McpEventSubscriptionGrant": {
+        "tier": "stable",
+        "declaration": "export interface McpEventSubscriptionGrant {\n    name: string;\n    id: string;\n    refreshBefore: string | undefined;\n}"
+      },
+      "McpEventWebhookCheck": {
+        "tier": "stable",
+        "declaration": "export interface McpEventWebhookCheck {\n    nowSeconds?: number;\n    toleranceSeconds?: number;\n}"
+      },
+      "createMcpEventSecret": {
+        "tier": "stable",
+        "declaration": "export declare function createMcpEventSecret(): string;"
       },
       "createMcpEventSubscriber": {
         "tier": "stable",
@@ -1910,25 +1935,48 @@
       },
       "signMcpEvent": {
         "tier": "stable",
-        "declaration": "export declare function signMcpEvent(secret: string, body: string | Buffer): string;"
+        "declaration": "export declare function signMcpEvent(secret: string, body: string | Buffer): string;",
+        "deprecatedSince": "2026-12-06"
+      },
+      "signMcpEventWebhook": {
+        "tier": "stable",
+        "declaration": "export declare function signMcpEventWebhook(secret: string, id: string, timestamp: number | string, body: string | Buffer): string;"
       },
       "verifyMcpEventSignature": {
         "tier": "stable",
-        "declaration": "export declare function verifyMcpEventSignature(secret: string, body: string | Buffer, signature: string | undefined): boolean;"
+        "declaration": "export declare function verifyMcpEventSignature(secret: string, body: string | Buffer, signature: string | undefined): boolean;",
+        "deprecatedSince": "2026-12-06"
+      },
+      "verifyMcpEventWebhook": {
+        "tier": "stable",
+        "declaration": "export declare function verifyMcpEventWebhook(secret: string, body: string | Buffer, headers: McpEventSignatureHeaders, options?: McpEventWebhookCheck): boolean;"
       }
     },
     "./mcp-events#require": {
       "MCP_EVENT_SIGNATURE_HEADER": {
         "tier": "stable",
-        "declaration": "MCP_EVENT_SIGNATURE_HEADER = \"x-mcp-signature\""
+        "declaration": "MCP_EVENT_SIGNATURE_HEADER = \"x-mcp-signature\"",
+        "deprecatedSince": "2026-12-06"
+      },
+      "MCP_EVENT_SUBSCRIPTION_HEADER": {
+        "tier": "stable",
+        "declaration": "MCP_EVENT_SUBSCRIPTION_HEADER = \"x-mcp-subscription-id\""
+      },
+      "MCP_EVENT_TIMESTAMP_TOLERANCE_SECONDS": {
+        "tier": "stable",
+        "declaration": "MCP_EVENT_TIMESTAMP_TOLERANCE_SECONDS: number"
       },
       "McpEventDelivery": {
         "tier": "stable",
         "declaration": "export interface McpEventDelivery {\n    subscriptionId: string;\n    event: Record<string, unknown>;\n}"
       },
+      "McpEventSignatureHeaders": {
+        "tier": "stable",
+        "declaration": "export interface McpEventSignatureHeaders {\n    id: string | undefined;\n    timestamp: string | undefined;\n    signature: string | undefined;\n}"
+      },
       "McpEventSubscribeOptions": {
         "tier": "stable",
-        "declaration": "export interface McpEventSubscribeOptions {\n    events?: string[];\n    onEvent: (delivery: McpEventDelivery) => void | Promise<void>;\n}"
+        "declaration": "export interface McpEventSubscribeOptions {\n    events?: string[];\n    arguments?: Record<string, unknown>;\n    onEvent: (delivery: McpEventDelivery) => void | Promise<void>;\n    onError?: (error: Error) => void;\n}"
       },
       "McpEventSubscriber": {
         "tier": "stable",
@@ -1940,7 +1988,19 @@
       },
       "McpEventSubscription": {
         "tier": "stable",
-        "declaration": "export interface McpEventSubscription {\n    subscriptionId: string;\n    unsubscribe(): Promise<void>;\n}"
+        "declaration": "export interface McpEventSubscription {\n    subscriptionId: string;\n    readonly subscriptions?: readonly McpEventSubscriptionGrant[];\n    unsubscribe(): Promise<void>;\n}"
+      },
+      "McpEventSubscriptionGrant": {
+        "tier": "stable",
+        "declaration": "export interface McpEventSubscriptionGrant {\n    name: string;\n    id: string;\n    refreshBefore: string | undefined;\n}"
+      },
+      "McpEventWebhookCheck": {
+        "tier": "stable",
+        "declaration": "export interface McpEventWebhookCheck {\n    nowSeconds?: number;\n    toleranceSeconds?: number;\n}"
+      },
+      "createMcpEventSecret": {
+        "tier": "stable",
+        "declaration": "export declare function createMcpEventSecret(): string;"
       },
       "createMcpEventSubscriber": {
         "tier": "stable",
@@ -1948,11 +2008,21 @@
       },
       "signMcpEvent": {
         "tier": "stable",
-        "declaration": "export declare function signMcpEvent(secret: string, body: string | Buffer): string;"
+        "declaration": "export declare function signMcpEvent(secret: string, body: string | Buffer): string;",
+        "deprecatedSince": "2026-12-06"
+      },
+      "signMcpEventWebhook": {
+        "tier": "stable",
+        "declaration": "export declare function signMcpEventWebhook(secret: string, id: string, timestamp: number | string, body: string | Buffer): string;"
       },
       "verifyMcpEventSignature": {
         "tier": "stable",
-        "declaration": "export declare function verifyMcpEventSignature(secret: string, body: string | Buffer, signature: string | undefined): boolean;"
+        "declaration": "export declare function verifyMcpEventSignature(secret: string, body: string | Buffer, signature: string | undefined): boolean;",
+        "deprecatedSince": "2026-12-06"
+      },
+      "verifyMcpEventWebhook": {
+        "tier": "stable",
+        "declaration": "export declare function verifyMcpEventWebhook(secret: string, body: string | Buffer, headers: McpEventSignatureHeaders, options?: McpEventWebhookCheck): boolean;"
       }
     },
     "./mcp#import": {
