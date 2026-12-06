@@ -1,1 +1,10 @@
-{"error":{"message":"Duration 3s is not supported for this model. Supported durations: 4, 6, 8s","code":400,"metadata":{"routing_funnel":[{"step":"Initial Endpoints","endpoint_count":1}],"failed_routing_step":"Validate Video Parameters"}}}
+{
+  "error": {
+    "message": "Duration 3s is not supported for this model. Supported durations: 4, 6, 8s",
+    "code": 400,
+    "metadata": {
+      "routing_funnel": [{ "step": "Initial Endpoints", "endpoint_count": 1 }],
+      "failed_routing_step": "Validate Video Parameters"
+    }
+  }
+}

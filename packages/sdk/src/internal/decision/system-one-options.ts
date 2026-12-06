@@ -102,7 +102,12 @@ export function callSettings(options: {
   signal?: AbortSignal | undefined;
   fetch?: typeof globalThis.fetch | undefined;
   booleanThreshold?: number | undefined;
-}): { timeoutMs: number; signal?: AbortSignal; fetch?: typeof globalThis.fetch; booleanThreshold: number } {
+}): {
+  timeoutMs: number;
+  signal?: AbortSignal;
+  fetch?: typeof globalThis.fetch;
+  booleanThreshold: number;
+} {
   const { signal, fetch } = options;
   return {
     timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
