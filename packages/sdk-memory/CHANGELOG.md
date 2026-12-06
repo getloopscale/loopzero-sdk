@@ -1,5 +1,12 @@
 # Changelog — loopzero-sdk-memory
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [[`9c5b093`](https://github.com/getloopscale/loopzero-sdk/commit/9c5b0931d0d741c7026ebdae2a604dbbf944b660)]:
+  - loopzero-sdk@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
