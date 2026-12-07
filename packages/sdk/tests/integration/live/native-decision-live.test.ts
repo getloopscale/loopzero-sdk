@@ -3,8 +3,9 @@
  *
  * Each provider's block is skipped unless `LOOPZERO_LIVE_<PROVIDER>=1` and its key are set
  * (`LOOPZERO_LIVE_CELERIS` and `CELERIS_API_KEY`, and likewise for FASTINO, LEVANTO, NACE and SUBQ).
- * Never run yet: no key for any of them existed on the machine that wrote it (2026-12-03). Each run
- * is billed by the provider.
+ * Each run is billed by the provider. On 2026-12-07, with new accounts' free credit, Celeris,
+ * Levanto, Nace and SubQ passed; Fastino asks for paid credit before it issues a key, so it has not
+ * run.
  *
  *   LOOPZERO_LIVE_SUBQ=1 SUBQ_API_KEY=... \
  *     pnpm --filter=loopzero-sdk exec vitest run tests/integration/live/native-decision-live.test.ts
