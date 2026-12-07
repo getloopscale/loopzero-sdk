@@ -85,3 +85,18 @@ export type {
   StoredCredential,
   StoredOAuthCredential,
 } from "../internal/auth/types.js";
+/**
+ * The ChatGPT subscription's Codex backend, for a request the agent runner does not make itself (a
+ * Responses call with `tools: [{ type: "web_search" }]`, for example). `codexFetch()` returns a
+ * `fetch` that reads the `openai` OAuth credential from the SDK's store (`LOOPZERO_AUTH_HOME`, else
+ * `~/.loopzero`), refreshes it when it is about to expire, and sets the bearer and the
+ * `ChatGPT-Account-Id` header on each request. It throws `AuthenticationError` (code
+ * `missing_credential`) when nobody signed in.
+ *
+ * Re-exported from a module whose own docblock carries the visibility tag that `stripInternal`
+ * reads, so this comment must never name that tag (see the note above `providerFromApiKeyPrefix`).
+ */
+export {
+  CHATGPT_CODEX_BASE_URL,
+  codexFetch,
+} from "../internal/providers/builtin/openai-chatgpt.js";

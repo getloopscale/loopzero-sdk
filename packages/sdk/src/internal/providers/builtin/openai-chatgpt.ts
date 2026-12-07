@@ -48,6 +48,12 @@ const OPENAI_OAUTH_CONFIG: OAuthProviderConfig = {
 };
 
 /**
+ * The ChatGPT subscription's Codex backend. `codexFetch` signs requests to `${CHATGPT_CODEX_BASE_URL}/responses`
+ * (and any other path under it) with the stored, refreshed credential.
+ */
+export const CHATGPT_CODEX_BASE_URL = "https://chatgpt.com/backend-api/codex";
+
+/**
  * Build the per-request fetch: resolve a FRESH (refreshed) Bearer + the LIVE account-id from the ambient
  * store, and inject them as headers. Re-resolves on EVERY call → mid-turn refresh with no rebuild. A
  * `Headers` object is used so `authorization` is set case-insensitively (never doubled). If no credential is
@@ -86,7 +92,7 @@ export const OPENAI_CHATGPT: ProviderProfile = {
   name: "openai-chatgpt",
   apiMode: "responses_api",
   authType: "oauth_device_code",
-  baseUrl: "https://chatgpt.com/backend-api/codex",
+  baseUrl: CHATGPT_CODEX_BASE_URL,
   envVars: [],
   fallbackModels: [
     "openai-chatgpt/gpt-5.4",

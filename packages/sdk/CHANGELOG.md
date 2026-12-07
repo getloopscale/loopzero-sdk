@@ -129,6 +129,7 @@
 
 ### Added
 
+- `loopzero-sdk/auth` exports `codexFetch` and `CHATGPT_CODEX_BASE_URL`, so an app signed in with the ChatGPT subscription can call the Codex backend with tools the agent runner does not expose, such as `web_search` (#5).
 - `evaluateNativeDecision` and `evaluateNativeDecisions` answer `DecisionQuestion`s with the decision models of Celeris, Fastino (GLiDE), Levanto (Sage), Nace (Drex) and SubQ (Snap) over each provider's `/systemone` endpoint, asking every question that shares a context in one request up to the provider's limit, with typed `NativeDecisionError` and `NativeUnsupportedQuestionError` failures whose bodies never carry the API key (parity row OC-118).
 - `LoopZero.models.list({ provider: "requesty" })` lists Requesty's managed policies from `/v1/models/managed`, including `@eu` ids, with context window, output limit, price per million tokens and capability flags on the new optional `ModelListItem` fields (parity row OC-119).
 - Poolside requests send each assistant turn's reasoning back as `reasoning_content`, as Poolside's docs ask for agentic workflows, and any provider profile can opt in with `replayReasoningContent: true` (parity row OC-119).

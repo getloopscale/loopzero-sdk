@@ -77,8 +77,10 @@ async function assertOk(res: Response): Promise<void> {
 }
 
 async function generateViaChatGpt(opts: GenerateImageOptions): Promise<string> {
-  const { codexFetch } = await import("./internal/providers/builtin/openai-chatgpt.js");
-  const base = trimTrailingSlashes(opts.baseUrl ?? "https://chatgpt.com/backend-api/codex");
+  const { CHATGPT_CODEX_BASE_URL, codexFetch } = await import(
+    "./internal/providers/builtin/openai-chatgpt.js"
+  );
+  const base = trimTrailingSlashes(opts.baseUrl ?? CHATGPT_CODEX_BASE_URL);
   const res = await (opts.fetch ?? codexFetch())(`${base}/responses`, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "text/event-stream" },

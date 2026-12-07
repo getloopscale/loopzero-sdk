@@ -318,6 +318,10 @@
       }
     },
     "./auth#import": {
+      "CHATGPT_CODEX_BASE_URL": {
+        "tier": "stable",
+        "declaration": "CHATGPT_CODEX_BASE_URL = \"https://chatgpt.com/backend-api/codex\""
+      },
       "CredentialError": {
         "tier": "stable",
         "declaration": "export declare class CredentialError extends AuthenticationError {\n    readonly name: string;\n}"
@@ -405,6 +409,10 @@
       "authFilePath": {
         "tier": "stable",
         "declaration": "export declare function authFilePath(config: CredentialStoreConfig, env?: Record<string, string | undefined>): string;"
+      },
+      "codexFetch": {
+        "tier": "stable",
+        "declaration": "export declare function codexFetch(): typeof fetch;"
       },
       "credentialHome": {
         "tier": "stable",
@@ -480,6 +488,10 @@
       }
     },
     "./auth#require": {
+      "CHATGPT_CODEX_BASE_URL": {
+        "tier": "stable",
+        "declaration": "CHATGPT_CODEX_BASE_URL = \"https://chatgpt.com/backend-api/codex\""
+      },
       "CredentialError": {
         "tier": "stable",
         "declaration": "export declare class CredentialError extends AuthenticationError {\n    readonly name: string;\n}"
@@ -567,6 +579,10 @@
       "authFilePath": {
         "tier": "stable",
         "declaration": "export declare function authFilePath(config: CredentialStoreConfig, env?: Record<string, string | undefined>): string;"
+      },
+      "codexFetch": {
+        "tier": "stable",
+        "declaration": "export declare function codexFetch(): typeof fetch;"
       },
       "credentialHome": {
         "tier": "stable",
