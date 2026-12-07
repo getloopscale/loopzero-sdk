@@ -29,6 +29,7 @@ import type {
   ScoreDecisionQuestion,
 } from "../../src/types/decision.js";
 import type { LiquidDecisionsOptions } from "../../src/types/liquid-decision.js";
+import { dataUrl, jpegHeader, pngHeader, webpLosslessHeader } from "../helpers/image-headers.js";
 
 const ENDPOINT = "https://api.liquid.ai/decisions/v1/systemone";
 const KEY = "liquid_example_not_real";
@@ -298,7 +299,7 @@ describe("evaluateLiquidDecision: one question", () => {
   });
 
   it("sends the images every question sees in the top-level images array", async () => {
-    const image = "data:image/png;base64,AA==";
+    const image = dataUrl("image/png", pngHeader(64, 64));
     const { fetch, sent } = scripted(json(FIRST_CALL_RESPONSE));
 
     await evaluateLiquidDecision(IS_COMPLAINT, options(fetch, { images: [image] }));
@@ -341,6 +342,63 @@ describe("evaluateLiquidDecision: refused before any request", () => {
       evaluateLiquidDecision(
         IS_COMPLAINT,
         options(fetch, { images: ["https://example.com/a.png"] }),
+      ),
+    );
+
+    expect(error).toBeInstanceOf(DecisionRequestError);
+    expect((error as DecisionRequestError).message).toContain("images[0]");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("refuses an image whose longer side is over 100 times the shorter, before any request", async () => {
+    const { fetch, sent } = scripted(json(FIRST_CALL_RESPONSE));
+    const images = [
+      dataUrl("image/png", pngHeader(64, 64)),
+      dataUrl("image/webp", webpLosslessHeader(4000, 39)),
+    ];
+
+    const error = await rejection(evaluateLiquidDecision(IS_COMPLAINT, options(fetch, { images })));
+
+    expect(error).toBeInstanceOf(DecisionRequestError);
+    expect((error as DecisionRequestError).message).toContain("images[1]");
+    expect((error as DecisionRequestError).message).toContain("100");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("refuses images over 10,000 patches of 32 x 32 pixels in all, before any request", async () => {
+    const { fetch, sent } = scripted(json(FIRST_CALL_RESPONSE));
+    // 100 x 50 patches each, 10,000 together, and one more column of patches tips it over.
+    const images = [
+      dataUrl("image/png", pngHeader(3200, 1600)),
+      dataUrl("image/jpeg", jpegHeader(3201, 1600)),
+    ];
+
+    const error = await rejection(evaluateLiquidDecision(IS_COMPLAINT, options(fetch, { images })));
+
+    expect(error).toBeInstanceOf(DecisionRequestError);
+    expect((error as DecisionRequestError).message).toContain("10050");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("sends images of exactly 10,000 patches", async () => {
+    const { fetch, sent } = scripted(json(FIRST_CALL_RESPONSE));
+    const images = [
+      dataUrl("image/png", pngHeader(3200, 1600)),
+      dataUrl("image/jpeg", jpegHeader(3200, 1600)),
+    ];
+
+    await evaluateLiquidDecision(IS_COMPLAINT, options(fetch, { images }));
+
+    expect(sent[0]?.body.images).toEqual(images);
+  });
+
+  it("refuses an image whose bytes are not the PNG, JPEG or WebP it claims, before any request", async () => {
+    const { fetch, sent } = scripted(json(FIRST_CALL_RESPONSE));
+
+    const error = await rejection(
+      evaluateLiquidDecision(
+        IS_COMPLAINT,
+        options(fetch, { images: ["data:image/png;base64,AA=="] }),
       ),
     );
 

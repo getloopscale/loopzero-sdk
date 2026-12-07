@@ -425,6 +425,7 @@ Liquid's `d1.2` and `d1.2-ultra` answer typed questions with calibrated probabil
 - The key comes from `apiKey`, then `LIQUID_API_KEY`, then `LIQUIDAI_API_KEY`.
 - A boolean answers `true` when the probability of yes reaches `booleanThreshold` (default 0.5).
 - A score needs `integer: true`: its levels are the whole numbers from `min` to `max`, and the value is Liquid's weighted position, rounded. A score without it is refused with `LiquidUnsupportedQuestionError`.
+- Images Liquid refuses are refused before the request: a side more than 100 times the other, or more than 10,000 patches of 32 x 32 pixels across all images, as Liquid documents and answered on 2026-12-07.
 - `images` (PNG, JPEG, WebP) and `audio` (WAV, MP3, FLAC, OGG), up to 8 each as base64 `data:` URLs, go to every question of the request.
 - A body of 4.5 MB or more, Liquid's limit, is refused before it is sent. Failures and refusals reject with `LiquidDecisionError`, whose body never carries the API key.
 

@@ -19,6 +19,7 @@
 
 import { DecisionRequestError } from "./decision-evaluation.js";
 import { decisionRequestProblem } from "./internal/decision/decision-contract.js";
+import { imageDimensions } from "./internal/decision/image-dimensions.js";
 import {
   planSystemOneQuestion,
   type SystemOneDialect,
@@ -92,6 +93,34 @@ export type LiquidDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQues
   | { index: number; ok: true; result: LiquidDecisionResult<Q> }
   | { index: number; ok: false; error: LiquidDecisionErrorKind };
 
+/**
+ * Liquid's "Image Requirements": "The longer side of each image can be at most 100 times the
+ * shorter side" and "Up to 10,000 patches of 32 × 32 pixels across all images in a request".
+ * Checked here so the caller gets the reason before a request returns `422`. Probed on 2026-12-07
+ * against `d1.2`: a 101 x 1 PNG got "The image is more than 100 times as long as it is wide." and
+ * two PNGs of 3200 x 1600 and 3201 x 1600 got "The images cover more than 10000 32x32-pixel
+ * patches in all.", while 100 x 1 and two of 3200 x 1600 were answered.
+ */
+const MAX_ASPECT_RATIO = 100;
+const MAX_PATCHES = 10_000;
+const PATCH_SIDE = 32;
+
+function imageLimitsProblem(images: readonly string[] | undefined): string | undefined {
+  let patches = 0;
+  for (const [index, image] of (images ?? []).entries()) {
+    const base64 = image.slice(image.indexOf(",") + 1);
+    const size = imageDimensions(Buffer.from(base64, "base64"));
+    if (size === undefined) return `images[${index}] is not a readable PNG, JPEG or WebP`;
+    const { width, height } = size;
+    if (Math.max(width, height) > MAX_ASPECT_RATIO * Math.min(width, height)) {
+      return `images[${index}] is ${width} x ${height} pixels; Liquid takes a longer side of at most ${MAX_ASPECT_RATIO} times the shorter`;
+    }
+    patches += Math.ceil(width / PATCH_SIDE) * Math.ceil(height / PATCH_SIDE);
+  }
+  if (patches <= MAX_PATCHES) return undefined;
+  return `images hold ${patches} patches of ${PATCH_SIDE} x ${PATCH_SIDE} pixels; Liquid takes at most ${MAX_PATCHES} in one request`;
+}
+
 function optionsProblem(options: LiquidDecisionOptions): string | undefined {
   if (typeof options !== "object" || options === null) return "options are required";
   if (typeof options.model !== "string" || options.model.trim().length === 0) {
@@ -100,6 +129,7 @@ function optionsProblem(options: LiquidDecisionOptions): string | undefined {
   return (
     sharedOptionsProblem(options) ??
     mediaProblem(options.images, IMAGES) ??
+    imageLimitsProblem(options.images) ??
     mediaProblem(options.audio, AUDIO)
   );
 }
@@ -173,9 +203,11 @@ function resultOf<Q extends DecisionQuestion>(answer: SystemOneAnswer): LiquidDe
  * yes reaches `booleanThreshold` (default 0.5). A score needs `integer: true`: its levels are the
  * whole numbers from `min` to `max`, and the value is Liquid's weighted position, rounded.
  *
- * Rejects with {@link DecisionRequestError} for an invalid question or options, or a body over
- * Liquid's 4.5 MB limit, {@link LiquidUnsupportedQuestionError} for a score without `integer: true`
- * (all before any request), `AuthenticationError` (`liquid_missing_api_key`) when no key is set,
+ * Rejects with {@link DecisionRequestError} for an invalid question or options, a body over
+ * Liquid's 4.5 MB limit, or images Liquid documents it refuses (a side over 100 times the other,
+ * or more than 10,000 patches of 32 x 32 pixels in all), {@link LiquidUnsupportedQuestionError}
+ * for a score without `integer: true` (all before any request), `AuthenticationError`
+ * (`liquid_missing_api_key`) when no key is set,
  * and {@link LiquidDecisionError} when the request fails, the answer is not the documented shape,
  * or Liquid refuses the question.
  *
