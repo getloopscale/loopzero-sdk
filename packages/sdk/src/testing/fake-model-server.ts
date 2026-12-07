@@ -11,6 +11,15 @@ export interface FakeModelRequest {
   readonly messages: ReadonlyArray<{ readonly role: string; readonly content: unknown }>;
   readonly tools?: unknown;
   /**
+   * The whole parsed request body, every field the SDK sent (`service_tier`, `stream_options`,
+   * `temperature`, ...). The fields above are shortcuts into it. `{}` when the body was not a JSON
+   * object.
+   *
+   * The server always sets it. It is optional in the type so that a `FakeModelRequest` a consumer
+   * builds by hand, to unit-test its own `reply` function, still compiles.
+   */
+  readonly body?: Readonly<Record<string, unknown>>;
+  /**
    * Set only on a request whose body was not valid JSON (answered with HTTP 400): `messages` is
    * empty and `error` says why.
    */
@@ -65,6 +74,7 @@ function parseRequest(raw: string): FakeModelRequest | { error: string } {
       stream: typeof b.stream === "boolean" ? b.stream : undefined,
       messages: Array.isArray(b.messages) ? (b.messages as FakeModelRequest["messages"]) : [],
       tools: b.tools,
+      body: b,
     };
   } catch (e) {
     return { error: `invalid JSON: ${(e as Error).message}` };
@@ -187,7 +197,7 @@ export async function startModelServer(
     }
     const parsed = parseRequest(await readBody(req));
     if ("error" in parsed) {
-      requests.push({ messages: [], error: parsed.error });
+      requests.push({ messages: [], body: {}, error: parsed.error });
       res.writeHead(400, { "content-type": "application/json" });
       res.end(JSON.stringify({ error: parsed.error }));
       return;

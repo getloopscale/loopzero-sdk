@@ -129,6 +129,7 @@
 
 ### Added
 
+- `FakeModelRequest.body` holds the whole parsed request body the fake and scripted model servers received, so a test can assert fields such as `service_tier` and `stream_options`. The recorded request used to keep only `model`, `stream`, `messages` and `tools`, which made a tier the SDK did send look dropped (#8).
 - `loopzero-sdk/auth` exports `codexFetch` and `CHATGPT_CODEX_BASE_URL`, so an app signed in with the ChatGPT subscription can call the Codex backend with tools the agent runner does not expose, such as `web_search` (#5).
 - `evaluateNativeDecision` and `evaluateNativeDecisions` answer `DecisionQuestion`s with the decision models of Celeris, Fastino (GLiDE), Levanto (Sage), Nace (Drex) and SubQ (Snap) over each provider's `/systemone` endpoint, asking every question that shares a context in one request up to the provider's limit, with typed `NativeDecisionError` and `NativeUnsupportedQuestionError` failures whose bodies never carry the API key (parity row OC-118).
 - `LoopZero.models.list({ provider: "requesty" })` lists Requesty's managed policies from `/v1/models/managed`, including `@eu` ids, with context window, output limit, price per million tokens and capability flags on the new optional `ModelListItem` fields (parity row OC-119).

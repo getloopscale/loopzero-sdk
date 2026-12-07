@@ -1117,7 +1117,7 @@ console.log(server.requests); // every request body received
 await server.close();
 ```
 
-`reply` may also be `(request) => string`. A body that is not JSON gets HTTP 400 and is recorded with `messages: []` and an `error` string. `host` accepts loopback addresses only.
+Each recorded request has `model`, `stream`, `messages` and `tools`, plus `body`, the whole parsed request body, for fields such as `service_tier` or `stream_options`. `reply` may also be `(request) => string`. A body that is not JSON gets HTTP 400 and is recorded with `messages: []`, `body: {}` and an `error` string. `host` accepts loopback addresses only.
 
 ### Scripted turns: tool calls, errors and drift
 

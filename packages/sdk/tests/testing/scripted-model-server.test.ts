@@ -166,6 +166,34 @@ describe("startScriptedModelServer", () => {
     expect(await res.json()).toEqual({ why: "x" });
   });
 
+  it("records the whole request body, so a test can assert service_tier and stream_options", async () => {
+    // The issue's repro (getloopscale/loopzero-sdk#8): an openrouter selection with its own url and
+    // a service tier. The body the SDK sends carries `service_tier`; the recorded request has to
+    // show it, or a consumer reads its absence as the SDK dropping the tier.
+    const server = await start([{ text: "one" }]);
+    const agent = await Agent.create({
+      apiKey: "local",
+      model: { id: "openrouter/openai/gpt-4o-mini", url: server.url, serviceTier: "priority" },
+      local: { cwd: process.cwd() },
+    });
+    try {
+      const result = await (await agent.send("hi")).wait();
+      expect(result.status).toBe("finished");
+    } finally {
+      await agent[Symbol.asyncDispose]?.();
+    }
+    const body = server.requests[0]?.body;
+    expect(body?.service_tier).toBe("priority");
+    expect(body?.stream_options).toEqual({ include_usage: true });
+    expect(body?.model).toBe(server.requests[0]?.model);
+  });
+
+  it("records an empty body for a request that is not JSON", async () => {
+    const server = await start([]);
+    await fetch(`${server.url}/v1/chat/completions`, { method: "POST", body: "not json" });
+    expect(server.requests[0]?.body).toEqual({});
+  });
+
   it("keeps the first unexpected call and close() does not throw", async () => {
     const server = await start([]);
     const post = () => fetch(`${server.url}/v1/chat/completions`, { method: "POST", body: "{}" });
