@@ -1,9 +1,9 @@
 /**
  * `evaluateLiquidDecisions` against Liquid AI's hosted `/systemone` endpoint.
  *
- * Skipped unless `LOOPZERO_LIVE_LIQUID=1` and `LIQUID_API_KEY` are set. Never run yet: no Liquid
- * key existed on the machine that wrote it (2026-12-03). The model is `LOOPZERO_LIQUID_MODEL`,
- * `d1.2` by default. Each run is billed by Liquid on input tokens.
+ * Skipped unless `LOOPZERO_LIVE_LIQUID=1` and `LIQUID_API_KEY` are set. The model is
+ * `LOOPZERO_LIQUID_MODEL`, `d1.2` by default. Each run is billed by Liquid on input tokens. First
+ * run on 2026-12-07, with a new account's free credit: passed on `d1.2` and on `d1.3-ultra`.
  *
  *   LOOPZERO_LIVE_LIQUID=1 LIQUID_API_KEY=liquid_... \
  *     pnpm --filter=loopzero-sdk exec vitest run tests/integration/live/liquid-decision-live.test.ts
