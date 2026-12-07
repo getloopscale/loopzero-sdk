@@ -36,6 +36,7 @@ const TRACKED_ENV = [
   "NEON_AI_GATEWAY_TOKEN",
   "NEON_AI_GATEWAY_BASE_URL",
   "POOLSIDE_API_KEY",
+  "POOLSIDE_BASE_URL",
   "LLAMA_APP_API_KEY",
   "LLAMA_APP_HOST",
 ];
@@ -224,6 +225,50 @@ describe("poolside: Laguna models on Poolside-hosted inference", () => {
     expect(url).toBe("https://inference.poolside.ai/v1/chat/completions");
     expect(headers.authorization).toBe("Bearer pool-example-not-real");
     expect(body.model).toBe("poolside/laguna-s-2.1");
+  });
+
+  // Poolside's hosted inference takes no new accounts (getloopscale/loopzero-sdk#11), so a new user
+  // reaches Laguna on a self-managed deployment, which serves the same API at
+  // `https://<model-hostname>/v1` (https://docs.poolside.ai/api/overview.md, read 2026-12-07).
+  it("POOLSIDE_BASE_URL points poolside at a self-managed deployment", async () => {
+    process.env.POOLSIDE_API_KEY = "pool-example-not-real";
+    process.env.POOLSIDE_BASE_URL = "https://laguna.example.internal/v1";
+
+    const { url, headers } = await sendOneTurn({
+      provider: "poolside",
+      model: "poolside/laguna-s-2.1",
+    });
+
+    expect(url).toBe("https://laguna.example.internal/v1/chat/completions");
+    expect(headers.authorization).toBe("Bearer pool-example-not-real");
+  });
+
+  it("a POOLSIDE_BASE_URL without /v1 gets the version segment once", async () => {
+    process.env.POOLSIDE_API_KEY = "pool-example-not-real";
+    process.env.POOLSIDE_BASE_URL = "https://laguna.example.internal";
+
+    const { url } = await sendOneTurn({ provider: "poolside", model: "poolside/laguna-s-2.1" });
+
+    expect(url).toBe("https://laguna.example.internal/v1/chat/completions");
+  });
+
+  it("a per-call base URL outranks POOLSIDE_BASE_URL", async () => {
+    process.env.POOLSIDE_API_KEY = "pool-example-not-real";
+    process.env.POOLSIDE_BASE_URL = "https://laguna.example.internal/v1";
+
+    const { url } = await sendOneTurn({
+      provider: "poolside",
+      model: "poolside/laguna-s-2.1",
+      baseUrl: "http://10.0.0.9:8000/v1",
+    });
+
+    expect(url).toBe("http://10.0.0.9:8000/v1/chat/completions");
+  });
+
+  it("poolside points a new user at the access methods, not at the closed hosted sign-up", () => {
+    expect(getProviderProfile("poolside")?.signupUrl).toBe(
+      "https://docs.poolside.ai/api/overview.md",
+    );
   });
 
   it("poolside streams reasoning_content as reasoning, separate from the answer", async () => {

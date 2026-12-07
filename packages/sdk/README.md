@@ -452,6 +452,8 @@ Five more decision models serve the same System One wire as Liquid, so the SDK a
 
 Bifrost (a self-hosted gateway) and oMLX (a local MLX server for Apple Silicon) are `authType: "none"`, like LM Studio: the key comes only from `BIFROST_VIRTUAL_KEY` or `OMLX_API_KEY` (a key in the router's `apiKeys` is ignored), and with neither set the request carries a placeholder bearer. `BIFROST_BASE_URL` takes the gateway's OpenAI base (`http://gw:8080/openai`, with or without `/v1`); `OMLX_HOST` takes the server address (`http://mac-studio.local:8000`). A model's `url` outranks both.
 
+Poolside's hosted inference (`https://inference.poolside.ai/v1`, the `poolside/` default) takes no new accounts; keys issued before still work there. To run Laguna on a self-managed deployment, set `POOLSIDE_BASE_URL` to its OpenAI base (`https://<model-hostname>/v1`, with or without `/v1`) next to `POOLSIDE_API_KEY`. A model's `url` outranks it.
+
 oMLX also serves `/v1/embeddings`, but it is not a memory embedding provider here: the embedding catalog needs a fixed table of model ids and vector widths, and oMLX serves whatever models its directory holds.
 
 ## Builtin tool names

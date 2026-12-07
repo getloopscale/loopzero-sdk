@@ -4148,7 +4148,7 @@
     "./testing#import": {
       "FakeModelRequest": {
         "tier": "stable",
-        "declaration": "export interface FakeModelRequest {\n    readonly model?: string;\n    readonly stream?: boolean;\n    readonly messages: ReadonlyArray<{\n        readonly role: string;\n        readonly content: unknown;\n    }>;\n    readonly tools?: unknown;\n    readonly error?: string;\n}"
+        "declaration": "export interface FakeModelRequest {\n    readonly model?: string;\n    readonly stream?: boolean;\n    readonly messages: ReadonlyArray<{\n        readonly role: string;\n        readonly content: unknown;\n    }>;\n    readonly tools?: unknown;\n    readonly body?: Readonly<Record<string, unknown>>;\n    readonly error?: string;\n}"
       },
       "FakeModelServer": {
         "tier": "stable",
@@ -4198,7 +4198,7 @@
     "./testing#require": {
       "FakeModelRequest": {
         "tier": "stable",
-        "declaration": "export interface FakeModelRequest {\n    readonly model?: string;\n    readonly stream?: boolean;\n    readonly messages: ReadonlyArray<{\n        readonly role: string;\n        readonly content: unknown;\n    }>;\n    readonly tools?: unknown;\n    readonly error?: string;\n}"
+        "declaration": "export interface FakeModelRequest {\n    readonly model?: string;\n    readonly stream?: boolean;\n    readonly messages: ReadonlyArray<{\n        readonly role: string;\n        readonly content: unknown;\n    }>;\n    readonly tools?: unknown;\n    readonly body?: Readonly<Record<string, unknown>>;\n    readonly error?: string;\n}"
       },
       "FakeModelServer": {
         "tier": "stable",

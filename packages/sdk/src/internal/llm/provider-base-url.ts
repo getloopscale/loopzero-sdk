@@ -36,6 +36,8 @@ export function resolveBaseUrlEnvOverride(providerName: string): string | undefi
       return process.env.LLAMA_APP_HOST;
     case "neon":
       return process.env.NEON_AI_GATEWAY_BASE_URL;
+    case "poolside":
+      return process.env.POOLSIDE_BASE_URL;
     default:
       return undefined;
   }
