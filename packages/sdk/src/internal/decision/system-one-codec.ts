@@ -57,6 +57,12 @@ export interface SystemOneDialect {
   maxOptions?: number;
   /** Most levels in one score question, when the provider documents a limit. */
   maxLevels?: number;
+  /**
+   * Whether a score answer must carry `legend`, each level's index mapped to the criterion sent for
+   * it. A provider that documents one echoes the rubric it scored on, so a mismatch means the answer
+   * is about another question.
+   */
+  scoreLegend?: boolean;
 }
 
 /** Why a valid question cannot go to a System One provider. */
@@ -283,11 +289,22 @@ function readChoice(
   return withConfidence(estimate, raw, dialect.requireConfidence);
 }
 
+/** True when `legend` maps "0" to `criteria.length - 1` onto the criteria sent, in order. */
+function legendMatches(legend: unknown, criteria: readonly string[]): boolean {
+  const keys = criteria.map((_, index) => String(index));
+  return (
+    isRecord(legend) &&
+    sameKeys(legend, keys) &&
+    criteria.every((criterion, index) => legend[String(index)] === criterion)
+  );
+}
+
 function readScore(
   raw: Record<string, unknown>,
-  levels: number,
+  criteria: readonly string[],
   dialect: SystemOneDialect,
 ): Read<SystemOneRead> {
+  const levels = criteria.length;
   const { probabilities } = raw;
   const position = raw[dialect.positionField];
   if (raw.type !== "score") return { ok: false, detail: "it is not a score" };
@@ -310,6 +327,9 @@ function readScore(
       detail: `probabilities must give levels "0" to "${levels - 1}" one probability each`,
     };
   }
+  if (dialect.scoreLegend === true && !legendMatches(raw.legend, criteria)) {
+    return { ok: false, detail: "legend must map each level to the criterion sent for it" };
+  }
   const ordered = keys.map((key) => probabilities[key] as number);
   const estimate = { kind: "score" as const, position, probabilities: ordered };
   return withConfidence(estimate, raw, dialect.requireConfidence);
@@ -326,7 +346,7 @@ function readAnswer(
   if (question.kind === "boolean") return readBoolean(raw, dialect);
   if (question.kind === "choice") return readChoice(raw, choiceLabels(question), dialect);
   if (plan.wire.type === "number") return readRange(raw, [question.min, question.max]);
-  return readScore(raw, (plan.wire.criteria as string[]).length, dialect);
+  return readScore(raw, plan.wire.criteria as string[], dialect);
 }
 
 /** A 2xx `/systemone` body, read against the questions it answers. */

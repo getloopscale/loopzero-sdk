@@ -438,12 +438,15 @@ Five more decision models serve the same System One wire as Liquid, so the SDK a
 |---|---|---|---|---|---|---|
 | `celeris` | `celeris-1.1-decision` | `CELERIS_API_KEY` | 512 | 512 | 64 | 8, sent as `x_celeris.images` |
 | `fastino` | `fastino/GLiDE` | `FASTINO_API_KEY`, sent as `X-API-Key` | 256 | 255 | 255 | 4, as `image_url` parts of the state |
-| `levanto` | `levanto-sage-2` | `LEVANTO_API_KEY` | 64 | 256 | 26 | none |
+| `levanto` | `levanto-sage-2` | `LEVANTO_API_KEY` | 64 | 256 | 26 | 1, through Sage's `/decide`, one question a request, 20 options at most |
 | `nace` | `drex-max-v1.2` | `NACE_API_KEY` | 512 | 255 | 255 | 8 |
-| `subq` | `subq-snap-1.3` | `SUBQ_API_KEY` | 256 | 10000 | 10 | 16, as `{ mediaType, base64 }` |
+| `subq` | `subq-snap-1.3` | `SUBQ_API_KEY` | 256 | 2500 | 10 | 16, as `{ mediaType, base64 }` |
 
 - A score needs `integer: true`, and a question past the provider's limits is refused with `NativeUnsupportedQuestionError` before any request. Celeris (8 MiB), Nace (4194304 bytes) and SubQ (13 MiB) refuse an oversized body before it is sent.
 - `store` is Fastino's own option and defaults to `false` here, so Fastino keeps nothing; `reasoning` (`off`, `auto`, `on`) is Levanto's. Either one with another provider is refused rather than ignored.
+- Levanto's System One endpoint takes no image, so with `images: [oneImage]` each question goes alone to Sage's `/decide`, with the image as content and the `context` as its text. Sage's image limits (4 MiB decoded, a longest edge of 8192 pixels, 4096 x 4096 pixels in all) are checked before the request.
+- `/decide` also answers what System One has no question for: `sortLevantoItems({ instructions, items })` ranks 2 to 120 items and returns their ids in `order`, and `tagLevantoContent({ instructions, content, image, tags })` gives a verdict per tag (`probability`, and `applies` as `true`, `false` or `null`) on text, an image, or both. Both reject with `NativeDecisionError` (`provider: "levanto"`) like the other Levanto calls.
+- SubQ's retired ids `subq-snap-1.1` and `subq-snap-preview` keep SubQ's earlier limits (128 questions, 255 options, 4 images), and a SubQ score answer must echo the levels sent as its `legend`.
 - A Fastino score reads GLiDE's `expected_level`, the weighted position, rather than its `score`, which is the most probable level.
 - Failures and refusals reject with `NativeDecisionError` (`provider`, `reason`, `statusCode`, `body`), whose body never carries the API key; 408, 425, 429 and 5xx are marked retryable.
 

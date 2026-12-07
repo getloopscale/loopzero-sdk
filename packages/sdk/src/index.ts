@@ -326,6 +326,8 @@ export {
   type LayerValues,
   verifyLayerOrdering,
 } from "./layer-fold.js";
+// Levanto's Sage `/decide`: ranking a list and a verdict per tag, on text or an image.
+export { sortLevantoItems, tagLevantoContent } from "./levanto-sage.js";
 // Liquid decisions: decision questions answered by Liquid AI's d1 models over `/systemone`.
 export {
   estimateLiquidNumber,
@@ -569,6 +571,14 @@ export type { JudgeResult, Verdict } from "./types/goal-events.js";
 export type { HookApprovalGate, HookApprovalRequest } from "./types/hooks.js";
 // Type contract
 export type * from "./types/index.js";
+export type {
+  LevantoSageOptions,
+  LevantoSortQuestion,
+  LevantoSortResult,
+  LevantoTagsQuestion,
+  LevantoTagsResult,
+  LevantoTagVerdict,
+} from "./types/levanto-sage.js";
 export type {
   LiquidBooleanEstimate,
   LiquidChoiceEstimate,

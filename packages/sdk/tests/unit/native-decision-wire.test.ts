@@ -536,7 +536,8 @@ describe("SubQ", () => {
       q2: {
         type: "score",
         score: 1.86,
-        legend: { "0": "Within a week", "1": "Within a day", "2": "Within an hour" },
+        // SubQ echoes the levels sent; the docs send descriptions, the SDK sends the whole numbers.
+        legend: { "0": "0", "1": "1", "2": "2" },
         probabilities: { "0": 0, "1": 0.13, "2": 0.87 },
         confidence: 0.79,
       },

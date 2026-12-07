@@ -14,14 +14,23 @@
  */
 
 import { DecisionRequestError } from "./decision-evaluation.js";
+import { mapWithConcurrency } from "./internal/concurrency/map-with-concurrency.js";
 import { decisionRequestProblem } from "./internal/decision/decision-contract.js";
-import { NATIVE_PROVIDERS, type NativeProviderSpec } from "./internal/decision/native-providers.js";
+import {
+  NATIVE_PROVIDERS,
+  type NativeProviderSpec,
+  nativeSpecFor,
+} from "./internal/decision/native-providers.js";
+import { answerSageImageQuestion } from "./internal/decision/sage-decision.js";
+import { sageCall, sageImageProblem } from "./internal/decision/sage-run.js";
 import {
   planSystemOneQuestion,
   type SystemOneQuestionPlan,
 } from "./internal/decision/system-one-codec.js";
 import {
   callSettings,
+  concurrencyProblem,
+  DEFAULT_CONCURRENCY,
   mediaProblem,
   resolveDecisionApiKey,
   sharedOptionsProblem,
@@ -75,18 +84,60 @@ function targetProblem(options: NativeDecisionOptions): string | undefined {
 
 /** Options that only one provider reads are refused elsewhere, so a typo never goes unnoticed. */
 function providerOptionProblem(options: NativeDecisionOptions): string | undefined {
-  const { provider, store, reasoning, images } = options;
+  const { provider, store, reasoning } = options;
   if (store !== undefined && (provider !== "fastino" || typeof store !== "boolean")) {
     return 'store is a boolean that only provider "fastino" reads';
   }
   if (reasoning !== undefined && (provider !== "levanto" || !REASONING_MODES.has(reasoning))) {
     return 'reasoning is "off", "auto" or "on", and only provider "levanto" reads it';
   }
-  const spec = NATIVE_PROVIDERS[provider];
-  if (images !== undefined && spec.images === undefined) {
-    return `${spec.dialect.displayName}'s System One endpoint takes no images`;
+  return imagesProblem(options);
+}
+
+/** What is wrong with `images` for the chosen provider and model, or `undefined`. */
+function imagesProblem(options: NativeDecisionOptions): string | undefined {
+  const { provider, images } = options;
+  if (images === undefined) return undefined;
+  if (provider === "levanto") return levantoImageProblem(options);
+  const spec = nativeSpecFor(provider, options.model ?? NATIVE_PROVIDERS[provider].defaultModel);
+  if (spec.images === undefined) return `${spec.dialect.displayName} takes no images`;
+  return mediaProblem(images, spec.images);
+}
+
+/** The models `/decide` answers with: it takes no model, so any other one is refused. */
+const SAGE_MODELS = new Set(["levanto-sage-2", "sage-latest"]);
+
+/** Levanto takes one image, through Sage's `/decide` (`internal/decision/sage-decision.ts`). */
+function levantoImageProblem(options: NativeDecisionOptions): string | undefined {
+  const { images, model } = options;
+  if (!Array.isArray(images) || images.length !== 1) {
+    return "Levanto takes exactly one image, as images[0]";
   }
-  return spec.images === undefined ? undefined : mediaProblem(images, spec.images);
+  if (model !== undefined && !SAGE_MODELS.has(model)) {
+    return `with an image Levanto answers on levanto-sage-2, so model ${JSON.stringify(model)} cannot be chosen`;
+  }
+  return sageImageProblem(images[0], "images[0]");
+}
+
+/** True when the request goes to Sage's `/decide` rather than to `/systemone`. */
+function asksSage(options: NativeDecisionOptions): boolean {
+  // Options are not validated yet: a non-object falls through to `prepare`, which rejects it.
+  if (typeof options !== "object" || options === null) return false;
+  return options.provider === "levanto" && options.images !== undefined;
+}
+
+/** Validate options and resolve the `/decide` call for Levanto's image questions. */
+function prepareSage(
+  options: NativeDecisionOptions,
+): (question: DecisionQuestion) => Promise<SystemOneAnswer> {
+  const problem = optionsProblem(options);
+  if (problem !== undefined) throw new DecisionRequestError(problem);
+  const call = sageCall(options, "levanto-sage-2");
+  const { booleanThreshold } = callSettings(options);
+  const image = (options.images as readonly string[])[0] as string;
+  const { dialect } = NATIVE_PROVIDERS.levanto;
+  return (question) =>
+    answerSageImageQuestion({ call, question, image, dialect, booleanThreshold });
 }
 
 function optionsProblem(options: NativeDecisionOptions): string | undefined {
@@ -111,14 +162,14 @@ function prepare(options: NativeDecisionOptions): SystemOneRunner<NativeDecision
   const problem = optionsProblem(options);
   if (problem !== undefined) throw new DecisionRequestError(problem);
   const { provider } = options;
-  const spec = NATIVE_PROVIDERS[provider];
+  const model = options.model ?? NATIVE_PROVIDERS[provider].defaultModel;
+  const spec = nativeSpecFor(provider, model);
   const apiKey = resolveDecisionApiKey({
     apiKey: options.apiKey,
     variables: spec.apiKeyVariables,
     label: `${provider} decision`,
     code: "native_decision_missing_api_key",
   });
-  const model = options.model ?? spec.defaultModel;
   const call: SystemOneCall = {
     dialect: spec.dialect,
     endpoint: `${trimTrailingSlashes(options.baseUrl ?? spec.defaultBaseUrl)}/systemone`,
@@ -160,7 +211,9 @@ function resultOf<Q extends DecisionQuestion>(
  * The question text is sent as the wire `instructions` (its `instructions` follow after a blank
  * line) and the `context` as the `state`. A boolean answers `true` when the probability of yes
  * reaches `booleanThreshold` (default 0.5). A score needs `integer: true`: its levels are the whole
- * numbers from `min` to `max`, and the value is the provider's weighted position, rounded.
+ * numbers from `min` to `max`, and the value is the provider's weighted position, rounded. With
+ * `provider: "levanto"` and one image, the question goes to Sage's `/decide` instead, with the
+ * image as content; a choice Sage finds too close to call answers its most probable option.
  *
  * Rejects with {@link DecisionRequestError} for an invalid question or options, or a body over the
  * provider's limit, {@link NativeUnsupportedQuestionError} for a question the provider's limits
@@ -174,6 +227,7 @@ export async function evaluateNativeDecision<const Q extends DecisionQuestion>(
   question: Q,
   options: NativeDecisionOptions,
 ): Promise<NativeDecisionResult<Q>> {
+  if (asksSage(options)) return resultOf<Q>("levanto", await prepareSage(options)(question));
   const runner = prepare(options);
   return resultOf<Q>(options.provider, await answerSystemOneQuestion(runner, question));
 }
@@ -196,10 +250,29 @@ export async function evaluateNativeDecisions<const Q extends DecisionQuestion>(
   questions: readonly Q[],
   options: NativeDecisionsOptions,
 ): Promise<NativeDecisionBatchOutcome<Q>[]> {
+  if (asksSage(options)) return askSageEach(questions, options);
   return answerSystemOneBatch({
     questions,
     options,
     prepare,
     result: (answer) => resultOf<Q>(options.provider, answer),
+  });
+}
+
+/** Levanto's image questions, one `/decide` request each, at most `concurrency` at a time. */
+async function askSageEach<const Q extends DecisionQuestion>(
+  questions: readonly Q[],
+  options: NativeDecisionsOptions,
+): Promise<NativeDecisionBatchOutcome<Q>[]> {
+  const { concurrency = DEFAULT_CONCURRENCY, ...single } = options;
+  const problem = concurrencyProblem(concurrency);
+  if (problem !== undefined) throw new DecisionRequestError(problem);
+  const ask = prepareSage(single);
+  return mapWithConcurrency(questions, concurrency, async (question, index) => {
+    try {
+      return { index, ok: true, result: resultOf<Q>("levanto", await ask(question)) };
+    } catch (error) {
+      return { index, ok: false, error: nativeTypedOrRethrow(error) };
+    }
   });
 }

@@ -52,8 +52,10 @@ export interface NativeDecisionOptions {
   booleanThreshold?: number;
   /**
    * Images every question of a request sees, as base64 `data:` URLs. Celeris and Nace take up to 8
-   * PNG, JPEG or WebP, SubQ up to 16, Fastino up to 4 (GIF too). Levanto's System One endpoint
-   * takes none, so images with `provider: "levanto"` are refused.
+   * PNG, JPEG or WebP, SubQ up to 16 (4 on its retired ids), Fastino up to 4 (GIF too). Levanto
+   * takes one PNG, JPEG or WebP: its System One endpoint takes none, so each question goes alone to
+   * Sage's `/decide` with the image as content and the `context` as its text, on
+   * `levanto-sage-2`.
    */
   images?: readonly string[];
   /**
@@ -146,7 +148,7 @@ export interface NativeDecisionResult<Q extends DecisionQuestion = DecisionQuest
  * - `score_not_integer`: these models score on a rubric of discrete levels, so a score question
  *   needs `integer: true` and at least two whole numbers between `min` and `max`;
  * - `too_many_options`: more options than the provider accepts (Fastino and Nace 255, Levanto
- *   256, Celeris 512, SubQ 10000);
+ *   256, Celeris 512, SubQ 2500, or 255 on its retired `subq-snap-1.1` and `subq-snap-preview`);
  * - `too_many_levels`: more whole numbers from `min` to `max` than the provider's rubric holds
  *   (SubQ 10, Levanto 26, Celeris 64, Fastino and Nace 255).
  *

@@ -5455,6 +5455,30 @@
         "tier": "stable",
         "declaration": "interface LayerValues extends DeclaredLayer {\n    readonly values: Readonly<Record<string, unknown>>;\n}"
       },
+      "LevantoSageOptions": {
+        "tier": "stable",
+        "declaration": "interface LevantoSageOptions {\n    apiKey?: string;\n    baseUrl?: string;\n    reasoning?: \"off\" | \"auto\" | \"on\";\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "LevantoSortQuestion": {
+        "tier": "stable",
+        "declaration": "interface LevantoSortQuestion {\n    instructions: string;\n    items: Readonly<Record<string, string>>;\n}"
+      },
+      "LevantoSortResult": {
+        "tier": "stable",
+        "declaration": "interface LevantoSortResult {\n    order: string[];\n    confidence: number | null;\n    model: string;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LevantoTagVerdict": {
+        "tier": "stable",
+        "declaration": "interface LevantoTagVerdict {\n    probability: number;\n    applies: boolean | null;\n}"
+      },
+      "LevantoTagsQuestion": {
+        "tier": "stable",
+        "declaration": "interface LevantoTagsQuestion {\n    instructions?: string;\n    content?: string;\n    image?: string;\n    tags: Readonly<Record<string, string | null>> | readonly string[];\n}"
+      },
+      "LevantoTagsResult": {
+        "tier": "stable",
+        "declaration": "interface LevantoTagsResult {\n    tags: Record<string, LevantoTagVerdict>;\n    model: string;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
       "LiquidBooleanEstimate": {
         "tier": "stable",
         "declaration": "interface LiquidBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n}"
@@ -7118,6 +7142,14 @@
       "setDiagnosticsSink": {
         "tier": "stable",
         "declaration": "declare function setDiagnosticsSink(next: DiagnosticsSink | undefined): void;"
+      },
+      "sortLevantoItems": {
+        "tier": "stable",
+        "declaration": "declare function sortLevantoItems(question: LevantoSortQuestion, options?: LevantoSageOptions): Promise<LevantoSortResult>;"
+      },
+      "tagLevantoContent": {
+        "tier": "stable",
+        "declaration": "declare function tagLevantoContent(question: LevantoTagsQuestion, options?: LevantoSageOptions): Promise<LevantoTagsResult>;"
       },
       "toShareGptTrajectory": {
         "tier": "stable",
@@ -7878,6 +7910,30 @@
         "tier": "stable",
         "declaration": "interface LayerValues extends DeclaredLayer {\n    readonly values: Readonly<Record<string, unknown>>;\n}"
       },
+      "LevantoSageOptions": {
+        "tier": "stable",
+        "declaration": "interface LevantoSageOptions {\n    apiKey?: string;\n    baseUrl?: string;\n    reasoning?: \"off\" | \"auto\" | \"on\";\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "LevantoSortQuestion": {
+        "tier": "stable",
+        "declaration": "interface LevantoSortQuestion {\n    instructions: string;\n    items: Readonly<Record<string, string>>;\n}"
+      },
+      "LevantoSortResult": {
+        "tier": "stable",
+        "declaration": "interface LevantoSortResult {\n    order: string[];\n    confidence: number | null;\n    model: string;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LevantoTagVerdict": {
+        "tier": "stable",
+        "declaration": "interface LevantoTagVerdict {\n    probability: number;\n    applies: boolean | null;\n}"
+      },
+      "LevantoTagsQuestion": {
+        "tier": "stable",
+        "declaration": "interface LevantoTagsQuestion {\n    instructions?: string;\n    content?: string;\n    image?: string;\n    tags: Readonly<Record<string, string | null>> | readonly string[];\n}"
+      },
+      "LevantoTagsResult": {
+        "tier": "stable",
+        "declaration": "interface LevantoTagsResult {\n    tags: Record<string, LevantoTagVerdict>;\n    model: string;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
       "LiquidBooleanEstimate": {
         "tier": "stable",
         "declaration": "interface LiquidBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n}"
@@ -9541,6 +9597,14 @@
       "setDiagnosticsSink": {
         "tier": "stable",
         "declaration": "declare function setDiagnosticsSink(next: DiagnosticsSink | undefined): void;"
+      },
+      "sortLevantoItems": {
+        "tier": "stable",
+        "declaration": "declare function sortLevantoItems(question: LevantoSortQuestion, options?: LevantoSageOptions): Promise<LevantoSortResult>;"
+      },
+      "tagLevantoContent": {
+        "tier": "stable",
+        "declaration": "declare function tagLevantoContent(question: LevantoTagsQuestion, options?: LevantoSageOptions): Promise<LevantoTagsResult>;"
       },
       "toShareGptTrajectory": {
         "tier": "stable",

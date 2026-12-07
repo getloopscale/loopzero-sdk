@@ -25,6 +25,13 @@ export interface NativeBodyInput {
   options: NativeDecisionOptions;
 }
 
+/** The limits of a model id the provider still serves with other limits than its current one. */
+export interface NativeModelLimits {
+  maxQuestions: number;
+  maxOptions: number;
+  images: number;
+}
+
 /** One provider, as data. */
 export interface NativeProviderSpec {
   dialect: SystemOneDialect;
@@ -36,6 +43,8 @@ export interface NativeProviderSpec {
   /** The images the provider takes; absent when its System One endpoint takes none. */
   images?: MediaSpec;
   encodeBody: (input: NativeBodyInput) => Record<string, unknown>;
+  /** Model ids with limits of their own, keyed by id. */
+  modelLimits?: Readonly<Record<string, NativeModelLimits>>;
 }
 
 const bearer = (apiKey: string): Record<string, string> => ({ authorization: `Bearer ${apiKey}` });
@@ -83,6 +92,8 @@ function subqBody(input: NativeBodyInput): Record<string, unknown> {
   });
   return { ...plainBody(input), images: objects };
 }
+
+const RETIRED_SUBQ_LIMITS: NativeModelLimits = { maxQuestions: 128, maxOptions: 255, images: 4 };
 
 export const NATIVE_PROVIDERS: Record<NativeDecisionProvider, NativeProviderSpec> = {
   // https://docs.celeris.ai/decisions.md: 512 questions, 512 options, 64 levels, 8 images, an
@@ -171,9 +182,11 @@ export const NATIVE_PROVIDERS: Record<NativeDecisionProvider, NativeProviderSpec
     images: { field: "images", limit: 8, pattern: PNG_JPEG_WEBP, kinds: "PNG, JPEG or WebP" },
     encodeBody: naceBody,
   },
-  // https://docs.subq.ai/markdown/endpoints/decisions-api.md: 1 to 256 questions, 2 to 10000
-  // options, 2 to 10 levels, 16 images, a 13 MiB body. OpenClaw's bounds (128 questions, 255
-  // options, 1 MiB) are the earlier limits the docs now keep only for retired model ids.
+  // https://docs.subq.ai/markdown/endpoints/decisions-api.md, read 2026-12-07: 1 to 256 questions,
+  // 2 to 2500 options, 2 to 10 levels, 16 images, a 13 MiB body, and a score answer that echoes the
+  // levels sent as `legend`. "The retired IDs `subq-snap-1.1` and `subq-snap-preview` keep the
+  // earlier limits: 4 images, 128 questions, and 255 options per choice question", which are
+  // OpenClaw's bounds; OpenClaw refuses `subq-snap-preview` outright, while the docs still serve it.
   subq: {
     dialect: {
       displayName: "SubQ",
@@ -182,8 +195,9 @@ export const NATIVE_PROVIDERS: Record<NativeDecisionProvider, NativeProviderSpec
       readBooleanConfidence: true,
       maxQuestions: 256,
       bodyLimit: { bytes: 13 * MIB, inclusive: true },
-      maxOptions: 10_000,
+      maxOptions: 2_500,
       maxLevels: 10,
+      scoreLegend: true,
     },
     defaultBaseUrl: "https://api.subq.ai/v1",
     defaultModel: "subq-snap-1.3",
@@ -191,5 +205,22 @@ export const NATIVE_PROVIDERS: Record<NativeDecisionProvider, NativeProviderSpec
     authHeaders: bearer,
     images: { field: "images", limit: 16, pattern: PNG_JPEG_WEBP, kinds: "PNG, JPEG or WebP" },
     encodeBody: subqBody,
+    modelLimits: {
+      "subq-snap-1.1": RETIRED_SUBQ_LIMITS,
+      "subq-snap-preview": RETIRED_SUBQ_LIMITS,
+    },
   },
 };
+
+/** `provider`'s spec with the limits of `model` applied, when that model has limits of its own. */
+export function nativeSpecFor(provider: NativeDecisionProvider, model: string): NativeProviderSpec {
+  const spec = NATIVE_PROVIDERS[provider];
+  const limits = spec.modelLimits?.[model];
+  if (limits === undefined) return spec;
+  const { maxQuestions, maxOptions } = limits;
+  return {
+    ...spec,
+    dialect: { ...spec.dialect, maxQuestions, maxOptions },
+    ...(spec.images !== undefined ? { images: { ...spec.images, limit: limits.images } } : {}),
+  };
+}

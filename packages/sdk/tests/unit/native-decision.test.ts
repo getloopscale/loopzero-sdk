@@ -28,6 +28,7 @@ import type {
   ScoreDecisionQuestion,
 } from "../../src/types/decision.js";
 import type { NativeDecisionOptions } from "../../src/types/native-decision.js";
+import { dataUrl, pngHeader } from "../helpers/image-headers.js";
 import { jsonResponse, rejectionOf, scriptedFetch } from "../helpers/scripted-fetch.js";
 
 const KEY = "native_example_not_real";
@@ -71,7 +72,8 @@ function subqResponse() {
       q2: {
         type: "score",
         score: 1.86,
-        legend: { "0": "Within a week", "1": "Within a day", "2": "Within an hour" },
+        // SubQ echoes the levels sent; the docs send descriptions, the SDK sends the whole numbers.
+        legend: { "0": "0", "1": "1", "2": "2" },
         probabilities: { "0": 0, "1": 0.13, "2": 0.87 },
         confidence: 0.79,
       },
@@ -106,6 +108,16 @@ describe("options", () => {
     expect(sent).toHaveLength(0);
   });
 
+  it.each([
+    null,
+    undefined,
+    "subq",
+  ])("rejects options that are not an object (%s) as a request error", async (options) => {
+    const error = await rejectionOf(evaluateNativeDecision(ESCALATE, options as never));
+
+    expect(error).toBeInstanceOf(DecisionRequestError);
+  });
+
   it.each<[string, Partial<NativeDecisionOptions>]>([
     ["store outside fastino", { store: true }],
     ["reasoning outside levanto", { reasoning: "on" }],
@@ -119,19 +131,22 @@ describe("options", () => {
     expect(sent).toHaveLength(0);
   });
 
-  it("refuses images for Levanto, whose System One endpoint takes none", async () => {
-    const { fetch } = scriptedFetch(jsonResponse(subqResponse()));
+  it("refuses more than one image for Levanto, whose /decide takes one", async () => {
+    const { fetch, sent } = scriptedFetch(jsonResponse(subqResponse()));
+    const image = dataUrl("image/png", pngHeader(64, 64));
 
     const error = await rejectionOf(
       evaluateNativeDecision(ESCALATE, {
         provider: "levanto",
         apiKey: KEY,
         fetch,
-        images: ["data:image/png;base64,iVBORw0KGgo="],
+        images: [image, image],
       }),
     );
 
-    expect((error as Error).message).toContain("Levanto's System One endpoint takes no images");
+    expect(error).toBeInstanceOf(DecisionRequestError);
+    expect((error as Error).message).toContain("exactly one image");
+    expect(sent).toHaveLength(0);
   });
 
   it("reads the key from the provider's own variable when none is passed", async () => {
@@ -190,6 +205,61 @@ describe("provider limits", () => {
 
     expect(error).toMatchObject({ provider: "fastino", reason: "too_many_options" });
     expect(sent).toHaveLength(0);
+  });
+
+  it("refuses a choice with more options than SubQ's 2500 before any request", async () => {
+    const { fetch, sent } = scriptedFetch(jsonResponse(subqResponse()));
+    const options = Array.from({ length: 2501 }, (_, i) => `option_${i}`);
+
+    const error = await rejectionOf(evaluateNativeDecision({ ...QUEUE, options }, subq(fetch)));
+
+    expect(error).toMatchObject({ provider: "subq", reason: "too_many_options" });
+    expect((error as Error).message).toContain("2500");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("holds SubQ's retired model ids to their earlier 255 options", async () => {
+    const { fetch, sent } = scriptedFetch(jsonResponse(subqResponse()));
+    const options = Array.from({ length: 256 }, (_, i) => `option_${i}`);
+
+    const error = await rejectionOf(
+      evaluateNativeDecision({ ...QUEUE, options }, subq(fetch, { model: "subq-snap-preview" })),
+    );
+
+    expect(error).toMatchObject({ provider: "subq", reason: "too_many_options" });
+    expect((error as Error).message).toContain("255");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("holds SubQ's retired model ids to their earlier 4 images", async () => {
+    const { fetch, sent } = scriptedFetch(jsonResponse(subqResponse()));
+    const images = Array.from({ length: 5 }, () => "data:image/png;base64,iVBORw0KGgo=");
+
+    const error = await rejectionOf(
+      evaluateNativeDecision(ESCALATE, subq(fetch, { model: "subq-snap-1.1", images })),
+    );
+
+    expect(error).toBeInstanceOf(DecisionRequestError);
+    expect((error as Error).message).toContain("4");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("splits a batch for a retired SubQ model at 128 questions a request", async () => {
+    const answers = Object.fromEntries(
+      Array.from({ length: 128 }, (_, i) => [`q${i}`, { type: "noul", noul: 0.5, confidence: 1 }]),
+    );
+    const body = { model: "subq-snap-1.1", answers, usage: { input_tokens: 1, output_tokens: 0 } };
+    const one = {
+      model: "subq-snap-1.1",
+      answers: { q0: { type: "noul", noul: 0.5, confidence: 1 } },
+      usage: { input_tokens: 1, output_tokens: 0 },
+    };
+    const { fetch, sent } = scriptedFetch(jsonResponse(body), jsonResponse(one));
+    const questions = Array.from({ length: 129 }, () => ESCALATE);
+
+    await evaluateNativeDecisions(questions, subq(fetch, { model: "subq-snap-1.1" }));
+
+    expect(sent).toHaveLength(2);
   });
 
   it("refuses a score without integer: true, since these models score discrete levels", async () => {
@@ -309,6 +379,27 @@ describe("failures", () => {
 
     expect(error).toMatchObject({ reason: "invalid_response" });
     expect((error as Error).message).toContain("expected_level must be from 0 to 2");
+  });
+
+  it.each([
+    ["is not the levels sent", { "0": "0", "1": "2", "2": "1" }],
+    ["is missing", undefined],
+  ])("refuses a SubQ score whose legend %s", async (_case, legend) => {
+    const { q2 } = subqResponse().answers;
+    const answer = { ...q2, legend };
+    const { fetch } = scriptedFetch(
+      jsonResponse({
+        model: "subq-snap-1.3",
+        answers: { q0: answer },
+        usage: { input_tokens: 1, output_tokens: 0 },
+      }),
+    );
+
+    const error = await rejectionOf(evaluateNativeDecision(ACUITY, subq(fetch)));
+
+    expect(error).toBeInstanceOf(NativeDecisionError);
+    expect(error).toMatchObject({ reason: "invalid_response" });
+    expect((error as Error).message).toContain("legend");
   });
 
   it("fails only the refused question of a request", async () => {

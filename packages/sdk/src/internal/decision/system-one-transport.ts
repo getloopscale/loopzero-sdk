@@ -65,6 +65,12 @@ export interface SystemOneCall {
   fail: (failure: SystemOneFailure) => Error;
 }
 
+/** What one decision POST needs: the System One call, less what only System One reads. */
+export type DecisionHttpCall = Pick<
+  SystemOneCall,
+  "endpoint" | "model" | "headers" | "secret" | "timeoutMs" | "signal" | "fetch" | "fail"
+>;
+
 /** The request body for plans that share one state. */
 export function systemOneBody(
   call: SystemOneCall,
@@ -86,20 +92,20 @@ export function oversizedProblem(call: SystemOneCall, body: string): string | un
 }
 
 /** The provider's text with the call's own key masked first, then every other recognised secret. */
-function safeBody(call: SystemOneCall, text: string): string {
+export function safeBody(call: DecisionHttpCall, text: string): string {
   const masked = text.split(call.secret).join("[redacted]");
   return redactSecrets(masked).slice(0, MAX_ERROR_BODY_CHARS);
 }
 
 /** The front's error for a failure of this call. */
 export function systemOneFailure(
-  call: SystemOneCall,
+  call: DecisionHttpCall,
   failure: Omit<SystemOneFailure, "endpoint" | "model">,
 ): Error {
   return call.fail({ ...failure, endpoint: call.endpoint, model: call.model });
 }
 
-function transportFailure(call: SystemOneCall, timeout: AbortSignal, cause: unknown): Error {
+function transportFailure(call: DecisionHttpCall, timeout: AbortSignal, cause: unknown): Error {
   if (call.signal?.aborted === true) {
     return systemOneFailure(call, {
       reason: "cancelled",
@@ -115,7 +121,10 @@ function transportFailure(call: SystemOneCall, timeout: AbortSignal, cause: unkn
   return systemOneFailure(call, { reason: "network", detail, cause });
 }
 
-async function post(call: SystemOneCall, body: string): Promise<{ status: number; text: string }> {
+async function post(
+  call: DecisionHttpCall,
+  body: string,
+): Promise<{ status: number; text: string }> {
   if (call.signal?.aborted === true) {
     const detail = "cancelled by the caller before the request";
     throw systemOneFailure(call, { reason: "cancelled", detail, cause: call.signal.reason });
@@ -135,7 +144,7 @@ async function post(call: SystemOneCall, body: string): Promise<{ status: number
   }
 }
 
-function parseJson(call: SystemOneCall, status: number, text: string): unknown {
+function parseJson(call: DecisionHttpCall, status: number, text: string): unknown {
   try {
     return JSON.parse(text);
   } catch (cause) {
@@ -151,12 +160,14 @@ function parseJson(call: SystemOneCall, status: number, text: string): unknown {
   }
 }
 
-/** One `/systemone` request for plans that share a state; one read per plan, in order. */
-export async function askSystemOne(
-  call: SystemOneCall,
-  plans: readonly SystemOneQuestionPlan[],
+/**
+ * One decision POST: the parsed 2xx body with its status and text, or the call's typed failure for
+ * a non-2xx status, a body that repeats the credential, or a body that is not JSON.
+ */
+export async function postDecision(
+  call: DecisionHttpCall,
   body: string,
-): Promise<SystemOneResponse> {
+): Promise<{ status: number; text: string; json: unknown }> {
   const { status, text } = await post(call, body);
   if (status < 200 || status > 299) {
     const safe = safeBody(call, text);
@@ -168,7 +179,17 @@ export async function askSystemOne(
     const detail = "the response repeats the API key, so it was discarded";
     throw systemOneFailure(call, { reason: "invalid_response", detail, statusCode: status });
   }
-  const decoded = decodeSystemOneResponse(plans, parseJson(call, status, text), call.dialect);
+  return { status, text, json: parseJson(call, status, text) };
+}
+
+/** One `/systemone` request for plans that share a state; one read per plan, in order. */
+export async function askSystemOne(
+  call: SystemOneCall,
+  plans: readonly SystemOneQuestionPlan[],
+  body: string,
+): Promise<SystemOneResponse> {
+  const { status, text, json } = await postDecision(call, body);
+  const decoded = decodeSystemOneResponse(plans, json, call.dialect);
   if (!decoded.ok) {
     const body = safeBody(call, text);
     const failure = {
