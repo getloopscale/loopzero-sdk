@@ -1094,7 +1094,7 @@
       },
       "ErrorMetadata": {
         "tier": "stable",
-        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
+        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}"
       },
       "GenerationFileError": {
         "tier": "stable",
@@ -1244,7 +1244,7 @@
       },
       "ErrorMetadata": {
         "tier": "stable",
-        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
+        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}"
       },
       "GenerationFileError": {
         "tier": "stable",
@@ -5265,7 +5265,7 @@
       },
       "ErrorMetadata": {
         "tier": "stable",
-        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
+        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}"
       },
       "EvaluateDecisionOptions": {
         "tier": "stable",
@@ -7720,7 +7720,7 @@
       },
       "ErrorMetadata": {
         "tier": "stable",
-        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
+        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}"
       },
       "EvaluateDecisionOptions": {
         "tier": "stable",

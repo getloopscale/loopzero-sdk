@@ -157,6 +157,7 @@
 
 ### Fixed
 
+- A Responses API stream that ends with an `error` event reports the provider's message and code (`metadata.providerCode`), maps an overload to a retryable 503 and a rate limit to a 429, and keeps the event's `retry-after` in `metadata.retryAfter`. It reported `responses stream failed` before (getloopscale/loopzero#27).
 - A session transcript dates a user message with the time `send` received it, not the time the turn was written after the reply, so the user record no longer comes out later than the assistant record it caused.
 - `huggingface/*` requests go to `https://router.huggingface.co/v1`; the old `api-inference.huggingface.co` host no longer resolves (#3).
 - An HTTP 402 from an OpenAI-compatible provider is reported as `<provider>_quota_exceeded` with the provider's reason, including Hugging Face's plain-string `error` body (#3).

@@ -19,6 +19,12 @@ import { netOfCache } from "../budget/normalize-usage.js";
 import { mapOpenAICompatibleError } from "../error-mappers/openai-compatible.js";
 import { boundFetch } from "../runtime-fetch.js";
 import { collapseSystemText, makeLlmFinish, parseToolArguments } from "./finish.js";
+import {
+  type ResponsesErrorFields,
+  type ResponsesEventError,
+  readStreamFailure,
+  streamFailureError,
+} from "./responses-stream-failure.js";
 import { refuseUnsupportedServiceTier } from "./service-tier.js";
 import { parseSseStream, withResponseHeadersTimeout } from "./sse.js";
 import { toStringToolResultContent } from "./tool-result-content.js";
@@ -272,8 +278,10 @@ interface ResponsesEvent {
       output_tokens?: number;
       output_tokens_details?: { reasoning_tokens?: number };
     };
-    error?: { message?: string };
+    error?: ResponsesErrorFields;
   };
+  /** The fields of an `error` event (the Codex backend nests them here, not under `response`). */
+  error?: ResponsesEventError;
   message?: string;
 }
 
@@ -290,7 +298,7 @@ interface ResponsesEvent {
  *
  * `response.failed` / `error` stays with the caller on purpose. Reporting it needs `providerId` and
  * the response headers — facts about the REQUEST, which this object does not have and should not
- * grow a field for. {@link failureMessage} is how the caller recognises the arm.
+ * grow a field for. `readStreamFailure` (responses-stream-failure.ts) is how the caller recognises the arm.
  */
 class ResponsesStreamAccumulator {
   private text = "";
@@ -316,12 +324,6 @@ class ResponsesStreamAccumulator {
       items: readonly ResponsesReasoningItem[],
     ) => void,
   ) {}
-
-  /** The message of a terminal failure event, or `undefined` when this is not one. */
-  static failureMessage(event: ResponsesEvent): string | undefined {
-    if (event.type !== "response.failed" && event.type !== "error") return undefined;
-    return event.response?.error?.message ?? event.message ?? "responses stream failed";
-  }
 
   consume(event: ResponsesEvent): LlmEvent[] {
     // Two categories, asked in turn: the events that produce something for the caller to yield, and
@@ -585,18 +587,12 @@ export class ResponsesApiClient implements LlmClient {
 
     if (response.body !== null) {
       for await (const event of this.decode(response.body, signal)) {
-        const failure = ResponsesStreamAccumulator.failureMessage(event);
+        const failure = readStreamFailure(event);
         if (failure !== undefined) {
           // Never echo a raw provider body — report the message only, then map to a typed error.
           // The event is the consumer's copy of the message; the throw is what stops the loop.
-          yield { type: "error", message: failure };
-          throw mapOpenAICompatibleError({
-            providerId,
-            status: 502,
-            body: { error: { message: failure } },
-            headers: response.headers,
-            endpoint: "/responses",
-          });
+          yield { type: "error", message: failure.message };
+          throw streamFailureError(providerId, failure, response.headers);
         }
         yield* acc.consume(event);
       }

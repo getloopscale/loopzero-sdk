@@ -58,6 +58,12 @@ export interface ErrorMetadata {
   retryAfter?: number;
   /** Raw response body for debugging (truncated to ~2KB by the mapper). */
   raw?: unknown;
+  /**
+   * The provider's own error code, as it sent it (for example `"server_is_overloaded"` or
+   * `"rate_limit_exceeded"`), when its error body names one. `code` is the SDK's closed
+   * classification; this is the vendor's word, for logs and for decisions `code` cannot express.
+   */
+  providerCode?: string;
 }
 /**
  * Base class for all errors thrown by `loopzero-sdk`.

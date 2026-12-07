@@ -24,7 +24,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { LoopZeroAgentError } from "../../../src/errors.js";
+import { LoopZeroAgentError, NetworkError, RateLimitError } from "../../../src/errors.js";
 import { ResponsesApiClient } from "../../../src/internal/llm/responses.js";
 import type { LlmEvent, LlmRequest } from "../../../src/internal/llm/types.js";
 
@@ -178,10 +178,12 @@ describe("ResponsesApiClient.stream — the arms the golden fixtures do not reac
   it("carries the provider's words in the thrown error, and gives them to the consumer as an event", async () => {
     // The throw carries the mapped classification plus the provider's (redacted, capped) text, and
     // the yielded event carries the text too. Asserting both stops either from being deleted.
+    // The shape the Codex backend sends: an `error` event carries its fields under `error`, not
+    // under `response.error` (that is the `response.failed` shape).
     const body = sse({
       type: "error",
-      message: "quota for org sk-leak-1234 exhausted",
-      response: { error: { message: "quota for org sk-leak-1234 exhausted" } },
+      sequence_number: 3,
+      error: { message: "quota for org sk-leak-1234 exhausted", type: "server_error", param: null },
     });
     const client = new ResponsesApiClient({ apiKey: "sk-test", fetch: replay(body) });
     const events: LlmEvent[] = [];
@@ -204,6 +206,103 @@ describe("ResponsesApiClient.stream — the arms the golden fixtures do not reac
     );
     expect((thrown as LoopZeroAgentError).code).toBe("openai_server_error");
     expect(events).toEqual([{ type: "error", message: "quota for org sk-leak-1234 exhausted" }]);
+  });
+
+  // Recorded from the Codex backend on 2026-12-04 (getloopscale/loopzero#27): the stream ends with an
+  // `error` event and then a `response.failed` event, and the run stops at the first one.
+  const OVERLOADED_ERROR_FRAME = {
+    type: "error",
+    sequence_number: 3,
+    error: {
+      message: "Our servers are currently overloaded. Please try again later.",
+      type: "service_unavailable_error",
+      param: null,
+      code: "server_is_overloaded",
+      headers: { "retry-after": "311", "retry-after-ms": "311000" },
+    },
+  };
+  const OVERLOADED_FAILED_FRAME = {
+    type: "response.failed",
+    sequence_number: 4,
+    response: {
+      status: "failed",
+      error: {
+        type: "service_unavailable_error",
+        code: "server_is_overloaded",
+        message: "Our servers are currently overloaded. Please try again later.",
+      },
+    },
+  };
+
+  async function failureOf(body: string): Promise<{ thrown: unknown; events: LlmEvent[] }> {
+    const client = new ResponsesApiClient({ apiKey: "sk-test", fetch: replay(body) });
+    const events: LlmEvent[] = [];
+    const gen = client.stream(REQUEST, new AbortController().signal);
+    try {
+      let res = await gen.next();
+      while (!res.done) {
+        events.push(res.value);
+        res = await gen.next();
+      }
+    } catch (e: unknown) {
+      return { thrown: e, events };
+    }
+    throw new Error("the stream finished without throwing");
+  }
+
+  it("keeps the provider message, code and retry-after of an overloaded `error` event, as a retryable 503", async () => {
+    const { thrown, events } = await failureOf(
+      sse(OVERLOADED_ERROR_FRAME, OVERLOADED_FAILED_FRAME),
+    );
+
+    expect(thrown).toBeInstanceOf(NetworkError);
+    const error = thrown as LoopZeroAgentError;
+    expect(error.message).toBe(
+      "openai API error: server_error (HTTP 503): Our servers are currently overloaded. Please try again later. (server_is_overloaded)",
+    );
+    expect(error.isRetryable).toBe(true);
+    expect(error.code).toBe("openai_server_error");
+    expect(error.metadata?.statusCode).toBe(503);
+    expect(error.metadata?.providerCode).toBe("server_is_overloaded");
+    expect(error.metadata?.retryAfter).toBe(311);
+    expect(events).toEqual([
+      {
+        type: "error",
+        message:
+          "Our servers are currently overloaded. Please try again later. (server_is_overloaded)",
+      },
+    ]);
+  });
+
+  it("reads the code of a `response.failed` event that arrives without a preceding `error` event", async () => {
+    const { thrown } = await failureOf(sse(OVERLOADED_FAILED_FRAME));
+
+    expect(thrown).toBeInstanceOf(NetworkError);
+    const error = thrown as LoopZeroAgentError;
+    expect(error.isRetryable).toBe(true);
+    expect(error.metadata?.statusCode).toBe(503);
+    expect(error.metadata?.providerCode).toBe("server_is_overloaded");
+    // No `retry-after` rides on this frame, and the HTTP response had none either.
+    expect(error.metadata?.retryAfter).toBeUndefined();
+  });
+
+  it("maps an in-stream rate limit to a 429 RateLimitError", async () => {
+    const { thrown } = await failureOf(
+      sse({
+        type: "error",
+        error: {
+          message: "Rate limit reached for requests",
+          type: "requests",
+          code: "rate_limit_exceeded",
+          headers: { "retry-after": "7" },
+        },
+      }),
+    );
+
+    expect(thrown).toBeInstanceOf(RateLimitError);
+    const error = thrown as LoopZeroAgentError;
+    expect(error.metadata?.statusCode).toBe(429);
+    expect(error.metadata?.retryAfter).toBe(7);
   });
 
   it("takes the tool name from the item that ANNOUNCED the call when the done event omits it", async () => {
