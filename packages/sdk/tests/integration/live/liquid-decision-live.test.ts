@@ -1,9 +1,10 @@
 /**
- * `evaluateLiquidDecisions` against Liquid AI's hosted `/systemone` endpoint.
+ * `evaluateLiquidDecisions` and `estimateLiquidNumber` against Liquid AI's hosted `/systemone` endpoint.
  *
  * Skipped unless `LOOPZERO_LIVE_LIQUID=1` and `LIQUID_API_KEY` are set. The model is
  * `LOOPZERO_LIQUID_MODEL`, `d1.2` by default. Each run is billed by Liquid on input tokens. First
- * run on 2026-12-07, with a new account's free credit: passed on `d1.2` and on `d1.3-ultra`.
+ * run on 2026-12-07, with a new account's free credit: passed on `d1.2` and on `d1.3-ultra`. The
+ * image and number estimate cases were added later that day and passed on `d1.2`.
  *
  *   LOOPZERO_LIVE_LIQUID=1 LIQUID_API_KEY=liquid_... \
  *     pnpm --filter=loopzero-sdk exec vitest run tests/integration/live/liquid-decision-live.test.ts
@@ -12,7 +13,11 @@
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
-import { evaluateLiquidDecision, evaluateLiquidDecisions } from "../../../src/index.js";
+import {
+  estimateLiquidNumber,
+  evaluateLiquidDecision,
+  evaluateLiquidDecisions,
+} from "../../../src/index.js";
 
 const enabled =
   process.env.LOOPZERO_LIVE_LIQUID === "1" && process.env.LIQUID_API_KEY !== undefined;
@@ -100,4 +105,22 @@ describe.skipIf(!enabled)("live: Liquid decisions", () => {
     expect(result.value).toBe(true);
     expect(result.usage.inputTokens).toBeGreaterThan(0);
   });
+
+  it("estimates a number with a median inside its interval", async () => {
+    const estimate = await estimateLiquidNumber(
+      {
+        question: "How many minutes does a support agent need to answer this ticket?",
+        context: "Customer: I was charged twice for order 1042. Please refund one charge.",
+        min: 0,
+        max: 120,
+      },
+      { model },
+    );
+
+    const [low, high] = estimate.interval;
+    expect(low).toBeLessThanOrEqual(estimate.value);
+    expect(estimate.value).toBeLessThanOrEqual(high);
+    expect(estimate.value).toBeGreaterThanOrEqual(0);
+    expect(estimate.value).toBeLessThanOrEqual(120);
+  }, 60_000);
 });

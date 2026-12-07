@@ -17,7 +17,11 @@ import { describe, expect, it } from "vitest";
 
 import { DecisionRequestError } from "../../src/decision-evaluation.js";
 import { AuthenticationError } from "../../src/errors.js";
-import { evaluateLiquidDecision, evaluateLiquidDecisions } from "../../src/liquid-decision.js";
+import {
+  estimateLiquidNumber,
+  evaluateLiquidDecision,
+  evaluateLiquidDecisions,
+} from "../../src/liquid-decision.js";
 import {
   LiquidDecisionError,
   LiquidUnsupportedQuestionError,
@@ -28,7 +32,10 @@ import type {
   DecisionQuestion,
   ScoreDecisionQuestion,
 } from "../../src/types/decision.js";
-import type { LiquidDecisionsOptions } from "../../src/types/liquid-decision.js";
+import type {
+  LiquidDecisionsOptions,
+  LiquidNumberQuestion,
+} from "../../src/types/liquid-decision.js";
 import { dataUrl, jpegHeader, pngHeader, webpLosslessHeader } from "../helpers/image-headers.js";
 
 const ENDPOINT = "https://api.liquid.ai/decisions/v1/systemone";
@@ -693,5 +700,108 @@ describe("evaluateLiquidDecisions: many questions", () => {
 
     expect(error).toBeInstanceOf(DecisionRequestError);
     expect(sent).toHaveLength(0);
+  });
+});
+
+/**
+ * `estimateLiquidNumber` asks `{ type: "number", instructions, range }`, which d1.2 answers with a
+ * median and the 10th to 90th percentile. The response below was recorded from `d1.2` on
+ * 2026-12-07 for the range 0 to 10 with no `step`, every value kept.
+ */
+const URGENCY_NUMBER: LiquidNumberQuestion = {
+  question: "How urgent is this, from 0 to 10?",
+  context: TICKET,
+  min: 0,
+  max: 10,
+};
+const NUMBER_RESPONSE = {
+  model: "d1.2",
+  answers: {
+    q0: {
+      type: "number",
+      number: 9.21259842519685,
+      interval: [8.11023622047244, 9.763779527559056],
+      unit: null,
+    },
+  },
+  usage: { input_tokens: 97, output_tokens: 0, cost: 1.94e-6 },
+};
+
+describe("estimateLiquidNumber", () => {
+  it("asks a number estimate over the range, with the context as state", async () => {
+    const { fetch, sent } = scripted(json(NUMBER_RESPONSE));
+
+    await estimateLiquidNumber(URGENCY_NUMBER, options(fetch));
+
+    expect(sent[0]?.body.state).toEqual(TICKET);
+    expect((sent[0]?.body.questions as Record<string, unknown>).q0).toEqual({
+      type: "number",
+      instructions: URGENCY_NUMBER.question,
+      range: [0, 10],
+    });
+  });
+
+  it("answers the median and the interval", async () => {
+    const { fetch } = scripted(json(NUMBER_RESPONSE));
+
+    const estimate = await estimateLiquidNumber(URGENCY_NUMBER, options(fetch));
+
+    expect(estimate).toEqual({
+      value: 9.21259842519685,
+      interval: [8.11023622047244, 9.763779527559056],
+      reason: expect.stringContaining("9.21259842519685"),
+      model: "d1.2",
+      usage: { inputTokens: 97, outputTokens: 0 },
+    });
+  });
+
+  it("refuses a median outside the range as a malformed answer", async () => {
+    const answers = { q0: { ...NUMBER_RESPONSE.answers.q0, number: 10.5 } };
+    const { fetch } = scripted(json({ ...NUMBER_RESPONSE, answers }));
+
+    const error = await rejection(estimateLiquidNumber(URGENCY_NUMBER, options(fetch)));
+
+    expect(error).toBeInstanceOf(LiquidDecisionError);
+    expect((error as LiquidDecisionError).message).toContain("from 0 to 10");
+  });
+
+  it("refuses an interval that is not two ordered numbers", async () => {
+    const answers = { q0: { ...NUMBER_RESPONSE.answers.q0, interval: [9.7, 8.1] } };
+    const { fetch } = scripted(json({ ...NUMBER_RESPONSE, answers }));
+
+    const error = await rejection(estimateLiquidNumber(URGENCY_NUMBER, options(fetch)));
+
+    expect(error).toBeInstanceOf(LiquidDecisionError);
+    expect((error as LiquidDecisionError).message).toContain("interval");
+  });
+
+  it("refuses a range whose min is not below max before any request", async () => {
+    const { fetch, sent } = scripted(json(NUMBER_RESPONSE));
+
+    const error = await rejection(
+      estimateLiquidNumber({ ...URGENCY_NUMBER, min: 10, max: 10 }, options(fetch)),
+    );
+
+    expect(error).toBeInstanceOf(DecisionRequestError);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("asks a range that holds no whole number, which a decision score refuses", async () => {
+    const { fetch, sent } = scripted(
+      json({
+        ...NUMBER_RESPONSE,
+        answers: { q0: { type: "number", number: 0.3, interval: [0.25, 0.4], unit: null } },
+      }),
+    );
+
+    const estimate = await estimateLiquidNumber(
+      { question: "What share of this ticket is a complaint?", min: 0.1, max: 0.9 },
+      options(fetch),
+    );
+
+    expect((sent[0]?.body.questions as Record<string, { range: unknown }>).q0?.range).toEqual([
+      0.1, 0.9,
+    ]);
+    expect(estimate.value).toBe(0.3);
   });
 });

@@ -2,6 +2,8 @@
  * Liquid AI's decision models (`d1.2`, `d1.2-ultra`) as a backend for the SDK's decision
  * questions: `evaluateLiquidDecision` answers one, `evaluateLiquidDecisions` answers many, asking
  * every question that shares a context in one request to `POST <baseUrl>/systemone`.
+ * `estimateLiquidNumber` asks the one question kind with no `DecisionQuestion` of its own, a number
+ * estimated over a range.
  *
  * Liquid's models are not chat models, which is why this is not a provider profile: a profile routes
  * `provider/model` to a chat transport, and this endpoint takes no messages and generates no text.
@@ -22,6 +24,7 @@ import { decisionRequestProblem } from "./internal/decision/decision-contract.js
 import { imageDimensions } from "./internal/decision/image-dimensions.js";
 import {
   planSystemOneQuestion,
+  planSystemOneRange,
   type SystemOneDialect,
   type SystemOneQuestionPlan,
 } from "./internal/decision/system-one-codec.js";
@@ -51,6 +54,8 @@ import type {
   LiquidDecisionOptions,
   LiquidDecisionResult,
   LiquidDecisionsOptions,
+  LiquidNumberEstimate,
+  LiquidNumberQuestion,
 } from "./types/liquid-decision.js";
 
 const DEFAULT_BASE_URL = "https://api.liquid.ai/decisions/v1";
@@ -145,7 +150,10 @@ function planOrThrow(question: DecisionQuestion): SystemOneQuestionPlan {
 }
 
 /** Validate options and resolve what every request of one evaluation shares. */
-function prepare(options: LiquidDecisionOptions): SystemOneRunner<LiquidDecisionErrorKind> {
+function prepare(
+  options: LiquidDecisionOptions,
+  plan: (question: DecisionQuestion) => SystemOneQuestionPlan = planOrThrow,
+): SystemOneRunner<LiquidDecisionErrorKind> {
   const problem = optionsProblem(options);
   if (problem !== undefined) throw new DecisionRequestError(problem);
   const apiKey = resolveDecisionApiKey({
@@ -173,7 +181,7 @@ function prepare(options: LiquidDecisionOptions): SystemOneRunner<LiquidDecision
   };
   return {
     call,
-    plan: planOrThrow,
+    plan,
     requestError: (detail) => new DecisionRequestError(detail),
     typed: typedOrRethrow,
   };
@@ -244,4 +252,47 @@ export async function evaluateLiquidDecisions<const Q extends DecisionQuestion>(
     prepare,
     result: (answer) => resultOf<Q>(answer),
   });
+}
+
+function rangePlanOrThrow(question: DecisionQuestion): SystemOneQuestionPlan {
+  const problem = decisionRequestProblem(question);
+  if (problem !== undefined) throw new DecisionRequestError(problem);
+  return planSystemOneRange(question as Extract<DecisionQuestion, { kind: "score" }>);
+}
+
+/**
+ * Estimate a number from `question.min` to `question.max` with Liquid AI's decision model
+ * `options.model`, as a median and the interval from the 10th to the 90th percentile. The range is
+ * sent with no `step`, so Liquid reads 128 evenly spaced values of it.
+ *
+ * ```ts
+ * const eta = await estimateLiquidNumber(
+ *   { question: "How many days until this ticket is resolved?", context: ticket, min: 0, max: 30 },
+ *   { model: "d1.2" },
+ * );
+ * eta.value;    // the median, e.g. 4.25
+ * eta.interval; // 80% of Liquid's estimate lies between these two
+ * ```
+ *
+ * Only `d1.2` and later estimate numbers; the deprecated models answer `422`, which rejects with
+ * {@link LiquidDecisionError}. Rejects with {@link DecisionRequestError} for an invalid question or
+ * options (the same checks as {@link evaluateLiquidDecision}, images included) before any request,
+ * `AuthenticationError` (`liquid_missing_api_key`) when no key is set, and
+ * {@link LiquidDecisionError} when the request fails, the answer is not the documented shape (a
+ * median outside the range, an interval that is not two ordered numbers), or Liquid refuses it.
+ *
+ * Source: https://docs.liquid.ai/lfm/models/d1.md, "Estimate a Number", read 2026-12-07.
+ *
+ * @public
+ */
+export async function estimateLiquidNumber(
+  question: LiquidNumberQuestion,
+  options: LiquidDecisionOptions,
+): Promise<LiquidNumberEstimate> {
+  const runner = prepare(options, rangePlanOrThrow);
+  const score: DecisionQuestion = { ...question, kind: "score" };
+  const answer = await answerSystemOneQuestion(runner, score);
+  const { estimate, reason, model, usage } = answer;
+  if (estimate.kind !== "range") throw new Error("a number estimate was read as another kind");
+  return { value: estimate.median, interval: estimate.interval, reason, model, usage };
 }

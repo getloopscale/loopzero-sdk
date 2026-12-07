@@ -328,6 +328,7 @@ export {
 } from "./layer-fold.js";
 // Liquid decisions: decision questions answered by Liquid AI's d1 models over `/systemone`.
 export {
+  estimateLiquidNumber,
   evaluateLiquidDecision,
   evaluateLiquidDecisions,
   type LiquidDecisionBatchOutcome,
@@ -576,6 +577,8 @@ export type {
   LiquidDecisionOptions,
   LiquidDecisionResult,
   LiquidDecisionsOptions,
+  LiquidNumberEstimate,
+  LiquidNumberQuestion,
   LiquidScoreEstimate,
   LiquidUnsupportedReason,
 } from "./types/liquid-decision.js";

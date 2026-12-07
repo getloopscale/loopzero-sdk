@@ -30,8 +30,14 @@
  * @internal
  */
 
-import type { DecisionQuestion } from "../../types/decision.js";
+import type { DecisionQuestion, ScoreDecisionQuestion } from "../../types/decision.js";
 import { choiceLabels } from "./decision-contract.js";
+import {
+  rangeAnswer,
+  rangeWire,
+  readRange,
+  type SystemOneRangeEstimate,
+} from "./system-one-range.js";
 
 /** What differs between the providers that serve System One. */
 export interface SystemOneDialect {
@@ -129,15 +135,28 @@ function scoreLevels(
   return { ok: true, levels: Array.from({ length: count }, (_, i) => String(Math.ceil(min) + i)) };
 }
 
+function instructionsOf(question: DecisionQuestion): string {
+  return question.instructions !== undefined && question.instructions.trim().length > 0
+    ? `${question.question}\n\n${question.instructions}`
+    : question.question;
+}
+
+/**
+ * Map an already valid score `question` onto the wire as a number estimate over `min` to `max`
+ * (`system-one-range.ts`), whatever its `integer`. Only a provider that documents number estimates
+ * takes it.
+ */
+export function planSystemOneRange(question: ScoreDecisionQuestion): SystemOneQuestionPlan {
+  const wire = rangeWire(question, instructionsOf(question));
+  return { question, state: stateOf(question.context), wire };
+}
+
 /** Map an already valid `question` onto the wire, or say why the provider cannot answer it. */
 export function planSystemOneQuestion(
   question: DecisionQuestion,
   dialect: SystemOneDialect,
 ): SystemOnePlanOutcome {
-  const instructions =
-    question.instructions !== undefined && question.instructions.trim().length > 0
-      ? `${question.question}\n\n${question.instructions}`
-      : question.question;
+  const instructions = instructionsOf(question);
   const state = stateOf(question.context);
   if (question.kind === "boolean") {
     return { ok: true, plan: { question, state, wire: { type: "noul", instructions } } };
@@ -201,7 +220,8 @@ export interface SystemOneScoreEstimate {
 export type SystemOneEstimate =
   | SystemOneBooleanEstimate
   | SystemOneChoiceEstimate
-  | SystemOneScoreEstimate;
+  | SystemOneScoreEstimate
+  | SystemOneRangeEstimate;
 
 /**
  * A decoded answer: the provider's estimate, or its refusal of that question. A choice keeps the
@@ -210,6 +230,7 @@ export type SystemOneEstimate =
 export type SystemOneRead =
   | SystemOneBooleanEstimate
   | SystemOneScoreEstimate
+  | SystemOneRangeEstimate
   | (SystemOneChoiceEstimate & { choice: string })
   | { kind: "refused" };
 
@@ -304,6 +325,7 @@ function readAnswer(
   const { question } = plan;
   if (question.kind === "boolean") return readBoolean(raw, dialect);
   if (question.kind === "choice") return readChoice(raw, choiceLabels(question), dialect);
+  if (plan.wire.type === "number") return readRange(raw, [question.min, question.max]);
   return readScore(raw, (plan.wire.criteria as string[]).length, dialect);
 }
 
@@ -361,6 +383,7 @@ export function systemOneAnswer(args: {
       estimate: read,
     };
   }
+  if (read.kind === "range") return { ...rangeAnswer(read, displayName), estimate: read };
   const confidence = read.confidence === undefined ? "" : ` and confidence ${read.confidence}`;
   if (read.kind === "choice") {
     const { choice, ...estimate } = read;

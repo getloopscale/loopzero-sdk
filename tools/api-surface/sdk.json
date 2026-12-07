@@ -5499,6 +5499,14 @@
         "tier": "stable",
         "declaration": "interface LiquidDecisionsOptions extends LiquidDecisionOptions {\n    concurrency?: number;\n}"
       },
+      "LiquidNumberEstimate": {
+        "tier": "stable",
+        "declaration": "interface LiquidNumberEstimate {\n    value: number;\n    interval: [\n        number,\n        number\n    ];\n    reason: string;\n    model: string;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LiquidNumberQuestion": {
+        "tier": "stable",
+        "declaration": "interface LiquidNumberQuestion extends DecisionQuestionBase {\n    min: number;\n    max: number;\n}"
+      },
       "LiquidScoreEstimate": {
         "tier": "stable",
         "declaration": "interface LiquidScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence: number;\n}"
@@ -6878,6 +6886,10 @@
       "emitRunEvent": {
         "tier": "stable",
         "declaration": "declare function emitRunEvent(sink: RunEventSink$1 | undefined, event: RunEvent): void;"
+      },
+      "estimateLiquidNumber": {
+        "tier": "stable",
+        "declaration": "declare function estimateLiquidNumber(question: LiquidNumberQuestion, options: LiquidDecisionOptions): Promise<LiquidNumberEstimate>;"
       },
       "estimateTokens": {
         "tier": "stable",
@@ -7910,6 +7922,14 @@
         "tier": "stable",
         "declaration": "interface LiquidDecisionsOptions extends LiquidDecisionOptions {\n    concurrency?: number;\n}"
       },
+      "LiquidNumberEstimate": {
+        "tier": "stable",
+        "declaration": "interface LiquidNumberEstimate {\n    value: number;\n    interval: [\n        number,\n        number\n    ];\n    reason: string;\n    model: string;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LiquidNumberQuestion": {
+        "tier": "stable",
+        "declaration": "interface LiquidNumberQuestion extends DecisionQuestionBase {\n    min: number;\n    max: number;\n}"
+      },
       "LiquidScoreEstimate": {
         "tier": "stable",
         "declaration": "interface LiquidScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence: number;\n}"
@@ -9289,6 +9309,10 @@
       "emitRunEvent": {
         "tier": "stable",
         "declaration": "declare function emitRunEvent(sink: RunEventSink$1 | undefined, event: RunEvent): void;"
+      },
+      "estimateLiquidNumber": {
+        "tier": "stable",
+        "declaration": "declare function estimateLiquidNumber(question: LiquidNumberQuestion, options: LiquidDecisionOptions): Promise<LiquidNumberEstimate>;"
       },
       "estimateTokens": {
         "tier": "stable",

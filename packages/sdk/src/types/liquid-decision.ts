@@ -11,7 +11,7 @@
  * Source: https://docs.liquid.ai/lfm/models/d1.md, read 2026-12-03.
  */
 
-import type { DecisionQuestion, DecisionValue } from "./decision.js";
+import type { DecisionQuestion, DecisionQuestionBase, DecisionValue } from "./decision.js";
 
 /** Options for `evaluateLiquidDecision` and `evaluateLiquidDecisions`. @public */
 export interface LiquidDecisionOptions {
@@ -108,6 +108,34 @@ export interface LiquidDecisionResult<Q extends DecisionQuestion = DecisionQuest
   usage: { inputTokens: number; outputTokens: number };
   /** The threshold a boolean answer was compared with. Absent for a choice or a score. */
   booleanThreshold?: number;
+}
+
+/**
+ * A number for Liquid to estimate from `min` to `max`, such as a price, a duration or a rating on
+ * a continuous scale. The question and its `instructions` go to Liquid as `instructions` and the
+ * `context` as `state`, as for a decision question.
+ *
+ * @public
+ */
+export interface LiquidNumberQuestion extends DecisionQuestionBase {
+  /** Lowest value the estimate can take. Finite, below `max`. */
+  min: number;
+  /** Highest value the estimate can take. Finite, above `min`. */
+  max: number;
+}
+
+/** Liquid's estimate of a number. @public */
+export interface LiquidNumberEstimate {
+  /** Liquid's median estimate, from `min` to `max`. */
+  value: number;
+  /** The 10th and 90th percentiles of the estimate, the lower first. */
+  interval: [number, number];
+  /** The estimate and its interval, in words. */
+  reason: string;
+  /** The model that answered, as Liquid reported it. */
+  model: string;
+  /** Tokens of the request. Liquid bills input only and reports `outputTokens` as 0. */
+  usage: { inputTokens: number; outputTokens: number };
 }
 
 /**
