@@ -11,6 +11,7 @@ export type {
   LoopMemScope,
 } from "./adapter.js";
 export { LoopMemAdapter, NOTHING_STORED } from "./adapter.js";
+export { type LoopMemStandingNotesOptions, loopmemStandingNotes } from "./standing-notes.js";
 
 /**
  * Wire a LoopMem server as the agent's long-term memory.

@@ -72,6 +72,23 @@ await memory.remember({ agentId: "compass" }, "Answer in Portuguese.", { categor
 const instructions = await memory.listScope({ agentId: "compass" }, { category: "instructions" });
 ```
 
+## Standing notes in every run
+
+`loopmemStandingNotes({ baseUrl, apiKey, agentId })` is a plugin that, before each prompt, reads
+the current notes of the categories `instructions`, `index` and `reported` (or `categories`) in the
+agent's scope and adds them to the run's context, one `## <category>` section each. A note a newer
+one replaced is left out. The agent declares the plugin and writes no memory code:
+
+```ts
+const agent = await Agent.create({
+  model,
+  plugins: [loopmemStandingNotes({ baseUrl, apiKey, agentId: "compass" })],
+});
+```
+
+When LoopMem cannot be read, the run fails with the adapter's error instead of running without its
+instructions.
+
 ## Errors
 
 Every failure is a `MemoryAdapterError` with `adapterId: "loopmem"`. The code is `auth_failed` for
