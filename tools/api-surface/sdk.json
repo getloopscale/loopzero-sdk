@@ -360,7 +360,7 @@
       },
       "OAuthTokens": {
         "tier": "stable",
-        "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}"
+        "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh?: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}"
       },
       "OpenAIDeviceConfig": {
         "tier": "stable",
@@ -400,7 +400,7 @@
       },
       "StoredOAuthCredential": {
         "tier": "stable",
-        "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}"
+        "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh?: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}"
       },
       "assertSecureModes": {
         "tier": "stable",
@@ -530,7 +530,7 @@
       },
       "OAuthTokens": {
         "tier": "stable",
-        "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}"
+        "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh?: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}"
       },
       "OpenAIDeviceConfig": {
         "tier": "stable",
@@ -570,7 +570,7 @@
       },
       "StoredOAuthCredential": {
         "tier": "stable",
-        "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}"
+        "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh?: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}"
       },
       "assertSecureModes": {
         "tier": "stable",

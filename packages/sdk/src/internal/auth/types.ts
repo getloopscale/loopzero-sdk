@@ -98,8 +98,14 @@ export interface StoredApiCredential {
  * credential every other consumer sees carries the access token and nothing else.
  *
  * `type: "oauth"` is the discriminant and is always written; a file without it reads back as the
- * API-key variant. `provider`, `access` and `refresh` must be non-empty — `writeCredential`
- * refuses an empty access or refresh token, and the read schema rejects empty strings.
+ * API-key variant. `provider` and `access` must be non-empty: `writeCredential` refuses an empty
+ * access token, and the read schema rejects empty strings.
+ *
+ * `refresh` is absent when the provider issued no refresh token, which RFC 6749 allows (LinkedIn
+ * does it for apps outside its partner programme). An empty string means the same thing and is
+ * stored as absent, on write and on read, so no caller ever sees `refresh: ""`. Such a credential
+ * is used until `expires`; after that `ensureFreshCredential` throws `AuthCallbackError` with code
+ * `oauth_refresh_token_missing` instead of calling the token endpoint, and the user signs in again.
  *
  * `expires` is epoch milliseconds for the ACCESS token only. Nothing here records when the
  * refresh token expires, so a refresh failing because the grant itself lapsed is only observable
@@ -109,7 +115,8 @@ export interface StoredOAuthCredential {
   type: "oauth";
   provider: string;
   access: string;
-  refresh: string;
+  /** Absent when the provider issued no refresh token. */
+  refresh?: string;
   /** Epoch ms the access token expires. */
   expires: number;
   account_id?: string;
@@ -139,10 +146,11 @@ export interface OAuthProviderConfig {
   redirectUri: string;
 }
 
-/** The token triple persisted to the store's oauth variant. */
+/** The tokens persisted to the store's oauth variant. */
 export interface OAuthTokens {
   access: string;
-  refresh: string;
+  /** Absent when the token endpoint returned no `refresh_token` (RFC 6749 makes it optional). */
+  refresh?: string;
   /** Epoch ms the access token expires. */
   expires: number;
   accountId?: string;

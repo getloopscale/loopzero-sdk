@@ -129,6 +129,7 @@
 
 ### Added
 
+- An OAuth credential without a refresh token can be stored: `refresh` is optional on `StoredOAuthCredential` and `OAuthTokens`, an empty one is stored as absent, and once such a credential expires `ensureFreshCredential` throws `AuthCallbackError` code `oauth_refresh_token_missing` without calling the token endpoint (getloopscale/loopzero#26).
 - `POOLSIDE_BASE_URL` points `poolside/` at a self-managed deployment, since Poolside's hosted inference takes no new accounts. The profile's `signupUrl` now names Poolside's access-methods page (#11).
 - `FakeModelRequest.body` holds the whole parsed request body the fake and scripted model servers received, so a test can assert fields such as `service_tier` and `stream_options`. The recorded request used to keep only `model`, `stream`, `messages` and `tools`, which made a tier the SDK did send look dropped (#8).
 - `loopzero-sdk/auth` exports `codexFetch` and `CHATGPT_CODEX_BASE_URL`, so an app signed in with the ChatGPT subscription can call the Codex backend with tools the agent runner does not expose, such as `web_search` (#5).
@@ -160,6 +161,7 @@
 
 ### Fixed
 
+- A token refresh whose response carries no new `refresh_token` keeps the stored one instead of failing with `token response had no refresh_token` (getloopscale/loopzero#26).
 - A Responses API stream that ends with an `error` event reports the provider's message and code (`metadata.providerCode`), maps an overload to a retryable 503 and a rate limit to a 429, and keeps the event's `retry-after` in `metadata.retryAfter`. It reported `responses stream failed` before (getloopscale/loopzero#27).
 - A session transcript dates a user message with the time `send` received it, not the time the turn was written after the reply, so the user record no longer comes out later than the assistant record it caused.
 - `huggingface/*` requests go to `https://router.huggingface.co/v1`; the old `api-inference.huggingface.co` host no longer resolves (#3).

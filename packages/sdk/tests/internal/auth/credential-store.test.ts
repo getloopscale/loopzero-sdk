@@ -145,18 +145,34 @@ describe("credential-store — oauth union + back-compat", () => {
     expect(readStoredOAuth(config)).toBeUndefined();
   });
 
-  it("refuses to write an oauth credential with an empty refresh token", () => {
+  // A provider may issue no refresh token (RFC 6749), so an empty one is stored as absent rather
+  // than refused; oauth-without-refresh-token.test.ts covers what happens once it expires.
+  it("writes an oauth credential with an empty refresh token without the refresh field", () => {
     const { config } = newStore();
-    expect(() =>
-      writeCredential(
-        { type: "oauth", provider: "openai", access: "a", refresh: "", expires: 1 },
-        config,
-      ),
-    ).toThrow(CredentialError);
+    writeCredential(
+      { type: "oauth", provider: "openai", access: "a", refresh: "", expires: 1 },
+      config,
+    );
+    expect(readAuthFile(config)).toEqual({
+      type: "oauth",
+      provider: "openai",
+      access: "a",
+      expires: 1,
+    });
   });
 
-  it("rejects a malformed oauth store (missing refresh) naming the file", () => {
+  it("reads an oauth store without a refresh token", () => {
     const config = homeWith('{"type":"oauth","provider":"openai","access":"a","expires":1}');
+    expect(readAuthFile(config)).toEqual({
+      type: "oauth",
+      provider: "openai",
+      access: "a",
+      expires: 1,
+    });
+  });
+
+  it("rejects a malformed oauth store (missing access) naming the file", () => {
+    const config = homeWith('{"type":"oauth","provider":"openai","refresh":"r","expires":1}');
     expect(() => readAuthFile(config)).toThrow(/auth\.json/);
   });
 });
