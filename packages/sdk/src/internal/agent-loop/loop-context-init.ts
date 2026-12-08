@@ -133,6 +133,7 @@ export async function initLoopContext(inputs: AgentLoopInputs): Promise<LoopCont
       inputSchema: customTool.inputSchema,
       origin: "custom",
       customHandler: customTool.handler,
+      ...(customTool.endsRun === true ? { endsRun: true } : {}),
     });
   }
   if (inputs.memoryProvider !== undefined && memoryProviderHandle !== undefined) {

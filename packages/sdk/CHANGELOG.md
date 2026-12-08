@@ -129,6 +129,7 @@
 
 ### Added
 
+- `CustomTool.endsRun`: the first successful call of a tool marked with it ends the run as `finished`, with the tool's text as the result, so a model that keeps calling a submit tool cannot run the iteration budget out; a failed call lets the model try again (getloopscale/loopzero#28).
 - An OAuth credential without a refresh token can be stored: `refresh` is optional on `StoredOAuthCredential` and `OAuthTokens`, an empty one is stored as absent, and once such a credential expires `ensureFreshCredential` throws `AuthCallbackError` code `oauth_refresh_token_missing` without calling the token endpoint (getloopscale/loopzero#26).
 - `POOLSIDE_BASE_URL` points `poolside/` at a self-managed deployment, since Poolside's hosted inference takes no new accounts. The profile's `signupUrl` now names Poolside's access-methods page (#11).
 - `FakeModelRequest.body` holds the whole parsed request body the fake and scripted model servers received, so a test can assert fields such as `service_tier` and `stream_options`. The recorded request used to keep only `model`, `stream`, `messages` and `tools`, which made a tier the SDK did send look dropped (#8).

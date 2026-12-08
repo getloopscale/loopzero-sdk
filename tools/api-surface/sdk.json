@@ -5117,7 +5117,7 @@
       },
       "CustomTool": {
         "tier": "stable",
-        "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}"
+        "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    endsRun?: boolean;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}"
       },
       "DecideOptions": {
         "tier": "stable",
@@ -7572,7 +7572,7 @@
       },
       "CustomTool": {
         "tier": "stable",
-        "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}"
+        "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    endsRun?: boolean;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}"
       },
       "DecideOptions": {
         "tier": "stable",

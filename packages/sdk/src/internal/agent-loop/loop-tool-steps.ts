@@ -4,7 +4,7 @@ import type { LlmContentPart, LlmMessage, LlmToolCallPart } from "../llm/types.j
 import { safeCall } from "../runtime/system-prompt/safe-call.js";
 import type { LoopContext } from "./loop-context-init.js";
 import { applyToolResultGuard } from "./tool-result-guard.js";
-import type { AgentLoopInputs } from "./types.js";
+import type { AgentLoopInputs, ResolvedTool } from "./types.js";
 
 /**
  * SE12 — flatten the running transcript to the read-only text projection tool
@@ -128,4 +128,30 @@ export async function endRunOnDeferredCalls(args: {
   ctx.deferredToolCalls = deferred;
   ctx.finalStatus = "deferred";
   return "done";
+}
+
+/**
+ * The reply of the step's first successful call to a custom tool marked `endsRun`, or undefined when
+ * the step made none (getloopscale/loopzero#28). A call that came back `isError` does not count, so
+ * the model can correct its input and call the tool again. `results` is index-aligned with `calls`,
+ * as `buildToolSteps` reads it.
+ */
+export function terminalToolReply(
+  tools: readonly ResolvedTool[],
+  calls: readonly LlmToolCallPart[],
+  results: readonly LlmContentPart[],
+): string | undefined {
+  const terminal = new Set(
+    tools.filter((t) => t.origin === "custom" && t.endsRun === true).map((t) => t.name),
+  );
+  if (terminal.size === 0) return undefined;
+  for (let i = 0; i < calls.length; i++) {
+    const result = results[i];
+    if (!terminal.has(calls[i]?.name ?? "") || result?.type !== "tool_result") continue;
+    if (result.isError === true) continue;
+    return typeof result.content === "string"
+      ? result.content
+      : result.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+  }
+  return undefined;
 }

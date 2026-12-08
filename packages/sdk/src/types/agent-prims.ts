@@ -132,6 +132,17 @@ export interface CustomTool {
   /** JSON Schema (Draft-7 subset) describing the `input` argument. Must be `type: "object"`. */
   inputSchema: Record<string, unknown>;
   /**
+   * `true` makes this a terminal tool: the first call whose handler returns (does not throw) ends
+   * the run as `finished`, with the handler's text as `RunResult.result`, and the model is not
+   * called again. Use it for a "submit the answer" tool, so a model that keeps calling it after a
+   * valid submission cannot run the iteration budget out. A call that throws is reported to the
+   * model as an error result and the run goes on, so the model can correct the input and call the
+   * tool again. Other tools called in the same step still run first. The `stop` hook fires as on
+   * any clean finish. The OpenAI Agents SDK calls this `tool_use_behavior: "stop_on_first_tool"`
+   * and LangChain `return_direct`. Default `false`.
+   */
+  endsRun?: boolean;
+  /**
    * Local handler invoked when the model emits `tool_use` for this tool.
    * Returns a string OR structured content blocks (SE7 — text + image, e.g. a
    * screenshot) that become the `tool_result.content` surfaced back to the

@@ -34,6 +34,8 @@ export interface CustomToolSpec {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  /** The first successful call ends the run (see the public `CustomTool.endsRun`). */
+  endsRun?: boolean;
   // SE7 — a handler may return structured content blocks (text + image), not just a string.
   handler: (input: Record<string, unknown>) => ToolHandlerResult | Promise<ToolHandlerResult>;
 }
@@ -66,6 +68,8 @@ export interface ResolvedTool {
   customHandler?: (
     input: Record<string, unknown>,
   ) => ToolHandlerResult | Promise<ToolHandlerResult>;
+  /** `origin === "custom"` only: a successful call ends the run (`CustomTool.endsRun`). */
+  endsRun?: boolean;
 }
 
 export interface SteerQueue {

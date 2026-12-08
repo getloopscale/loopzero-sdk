@@ -210,6 +210,7 @@ export function buildRunToolCatalogInput({
     description: tool.description,
     inputSchema: tool.inputSchema,
     handler: tool.handler,
+    ...(tool.endsRun === true ? { endsRun: true } : {}),
   }));
   // Phase 4.1 / ADR D167 — advisory narrowing by active personality.
   const customTools = applyPersonalityFilter(merged, personalityToolWhitelist, {
