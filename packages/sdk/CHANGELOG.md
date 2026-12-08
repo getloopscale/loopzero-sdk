@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- [`c8508a9`](https://github.com/getloopscale/loopzero-sdk/commit/c8508a9ac97c23870d716e5f5c67ad8ba3d4c375) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk/auth` exports `codexFetch` and `CHATGPT_CODEX_BASE_URL` (`https://chatgpt.com/backend-api/codex`). An app signed in with the ChatGPT subscription can call the Codex backend with a tool the agent runner does not expose, such as `web_search`, without copying the SDK's OAuth settings: `codexFetch()` reads the stored `openai` credential, refreshes it when needed, and sets the bearer and `ChatGPT-Account-Id` headers on each request.
+  
+  ```ts
+  import { CHATGPT_CODEX_BASE_URL, codexFetch } from "loopzero-sdk/auth";
+  
+  const res = await codexFetch()(`${CHATGPT_CODEX_BASE_URL}/responses`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model: "gpt-5.5", input: "...", tools: [{ type: "web_search" }], stream: true }),
+  });
+  ```
+
+- [`6be7080`](https://github.com/getloopscale/loopzero-sdk/commit/6be7080200d17c95c041a57fad49a83bb14a9665) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Breaking: the decision API moved from `loopzero-sdk` to the new `loopzero-sdk/decision` sub-path. Change the import and nothing else: the 86 names keep their signatures.
+  
+  ```ts
+  // before
+  import { evaluateDecision, evaluateNativeDecision } from "loopzero-sdk";
+  // after
+  import { evaluateDecision, evaluateNativeDecision } from "loopzero-sdk/decision";
+  ```
+  
+  Moved: `decide`, `DecisionEvaluateTool`, `evaluateDecision`, `evaluateDecisions`, `evaluateLiquidDecision`, `evaluateLiquidDecisions`, `estimateLiquidNumber`, `evaluateNativeDecision`, `evaluateNativeDecisions`, `evaluateRerankDecision`, `sortLevantoItems` and `tagLevantoContent`; their error classes (`DecisionAnswerError`, `DecisionRequestError`, `DecisionRunError`, `DecisionChecksumError`, `LiquidDecisionError`, `LiquidUnsupportedQuestionError`, `NativeDecisionError`, `NativeUnsupportedQuestionError`, `RerankBackendError`, `RerankUnsupportedQuestionError`); and their types (`DecisionQuestion`, `DecisionResult` and the rest of `types/decision`, plus the `Levanto*`, `Liquid*`, `Native*` and `Rerank*` option, result and failure types). `AgentOptions.decisions` and its `DecisionModelSettings` type stay on the root.
+  
+  The root entry was 51510 bytes gzipped against its 34500 byte budget, and these backends were most of the difference. It is now 32604 bytes. Measured on the built files, the code that `import "loopzero-sdk"` loads before any call shrank by 18266 gzipped bytes, so the cut is real and not a move into a shared chunk. The package is `0.Y`, so the API stability policy ships this break as a minor.
+
+- [`2aecb75`](https://github.com/getloopscale/loopzero-sdk/commit/2aecb7598943e9c975ff66a9eac3b42a3dd3a9e8) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `FakeModelRequest` gains `body`, the whole parsed request body the `startFakeModelServer` and `startScriptedModelServer` test servers received, and `{}` for a body that was not JSON. The recorded request used to keep only `model`, `stream`, `messages` and `tools`, so a test could not see `service_tier` or `stream_options` and read their absence as the SDK dropping them. An `openrouter` selection with its own `url` and `serviceTier: "priority"` does send `service_tier: "priority"`; a test now asserts it through `server.requests[0].body`.
+
+- [`0e5af12`](https://github.com/getloopscale/loopzero-sdk/commit/0e5af12a1576359e0a00443f11fef4f370c656da) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Levanto's Sage `/decide` endpoint, which answers what its System One endpoint cannot:
+  
+  - `sortLevantoItems({ instructions, items })` ranks 2 to 120 items and returns every id once in `order`, with Sage's `confidence` in the whole order.
+  - `tagLevantoContent({ instructions, content, image, tags })` gives a verdict per tag, `probability` and `applies` (`true`, `false` or `null`), on text, an image, or an image with its text.
+  - `evaluateNativeDecision` and `evaluateNativeDecisions` with `provider: "levanto"` take one image: each question goes alone to `/decide` with the image as content and the `context` as its text. Before, images with Levanto were refused.
+  
+  An image is checked against Sage's documented limits before the request (PNG, JPEG or WebP, at most 4 MiB decoded, a longest edge of 8192 pixels, 4096 x 4096 pixels in all), and a choice about an image takes at most 20 options. Failures reject with `NativeDecisionError` (`provider: "levanto"`). New types: `LevantoSageOptions`, `LevantoSortQuestion`, `LevantoSortResult`, `LevantoTagsQuestion`, `LevantoTagsResult` and `LevantoTagVerdict`.
+
+- [`4677c68`](https://github.com/getloopscale/loopzero-sdk/commit/4677c68cbe3e3986e837f209cd0b983a98e6e3ad) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `estimateLiquidNumber(question, options)` asks Liquid's decision models for a number from `min` to `max`, such as a duration or a rating on a continuous scale. It returns the median as `value` and the 10th and 90th percentiles as `interval`, with `reason`, `model` and `usage`. The question takes the same `question`, `context` and `instructions` as a decision question, and the options are those of `evaluateLiquidDecision`. Only `d1.2` and later answer it; the deprecated models answer `422`. New types: `LiquidNumberQuestion` and `LiquidNumberEstimate`.
+
+- [`0fd2897`](https://github.com/getloopscale/loopzero-sdk/commit/0fd28979cc1434566b168dac6fa2ed8345d6331c) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - An OAuth credential without a refresh token can be stored. RFC 6749 makes the refresh token optional, and LinkedIn issues none to apps outside its partner programme, so `writeCredential` and `persistOAuthTokens` refused those tokens and the expiry was lost.
+  
+  - `refresh` is optional on `StoredOAuthCredential` and `OAuthTokens`. An empty string is stored and read back as absent, so no caller sees `refresh: ""`. An empty `access` is still refused.
+  - `exchangeCode` and `refreshOAuthTokens` accept a token response with no `refresh_token`.
+  - `ensureFreshCredential` returns such a credential until it expires. After that it throws `AuthCallbackError` with code `oauth_refresh_token_missing` ("sign in again") and does not call the token endpoint.
+  - A refresh response that does not rotate the refresh token keeps the one already stored. It failed with `token response had no refresh_token` before.
+
+- [`f8d60b4`](https://github.com/getloopscale/loopzero-sdk/commit/f8d60b46d6f2c632f7aea07663cd27bbc7de9eb3) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `POOLSIDE_BASE_URL` points the `poolside/` provider at a self-managed Poolside deployment (`https://<model-hostname>/v1`, with or without `/v1`), and a model's `url` still outranks it. Poolside's hosted inference takes no new accounts, so a new user has no key for the default endpoint; the default stays because keys issued before still work there. The profile's `signupUrl` moves from the closed sign-up to `https://docs.poolside.ai/api/overview.md`, which lists the access methods.
+
+- [`5bd6943`](https://github.com/getloopscale/loopzero-sdk/commit/5bd694389d9bbb444da4dcb06e3163a8a0caa614) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The `post_assistant_reply` and `on_session_end` hooks carry the run's `usage` and `cost`, the same values `RunResult.usage` and `RunResult.cost` report. An app could record the cost of the runs it started itself, but a run the framework starts for it (an agent served on a route) reached app code only through hooks, and none of them carried usage. Both fields are optional: `usage` is absent when the provider reported none, and `cost` also when the model has no price in the pricing registry. `on_session_start` shares `SessionLifecycleContext` and never sets them.
+
+- [`d7122c6`](https://github.com/getloopscale/loopzero-sdk/commit/d7122c6c1030d04ee71924550fa8a42f9b92c975) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `CustomTool.endsRun` makes a terminal tool. The first call whose handler returns ends the run as `finished`, with the handler's text as `RunResult.result`, and the model is not called again. A model that kept calling a "submit the answer" tool after each `ok` used to run the iteration budget out, and the run rejected although the tool held a valid answer. A call that throws goes back to the model as an error result and the run continues, so the model can correct its input. The `stop` hook fires as on any clean finish. This is `tool_use_behavior: "stop_on_first_tool"` in the OpenAI Agents SDK and `return_direct` in LangChain.
+
+### Patch Changes
+
+- [`f359e2d`](https://github.com/getloopscale/loopzero-sdk/commit/f359e2d752d9bc0ef369dac27459ab552ec97c50) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `evaluateLiquidDecision` and `evaluateLiquidDecisions` refuse, before any request, images that Liquid documents it will refuse: one whose longer side is more than 100 times the shorter, or a set that covers more than 10,000 patches of 32 x 32 pixels. They also refuse image bytes that are not a readable PNG, JPEG or WebP. Each case rejects with `DecisionRequestError` naming the image and the limit, where Liquid answered `422` before.
+
+- [`4ad5c18`](https://github.com/getloopscale/loopzero-sdk/commit/4ad5c18c0615b7bfbf60e9f31254e721f65474a4) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A Responses API stream that ends with an `error` event now reports the provider's message and code instead of `responses stream failed`. The Codex backend sends `{ "type": "error", "error": { "message", "code", "headers" } }`, and the stream reader looked for the message elsewhere. The thrown error now carries:
+  
+  - the provider's text followed by its code, for example `Our servers are currently overloaded. Please try again later. (server_is_overloaded)`;
+  - `metadata.providerCode` with the provider's own code (new optional field on `ErrorMetadata`, filled by every OpenAI-compatible error whose body has a string `error.code`);
+  - the status the code stands for: an overload is a retryable `NetworkError` with `statusCode` 503, a rate limit is a `RateLimitError` with 429, and any other in-stream failure stays a 502;
+  - `metadata.retryAfter` from the `retry-after` header the event carries.
+
+- [`0e5af12`](https://github.com/getloopscale/loopzero-sdk/commit/0e5af12a1576359e0a00443f11fef4f370c656da) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `evaluateNativeDecision` and `evaluateNativeDecisions` follow SubQ's current Decisions API docs. A choice takes at most 2,500 options, where the SDK allowed 10,000. The retired ids `subq-snap-1.1` and `subq-snap-preview` keep SubQ's earlier limits: 128 questions a request, 255 options and 4 images. A SubQ score answer must echo the levels sent as its `legend`, and one that does not rejects with `NativeDecisionError` (`invalid_response`).
+
 ## 0.3.0
 
 ### Minor Changes

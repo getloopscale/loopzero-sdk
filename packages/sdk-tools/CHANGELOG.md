@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+
+### Minor Changes
+
+- [`6be7080`](https://github.com/getloopscale/loopzero-sdk/commit/6be7080200d17c95c041a57fad49a83bb14a9665) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Breaking: the computer-use tool and its X11 screenshot decoder moved from `loopzero-sdk-tools` to the new `loopzero-sdk-tools/computer` sub-path. The names keep their signatures; change the import.
+  
+  ```ts
+  // before
+  import { createComputerTool, xwdToPng } from "loopzero-sdk-tools";
+  // after
+  import { createComputerTool, xwdToPng } from "loopzero-sdk-tools/computer";
+  ```
+  
+  Moved: `createComputerTool`, `CreateComputerToolOptions`, `readXwdHeader`, `XWD_LIMITS`, `XwdFormatError`, `XwdHeader`, `XwdNotWrittenError` and `xwdToPng`. The root entry was 40568 bytes gzipped against its 38000 byte budget and is now 37294. An app that runs file and shell tools no longer loads the desktop driver.
+
 ## 0.2.0
 
 ### Minor Changes
