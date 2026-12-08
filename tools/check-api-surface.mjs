@@ -10,7 +10,9 @@
 //   1. the baseline differs from the freshly generated surface (the diff names the names);
 //   2. against the baseline on the PR base, a stable name is removed, renamed, demoted to
 //      experimental, or its declaration changes other than by an added optional property, and no
-//      changeset added in the PR range declares `"loopzero-sdk": major`;
+//      changeset added in the PR range declares the breaking bump: `"loopzero-sdk": major`, or
+//      `minor` while the package is still `0.Y.Z` (the API stability ADR lets the minor stand in
+//      for the major there, so a break does not have to publish 1.0.0);
 //   3. a stable name is removed less than DEPRECATION_WINDOW_DAYS after `deprecatedSince`, major
 //      or not.
 //
@@ -203,14 +205,31 @@ export function differingNames(a, b) {
   return out.sort();
 }
 
+/** The bump a changeset's frontmatter declares for `loopzero-sdk`, or undefined. */
+function declaredBump(text) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!match) return undefined;
+  for (const line of match[1].split(/\r?\n/)) {
+    const m = /^\s*["']?([^"':]+)["']?\s*:\s*["']?(\w+)["']?\s*$/.exec(line);
+    if (m?.[1] === PACKAGE) return m[2];
+  }
+  return undefined;
+}
+
 /** True when some changeset text declares `"loopzero-sdk": major` in its frontmatter. */
 export function declaresMajor(text) {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
-  if (!match) return false;
-  return match[1].split(/\r?\n/).some((line) => {
-    const m = /^\s*["']?([^"':]+)["']?\s*:\s*["']?(\w+)["']?\s*$/.exec(line);
-    return m?.[1] === PACKAGE && m[2] === "major";
-  });
+  return declaredBump(text) === "major";
+}
+
+/**
+ * True when the changeset declares a bump that may break `version`: `major`, or `minor` while the
+ * package is `0.Y.Z` ("Packages still at 0.Y.Z follow the same rule with the minor standing in for
+ * the major", docs/adr/api-stability-policy.md). An unknown version accepts only `major`.
+ */
+export function declaresBreakingBump(text, version) {
+  const bump = declaredBump(text);
+  if (bump === "major") return true;
+  return bump === "minor" && typeof version === "string" && version.startsWith("0.");
 }
 
 function git(root, args) {
@@ -308,13 +327,15 @@ function baseBaseline(root, base, rel) {
  * The gate decision, pure: problems for the move from `before` to `current`, given the texts of the
  * changesets added in the PR range.
  */
-export function evaluateChange({ before, current, changesets, today }) {
+export function evaluateChange({ before, current, changesets, today, packageVersion }) {
   const breaking = breakingChanges(before, current);
   const problems = windowViolations(breaking, today);
-  if (breaking.length > 0 && !changesets.some(declaresMajor)) {
+  if (breaking.length > 0 && !changesets.some((c) => declaresBreakingBump(c, packageVersion))) {
     problems.push(
       ...breaking.map(
-        (b) => `${b.where} ${b.name}: ${b.reason}, no added changeset declares "${PACKAGE}": major`,
+        (b) =>
+          `${b.where} ${b.name}: ${b.reason}, no added changeset declares "${PACKAGE}": major` +
+          (packageVersion?.startsWith("0.") ? " (or minor, while it is 0.Y.Z)" : ""),
       ),
     );
   }
@@ -331,10 +352,26 @@ function compareToBase(current, today, log, ctx) {
     log(`base ${base.slice(0, 8)} has no ${ctx.rel}: first baseline, nothing to compare`);
     return [];
   }
-  return evaluateChange({ before, current, changesets: addedChangesets(ctx.root, base), today });
+  return evaluateChange({
+    before,
+    current,
+    changesets: addedChangesets(ctx.root, base),
+    today,
+    packageVersion: ctx.packageVersion,
+  });
 }
 
 const sdkEntries = () => declaredEntries().filter((e) => e.pkg === PACKAGE);
+
+/** The version in `packages/sdk/package.json`, or undefined when there is none (a test fixture). */
+function sdkVersion(root) {
+  try {
+    return JSON.parse(readFileSync(join(root, "packages/sdk/package.json"), "utf8")).version;
+  } catch (err) {
+    if (err?.code === "ENOENT") return undefined;
+    throw err;
+  }
+}
 
 function settings(opts) {
   const root = opts.root ?? ROOT;
@@ -344,7 +381,12 @@ function settings(opts) {
     log: opts.log ?? console.error,
     baselinePath,
     entries: opts.entries ?? sdkEntries,
-    ctx: { root, env: opts.env ?? process.env, rel: relative(root, baselinePath) },
+    ctx: {
+      root,
+      env: opts.env ?? process.env,
+      rel: relative(root, baselinePath),
+      packageVersion: "packageVersion" in opts ? opts.packageVersion : sdkVersion(root),
+    },
   };
 }
 
@@ -378,7 +420,7 @@ export function main(argv, opts = {}) {
   for (const p of problems) cfg.log(`FAIL ${p}`);
   cfg.log(
     problems.length > 0
-      ? "api-surface: FAIL (regenerate with --write; breaking changes need a major changeset)"
+      ? "api-surface: FAIL (regenerate with --write; breaking changes need a major changeset, or a minor one while the package is 0.Y.Z)"
       : "api-surface: PASS",
   );
   return problems.length > 0 ? 1 : 0;
