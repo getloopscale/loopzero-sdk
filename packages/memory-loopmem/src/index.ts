@@ -11,6 +11,7 @@ export type {
   LoopMemScope,
 } from "./adapter.js";
 export { LoopMemAdapter, NOTHING_STORED } from "./adapter.js";
+export { type LoopMemDreamingMemory, loopmemDreamingMemory } from "./dreaming-memory.js";
 export { type LoopMemStandingNotesOptions, loopmemStandingNotes } from "./standing-notes.js";
 
 /**

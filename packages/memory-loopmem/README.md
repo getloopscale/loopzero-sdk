@@ -89,6 +89,13 @@ const agent = await Agent.create({
 When LoopMem cannot be read, the run fails with the adapter's error instead of running without its
 instructions.
 
+## Memory for dreaming
+
+`loopmemDreamingMemory(adapter, { agentId, category })` is the `memory` of `loopzero-agents/dreaming`'s
+`createDreaming`, kept in the agent's scope under `category` (default `notes`). With
+`replaceObsolete: true` on the dreaming, a note a newer one replaced is forgotten in LoopMem and
+stops being listed, and the newer one stays.
+
 ## Errors
 
 Every failure is a `MemoryAdapterError` with `adapterId: "loopmem"`. The code is `auth_failed` for
