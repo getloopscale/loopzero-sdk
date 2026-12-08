@@ -18,45 +18,32 @@
           "content": [
             {
               "token": "A",
-              "bytes": [
-                65
-              ],
+              "bytes": [65],
               "logprob": -0.00070953369140625,
               "top_logprobs": [
                 {
                   "token": "A",
-                  "bytes": [
-                    65
-                  ],
+                  "bytes": [65],
                   "logprob": -0.00070953369140625
                 },
                 {
                   "token": "B",
-                  "bytes": [
-                    66
-                  ],
+                  "bytes": [66],
                   "logprob": -7.250709533691406
                 },
                 {
                   "token": "C",
-                  "bytes": [
-                    67
-                  ],
+                  "bytes": [67],
                   "logprob": -16.500709533691406
                 },
                 {
                   "token": " A",
-                  "bytes": [
-                    32,
-                    65
-                  ],
+                  "bytes": [32, 65],
                   "logprob": -18.125709533691406
                 },
                 {
                   "token": "D",
-                  "bytes": [
-                    68
-                  ],
+                  "bytes": [68],
                   "logprob": -22.250709533691406
                 }
               ]
@@ -107,7 +94,7 @@
       "prompt_tokens": 25,
       "completion_tokens": 1,
       "total_tokens": 26,
-      "cost": 4.35e-06,
+      "cost": 4.35e-6,
       "is_byok": false,
       "prompt_tokens_details": {
         "cached_tokens": 0,
@@ -116,9 +103,9 @@
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 4.35e-06,
-        "upstream_inference_prompt_cost": 3.75e-06,
-        "upstream_inference_completions_cost": 6e-07
+        "upstream_inference_cost": 4.35e-6,
+        "upstream_inference_prompt_cost": 3.75e-6,
+        "upstream_inference_completions_cost": 6e-7
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,

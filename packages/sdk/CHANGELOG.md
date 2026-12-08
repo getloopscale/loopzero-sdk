@@ -1,5 +1,185 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- [`c8508a9`](https://github.com/getloopscale/loopzero-sdk/commit/c8508a9ac97c23870d716e5f5c67ad8ba3d4c375) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk/auth` exports `codexFetch` and `CHATGPT_CODEX_BASE_URL` (`https://chatgpt.com/backend-api/codex`). An app signed in with the ChatGPT subscription can call the Codex backend with a tool the agent runner does not expose, such as `web_search`, without copying the SDK's OAuth settings: `codexFetch()` reads the stored `openai` credential, refreshes it when needed, and sets the bearer and `ChatGPT-Account-Id` headers on each request.
+  
+  ```ts
+  import { CHATGPT_CODEX_BASE_URL, codexFetch } from "loopzero-sdk/auth";
+  
+  const res = await codexFetch()(`${CHATGPT_CODEX_BASE_URL}/responses`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model: "gpt-5.5", input: "...", tools: [{ type: "web_search" }], stream: true }),
+  });
+  ```
+
+- [`6be7080`](https://github.com/getloopscale/loopzero-sdk/commit/6be7080200d17c95c041a57fad49a83bb14a9665) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Breaking: the decision API moved from `loopzero-sdk` to the new `loopzero-sdk/decision` sub-path. Change the import and nothing else: the 86 names keep their signatures.
+  
+  ```ts
+  // before
+  import { evaluateDecision, evaluateNativeDecision } from "loopzero-sdk";
+  // after
+  import { evaluateDecision, evaluateNativeDecision } from "loopzero-sdk/decision";
+  ```
+  
+  Moved: `decide`, `DecisionEvaluateTool`, `evaluateDecision`, `evaluateDecisions`, `evaluateLiquidDecision`, `evaluateLiquidDecisions`, `estimateLiquidNumber`, `evaluateNativeDecision`, `evaluateNativeDecisions`, `evaluateRerankDecision`, `sortLevantoItems` and `tagLevantoContent`; their error classes (`DecisionAnswerError`, `DecisionRequestError`, `DecisionRunError`, `DecisionChecksumError`, `LiquidDecisionError`, `LiquidUnsupportedQuestionError`, `NativeDecisionError`, `NativeUnsupportedQuestionError`, `RerankBackendError`, `RerankUnsupportedQuestionError`); and their types (`DecisionQuestion`, `DecisionResult` and the rest of `types/decision`, plus the `Levanto*`, `Liquid*`, `Native*` and `Rerank*` option, result and failure types). `AgentOptions.decisions` and its `DecisionModelSettings` type stay on the root.
+  
+  The root entry was 51510 bytes gzipped against its 34500 byte budget, and these backends were most of the difference. It is now 32604 bytes. Measured on the built files, the code that `import "loopzero-sdk"` loads before any call shrank by 18266 gzipped bytes, so the cut is real and not a move into a shared chunk. The package is `0.Y`, so the API stability policy ships this break as a minor.
+
+- [`2aecb75`](https://github.com/getloopscale/loopzero-sdk/commit/2aecb7598943e9c975ff66a9eac3b42a3dd3a9e8) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `FakeModelRequest` gains `body`, the whole parsed request body the `startFakeModelServer` and `startScriptedModelServer` test servers received, and `{}` for a body that was not JSON. The recorded request used to keep only `model`, `stream`, `messages` and `tools`, so a test could not see `service_tier` or `stream_options` and read their absence as the SDK dropping them. An `openrouter` selection with its own `url` and `serviceTier: "priority"` does send `service_tier: "priority"`; a test now asserts it through `server.requests[0].body`.
+
+- [`0e5af12`](https://github.com/getloopscale/loopzero-sdk/commit/0e5af12a1576359e0a00443f11fef4f370c656da) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Levanto's Sage `/decide` endpoint, which answers what its System One endpoint cannot:
+  
+  - `sortLevantoItems({ instructions, items })` ranks 2 to 120 items and returns every id once in `order`, with Sage's `confidence` in the whole order.
+  - `tagLevantoContent({ instructions, content, image, tags })` gives a verdict per tag, `probability` and `applies` (`true`, `false` or `null`), on text, an image, or an image with its text.
+  - `evaluateNativeDecision` and `evaluateNativeDecisions` with `provider: "levanto"` take one image: each question goes alone to `/decide` with the image as content and the `context` as its text. Before, images with Levanto were refused.
+  
+  An image is checked against Sage's documented limits before the request (PNG, JPEG or WebP, at most 4 MiB decoded, a longest edge of 8192 pixels, 4096 x 4096 pixels in all), and a choice about an image takes at most 20 options. Failures reject with `NativeDecisionError` (`provider: "levanto"`). New types: `LevantoSageOptions`, `LevantoSortQuestion`, `LevantoSortResult`, `LevantoTagsQuestion`, `LevantoTagsResult` and `LevantoTagVerdict`.
+
+- [`4677c68`](https://github.com/getloopscale/loopzero-sdk/commit/4677c68cbe3e3986e837f209cd0b983a98e6e3ad) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `estimateLiquidNumber(question, options)` asks Liquid's decision models for a number from `min` to `max`, such as a duration or a rating on a continuous scale. It returns the median as `value` and the 10th and 90th percentiles as `interval`, with `reason`, `model` and `usage`. The question takes the same `question`, `context` and `instructions` as a decision question, and the options are those of `evaluateLiquidDecision`. Only `d1.2` and later answer it; the deprecated models answer `422`. New types: `LiquidNumberQuestion` and `LiquidNumberEstimate`.
+
+- [`0fd2897`](https://github.com/getloopscale/loopzero-sdk/commit/0fd28979cc1434566b168dac6fa2ed8345d6331c) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - An OAuth credential without a refresh token can be stored. RFC 6749 makes the refresh token optional, and LinkedIn issues none to apps outside its partner programme, so `writeCredential` and `persistOAuthTokens` refused those tokens and the expiry was lost.
+  
+  - `refresh` is optional on `StoredOAuthCredential` and `OAuthTokens`. An empty string is stored and read back as absent, so no caller sees `refresh: ""`. An empty `access` is still refused.
+  - `exchangeCode` and `refreshOAuthTokens` accept a token response with no `refresh_token`.
+  - `ensureFreshCredential` returns such a credential until it expires. After that it throws `AuthCallbackError` with code `oauth_refresh_token_missing` ("sign in again") and does not call the token endpoint.
+  - A refresh response that does not rotate the refresh token keeps the one already stored. It failed with `token response had no refresh_token` before.
+
+- [`f8d60b4`](https://github.com/getloopscale/loopzero-sdk/commit/f8d60b46d6f2c632f7aea07663cd27bbc7de9eb3) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `POOLSIDE_BASE_URL` points the `poolside/` provider at a self-managed Poolside deployment (`https://<model-hostname>/v1`, with or without `/v1`), and a model's `url` still outranks it. Poolside's hosted inference takes no new accounts, so a new user has no key for the default endpoint; the default stays because keys issued before still work there. The profile's `signupUrl` moves from the closed sign-up to `https://docs.poolside.ai/api/overview.md`, which lists the access methods.
+
+- [`5bd6943`](https://github.com/getloopscale/loopzero-sdk/commit/5bd694389d9bbb444da4dcb06e3163a8a0caa614) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The `post_assistant_reply` and `on_session_end` hooks carry the run's `usage` and `cost`, the same values `RunResult.usage` and `RunResult.cost` report. An app could record the cost of the runs it started itself, but a run the framework starts for it (an agent served on a route) reached app code only through hooks, and none of them carried usage. Both fields are optional: `usage` is absent when the provider reported none, and `cost` also when the model has no price in the pricing registry. `on_session_start` shares `SessionLifecycleContext` and never sets them.
+
+- [`d7122c6`](https://github.com/getloopscale/loopzero-sdk/commit/d7122c6c1030d04ee71924550fa8a42f9b92c975) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `CustomTool.endsRun` makes a terminal tool. The first call whose handler returns ends the run as `finished`, with the handler's text as `RunResult.result`, and the model is not called again. A model that kept calling a "submit the answer" tool after each `ok` used to run the iteration budget out, and the run rejected although the tool held a valid answer. A call that throws goes back to the model as an error result and the run continues, so the model can correct its input. The `stop` hook fires as on any clean finish. This is `tool_use_behavior: "stop_on_first_tool"` in the OpenAI Agents SDK and `return_direct` in LangChain.
+
+### Patch Changes
+
+- [`f359e2d`](https://github.com/getloopscale/loopzero-sdk/commit/f359e2d752d9bc0ef369dac27459ab552ec97c50) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `evaluateLiquidDecision` and `evaluateLiquidDecisions` refuse, before any request, images that Liquid documents it will refuse: one whose longer side is more than 100 times the shorter, or a set that covers more than 10,000 patches of 32 x 32 pixels. They also refuse image bytes that are not a readable PNG, JPEG or WebP. Each case rejects with `DecisionRequestError` naming the image and the limit, where Liquid answered `422` before.
+
+- [`4ad5c18`](https://github.com/getloopscale/loopzero-sdk/commit/4ad5c18c0615b7bfbf60e9f31254e721f65474a4) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A Responses API stream that ends with an `error` event now reports the provider's message and code instead of `responses stream failed`. The Codex backend sends `{ "type": "error", "error": { "message", "code", "headers" } }`, and the stream reader looked for the message elsewhere. The thrown error now carries:
+  
+  - the provider's text followed by its code, for example `Our servers are currently overloaded. Please try again later. (server_is_overloaded)`;
+  - `metadata.providerCode` with the provider's own code (new optional field on `ErrorMetadata`, filled by every OpenAI-compatible error whose body has a string `error.code`);
+  - the status the code stands for: an overload is a retryable `NetworkError` with `statusCode` 503, a rate limit is a `RateLimitError` with 429, and any other in-stream failure stays a 502;
+  - `metadata.retryAfter` from the `retry-after` header the event carries.
+
+- [`0e5af12`](https://github.com/getloopscale/loopzero-sdk/commit/0e5af12a1576359e0a00443f11fef4f370c656da) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `evaluateNativeDecision` and `evaluateNativeDecisions` follow SubQ's current Decisions API docs. A choice takes at most 2,500 options, where the SDK allowed 10,000. The retired ids `subq-snap-1.1` and `subq-snap-preview` keep SubQ's earlier limits: 128 questions a request, 255 options and 4 images. A SubQ score answer must echo the levels sent as its `legend`, and one that does not rejects with `NativeDecisionError` (`invalid_response`).
+
+## 0.3.0
+
+### Minor Changes
+
+- [`9c5b093`](https://github.com/getloopscale/loopzero-sdk/commit/9c5b0931d0d741c7026ebdae2a604dbbf944b660) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk/mcp-events` now speaks the MCP Events extension (SEP-3415) with webhook delivery, the profile servers on the official MCP SDKs and ChatGPT use. Before, it sent `events/subscribe` with a `callbackUrl` and checked an `x-mcp-signature` header that no such server sends, so no subscription to a real server got past the first call ([#9](https://github.com/getloopscale/loopzero-sdk/issues/9)).
+  
+  - `subscribe` sends one `events/subscribe` per event name with `delivery: { mode: "webhook", url, secret }` and a fresh `whsec_` secret, answers the server's verification challenge, and renews each subscription before its `refreshBefore`. `arguments` is sent with each one and `onError` hears about a failed renewal. With `events` omitted it subscribes to what `events/list` offers with webhook delivery.
+  - Deliveries are verified with Standard Webhooks headers: `signMcpEventWebhook`, `verifyMcpEventWebhook` and `createMcpEventSecret` are new. A retried `webhook-id` is answered without a second `onEvent`.
+  - `McpEventSubscription.subscriptions` lists each subscription the server granted. `subscriptionId` still names the first one and is deprecated.
+  - `signMcpEvent`, `verifyMcpEventSignature` and `MCP_EVENT_SIGNATURE_HEADER` keep their `sha256=` behaviour and are deprecated: the subscriber no longer uses them.
+
+## 0.2.1
+
+### Patch Changes
+
+- A session transcript dates a model reply, and the tool results inside it, with the time the run ended. The turn is written after the caller's `wait()` resolves, so a reply stamped at write time could come out later than the message the caller sent next, and a reader that orders records by time put that message before the answer to the previous one. This came in with 0.2.0, which began dating the user message by when `send` received it ([#7](https://github.com/getloopscale/loopzero-sdk/issues/7)).
+
+## 0.2.0
+
+### Minor Changes
+
+- `jsonIdentityStore` reads an identity file in the older `{ identity: { publicKey, privateKey } }` shape and rewrites it as `{ publicKey, privateKey }` on load. Legacy `sent` / `received` counters in that file are merged into `options.sequencesFile`, keeping the higher counter per peer. Content that cannot be used (not JSON, no key pair, a key that is not a raw X25519 key, a public key that does not match the private key, legacy counters with nowhere to go) throws `A2AIdentityFileError` (code `a2a_identity_file_invalid`) naming the file and leaves it unchanged; no new key is generated in its place. Loads now take a lock file per identity file, so separate processes are coordinated when `proper-lockfile` is installed.
+
+- [`603e425`](https://github.com/getloopscale/loopzero-sdk/commit/603e425086564ec3fe3927891c43a9ed76211b47) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Add five OpenAI-compatible model providers as builtins.
+  
+  - `abliteration/` (`https://api.abliteration.ai/v1`, `ABLITERATION_API_KEY` or `ABLIT_KEY`), `particle/` (`https://api.particle.ai/v1`, `PARTICLE_API_KEY`) and `requesty/` (`https://router.requesty.ai/v1`, `REQUESTY_API_KEY`, sent with the `HTTP-Referer` and `X-Title` analytics headers).
+  - `bifrost/` for a self-hosted Bifrost gateway (`http://localhost:8080/openai`, optional `BIFROST_VIRTUAL_KEY`, `BIFROST_BASE_URL` to move it) and `omlx/` for a local oMLX server (`http://localhost:8000`, optional `OMLX_API_KEY`, `OMLX_HOST` to move it). Both need no key, like LM Studio.
+  - `providerFromApiKeyPrefix` attributes `sk-bf-` keys to `bifrost` instead of `openai`.
+  - Secret redaction masks Particle `pai-` keys.
+
+- Add decision batches and decision confidence.
+  
+  - `evaluateDecisions(questions, { concurrency })` evaluates many decision questions with at most `concurrency` (1 to 32, default 4) running at once, and returns one outcome per question in input order: `{ index, ok: true, result }` or `{ index, ok: false, error }` with the typed error `evaluateDecision` would have thrown.
+  - `confidence: true` (or `{ topLogprobs }`) on `evaluateDecision` and `evaluateDecisions` sends one extra one-token request asking for log probabilities and returns `result.confidence` with the probability of each answer. When the provider returns no log probabilities, `confidence` says `available: false` and carries no number. Score questions get no confidence.
+
+- [`09726aa`](https://github.com/getloopscale/loopzero-sdk/commit/09726aa6fc3733c074a728e4edb54cde85b62ee9) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Let `apply_patch`, `view_image`, `read_pdf` and `extract_document` run against an injected filesystem backend.
+  
+  - `loopzero-sdk/filesystem` gains optional backend operations: `deleteFile`, `rename` and `readFileBytes` (`FilesystemOptionalOperations`). Backends that implement only the four abstract methods still compile. `supportsFilesystemOperation` checks for one, and `requireFilesystemOperations` throws `FilesystemUnsupportedOperationError` (code `filesystem_unsupported_operation`) naming the first one missing. `LocalFilesystem` implements all three.
+  - `createApplyPatchTool`, `createViewImageTool`, `createReadPdfTool` and `createExtractDocumentTool` take an optional `filesystem` provider, the same type the read, write and edit tools take. With it set, every read, write, delete and move goes through the backend and the local disk is not touched. Paths are still confined to `projectRoot` and checked for secret segments, and the size limits are checked against the backend's `stat` and against the bytes it returns. Without it, behaviour is unchanged.
+  - `apply_patch` returns `read_only` for a read-only backend, with nothing written.
+  - `loopzero-sdk-tools` now needs `loopzero-sdk` 0.2.0 or later.
+
+- Add a storage seam for the memory index. `memory.index.store` (and `store` on `Memory.openIndex`) takes a `MemoryIndexStore`, and the index keeps its chunks, keyword index and vectors there instead of in `<memory root>/.index/memory.sqlite`, which is then never created. Corpus walk, scoring, hybrid blending and the CJK fallback stay in the SDK, so every store ranks the same way. `addMemoryFact` and `removeMemoryFact` keep the store current when their settings carry `index.store`. A store given together with `filePath` or `backend: "lance"` is refused with `ConfigurationError` code `memory_index_store_conflict`. The new types `MemoryIndexStore`, `MemoryIndexSession` and their row shapes are exported from `loopzero-sdk`, and so are `MemoryIndexHandle` and `OpenMemoryIndexOptions`, the result and options of `Memory.openIndex`, which were documented as public but could not be imported.
+
+- Add the native decision providers of parity row OC-118: `evaluateNativeDecision` and `evaluateNativeDecisions` answer `DecisionQuestion`s with the decision models of Celeris, Fastino, Levanto, Nace and SubQ over each one's `/systemone` endpoint, batching questions that share a context, with typed `NativeDecisionError` and `NativeUnsupportedQuestionError` failures. They share the System One codec, transport and batching with `evaluateLiquidDecision`, whose behaviour does not change.
+
+- Add three model providers as builtins, local oMLX embeddings, and a Vertex quota project.
+  
+  - `neon/` for the Neon AI Gateway of a branch: `NEON_AI_GATEWAY_TOKEN` as the bearer and `NEON_AI_GATEWAY_BASE_URL` as the branch host. A branch has no shared endpoint, so with neither that variable nor the model's `url` set the router refuses the provider with `ConfigurationError` code `provider_base_url_missing`, which names the variable. `providerFromApiKeyPrefix` attributes `nt_live_` tokens to `neon`.
+  - `poolside/` for Poolside-hosted Laguna models (`https://inference.poolside.ai/v1`, `POOLSIDE_API_KEY`). Model ids keep their own prefix: `poolside/poolside/laguna-s-2.1`.
+  - `llama-app/` for llama.cpp's desktop app (`http://127.0.0.1:9931`, optional `LLAMA_APP_API_KEY`, `LLAMA_APP_HOST` to move it). It needs no key, like LM Studio, and its models compress with themselves.
+  - The `omlx` memory embedding adapter sends `POST /v1/embeddings` to a local oMLX server, with `bge-m3` as the default model, and reuses `OMLX_HOST` and `OMLX_API_KEY`.
+  - Vertex requests carry `x-goog-user-project` when `GOOGLE_CLOUD_QUOTA_PROJECT` is set, for Gemini and for Claude.
+  
+  Fixed: a Chat Completions stream whose `delta.content` arrived as an array of typed blocks lost that chunk's text. Neon AI Gateway documents this shape for some Claude and Gemini models. The text of each `text` block now reaches the answer.
+
+- `ModelSelection.serviceTier` (`"default"`, `"flex"` or `"priority"`) asks the provider for a processing tier on the same model, for every run of an agent or, through `SendOptions.model`, from one send on. OpenAI, OpenRouter and the `gemini` OpenRouter route receive it as `service_tier`; the `google` Gemini endpoint receives `"flex"` and `"priority"` as `service_tier` and nothing for `"default"`; Anthropic receives `"priority"` as `speed: "fast"`. Any other provider, and `"flex"` on Anthropic, fails the run with a `ConfigurationError` (code `service_tier_unsupported`) naming the provider before the request is sent. `"default"` sends nothing to a provider that has no tiers. An unknown value is refused at `Agent.create` and at the send with code `invalid_service_tier`. `RunResult.servedServiceTier` reports the tier the provider says it served, which can be `"default"` when a `"priority"` request was downgraded. New exported type `ServiceTier`.
+
+- Close the remaining model provider gaps of parity row OC-119.
+  
+  - `LoopZero.models.list({ provider: "requesty" })` lists Requesty's managed policies from `/v1/models/managed`, with context window, output limit, price per million tokens and capability flags. `ModelListItem` gains the optional `contextWindow`, `maxOutputTokens`, `costPerMillionTokens`, `supportsReasoning`, `supportsVision` and `supportsToolCalling` fields.
+  - Poolside requests send each assistant turn's reasoning back as `reasoning_content`, as Poolside's docs ask for agentic workflows. Other profiles can opt in with `replayReasoningContent: true`.
+  - `evaluateLiquidDecision` and `evaluateLiquidDecisions` answer `DecisionQuestion`s with Liquid AI's d1 decision models over `/decisions/v1/systemone`, with typed `LiquidDecisionError` and `LiquidUnsupportedQuestionError` failures.
+
+- Add `evaluateRerankDecision`, which answers boolean and choice decision questions with a reranker behind `<baseUrl>/rerank`.
+  
+  - `protocol: "tei"` speaks the Hugging Face Text Embeddings Inference shape (`texts`, a bare array of `{ index, score }`). `protocol: "cohere"` speaks the shape Cohere, Jina, Voyage and Infinity share (`model` and `documents`, then `results[]` or `data[]` of `{ index, relevance_score }`).
+  - A choice question sends its context as the query and one document per option, and the best-scored option wins. A boolean question sends its context as the query and its instructions as the document, and answers `true` when the score reaches `booleanThreshold`, which you set yourself.
+  - The result carries the raw scores and no `confidence`. Reranker scores are independent and uncalibrated, so they are never normalized into a distribution.
+  - Score questions and choice questions with instructions fail with `RerankUnsupportedQuestionError` before any request is sent. Failed requests fail with `RerankBackendError`, whose `reason` is `http_status`, `timeout`, `network`, `invalid_response` (including scores outside 0..1) or `cancelled`. Its constructor takes one `RerankBackendFailure` record, also exported.
+
+- The Linux sandbox now installs its seccomp syscall filter on arm64 hosts as well as x86_64. `buildSeccompFilter` takes an optional `arch` (`"x64"`, the default, or `"arm64"`), and `LinuxSandbox` picks the host's architecture. The aarch64 program denies the same syscalls as the x86_64 one, using the aarch64 syscall numbers, and kills any syscall from another ABI, AArch32 compat included. Before this, an arm64 host ran the sandbox without the filter and printed a warning. A host on any other architecture still runs without the filter, and the warning now lists the covered architectures. Passing `buildSeccompFilter` an architecture it has no syscall table for throws `SandboxNotAvailableError`. The x86_64 program is byte for byte the same as before.
+
+- [`a4cbd73`](https://github.com/getloopscale/loopzero-sdk/commit/a4cbd73c6aab8f40735be6ab216491f42c9c7de7) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Add tool search, skill search and MCP notifications.
+  
+  - `toolSearch` on `Agent.create` defers MCP and custom tools behind a `tool_search` tool once the catalog passes a threshold; a found tool is declared and callable from the next model step.
+  - `skills.search` lists only the chosen skills in the `<skills>` block and gives the run `skill_search` and `skill_read` over the rest. `SkillSearchTool` and `searchSkills` expose the same search.
+  - `mcpNotifications(connection)` gives a `connectMcpServer` connection `watchNotifications`, `subscribeResource`, `unsubscribeResource` and `setLogLevel`, with typed notification events over stdio and the Streamable HTTP server-to-client stream. `routeMcpNotificationsToAgent` turns notifications into agent turns. The MCP client now answers a server `ping` with an empty result.
+
+- [`3407fd6`](https://github.com/getloopscale/loopzero-sdk/commit/3407fd638347e1d05cb59a7e023c4b4b55a6358a) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Add typed model decisions.
+  
+  - `evaluateDecision(question, options)` asks a model a boolean, choice or score question and returns `{ kind, value, reason, model, attempts, usage }`, with `value` typed from the question. The answer is checked against the question; a rejected answer is retried with the reason up to `maxRetries` times (default 2), then fails with `DecisionAnswerError`. `DecisionRequestError` and `DecisionRunError` cover an invalid question and a failed or cancelled run.
+  - `decisions: { model?, maxRetries? }` on `Agent.create` gives the agent a `decision_evaluate` tool answered by the decision model, or by the run's own model when `model` is unset. `DecisionEvaluateTool.create({ model })` builds the same tool by hand.
+
+- Add two storage seams so an external store can hold more than sessions.
+  
+  - `local.usageStore` takes a `UsageRecordStore`: after every run that reported usage, the agent appends one `RunUsageRecord` (run id, agent, model, status, token usage, cost). The append is best-effort, like a session append, and a failure is reported on the diagnostics channel. The agent never disposes the store.
+  - `Task.configure({ customStore })` runs the task registry on a `TaskStore` the caller built. The `TaskStore` interface is now exported from `loopzero-sdk` as well as `loopzero-sdk/task-store`.
+
+- Workflows: a refused approval is now visible. A run resumed through a `decision: "approved"` step carries `approval: { stepId, approved }`, every decision stays in `stepResults` as a completed `suspend` result, and `workflowResumeTool` returns `{"status":"refused",...}` for a refusal instead of the held value. A decision payload that is not `{ approved: boolean }` now throws `WorkflowResumePayloadError` (code `workflow_resume_payload_invalid`) instead of a `ZodError`, and the snapshot stays resumable.
+  
+  Workflow definitions take `rules` (`WorkflowDefinitionRules`: name and step-id patterns, `maxSteps`, `maxPromptLength`, `reservedNames`, `unknownKeys: "ignore"`) in `parseWorkflowDefinition`, `Workflow.fromDefinition` and `loadWorkflowDir`, and `approvalDecision` sets the decision mode of approval steps that do not set one. `loadWorkflowDir` now rejects a file whose workflow name an earlier file already took, naming both files. `Workflow.fromDefinition` documents its resume contract.
+
+### Patch Changes
+
+- The `huggingface` route now sends requests to `https://router.huggingface.co/v1`, the OpenAI-compatible base URL Hugging Face documents. The old host, `api-inference.huggingface.co`, no longer resolves, so every `huggingface/<model>` turn failed with `fetch failed` ([#3](https://github.com/getloopscale/loopzero-sdk/issues/3)).
+  
+  An HTTP 402 from an OpenAI-compatible provider now fails with the code `<provider>_quota_exceeded` instead of `<provider>_unknown`, and the message carries the provider's reason when the body's `error` is a plain string, as Hugging Face sends it: `huggingface API error: quota_exceeded (HTTP 402): Purchase pre-paid credits to continue using Inference Providers. ...`. The error is still not retryable.
+
+- Fix the keyword ranking of the memory index. FTS5 reports `bm25()` as a negative number, more negative meaning more relevant, and the index turned it into `textScore` as `1 / (1 + |bm25|)`, which gave the weakest match the highest score: a chunk that mentioned the query once in a long paragraph ranked above a chunk about the query. `textScore` is now `bm25 / (1 + bm25)` on the magnitude, so a stronger match scores higher, still between 0 and 1.
+
+- `meta/*` models (Muse Code) work again with Muse 1.4.x. The client sent the old `{"type":"turn"}` line message, which `muse serve` 1.4.25 rejects with a JSON-RPC error. The client ignored that error, so a turn hung until the caller gave up ([#4](https://github.com/getloopscale/loopzero-sdk/issues/4)).
+  
+  - The client now speaks Muse's JSON-RPC 2.0 session protocol: `initialize`, `session/start` (the system text becomes the session's developer prompt), `turn/start`, then the streamed `item/delta` notifications until `turn/completed`. `muse serve` runs with `--no-session-log`, so Muse writes no session to disk.
+  - A JSON-RPC error, or a reply that is not JSON-RPC, fails the turn at once with an `AgentRunError` (`provider: "meta"`) that quotes what Muse sent. A failed turn maps Muse's reason too: a billing failure is `quota_exceeded`, and `authRequired` is the existing `muse_not_signed_in` error.
+  - A turn has a deadline of 10 minutes, handshake included. When it passes, the turn fails with code `timeout`.
+  - Tool approvals go through `providers.muse.onApproval` as before. Muse's `approval/request` gets an acknowledgement, and the client answers with the approve or deny choice Muse offered.
+  - The `meta` provider's fallback model is now `muse-spark-1.3`, a model that `muse serve` lists. The old fallback, `muse-code`, is not a Muse model.
+
+- A session transcript dates a user message with the time `send` received it. The record used to carry the time the turn was written, after the reply, so the user message was stamped later than the assistant answer it caused. This holds for every `SessionStore`, since each one keeps the record as written. Transcripts written before this change read as before.
+
+- Require `ws` 8.23.0 or newer as the optional peer. Earlier 8.x releases answer every ping with an automatic pong without a bound, which lets a peer exhaust the process memory (GHSA-37g9-w4hg-h9qr).
+
 ## 0.1.2
 
 ### Patch Changes
@@ -16,6 +196,18 @@
 
 ### Added
 
+- `post_assistant_reply` and `on_session_end` hooks receive the run's `usage` and `cost`, as `RunResult` reports them, so an app can record what a run the framework started for it cost (getloopscale/loopzero#25).
+- `CustomTool.endsRun`: the first successful call of a tool marked with it ends the run as `finished`, with the tool's text as the result, so a model that keeps calling a submit tool cannot run the iteration budget out; a failed call lets the model try again (getloopscale/loopzero#28).
+- An OAuth credential without a refresh token can be stored: `refresh` is optional on `StoredOAuthCredential` and `OAuthTokens`, an empty one is stored as absent, and once such a credential expires `ensureFreshCredential` throws `AuthCallbackError` code `oauth_refresh_token_missing` without calling the token endpoint (getloopscale/loopzero#26).
+- `POOLSIDE_BASE_URL` points `poolside/` at a self-managed deployment, since Poolside's hosted inference takes no new accounts. The profile's `signupUrl` now names Poolside's access-methods page (#11).
+- `FakeModelRequest.body` holds the whole parsed request body the fake and scripted model servers received, so a test can assert fields such as `service_tier` and `stream_options`. The recorded request used to keep only `model`, `stream`, `messages` and `tools`, which made a tier the SDK did send look dropped (#8).
+- `loopzero-sdk/auth` exports `codexFetch` and `CHATGPT_CODEX_BASE_URL`, so an app signed in with the ChatGPT subscription can call the Codex backend with tools the agent runner does not expose, such as `web_search` (#5).
+- `evaluateNativeDecision` and `evaluateNativeDecisions` answer `DecisionQuestion`s with the decision models of Celeris, Fastino (GLiDE), Levanto (Sage), Nace (Drex) and SubQ (Snap) over each provider's `/systemone` endpoint, asking every question that shares a context in one request up to the provider's limit, with typed `NativeDecisionError` and `NativeUnsupportedQuestionError` failures whose bodies never carry the API key (parity row OC-118).
+- `LoopZero.models.list({ provider: "requesty" })` lists Requesty's managed policies from `/v1/models/managed`, including `@eu` ids, with context window, output limit, price per million tokens and capability flags on the new optional `ModelListItem` fields (parity row OC-119).
+- Poolside requests send each assistant turn's reasoning back as `reasoning_content`, as Poolside's docs ask for agentic workflows, and any provider profile can opt in with `replayReasoningContent: true` (parity row OC-119).
+- `evaluateLiquidDecision` and `evaluateLiquidDecisions` answer `DecisionQuestion`s with Liquid AI's d1 decision models, batching questions that share a context, with typed `LiquidDecisionError` and `LiquidUnsupportedQuestionError` failures (parity row OC-119).
+- `local.usageStore` accepts a `UsageRecordStore`; the agent appends one `RunUsageRecord` per run that reported usage, and a failed write goes to the diagnostics channel without failing the run.
+- `Task.configure({ customStore })` runs the task registry on a caller-built `TaskStore`, now exported from `loopzero-sdk`; passing `store` and `customStore` together throws `ConfigurationError`.
 - `evaluateRerankDecision` answers boolean and choice decision questions with a reranker at `<baseUrl>/rerank`, in the Hugging Face TEI shape or the shape Cohere, Jina and Voyage share. It returns the raw relevance scores without a confidence, and fails with `RerankUnsupportedQuestionError` or `RerankBackendError`.
 - `evaluateDecisions` runs a batch of decisions with bounded concurrency and returns one result or typed error per question, in input order.
 - `confidence` on a decision reads the provider's log probabilities into per-answer probabilities, and says why when the provider returns none.
@@ -36,8 +228,15 @@
 - `providerFromApiKeyPrefix` attributes `sk-bf-` keys to `bifrost` instead of `openai`.
 - The package is `loopzero-sdk` and its version line restarts at `0.1.0`. Nothing answers to the previous name: update imports, the `LOOPZERO_*` environment variables and the `.loopzero/` state directory when upgrading.
 
+### Removed
+
+- The decision API left the root entry for the new `loopzero-sdk/decision` sub-path: `evaluateDecision`, `DecisionEvaluateTool`, `decide`, the Liquid, native, rerank and Levanto backends, their errors and their types, 86 names in all with unchanged signatures. `AgentOptions.decisions` and `DecisionModelSettings` stay on the root. This brings `dist/index.js` from 51510 to 32604 gzipped bytes, under its 34500 budget (getloopscale/loopzero-sdk#10).
+
 ### Fixed
 
+- A token refresh whose response carries no new `refresh_token` keeps the stored one instead of failing with `token response had no refresh_token` (getloopscale/loopzero#26).
+- A Responses API stream that ends with an `error` event reports the provider's message and code (`metadata.providerCode`), maps an overload to a retryable 503 and a rate limit to a 429, and keeps the event's `retry-after` in `metadata.retryAfter`. It reported `responses stream failed` before (getloopscale/loopzero#27).
+- A session transcript dates a user message with the time `send` received it, not the time the turn was written after the reply, so the user record no longer comes out later than the assistant record it caused.
 - `huggingface/*` requests go to `https://router.huggingface.co/v1`; the old `api-inference.huggingface.co` host no longer resolves (#3).
 - An HTTP 402 from an OpenAI-compatible provider is reported as `<provider>_quota_exceeded` with the provider's reason, including Hugging Face's plain-string `error` body (#3).
 - `meta/*` (Muse) models speak the JSON-RPC session protocol of Muse 1.4.x, and a turn fails at once with a typed error on a JSON-RPC error, an unparseable reply or the 10-minute deadline instead of hanging (#4).

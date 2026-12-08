@@ -9,6 +9,7 @@ import type { ContextSettings } from "./context.js";
 import type { DecisionModelSettings } from "./decision.js";
 import type { HookApprovalGate } from "./hooks.js";
 import type { McpElicitationHandler, McpServerConfig } from "./mcp.js";
+import type { MemoryMirrorOptions, MemoryReviewOptions } from "./memory-options.js";
 import type { MemoryProvider } from "./memory-provider.js";
 import type { SkillSearchSettings, ToolSearchSettings } from "./on-demand-catalog.js";
 import type { PluginsSettings, ProviderRoutingSettings } from "./providers.js";
@@ -22,6 +23,7 @@ export type {
   CustomTool,
   ModelParameterValue,
   ModelSelection,
+  ServiceTier,
   ToolContextMessage,
 } from "./agent-prims.js";
 
@@ -271,6 +273,15 @@ export interface LocalOptions {
    */
   sessionStore?: import("./session-store.js").SessionStore;
   /**
+   * Where the agent appends one {@link import("./usage-record-store.js").RunUsageRecord} after
+   * every run that reported usage, for billing or reporting that must outlive the process (for
+   * example `PostgresUsageStore` from `loopzero-storage-postgres`). Omit it and nothing is recorded.
+   * The append is best-effort, like a session append: a failure goes to the diagnostics channel and
+   * never fails the run. The agent never disposes the store; one store is usually shared by many
+   * agents.
+   */
+  usageStore?: import("./usage-record-store.js").UsageRecordStore;
+  /**
    * When `false`, this agent is not written to `<cwd>/.loopzero/agents/registry.json`, neither by its
    * own registration nor by a save another agent triggers. It stays in this process's in-memory
    * registry, so `Agent.list` and `Agent.get` still see it until the process ends. Default `true`.
@@ -507,31 +518,9 @@ export type SkillsResolver = (
   ctx: SkillsResolverContext,
 ) => SkillsSettings | Promise<SkillsSettings>;
 
-/**
- * How the built-in fact store is mirrored to memory adapters. See {@link MemorySettings.mirror}.
- *
- * @public
- */
-export interface MemoryMirrorOptions {
-  /** Write every fact the built-in store saves to each registered memory adapter. Default true when mirror is set. */
-  write?: boolean;
-  /** Where the <memory> block reads facts: "local" (default), or "adapters-first" with local as fallback. */
-  recall?: "local" | "adapters-first";
-}
-
-/**
- * Options for {@link MemorySettings.review}.
- *
- * @public
- */
-export interface MemoryReviewOptions {
-  /** Review each finished turn. */
-  after: "turn";
-  /** Model for the reviewer. Default: the agent's model. */
-  model?: string;
-  /** Replaces the default review instructions. */
-  instructions?: string;
-}
+// The mirror and review options live in `memory-options.ts` (G8 statement budget); re-exported here
+// so every importer of this module keeps its path.
+export type { MemoryMirrorOptions, MemoryReviewOptions } from "./memory-options.js";
 
 /**
  * Memory configuration accepted by `Agent.create()` via {@link AgentOptions.memory}.
@@ -623,7 +612,7 @@ export interface MemorySettings {
    *
    * When `tools !== false`, the SDK registers `memory_search` and
    * `memory_get` with the LLM. Backed by SQLite + FTS5 (and sqlite-vec
-   * when an embedding provider is configured).
+   * when an embedding provider is configured), or by `store` when given.
    */
   index?: {
     /** Whether to register `memory_search` + `memory_get` tools. Default `true`. */
@@ -638,6 +627,15 @@ export interface MemorySettings {
       provider: "openai" | "mistral" | "openrouter" | "voyage" | "deepinfra";
       model?: string;
     };
+    /**
+     * Keep the index in this store instead of `<memory root>/.index/memory.sqlite`, for example a
+     * `PostgresMemoryIndexStore` from `loopzero-storage-postgres`. No SQLite file is created for the
+     * index, and `memory_search` returns what the SQLite index would. The markdown facts stay on
+     * disk: only the derived index moves. `removeMemoryFact` and `addMemoryFact` keep the store
+     * current when given the same `memory` settings. Refused with `backend: "lance"`. Not saved for
+     * `Agent.resume`: pass it again, as `local.sessionStore` is. The agent never disposes it.
+     */
+    store?: import("./memory-index-store.js").MemoryIndexStore;
   };
   /**
    * Active Memory blocking recall (Phase 7). When `enabled: true`, runs

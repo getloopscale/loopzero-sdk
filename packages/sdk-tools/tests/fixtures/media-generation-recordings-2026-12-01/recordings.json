@@ -1,0 +1,38 @@
+{
+  "openrouter-video-wrong-key": {
+    "url": "POST https://openrouter.ai/api/v1/videos with a made-up bearer key and the body {model: google/veo-3.1-lite, prompt}",
+    "status": 401,
+    "content_type": "application/json",
+    "recorded": "2026-12-01"
+  },
+  "openrouter-video-bad-duration": {
+    "url": "POST https://openrouter.ai/api/v1/videos with a real key and duration 3 for google/veo-3.1-lite (not billed: refused before routing)",
+    "status": 400,
+    "content_type": "application/json",
+    "recorded": "2026-12-01"
+  },
+  "openrouter-video-unknown-job": {
+    "url": "GET https://openrouter.ai/api/v1/videos/does-not-exist with a real key",
+    "status": 404,
+    "content_type": "application/json",
+    "recorded": "2026-12-01"
+  },
+  "fal-video-wrong-key": {
+    "url": "POST https://queue.fal.run/fal-ai/minimax/video-01-live with Authorization: Key <made-up>",
+    "status": 401,
+    "content_type": "application/json",
+    "recorded": "2026-12-01"
+  },
+  "fal-music-wrong-key": {
+    "url": "POST https://queue.fal.run/fal-ai/minimax-music/v2.6 with Authorization: Key <made-up>",
+    "status": 401,
+    "content_type": "application/json",
+    "recorded": "2026-12-01"
+  },
+  "fal-status-wrong-key": {
+    "url": "GET https://queue.fal.run/fal-ai/minimax/requests/00000000-0000-0000-0000-000000000000/status with Authorization: Key <made-up>",
+    "status": 401,
+    "content_type": "application/json",
+    "recorded": "2026-12-01"
+  }
+}

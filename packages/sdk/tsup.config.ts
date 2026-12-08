@@ -6,6 +6,8 @@ export default defineConfig({
     errors: "src/errors.ts",
     "subagents-loader": "src/subagents-loader.ts",
     cron: "src/cron.ts",
+    // The decision API (#10): off the root so `dist/index.js` fits its gzip budget; DTS via tsc.
+    decision: "src/decision.ts",
     // M1-5: SDKMessage readers — leaf-type-only deps; DTS via tsc (tsconfig.tools-dts.json).
     messages: "src/messages.ts",
     // M2-1: compaction helpers reach internal/runtime/compression → DTS via tsc (like retry/concurrency).

@@ -13,6 +13,8 @@ export type * from "./loopzero.js";
 // handoff.ts — EXTRACTED to loopzero-sdk-handoff (SDK 2.0 split, Phase 4).
 export type * from "./mcp.js";
 export type * from "./memory-adapter.js";
+// OC-131 — pluggable store for the memory index (`memory.index.store`).
+export type * from "./memory-index-store.js";
 export type * from "./messages.js";
 export type * from "./processors.js";
 export type * from "./providers.js";
@@ -23,3 +25,5 @@ export type * from "./task.js";
 export type * from "./trajectory.js";
 export type * from "./updates.js";
 export type * from "./usage.js";
+// OC-131 — pluggable store for per-run usage records (`local.usageStore`).
+export type * from "./usage-record-store.js";

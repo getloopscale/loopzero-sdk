@@ -181,6 +181,11 @@ export interface LlmRequest {
    * answer from `LlmFinish.tokenLogprobs`; never assume it is there.
    */
   logprobs?: { topLogprobs: number };
+  /**
+   * The service tier to ask for, from `ModelSelection.serviceTier`. Each client maps it to its own
+   * wire field or refuses it before sending (`service-tier.ts`); absent sends no tier.
+   */
+  serviceTier?: import("../../types/agent-prims.js").ServiceTier;
 }
 
 /** One alternative token at an output position, with its natural-log probability. */
@@ -255,6 +260,12 @@ export interface LlmFinish {
    * request set `logprobs` AND the provider returned them; absent otherwise, never filled in.
    */
   tokenLogprobs?: LlmTokenLogprob[];
+  /**
+   * The service tier the provider reports having served the request on, in the `ServiceTier`
+   * vocabulary when the word maps onto it ("fast" is "priority", "standard" is "default"),
+   * otherwise the provider's own word. Absent when the response names no tier.
+   */
+  servedServiceTier?: string;
 }
 
 export interface LlmClient {

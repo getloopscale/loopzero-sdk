@@ -29,6 +29,26 @@ export function assertValidBackend(backend: string): asserts backend is MemoryBa
 }
 
 /**
+ * A `store` names where the index lives, and so do `filePath` and `backend: "lance"`. Accepting
+ * both would leave one of them silently ignored, so the pair is refused before anything opens.
+ */
+export function assertStoreIsTheOnlyLocation(opts: OpenIndexOptions): void {
+  if (opts.store === undefined) return;
+  const other =
+    opts.filePath !== undefined
+      ? "filePath"
+      : opts.backend === "lance"
+        ? 'backend: "lance"'
+        : undefined;
+  if (other === undefined) return;
+  throw new ConfigurationError(
+    `A memory index store was given together with ${other}. Both say where the index lives; ` +
+      "pass one of them.",
+    { code: "memory_index_store_conflict" },
+  );
+}
+
+/**
  * Lance-path open. Throws `lance_requires_embedding` when no embedding
  * runtime is provided (Lance is vector-only — no FTS fallback).
  * Surfaces `lance_backend_unavailable` from LanceIndex.open when peer

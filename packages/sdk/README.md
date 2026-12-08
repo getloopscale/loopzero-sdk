@@ -153,8 +153,13 @@ if (!breaker.shouldSkip("remote")) {
 `evaluateDecision` asks a model one question whose answer has a declared kind and returns the
 answer already checked against the question, with the model's reason. Code can branch on it.
 
+The decision API is imported from `loopzero-sdk/decision`: `evaluateDecision`,
+`DecisionEvaluateTool`, `decide` and the Liquid, native, rerank and Levanto backends below, with
+their types and errors. Only `AgentOptions.decisions` and its `DecisionModelSettings` type are on
+the root entry.
+
 ```ts
-import { evaluateDecision } from "loopzero-sdk";
+import { evaluateDecision } from "loopzero-sdk/decision";
 
 const route = await evaluateDecision(
   {
@@ -214,7 +219,7 @@ override included), then the agent's `model`. The tool reuses the agent's `apiKe
 and first `local.cwd`. `decisions: {}` is enough to turn the tool on. `Agent.create` refuses, with
 `invalid_decision_settings`, a `decisions` that is not an object, a bad `maxRetries`, a cloud
 agent, and a `tools` entry already named `decision_evaluate`. To give the tool to an agent by hand
-with a fixed model, use `DecisionEvaluateTool.create({ model })`.
+with a fixed model, use `DecisionEvaluateTool.create({ model })` from `loopzero-sdk/decision`.
 
 Each decision runs a short-lived agent with no builtin tools and memory off, so it leaves no
 transcript. A call costs at least two model round trips: the tool call and the reply that ends
@@ -416,7 +421,43 @@ These five speak OpenAI-compatible Chat Completions and are registered as builti
 
 Requesty requests carry `HTTP-Referer: https://getloopscale.com` and `X-Title: loopzero`, the analytics headers Requesty documents. For Particle's US-only endpoint (`https://us.api.particle.ai/v1`) or Requesty's EU endpoint (`https://router.eu.requesty.ai/v1`), set the model's `url`.
 
+`LoopZero.models.list({ provider: "requesty" })` lists Requesty's managed policies from `GET https://router.requesty.ai/v1/models/managed`: every chat model `requesty/<id>` can route to, `@eu` policies included, with each one's context window, output limit, price per million tokens and reasoning, vision and tool-calling flags. Requesty documents that endpoint as public, so `REQUESTY_API_KEY` is sent when it is set and is not required. A value a row does not give is left out, never filled with 0.
+
+## Liquid AI decision models
+
+Liquid's `d1.2` and `d1.2-ultra` answer typed questions with calibrated probabilities and no generated text, through `POST https://api.liquid.ai/decisions/v1/systemone`. They are not chat models, so they are a decision backend rather than a provider prefix: `evaluateLiquidDecision(question, { model: "d1.2" })` takes the same `DecisionQuestion` as `evaluateDecision` and `evaluateRerankDecision` and returns `kind`, `value`, `reason` and `model`, plus Liquid's `estimate` (the probability of yes, the distribution over the options, or the position on the scale, with Liquid's `confidence`). `evaluateLiquidDecisions(questions, options)` asks every question that shares a `context` in one request, up to 128, so Liquid bills that context once.
+
+- The key comes from `apiKey`, then `LIQUID_API_KEY`, then `LIQUIDAI_API_KEY`.
+- A boolean answers `true` when the probability of yes reaches `booleanThreshold` (default 0.5).
+- A score needs `integer: true`: its levels are the whole numbers from `min` to `max`, and the value is Liquid's weighted position, rounded. A score without it is refused with `LiquidUnsupportedQuestionError`; for a value on a continuous scale, use `estimateLiquidNumber`.
+- `estimateLiquidNumber({ question, context, min, max }, { model: "d1.2" })` asks for a number from `min` to `max` and returns Liquid's median as `value` and the 10th and 90th percentiles as `interval`. Only `d1.2` and later answer it.
+- Images Liquid refuses are refused before the request: a side more than 100 times the other, or more than 10,000 patches of 32 x 32 pixels across all images, as Liquid documents and answered on 2026-12-07.
+- `images` (PNG, JPEG, WebP) and `audio` (WAV, MP3, FLAC, OGG), up to 8 each as base64 `data:` URLs, go to every question of the request.
+- A body of 4.5 MB or more, Liquid's limit, is refused before it is sent. Failures and refusals reject with `LiquidDecisionError`, whose body never carries the API key.
+
+## Native decision models: Celeris, Fastino, Levanto, Nace, SubQ
+
+Five more decision models serve the same System One wire as Liquid, so the SDK answers `DecisionQuestion`s with them through one pair of functions: `evaluateNativeDecision(question, { provider })` and `evaluateNativeDecisions(questions, { provider })`, with `provider` one of `celeris`, `fastino`, `levanto`, `nace` or `subq`. The result has the same `kind`, `value`, `reason` and `model`, plus `provider`, the provider's `estimate` and the request's `usage`. Questions that share a `context` go in one request, up to each provider's limit.
+
+| Provider | Default model | Key | Questions per request | Options | Score levels | Images |
+|---|---|---|---|---|---|---|
+| `celeris` | `celeris-1.1-decision` | `CELERIS_API_KEY` | 512 | 512 | 64 | 8, sent as `x_celeris.images` |
+| `fastino` | `fastino/GLiDE` | `FASTINO_API_KEY`, sent as `X-API-Key` | 256 | 255 | 255 | 4, as `image_url` parts of the state |
+| `levanto` | `levanto-sage-2` | `LEVANTO_API_KEY` | 64 | 256 | 26 | 1, through Sage's `/decide`, one question a request, 20 options at most |
+| `nace` | `drex-max-v1.2` | `NACE_API_KEY` | 512 | 255 | 255 | 8 |
+| `subq` | `subq-snap-1.3` | `SUBQ_API_KEY` | 256 | 2500 | 10 | 16, as `{ mediaType, base64 }` |
+
+- A score needs `integer: true`, and a question past the provider's limits is refused with `NativeUnsupportedQuestionError` before any request. Celeris (8 MiB), Nace (4194304 bytes) and SubQ (13 MiB) refuse an oversized body before it is sent.
+- `store` is Fastino's own option and defaults to `false` here, so Fastino keeps nothing; `reasoning` (`off`, `auto`, `on`) is Levanto's. Either one with another provider is refused rather than ignored.
+- Levanto's System One endpoint takes no image, so with `images: [oneImage]` each question goes alone to Sage's `/decide`, with the image as content and the `context` as its text. Sage's image limits (4 MiB decoded, a longest edge of 8192 pixels, 4096 x 4096 pixels in all) are checked before the request.
+- `/decide` also answers what System One has no question for: `sortLevantoItems({ instructions, items })` ranks 2 to 120 items and returns their ids in `order`, and `tagLevantoContent({ instructions, content, image, tags })` gives a verdict per tag (`probability`, and `applies` as `true`, `false` or `null`) on text, an image, or both. Both reject with `NativeDecisionError` (`provider: "levanto"`) like the other Levanto calls.
+- SubQ's retired ids `subq-snap-1.1` and `subq-snap-preview` keep SubQ's earlier limits (128 questions, 255 options, 4 images), and a SubQ score answer must echo the levels sent as its `legend`.
+- A Fastino score reads GLiDE's `expected_level`, the weighted position, rather than its `score`, which is the most probable level.
+- Failures and refusals reject with `NativeDecisionError` (`provider`, `reason`, `statusCode`, `body`), whose body never carries the API key; 408, 425, 429 and 5xx are marked retryable.
+
 Bifrost (a self-hosted gateway) and oMLX (a local MLX server for Apple Silicon) are `authType: "none"`, like LM Studio: the key comes only from `BIFROST_VIRTUAL_KEY` or `OMLX_API_KEY` (a key in the router's `apiKeys` is ignored), and with neither set the request carries a placeholder bearer. `BIFROST_BASE_URL` takes the gateway's OpenAI base (`http://gw:8080/openai`, with or without `/v1`); `OMLX_HOST` takes the server address (`http://mac-studio.local:8000`). A model's `url` outranks both.
+
+Poolside's hosted inference (`https://inference.poolside.ai/v1`, the `poolside/` default) takes no new accounts; keys issued before still work there. To run Laguna on a self-managed deployment, set `POOLSIDE_BASE_URL` to its OpenAI base (`https://<model-hostname>/v1`, with or without `/v1`) next to `POOLSIDE_API_KEY`. A model's `url` outranks it.
 
 oMLX also serves `/v1/embeddings`, but it is not a memory embedding provider here: the embedding catalog needs a fixed table of model ids and vector widths, and oMLX serves whatever models its directory holds.
 
@@ -1083,7 +1124,7 @@ console.log(server.requests); // every request body received
 await server.close();
 ```
 
-`reply` may also be `(request) => string`. A body that is not JSON gets HTTP 400 and is recorded with `messages: []` and an `error` string. `host` accepts loopback addresses only.
+Each recorded request has `model`, `stream`, `messages` and `tools`, plus `body`, the whole parsed request body, for fields such as `service_tier` or `stream_options`. `reply` may also be `(request) => string`. A body that is not JSON gets HTTP 400 and is recorded with `messages: []`, `body: {}` and an `error` string. `host` accepts loopback addresses only.
 
 ### Scripted turns: tool calls, errors and drift
 
@@ -1119,9 +1160,11 @@ Every export is stable unless its declaration carries `@experimental`; experimen
 ### `loopzero-sdk/a2a`
 
 - `A2AIdentity`
+- `A2AIdentityFileError`
 - `A2AUntrustedPeerError`
 - `SealedDropReason`
 - `SealedMailboxToolsOptions`
+- `JsonIdentityStoreOptions`
 - `SequenceStore`
 - `TrustedPeers`
 - `generateA2AIdentity`
@@ -1269,7 +1312,30 @@ const route = await routeMcpNotificationsToAgent(inbox, {
 - A listener that throws is reported on the diagnostics channel and the other listeners still run. The client answers a server `ping` with an empty result.
 - `routeMcpNotificationsToAgent` runs one turn per notification, one at a time in arrival order. By default it routes the four change kinds and uses `describeMcpNotification` as the message. A failed turn goes to `onError` (default: diagnostics) and routing continues. `stop()` stops listening; `idle()` waits for the queued turns.
 
-The client negotiates MCP revisions up to `2025-06-18`. The webhook events profile some servers offer (`events/subscribe`, signed deliveries) is a separate entry point, `loopzero-sdk/mcp-events`.
+The client negotiates MCP revisions up to `2025-06-18`. Server events with webhook delivery (the MCP Events extension, SEP-3415, also used by ChatGPT) are a separate entry point, `loopzero-sdk/mcp-events`:
+
+```ts
+import { createMcpEventSubscriber } from "loopzero-sdk/mcp-events";
+
+const events = createMcpEventSubscriber({
+  server: { type: "http", url: "https://tickets.example.com/mcp" },
+  callbackOrigin: "https://hooks.example.com",
+});
+const subscription = await events.subscribe({
+  events: ["ticket.updated"],
+  arguments: { ticket_id: "T-1" },
+  onEvent: ({ event }) => console.log(event.name, event.data),
+});
+// later
+await subscription.unsubscribe();
+await events.close();
+```
+
+- `subscribe` sends one `events/subscribe` per name with a fresh `whsec_` secret and answers the server's verification challenge. With `events` omitted it subscribes to every event `events/list` offers with webhook delivery.
+- Each delivery is checked against its Standard Webhooks headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`), with five minutes of clock skew allowed. A bad signature gets `401`, and a retried `webhook-id` is answered `200` without calling `onEvent` again.
+- A subscription is renewed before the `refreshBefore` the server granted. A failed renewal goes to `onError` and is retried until the grant runs out.
+- A server that follows the extension accepts only HTTPS callbacks on public addresses, so `callbackOrigin` has to be a public HTTPS origin that reaches the receiver (`host` and `port` pick where it listens).
+- Poll and push delivery and replay cursors are not supported.
 
 ## Reading the managed settings document
 

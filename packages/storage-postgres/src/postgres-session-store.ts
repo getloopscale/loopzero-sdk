@@ -1,40 +1,22 @@
 import type { SessionRecord, SessionStore } from "loopzero-sdk";
-import { ConfigurationError } from "loopzero-sdk/errors";
 import { SessionBusyError } from "loopzero-sdk/persistence";
-import pg from "pg";
 
-import {
-  PostgresSchemaDriftError,
-  PostgresSchemaTooNewError,
-  PostgresStorageError,
-  type PostgresStorageOperation,
-} from "./errors.js";
 import { advisoryLockKey } from "./internal/lock-key.js";
-import { applyMigrations, rollbackOrAttach } from "./internal/migrations.js";
-import type { PostgresPool, PostgresPoolClient } from "./internal/pool.js";
-import { DEFAULT_SCHEMA_NAME, quoteSchemaName } from "./internal/schema-name.js";
+import { SESSION_TRACK } from "./internal/migrations.js";
+import type { PostgresPoolClient } from "./internal/pool.js";
+import { type PostgresConnectionOptions, PostgresStoreBase } from "./internal/store-base.js";
 
 /**
- * Options for {@link PostgresSessionStore}. Give exactly one of `connectionString` and `pool`.
+ * Options for {@link PostgresSessionStore}. Give exactly one of `connectionString` and `pool`; the
+ * fields are those of {@link PostgresConnectionOptions}.
  *
  * @public
  */
-export interface PostgresSessionStoreOptions {
-  /**
-   * A `postgres://` or `postgresql://` URL. The store opens its own pool from it, ends that pool on
-   * {@link PostgresSessionStore.dispose}, and opens a new one if it is used again afterwards.
-   */
-  readonly connectionString?: string;
-  /**
-   * A pool the caller owns, for example one `pg.Pool` shared with other stores. The store never
-   * ends it. It must give out session-level connections (see {@link PostgresPool}).
-   */
-  readonly pool?: PostgresPool;
-  /**
-   * The PostgreSQL schema that holds the tables. Created when missing. Default `"loopzero"`.
-   * Two stores on different schemas of one database are fully independent.
-   */
-  readonly schemaName?: string;
+export type PostgresSessionStoreOptions = PostgresConnectionOptions;
+
+/** A stored row back to the record that was appended: the text is the record's own JSON. */
+function recordFromRow(row: { record: string }): SessionRecord {
+  return JSON.parse(row.record) as SessionRecord;
 }
 
 /** A held lease: the connection that owns the advisory lock, and whether it was lost. */
@@ -42,10 +24,6 @@ interface Lease {
   readonly client: PostgresPoolClient;
   lost: Error | undefined;
   readonly onError: (err: Error) => void;
-}
-
-function isSchemaRefusal(err: unknown): boolean {
-  return err instanceof PostgresSchemaTooNewError || err instanceof PostgresSchemaDriftError;
 }
 
 /**
@@ -69,104 +47,29 @@ function isSchemaRefusal(err: unknown): boolean {
  *
  * @public
  */
-export class PostgresSessionStore implements SessionStore {
-  private readonly schemaName: string;
-  private readonly quotedSchema: string;
-  private readonly connectionString: string | undefined;
-  private readonly injectedPool: PostgresPool | undefined;
-  private ownedPool: PostgresPool | undefined;
-  private readyPromise: Promise<void> | undefined;
+export class PostgresSessionStore extends PostgresStoreBase implements SessionStore {
   private readonly leases = new Map<string, Promise<Lease>>();
 
   constructor(options: PostgresSessionStoreOptions) {
-    const hasUrl = options.connectionString !== undefined;
-    const hasPool = options.pool !== undefined;
-    if (hasUrl === hasPool) {
-      throw new ConfigurationError(
-        "PostgresSessionStore needs exactly one of connectionString and pool " +
-          `(got ${hasUrl ? "both" : "neither"})`,
-      );
-    }
-    if (hasUrl && !/^postgres(ql)?:\/\//i.test(options.connectionString ?? "")) {
-      throw new ConfigurationError(
-        "PostgresSessionStore connectionString must start with postgres:// or postgresql://",
-      );
-    }
-    this.schemaName = options.schemaName ?? DEFAULT_SCHEMA_NAME;
-    this.quotedSchema = quoteSchemaName(this.schemaName);
-    this.connectionString = options.connectionString;
-    this.injectedPool = options.pool;
-  }
-
-  private pool(): PostgresPool {
-    if (this.injectedPool !== undefined) return this.injectedPool;
-    if (this.ownedPool === undefined) {
-      const pool = new pg.Pool({ connectionString: this.connectionString });
-      // An idle connection the server dropped (restart, failover, admin kill) is emitted here, and
-      // an `error` event with no listener crashes the process. The pool already discards that
-      // connection and the next query opens a new one, so this reports it and lets work go on.
-      pool.on("error", (err: Error) => {
-        process.emitWarning(
-          `an idle PostgreSQL connection of schema "${this.schemaName}" was closed: ${err.message}`,
-          "PostgresIdleConnectionLost",
-        );
-      });
-      this.ownedPool = pool;
-    }
-    return this.ownedPool;
-  }
-
-  private fail(operation: PostgresStorageOperation, err: unknown, agentId?: string): never {
-    if (isSchemaRefusal(err) || err instanceof PostgresStorageError) throw err;
-    throw new PostgresStorageError(operation, this.schemaName, err, agentId);
-  }
-
-  /** Apply the migrations once per pool. A failed attempt is retried on the next call. */
-  private ready(): Promise<void> {
-    this.readyPromise ??= (async () => {
-      const client = await this.pool()
-        .connect()
-        .catch((err: unknown) => this.fail("migrate", err));
-      try {
-        await applyMigrations(client, this.schemaName, this.quotedSchema);
-        client.release();
-      } catch (err) {
-        client.release(err instanceof Error ? err : true);
-        this.fail("migrate", err);
-      }
-    })();
-    this.readyPromise.catch(() => {
-      this.readyPromise = undefined;
-    });
-    return this.readyPromise;
+    super("PostgresSessionStore", options, [SESSION_TRACK]);
   }
 
   async readRecords(agentId: string): Promise<SessionRecord[]> {
-    await this.ready();
-    try {
-      const { rows } = await this.pool().query(
-        `SELECT record FROM ${this.quotedSchema}.session_records WHERE agent_id = $1 ORDER BY seq`,
-        [agentId],
-      );
-      return (rows as Array<{ record: string }>).map((r) => JSON.parse(r.record) as SessionRecord);
-    } catch (err) {
-      this.fail("readRecords", err, agentId);
-    }
+    const rows = await this.query<{ record: string }>(
+      "readRecords",
+      `SELECT record FROM ${this.quotedSchema}.session_records WHERE agent_id = $1 ORDER BY seq`,
+      [agentId],
+      agentId,
+    );
+    return rows.map(recordFromRow);
   }
 
   async appendRecords(agentId: string, records: readonly SessionRecord[]): Promise<void> {
     if (records.length === 0) return;
-    await this.ready();
     const serialized = records.map((r) => JSON.stringify(r));
-    let client: PostgresPoolClient;
-    try {
-      client = await this.pool().connect();
-    } catch (err) {
-      this.fail("appendRecords", err, agentId);
-    }
-    try {
-      await client.query("BEGIN");
-      try {
+    await this.transaction(
+      "appendRecords",
+      async (client) => {
         await client.query("SELECT pg_advisory_xact_lock($1::bigint)", [
           advisoryLockKey(this.schemaName, "append", agentId),
         ]);
@@ -175,16 +78,9 @@ export class PostgresSessionStore implements SessionStore {
             "SELECT $1, t.record FROM unnest($2::text[]) WITH ORDINALITY AS t(record, ord) ORDER BY t.ord",
           [agentId, serialized],
         );
-        await client.query("COMMIT");
-      } catch (err) {
-        await rollbackOrAttach(client, err);
-        throw err;
-      }
-      client.release();
-    } catch (err) {
-      client.release(err instanceof Error ? err : true);
-      this.fail("appendRecords", err, agentId);
-    }
+      },
+      agentId,
+    );
   }
 
   /**
@@ -284,18 +180,12 @@ export class PostgresSessionStore implements SessionStore {
    * Release every lease this store holds and, when the store opened its own pool, end it. The
    * store stays usable: the next call opens a new pool. A pool passed in `pool` is left open.
    */
-  async dispose(): Promise<void> {
+  override async dispose(): Promise<void> {
     const failures: unknown[] = [];
     for (const agentId of [...this.leases.keys()]) {
       await this.release(agentId).catch((err: unknown) => failures.push(err));
     }
-    const owned = this.ownedPool;
-    this.ownedPool = undefined;
-    if (this.injectedPool === undefined) this.readyPromise = undefined;
-    if (owned !== undefined) await owned.end().catch((err: unknown) => failures.push(err));
-    if (failures.length === 1) this.fail("dispose", failures[0]);
-    if (failures.length > 1) {
-      this.fail("dispose", new AggregateError(failures, "several resources failed to close"));
-    }
+    await this.endOwnedPool(failures);
+    this.reportDisposeFailures(failures);
   }
 }

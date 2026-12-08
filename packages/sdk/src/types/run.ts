@@ -200,6 +200,18 @@ export interface RunResult {
    */
   cost?: CostBreakdown;
   /**
+   * The service tier the provider reports having served the run on, from the latest model call
+   * whose response named one: `"default"`, `"flex"` or `"priority"` where the provider's word maps
+   * onto `ServiceTier` ("fast" is `"priority"`, "standard" is `"default"`), otherwise the
+   * provider's own word. It can differ from {@link ModelSelection.serviceTier}: OpenAI and OpenRouter
+   * answer a `"priority"` request with `"default"` when they served it at the standard tier, and
+   * bill it at that rate. Absent when no response named a tier, which is the case for every
+   * provider that reports none.
+   *
+   * @public
+   */
+  servedServiceTier?: string;
+  /**
    * M1-2: `true` when the run stopped because the agent loop hit its iteration
    * ceiling (`SendOptions.maxIterations` or the default of 8) while the model
    * still wanted to call tools — i.e. the work was silently truncated rather

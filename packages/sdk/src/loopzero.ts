@@ -6,9 +6,10 @@ import {
   FIXTURE_USER,
 } from "./internal/catalog/fixtures.js";
 import { listLocalModelsViaOpenAiCompat } from "./internal/catalog/local-models.js";
+import { listRequestyModels } from "./internal/catalog/requesty-models.js";
 import { resolveApiKey } from "./internal/env.js";
 import { httpRequest } from "./internal/http.js";
-import { resolveBaseUrlEnvOverride } from "./internal/llm/router.js";
+import { resolveBaseUrlEnvOverride } from "./internal/llm/provider-base-url.js";
 import { MEMORY_EMBEDDING_ADAPTERS } from "./internal/memory/adapters/catalog.js";
 import {
   getCatalogCapabilities,
@@ -37,6 +38,8 @@ export interface LoopZeroRequestOptions {
    * with `authType: "none"` (e.g. `"ollama"`, `"lmstudio"`, `"llamacpp"`),
    * `LoopZero.models.list({ provider })` reads from the provider's local
    * `/v1/models` endpoint instead of the LoopScaleCloud catalog. ADR D184.
+   * `"requesty"` reads Requesty's managed policies (`/v1/models/managed`), with prices, limits and
+   * capability flags, sending `REQUESTY_API_KEY` when it is set.
    *
    * @public
    */
@@ -201,6 +204,11 @@ async function maybeListLocalModels(providerName: string): Promise<SDKModel[] | 
   await discoverProviderPlugins();
   const profile = getProviderProfile(providerName);
   if (profile === undefined) return undefined;
+  if (profile.name === "requesty" && profile.modelsUrl !== undefined) {
+    // Requesty documents its managed-policy list as public, so the key is optional here.
+    const apiKey = profile.envVars.map((name) => process.env[name]).find((v) => v !== undefined);
+    return listRequestyModels(profile.modelsUrl, apiKey);
+  }
   if (profile.authType !== "none") return undefined;
   const baseUrl = resolveLocalProviderBaseUrl(profile.name, profile.baseUrl);
   return listLocalModelsViaOpenAiCompat(baseUrl);

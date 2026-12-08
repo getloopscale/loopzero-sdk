@@ -20,10 +20,12 @@ import { DEEPINFRA } from "./deepinfra.js";
 import { GEMINI } from "./gemini.js";
 import { GOOGLE } from "./google.js";
 import { GROQ } from "./groq.js";
+import { LLAMA_APP } from "./llama-app.js";
 import { LLAMACPP } from "./llamacpp.js";
 import { LMSTUDIO } from "./lmstudio.js";
 import { META } from "./meta.js";
 import { MISTRAL } from "./mistral.js";
+import { NEON } from "./neon.js";
 import { OLLAMA } from "./ollama.js";
 import { OMLX } from "./omlx.js";
 import { OPENAI } from "./openai.js";
@@ -31,6 +33,7 @@ import { OPENAI_CHATGPT } from "./openai-chatgpt.js";
 import { OPENROUTER } from "./openrouter.js";
 import { PARTICLE } from "./particle.js";
 import { PERPLEXITY } from "./perplexity.js";
+import { POOLSIDE } from "./poolside.js";
 import { REQUESTY } from "./requesty.js";
 import { TOGETHER } from "./together.js";
 import { VERTEX } from "./vertex.js";
@@ -89,6 +92,10 @@ export function registerBuiltins(): void {
   registerProvider(REQUESTY);
   registerProvider(BIFROST);
   registerProvider(OMLX);
+  // OpenClaw parity, second batch: a branch-scoped gateway, a hosted coding-model API and a desktop app.
+  registerProvider(NEON);
+  registerProvider(POOLSIDE);
+  registerProvider(LLAMA_APP);
   // Dynamic catalog — 40+ providers from JSON (T10.1, ADR D447)
   registerCatalogProviders();
   for (const p of listProviders()) {

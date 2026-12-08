@@ -12,7 +12,11 @@ export {
   type HttpMailboxOptions,
   httpMailboxTransport,
 } from "./http-mailbox.js";
-export { jsonIdentityStore } from "./identity-store.js";
+export {
+  A2AIdentityFileError,
+  type JsonIdentityStoreOptions,
+  jsonIdentityStore,
+} from "./identity-store.js";
 export {
   A2APeerNotRegisteredError,
   A2ARemoteRequestUnsupportedError,

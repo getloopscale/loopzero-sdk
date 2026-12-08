@@ -64,27 +64,6 @@ export {
 } from "./credential-presence.js";
 // Cron façade
 export { Cron } from "./cron.js";
-export {
-  type DecideOptions,
-  type Decision,
-  DecisionChecksumError,
-  type DecisionSession,
-  type DecisionTokens,
-  decide,
-} from "./decide.js";
-export {
-  DecisionEvaluateTool,
-  type DecisionEvaluateToolOptions,
-} from "./decision-evaluate-tool.js";
-export {
-  DecisionAnswerError,
-  type DecisionBatchOutcome,
-  type DecisionError,
-  DecisionRequestError,
-  DecisionRunError,
-  evaluateDecision,
-  evaluateDecisions,
-} from "./decision-evaluation.js";
 export { type DefineProviderOptions, Provider } from "./define-provider.js";
 // SE23 — opt-in `skill_read` tool factory (model-facing lazy skill read).
 export { SkillReadTool } from "./define-skill-read-tool.js";
@@ -339,6 +318,8 @@ export {
   type DreamingSweepOptions,
   type DreamingSweepResult,
   Memory,
+  type MemoryIndexHandle,
+  type OpenMemoryIndexOptions,
 } from "./memory.js";
 // Memory adapter helpers (ADR D141)
 export { extractRawId, mkMemoryId } from "./memory-adapter-helpers.js";
@@ -411,13 +392,6 @@ export {
   type RetentionPolicy,
   RetentionPolicyError,
 } from "./reap-plan.js";
-// Rerank decisions: boolean and choice questions answered by a `/rerank` server.
-export {
-  evaluateRerankDecision,
-  RerankBackendError,
-  type RerankDecisionError,
-  RerankUnsupportedQuestionError,
-} from "./rerank-decision.js";
 // M23 — schema normalizer (Zod default; JSON Schema / ArkType / Valibot adapters).
 export { type NormalizedJsonSchema, normalizeSchema } from "./schema-normalizer.js";
 // Personality presets (Hermes #26, ADRs D160-D169)
@@ -499,32 +473,16 @@ export type {
   MemorySettings,
   ModelFallbackOptions,
   SDKAgent,
+  ServiceTier,
   SkillSearchSettings,
   ToolSearchSettings,
 } from "./types/agent.js";
 export type { AgentLike, RunLike } from "./types/agent-like.js";
 // SE7 — structured/multimodal tool-result content blocks (explicit for rollup-dts).
 export type { ImageBlock, ToolResultContentBlock } from "./types/content-blocks.js";
-// Typed decisions (`evaluateDecision`, `decision_evaluate`, `AgentOptions.decisions`).
-export type {
-  BooleanDecisionQuestion,
-  ChoiceDecisionQuestion,
-  DecisionConfidence,
-  DecisionConfidenceUnavailableReason,
-  DecisionContext,
-  DecisionKind,
-  DecisionModelSettings,
-  DecisionQuestion,
-  DecisionQuestionBase,
-  DecisionResult,
-  DecisionUsage,
-  DecisionValue,
-  DecisionViolation,
-  DecisionViolationKind,
-  EvaluateDecisionOptions,
-  EvaluateDecisionsOptions,
-  ScoreDecisionQuestion,
-} from "./types/decision.js";
+// `AgentOptions.decisions` names this type, so it stays on the root. The decision API itself
+// (`evaluateDecision`, `decision_evaluate`, the decision backends) is on `loopzero-sdk/decision`.
+export type { DecisionModelSettings } from "./types/decision.js";
 export type { EnvPolicy } from "./types/env-policy.js";
 export type { ForkOptions, ForkResult } from "./types/fork.js";
 // M80 — `JudgeResult` and `Verdict` become public.
@@ -541,6 +499,18 @@ export type { JudgeResult, Verdict } from "./types/goal-events.js";
 export type { HookApprovalGate, HookApprovalRequest } from "./types/hooks.js";
 // Type contract
 export type * from "./types/index.js";
+// OC-131 — the memory index storage port, named explicitly for rollup-dts (same reason as above).
+export type {
+  MemoryIndexChunk,
+  MemoryIndexChunkRow,
+  MemoryIndexEmbeddingIdentity,
+  MemoryIndexFile,
+  MemoryIndexOpenRequest,
+  MemoryIndexSession,
+  MemoryIndexStore,
+  MemoryIndexTextMatch,
+  MemoryIndexVectorMatch,
+} from "./types/memory-index-store.js";
 export type { LlmCallContext, ToolContext } from "./types/plugin.js";
 // SE24 — guardrail processor pipeline (inputProcessors / outputProcessors).
 export type {
@@ -551,15 +521,6 @@ export type {
   ProcessorTripwire,
   ProcessorViolation,
 } from "./types/processors.js";
-export type {
-  RerankBackendFailure,
-  RerankDecisionOptions,
-  RerankDecisionQuestion,
-  RerankDecisionResult,
-  RerankFailureReason,
-  RerankProtocol,
-  RerankUnsupportedReason,
-} from "./types/rerank-decision.js";
 // SE3 — multi-agent provenance. Explicit re-export so rollup-dts surfaces it in
 // the bundled .d.ts (the `export type *` star does not reliably propagate — same
 // reason as `CustomTool` above).

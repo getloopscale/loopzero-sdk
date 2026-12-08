@@ -207,6 +207,16 @@ export interface LlmCallContext {
 export interface SessionLifecycleContext {
   agentId: string;
   runId: string;
+  /**
+   * `on_session_end` only: the tokens the run used, the value `RunResult.usage` carries. Absent on
+   * `on_session_start`, and when the provider reported no usage.
+   */
+  usage?: import("./usage.js").TokenUsage;
+  /**
+   * `on_session_end` only: what the run cost, the value `RunResult.cost` carries. Absent on
+   * `on_session_start`, without usage, and when the model has no price in the pricing registry.
+   */
+  cost?: import("./usage.js").CostBreakdown;
 }
 
 /** #65 — context for the `transform_tool_result` / `transform_llm_output` hooks. @public */
@@ -299,6 +309,17 @@ export interface PostAssistantReplyContext {
    * not tools the agent merely has.
    */
   usedTools: boolean;
+  /**
+   * The tokens the run used, the value `RunResult.usage` carries, so an app can record what a run
+   * it did not start (an agent served by the framework) cost (getloopscale/loopzero#25). Absent
+   * when the provider reported no usage.
+   */
+  usage?: import("./usage.js").TokenUsage;
+  /**
+   * What the run cost, the value `RunResult.cost` carries. Absent without usage, and when the model
+   * has no price in the pricing registry.
+   */
+  cost?: import("./usage.js").CostBreakdown;
   memoryContext?: import("./memory-adapter.js").MemoryContext;
 }
 

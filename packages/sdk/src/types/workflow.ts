@@ -268,6 +268,22 @@ export interface WorkflowRun<TOutput = unknown> {
   readonly compensation?: ReadonlyArray<CompensationResult>;
   /** Set on a run started by `Workflow.rerunFrom()`: the run and step it was forked from. */
   readonly rerunOf?: { readonly runId: string; readonly stepId: string };
+  /**
+   * Set on a run returned by a resume through a `decision: "approved"` suspend step: the decision
+   * that resume applied. A refusal ends the run with `status: "completed"` and the value held before
+   * the approval as `output`, so `approval.approved === false` is what tells it apart from an
+   * approval. Every decision of the run also stays in `stepResults`, as a completed `suspend` result
+   * whose `output` is `{ approved }`.
+   */
+  readonly approval?: WorkflowApprovalOutcome;
+}
+
+/** The decision a resume applied at a `decision: "approved"` suspend step. @public */
+export interface WorkflowApprovalOutcome {
+  /** The id of the suspend step the decision answered. */
+  readonly stepId: string;
+  /** `true` continued the run past the step; `false` ended it there. */
+  readonly approved: boolean;
 }
 
 /** The outcome of one `compensate` call. @public */

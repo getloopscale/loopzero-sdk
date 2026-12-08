@@ -1,9 +1,9 @@
 import type { CustomTool } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
+import { createComputerTool } from "../src/computer.js";
 import * as sdkTools from "../src/index.js";
 import {
   createApplyPatchTool,
-  createComputerTool,
   createCurrentTimeTool,
   createEditFileTool,
   createGitDiffTool,
@@ -32,7 +32,6 @@ import {
 // A factory that is missing here is caught by the runtime inventory check below.
 const factories = {
   createApplyPatchTool,
-  createComputerTool,
   createCurrentTimeTool,
   createEditFileTool,
   createGitDiffTool,
@@ -56,6 +55,10 @@ const factories = {
   createWriteFileTool,
   createWriteStdinTool,
 } satisfies Record<string, (...args: never[]) => CustomTool>;
+
+// The computer tool is on `loopzero-sdk-tools/computer`, off the root barrel, and is held to the
+// same type contract here.
+createComputerTool satisfies (...args: never[]) => CustomTool;
 
 describe("tool factories are CustomTools", () => {
   it("assigns the zero-argument factories to CustomTool[] with no cast", () => {

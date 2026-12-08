@@ -1,5 +1,5 @@
 // B-600 — a confined command must not be able to change the syscall filter a LATER confined
-// command loads. Live: needs bubblewrap on x86_64; skipped with the reason elsewhere.
+// command loads. Live: needs bubblewrap on x86_64 or aarch64; skipped with the reason elsewhere.
 //
 // Before the fix `LinuxSandbox` read its seccomp program from `/tmp/ab-seccomp-*/filter.bpf`, and
 // `/tmp` is a writable root under `workspace-write`: one confined command could overwrite the file,
@@ -18,9 +18,10 @@ import {
   realProbes,
   restrictedSeccompPath,
 } from "../src/sandbox/index.js";
+import { seccompArchOf } from "../src/sandbox/seccomp.js";
 
-const LIVE = detectBwrap(realProbes).ok && process.arch === "x64";
-const itLive = LIVE ? it : it.skip; // reason: needs bubblewrap and the x86_64 seccomp program
+const LIVE = detectBwrap(realProbes).ok && seccompArchOf(process.arch) !== undefined;
+const itLive = LIVE ? it : it.skip; // reason: needs bubblewrap and a seccomp program for this arch
 
 const workDir = mkdtempSync(path.join(tmpdir(), "b600-wd-"));
 const moved: string[] = [];

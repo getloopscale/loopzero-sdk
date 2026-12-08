@@ -100,7 +100,12 @@ const oauthFileSchema = z
     type: z.literal("oauth"),
     provider: z.string().min(1),
     access: z.string().min(1),
-    refresh: z.string().min(1),
+    // Optional: a provider may issue no refresh token. `""` is accepted and read back as absent,
+    // the same normalisation `writeCredential` applies.
+    refresh: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
     expires: z.number(),
     account_id: z.string().optional(),
     id_token: z.string().min(1).optional(),
@@ -224,26 +229,28 @@ function isOAuthWrite(
   return "type" in c && c.type === "oauth";
 }
 
+/** The oauth variant's payload. No refresh token, or an empty one, is written as an absent field. */
+function oauthStorePayload(cred: StoredOAuthCredential): Record<string, unknown> {
+  if (cred.access.length === 0) {
+    throw new CredentialError("refusing to write an oauth credential with an empty access token");
+  }
+  const refresh = cred.refresh !== undefined && cred.refresh.length > 0 ? cred.refresh : undefined;
+  return {
+    type: "oauth",
+    provider: cred.provider,
+    access: cred.access,
+    ...(refresh !== undefined ? { refresh } : {}),
+    expires: cred.expires,
+    ...(cred.account_id !== undefined ? { account_id: cred.account_id } : {}),
+    ...(cred.id_token !== undefined ? { id_token: cred.id_token } : {}),
+  };
+}
+
 /** Build the on-disk JSON payload for the credential variant, validating non-empty tokens. */
 function buildStorePayload(
   cred: { provider: string; apiKey: string } | StoredOAuthCredential,
 ): Record<string, unknown> {
-  if (isOAuthWrite(cred)) {
-    if (cred.access.length === 0 || cred.refresh.length === 0) {
-      throw new CredentialError(
-        "refusing to write an oauth credential with an empty access/refresh token",
-      );
-    }
-    return {
-      type: "oauth",
-      provider: cred.provider,
-      access: cred.access,
-      refresh: cred.refresh,
-      expires: cred.expires,
-      ...(cred.account_id !== undefined ? { account_id: cred.account_id } : {}),
-      ...(cred.id_token !== undefined ? { id_token: cred.id_token } : {}),
-    };
-  }
+  if (isOAuthWrite(cred)) return oauthStorePayload(cred);
   if (typeof cred.apiKey !== "string" || cred.apiKey.length === 0) {
     throw new CredentialError("refusing to write an empty API key");
   }
@@ -255,7 +262,7 @@ function buildStorePayload(
  * file in the same directory with `wx` (O_EXCL), fsync, close, chmod, then `rename` (atomic on POSIX) —
  * so a crash mid-write leaves whatever was there untouched, and a pre-planted symlink cannot capture the
  * key. The api variant persists the unchanged `{provider, api_key}` (back-compat, no `type` key); the
- * oauth variant persists `{type:'oauth', provider, access, refresh, expires, account_id?, id_token?}`.
+ * oauth variant persists `{type:'oauth', provider, access, refresh?, expires, account_id?, id_token?}`.
  */
 export function writeCredential(
   cred: { provider: string; apiKey: string } | StoredOAuthCredential,

@@ -94,6 +94,24 @@ export function resolveVertexLocation(): string {
   return process.env.GOOGLE_CLOUD_LOCATION ?? process.env.CLOUD_ML_REGION ?? "us-central1";
 }
 
+/**
+ * Wraps a Vertex request `fetch` so it bills `GOOGLE_CLOUD_QUOTA_PROJECT`, when set, through the
+ * `x-goog-user-project` header: "the project to use for quota and billing"
+ * (https://cloud.google.com/docs/authentication/troubleshoot-adc#user-creds-client-based, read
+ * 2026-12-02). The variable is read per request, like the project and location above. Unset, the
+ * request is passed through untouched.
+ */
+export function withVertexQuotaProject(fetchImpl: typeof fetch): typeof fetch {
+  return (input, init) => {
+    const quotaProject = process.env.GOOGLE_CLOUD_QUOTA_PROJECT;
+    if (quotaProject === undefined || quotaProject.length === 0) return fetchImpl(input, init);
+    // Both Vertex clients pass a plain header object; `Headers` normalizes any other form.
+    const headers = Object.fromEntries(new Headers(init?.headers).entries());
+    headers["x-goog-user-project"] = quotaProject;
+    return fetchImpl(input, { ...init, headers });
+  };
+}
+
 /** Test seam — reset cached auth client. */
 export function __resetVertexAuth(): void {
   cachedAuthClient = undefined;

@@ -1,6 +1,6 @@
 {
   "name": "loopzero-sdk",
-  "version": "0.1.2",
+  "version": "0.4.0",
   "description": "TypeScript SDK for the LoopScale agent harness — same surface, local or cloud.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -86,6 +86,16 @@
       "require": {
         "types": "./dist/hooks-approval.d.cts",
         "default": "./dist/hooks-approval.cjs"
+      }
+    },
+    "./decision": {
+      "import": {
+        "types": "./dist/decision.d.ts",
+        "default": "./dist/decision.js"
+      },
+      "require": {
+        "types": "./dist/decision.d.cts",
+        "default": "./dist/decision.cjs"
       }
     },
     "./messages": {
@@ -448,7 +458,7 @@
     "onnxruntime-node": ">=1.17.0",
     "proper-lockfile": "^4.1.2",
     "sqlite-vec": "^0.1.0",
-    "ws": ">=8.0.0"
+    "ws": ">=8.23.0"
   },
   "peerDependenciesMeta": {
     "@lancedb/lancedb": {
@@ -539,6 +549,6 @@
     "proper-lockfile": "^4.1.2",
     "sqlite-vec": "^0.1.9",
     "typedoc": "^0.28.19",
-    "ws": "^8.18.0"
+    "ws": "^8.23.1"
   }
 }

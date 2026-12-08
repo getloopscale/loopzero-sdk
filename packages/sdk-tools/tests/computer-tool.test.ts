@@ -1,6 +1,6 @@
 import type { CustomTool } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
-import { type CreateComputerToolOptions, createComputerTool } from "../src/index.js";
+import { type CreateComputerToolOptions, createComputerTool } from "../src/computer.js";
 
 /** A 4x3 32-bit LSB ZPixmap XWD dump. */
 function xwd(width = 4, height = 3): Buffer {

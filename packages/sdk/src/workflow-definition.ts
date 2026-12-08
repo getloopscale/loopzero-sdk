@@ -99,24 +99,149 @@ export class WorkflowDefinitionError extends ConfigurationError {
   }
 }
 
-/** Validate `input` as a {@link WorkflowDefinition}; throws {@link WorkflowDefinitionError}. @public */
+/**
+ * Rules an app adds on top of the definition schema, for example because a workflow name becomes a
+ * tool name. Every rule is optional and none applies by default. A violation throws
+ * {@link WorkflowDefinitionError} naming the field.
+ *
+ * @public
+ */
+export interface WorkflowDefinitionRules {
+  /** A workflow name must match it (anchor it with `^…$` to match the whole name). */
+  readonly namePattern?: RegExp;
+  /** Each step id must match it, on top of the step-id grammar `^[a-z0-9][a-z0-9_-]*$`. */
+  readonly stepIdPattern?: RegExp;
+  /** The most steps a definition may have (a positive integer). */
+  readonly maxSteps?: number;
+  /** The longest prompt a prompt step may have, in UTF-16 code units (a positive integer). */
+  readonly maxPromptLength?: number;
+  /** Names a definition may not take, such as the workflows the app registers itself. */
+  readonly reservedNames?: ReadonlyArray<string>;
+  /**
+   * `"reject"` (default): a key the format does not define fails validation. `"ignore"`: such keys,
+   * at the top level and in a step, are dropped before validation, as a JSON `$schema` key would be.
+   */
+  readonly unknownKeys?: "reject" | "ignore";
+}
+
+const TOP_LEVEL_KEYS = ["name", "description", "steps"] as const;
+const STEP_KEYS = ["id", "prompt", "approve", "decision"] as const;
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function pickKeys(value: unknown, keys: ReadonlyArray<string>): unknown {
+  if (!isPlainObject(value)) return value;
+  return Object.fromEntries(keys.filter((k) => k in value).map((k) => [k, value[k]]));
+}
+
+function dropUnknownKeys(input: unknown): unknown {
+  const top = pickKeys(input, TOP_LEVEL_KEYS);
+  if (!isPlainObject(top) || !Array.isArray(top.steps)) return top;
+  return { ...top, steps: top.steps.map((step: unknown) => pickKeys(step, STEP_KEYS)) };
+}
+
+function assertPositiveLimit(rule: string, value: number | undefined): void {
+  if (value !== undefined && (!Number.isInteger(value) || value < 1)) {
+    throw new ConfigurationError(`WorkflowDefinitionRules.${rule} must be a positive integer`, {
+      code: "workflow_definition_rules_invalid",
+    });
+  }
+}
+
+type RuleViolation = [field: string, detail: string];
+
+function nameViolation(name: string, rules: WorkflowDefinitionRules): RuleViolation | undefined {
+  if (rules.namePattern !== undefined && name.search(rules.namePattern) === -1) {
+    return ["name", `must match ${rules.namePattern}`];
+  }
+  if (rules.reservedNames?.includes(name) === true) return ["name", `"${name}" is reserved`];
+  return undefined;
+}
+
+function stepViolation(
+  step: WorkflowDefinition["steps"][number],
+  index: number,
+  rules: WorkflowDefinitionRules,
+): RuleViolation | undefined {
+  if (rules.stepIdPattern !== undefined && step.id.search(rules.stepIdPattern) === -1) {
+    return [`steps.${index}.id`, `must match ${rules.stepIdPattern}`];
+  }
+  const max = rules.maxPromptLength;
+  if ("prompt" in step && max !== undefined && step.prompt.length > max) {
+    const length = step.prompt.length;
+    return [`steps.${index}.prompt`, `is ${length} characters, more than the ${max} allowed`];
+  }
+  return undefined;
+}
+
+/** The first rule `def` breaks, or undefined when it keeps them all. */
+function firstRuleViolation(
+  def: WorkflowDefinition,
+  rules: WorkflowDefinitionRules,
+): RuleViolation | undefined {
+  const byName = nameViolation(def.name, rules);
+  if (byName !== undefined) return byName;
+  if (rules.maxSteps !== undefined && def.steps.length > rules.maxSteps) {
+    return ["steps", `has ${def.steps.length} steps, more than the ${rules.maxSteps} allowed`];
+  }
+  for (const [index, step] of def.steps.entries()) {
+    const byStep = stepViolation(step, index, rules);
+    if (byStep !== undefined) return byStep;
+  }
+  return undefined;
+}
+
+/**
+ * Validate `input` as a {@link WorkflowDefinition}, then against `rules`. Throws
+ * {@link WorkflowDefinitionError} naming `file` (when given) and the first offending field, or a
+ * `ConfigurationError` when `rules` itself is not valid.
+ *
+ * @public
+ */
+export function validateWorkflowDefinition(
+  input: unknown,
+  rules: WorkflowDefinitionRules,
+  file?: string,
+): WorkflowDefinition {
+  assertPositiveLimit("maxSteps", rules.maxSteps);
+  assertPositiveLimit("maxPromptLength", rules.maxPromptLength);
+  const candidate = rules.unknownKeys === "ignore" ? dropUnknownKeys(input) : input;
+  const result = WorkflowDefinitionSchema.safeParse(candidate);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    const field = (issue?.path ?? []).join(".");
+    throw new WorkflowDefinitionError(file, field, issue?.message ?? "invalid");
+  }
+  const violation = firstRuleViolation(result.data, rules);
+  if (violation !== undefined) throw new WorkflowDefinitionError(file, ...violation);
+  return result.data;
+}
+
+/**
+ * Validate `input` as a {@link WorkflowDefinition}; throws {@link WorkflowDefinitionError}. The same as
+ * {@link validateWorkflowDefinition} with no rules.
+ *
+ * @public
+ */
 export function parseWorkflowDefinition(input: unknown, file?: string): WorkflowDefinition {
-  const result = WorkflowDefinitionSchema.safeParse(input);
-  if (result.success) return result.data;
-  const issue = result.error.issues[0];
-  const field = (issue?.path ?? []).join(".");
-  throw new WorkflowDefinitionError(file, field, issue?.message ?? "invalid");
+  return validateWorkflowDefinition(input, {}, file);
 }
 
 /** Read and validate one `.json` definition file in `dir`; errors name `file`. @internal */
-export async function readDefinitionFile(dir: string, file: string): Promise<WorkflowDefinition> {
+export async function readDefinitionFile(
+  dir: string,
+  file: string,
+  rules?: WorkflowDefinitionRules,
+): Promise<WorkflowDefinition> {
   let json: unknown;
   try {
     json = JSON.parse(await readFile(join(dir, file), "utf8"));
   } catch (cause) {
     throw new WorkflowDefinitionError(file, "", `not valid JSON: ${(cause as Error).message}`);
   }
-  return parseWorkflowDefinition(json, file);
+  return validateWorkflowDefinition(json, rules ?? {}, file);
 }
 
 /** The `*.json` file names directly in `dir`, in filename order. @internal */

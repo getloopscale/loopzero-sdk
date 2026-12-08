@@ -30,6 +30,15 @@ export interface ModelParameterValue {
 }
 
 /**
+ * The processing tier a request asks the provider for. `"priority"` buys faster processing on the
+ * same model at a higher price, `"flex"` cheaper and slower processing, `"default"` the standard
+ * tier. Each provider maps it to its own wire field; see {@link ModelSelection.serviceTier}.
+ *
+ * @public
+ */
+export type ServiceTier = "default" | "flex" | "priority";
+
+/**
  * Identifies a model plus optional per-model parameters (e.g. reasoning effort).
  *
  * Use `LoopZero.models.list()` to discover valid ids and parameter definitions.
@@ -39,6 +48,26 @@ export interface ModelParameterValue {
 export interface ModelSelection {
   id: string;
   params?: ModelParameterValue[];
+  /**
+   * The service tier every request of the run asks for, on the same model. Set it on the agent's
+   * model for every run, or on `SendOptions.model` for one send (which, like any send model, the
+   * agent keeps for its later sends). Absent sends no tier and the provider uses its default.
+   *
+   * How each provider receives it:
+   * - `openai`, `openrouter` and `gemini` (OpenRouter): `service_tier` with the same value.
+   * - `google` (Gemini OpenAI-compatible endpoint): `service_tier` for `"flex"` and `"priority"`;
+   *   `"default"` sends nothing, which is that endpoint's standard tier.
+   * - `anthropic`: `"priority"` sends `speed: "fast"` (fast mode, same model); `"default"` sends
+   *   nothing; `"flex"` is refused, Anthropic has no flex tier.
+   * - Every other provider: `"default"` sends nothing; `"flex"` and `"priority"` are refused.
+   *
+   * A refusal is a `ConfigurationError` with code `service_tier_unsupported` naming the provider,
+   * raised before the request is sent: the run ends with that error rather than running on a tier
+   * it did not ask for, and the model is never swapped. A value outside {@link ServiceTier} is
+   * refused at `Agent.create` and at the send with code `invalid_service_tier`. The tier the
+   * provider reports serving is on `RunResult.servedServiceTier`.
+   */
+  serviceTier?: ServiceTier;
   /**
    * M94 — the model's context window, in tokens. Becomes the window resolver's `override`.
    *
@@ -102,6 +131,17 @@ export interface CustomTool {
   description: string;
   /** JSON Schema (Draft-7 subset) describing the `input` argument. Must be `type: "object"`. */
   inputSchema: Record<string, unknown>;
+  /**
+   * `true` makes this a terminal tool: the first call whose handler returns (does not throw) ends
+   * the run as `finished`, with the handler's text as `RunResult.result`, and the model is not
+   * called again. Use it for a "submit the answer" tool, so a model that keeps calling it after a
+   * valid submission cannot run the iteration budget out. A call that throws is reported to the
+   * model as an error result and the run goes on, so the model can correct the input and call the
+   * tool again. Other tools called in the same step still run first. The `stop` hook fires as on
+   * any clean finish. The OpenAI Agents SDK calls this `tool_use_behavior: "stop_on_first_tool"`
+   * and LangChain `return_direct`. Default `false`.
+   */
+  endsRun?: boolean;
   /**
    * Local handler invoked when the model emits `tool_use` for this tool.
    * Returns a string OR structured content blocks (SE7 — text + image, e.g. a

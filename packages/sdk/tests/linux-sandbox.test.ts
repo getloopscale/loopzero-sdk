@@ -12,11 +12,11 @@
  * This subsystem's value is not in confining when things go right — it is in **NEVER pretending**
  * when they go wrong. Three honest-degradation paths are tested here as negative cases, asserting
  * the specific error/warning rather than "it did not throw": bwrap absent, `danger-full-access` (an
- * explicit opt-out, which is NOT an anomaly and therefore does not warn), and a non-x86_64
- * architecture (where the cBPF filter would kill every syscall).
+ * explicit opt-out, which is NOT an anomaly and therefore does not warn), and an architecture with
+ * no syscall table, neither x86_64 nor aarch64 (where a cBPF filter would kill every syscall).
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -36,6 +36,7 @@ import {
 // By explicit module path, not through the barrel: these are test seams and the package keeps them
 // out of its public surface (see the note at the foot of src/sandbox/index.ts).
 import { __resetSandboxWarnLatchForTests } from "../src/sandbox/linux-sandbox.js";
+import { seccompArchOf } from "../src/sandbox/seccomp.js";
 import { shellEscapePosix } from "../src/sandbox/shell-escape.js";
 import { removeTempDirRobustSync } from "./helpers/temp-workspace.js";
 
@@ -126,7 +127,7 @@ describe("B-600 — seccompProgram: the program piped from memory", () => {
     expect(w, "the wrap must not read the program from a host file").not.toMatch(/3< /);
     expect(w).not.toContain(".bpf");
     expect(w).not.toContain("ab-seccomp-");
-    if (process.arch === "x64")
+    if (seccompArchOf(process.arch) !== undefined)
       expect(w, "the filter must still be installed").toContain("--seccomp");
   });
 
@@ -157,20 +158,41 @@ describe("B-600 — seccompProgram: the program piped from memory", () => {
     );
   });
 
-  it("a non-x86_64 architecture refuses the seccomp program and warns once", async () => {
+  it("an architecture with no syscall table refuses the seccomp program and warns once", async () => {
     // Its own warn-once latch: a shared one would make this test silence the path route's test below.
-    // The constructor tests above trip it on a non-x86_64 host, so the module is loaded afresh, with
+    // The constructor tests above trip it on an uncovered host, so the module is loaded afresh, with
     // an unlatched latch, instead of through a reset seam in production code.
     const tripped = await import("../src/sandbox/seccomp-delivery.js");
-    tripped.seccompProgramForArch("arm64", () => {}); // the latch as an earlier constructor leaves it
+    tripped.seccompProgramForArch("riscv64", () => {}); // the latch as an earlier constructor leaves it
     vi.resetModules();
     const { seccompProgramForArch } = await import("../src/sandbox/seccomp-delivery.js");
     const warnings: string[] = [];
-    expect(seccompProgramForArch("arm64", (m) => warnings.push(m))).toBeUndefined();
-    expect(seccompProgramForArch("arm64", (m) => warnings.push(m))).toBeUndefined();
-    expect(warnings).toHaveLength(1);
-    expect(warnings[0]).toMatch(/x86_64|x64/i);
-    expect(seccompProgramForArch("x64", () => {})?.length).toBeGreaterThan(0);
+    expect(seccompProgramForArch("riscv64", (m) => warnings.push(m))).toBeUndefined();
+    expect(seccompProgramForArch("ppc64", (m) => warnings.push(m))).toBeUndefined();
+    expect(warnings).toEqual([
+      "[sandbox] seccomp syscall filter unsupported on riscv64 (covered architectures: x64, arm64); " +
+        "running without the filter, bwrap FS/network confinement still applies.",
+    ]);
+  });
+
+  it("an arm64 host gets the aarch64 program, with no warning", async () => {
+    vi.resetModules();
+    const { seccompProgramForArch } = await import("../src/sandbox/seccomp-delivery.js");
+    const warnings: string[] = [];
+    const program = seccompProgramForArch("arm64", (m) => warnings.push(m));
+    expect(program).toEqual(buildSeccompFilter({ networkRestricted: true, arch: "arm64" }));
+    expect(warnings).toEqual([]);
+  });
+
+  it("the network-independent program follows the host architecture too", async () => {
+    vi.resetModules();
+    const { seccompProgramForArch } = await import("../src/sandbox/seccomp-delivery.js");
+    expect(seccompProgramForArch("arm64", () => {}, false)).toEqual(
+      buildSeccompFilter({ networkRestricted: false, arch: "arm64" }),
+    );
+    expect(seccompProgramForArch("x64", () => {}, false)).toEqual(
+      buildSeccompFilter({ networkRestricted: false, arch: "x64" }),
+    );
   });
 
   /** A stand-in for bwrap: skips its flags up to `--`, drains fd 3, then runs the command. */
@@ -433,15 +455,23 @@ describe("M75 T2.2 — honest degradation (negative cases)", () => {
     expect(warnings, "an explicit opt-out is not an anomaly and must not warn").toHaveLength(0);
   });
 
-  it("test_a_non_x64_architecture_refuses_seccomp_and_warns", () => {
-    // ARCH GUARD: the cBPF program is x86_64 and its guard KILLS every syscall from another
-    // architecture — the first execve would die, and silently, because generation works and bwrap
-    // accepts it.
+  it("test_an_uncovered_architecture_refuses_seccomp_and_warns", () => {
+    // ARCH GUARD: each program's guard KILLS every syscall from another architecture, so a host
+    // with no syscall table gets no program; the first execve would die, and silently, because
+    // generation works and bwrap accepts it.
     const warnings: string[] = [];
-    const p = seccompPathForArch("arm64", (m) => warnings.push(m));
-    expect(p, "on arm64 no seccomp path may be returned").toBeUndefined();
+    const p = seccompPathForArch("riscv64", (m) => warnings.push(m));
+    expect(p, "on riscv64 no seccomp path may be returned").toBeUndefined();
     expect(warnings).toHaveLength(1);
-    expect(warnings[0]).toMatch(/x86_64|x64/i);
+    expect(warnings[0]).toContain("covered architectures: x64, arm64");
+  });
+
+  it("the path route writes the aarch64 program on arm64", () => {
+    const p = seccompPathForArch("arm64", () => {});
+    expect(p).toMatch(/\.bpf$/);
+    expect(readFileSync(p as string)).toEqual(
+      buildSeccompFilter({ networkRestricted: true, arch: "arm64" }),
+    );
   });
 });
 

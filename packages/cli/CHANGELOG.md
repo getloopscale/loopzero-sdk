@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`c8508a9`](https://github.com/getloopscale/loopzero-sdk/commit/c8508a9ac97c23870d716e5f5c67ad8ba3d4c375), [`6be7080`](https://github.com/getloopscale/loopzero-sdk/commit/6be7080200d17c95c041a57fad49a83bb14a9665), [`2aecb75`](https://github.com/getloopscale/loopzero-sdk/commit/2aecb7598943e9c975ff66a9eac3b42a3dd3a9e8), [`0e5af12`](https://github.com/getloopscale/loopzero-sdk/commit/0e5af12a1576359e0a00443f11fef4f370c656da), [`f359e2d`](https://github.com/getloopscale/loopzero-sdk/commit/f359e2d752d9bc0ef369dac27459ab552ec97c50), [`4677c68`](https://github.com/getloopscale/loopzero-sdk/commit/4677c68cbe3e3986e837f209cd0b983a98e6e3ad), [`0fd2897`](https://github.com/getloopscale/loopzero-sdk/commit/0fd28979cc1434566b168dac6fa2ed8345d6331c), [`f8d60b4`](https://github.com/getloopscale/loopzero-sdk/commit/f8d60b46d6f2c632f7aea07663cd27bbc7de9eb3), [`4ad5c18`](https://github.com/getloopscale/loopzero-sdk/commit/4ad5c18c0615b7bfbf60e9f31254e721f65474a4), [`5bd6943`](https://github.com/getloopscale/loopzero-sdk/commit/5bd694389d9bbb444da4dcb06e3163a8a0caa614), [`0e5af12`](https://github.com/getloopscale/loopzero-sdk/commit/0e5af12a1576359e0a00443f11fef4f370c656da), [`d7122c6`](https://github.com/getloopscale/loopzero-sdk/commit/d7122c6c1030d04ee71924550fa8a42f9b92c975)]:
+  - loopzero-sdk@0.4.0
+
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`9c5b093`](https://github.com/getloopscale/loopzero-sdk/commit/9c5b0931d0d741c7026ebdae2a604dbbf944b660)]:
+  - loopzero-sdk@0.3.0
+
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [`286343f`, [`603e425`](https://github.com/getloopscale/loopzero-sdk/commit/603e425086564ec3fe3927891c43a9ed76211b47), `286343f`, [`09726aa`](https://github.com/getloopscale/loopzero-sdk/commit/09726aa6fc3733c074a728e4edb54cde85b62ee9), `286343f`, `286343f`, `286343f`, `286343f`, `286343f`, `286343f`, `286343f`, `286343f`, `286343f`, `286343f`, [`a4cbd73`](https://github.com/getloopscale/loopzero-sdk/commit/a4cbd73c6aab8f40735be6ab216491f42c9c7de7), `286343f`, [`3407fd6`](https://github.com/getloopscale/loopzero-sdk/commit/3407fd638347e1d05cb59a7e023c4b4b55a6358a), `286343f`, `286343f`, `286343f`]:
+  - loopzero-sdk@0.2.0
+
 ## 4.0.13
 
 ### Patch Changes

@@ -6,6 +6,7 @@ import { geminiMemoryEmbeddingProviderAdapter } from "./embedding/gemini-embeddi
 import { jinaMemoryEmbeddingProviderAdapter } from "./embedding/jina-embedding.js";
 import { mistralMemoryEmbeddingProviderAdapter } from "./embedding/mistral-embedding.js";
 import { ollamaMemoryEmbeddingProviderAdapter } from "./embedding/ollama-embedding.js";
+import { omlxMemoryEmbeddingProviderAdapter } from "./embedding/omlx-embedding.js";
 import { openAiMemoryEmbeddingProviderAdapter } from "./embedding/openai-embedding.js";
 import { openRouterMemoryEmbeddingProviderAdapter } from "./embedding/openrouter-embedding.js";
 import { voyageMemoryEmbeddingProviderAdapter } from "./embedding/voyage-embedding.js";
@@ -64,7 +65,8 @@ export const MEMORY_EMBEDDING_ADAPTERS: {
     | "azure-openai"
     | "cohere"
     | "jina"
-    | "gemini"]: MemoryEmbeddingProviderAdapter;
+    | "gemini"
+    | "omlx"]: MemoryEmbeddingProviderAdapter;
 } = {
   openai: openAiMemoryEmbeddingProviderAdapter,
   mistral: mistralMemoryEmbeddingProviderAdapter,
@@ -77,4 +79,6 @@ export const MEMORY_EMBEDDING_ADAPTERS: {
   cohere: cohereMemoryEmbeddingProviderAdapter,
   jina: jinaMemoryEmbeddingProviderAdapter,
   gemini: geminiMemoryEmbeddingProviderAdapter,
+  // OpenClaw parity: local embeddings from an oMLX server on Apple Silicon.
+  omlx: omlxMemoryEmbeddingProviderAdapter,
 };

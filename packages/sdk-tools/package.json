@@ -1,6 +1,6 @@
 {
   "name": "loopzero-sdk-tools",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Built-in tools for loopzero-sdk agents — file system, git, subprocess, search-text, vitest runner.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -139,6 +139,16 @@
         "default": "./dist/xai-code-execution.cjs"
       }
     },
+    "./computer": {
+      "import": {
+        "types": "./dist/computer.d.ts",
+        "default": "./dist/computer.js"
+      },
+      "require": {
+        "types": "./dist/computer.d.cts",
+        "default": "./dist/computer.cjs"
+      }
+    },
     "./voice": {
       "import": {
         "types": "./dist/voice.d.ts",
@@ -157,6 +167,16 @@
       "require": {
         "types": "./dist/web-fetch-readable.d.cts",
         "default": "./dist/web-fetch-readable.cjs"
+      }
+    },
+    "./media-generation": {
+      "import": {
+        "types": "./dist/media-generation.d.ts",
+        "default": "./dist/media-generation.js"
+      },
+      "require": {
+        "types": "./dist/media-generation.d.cts",
+        "default": "./dist/media-generation.cjs"
       }
     },
     "./package.json": "./package.json"

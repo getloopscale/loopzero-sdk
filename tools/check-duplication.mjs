@@ -81,8 +81,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * copying it. This is the pair the header above lists first, and the reason it gives for copies
  * that cannot be collapsed did not apply to it: `migration.ts` does hold module-level state, and a
  * re-export is what makes that state one set instead of two.
+ *
+ * 902 -> 893 on 2026-12-03: parity row OC-118. Liquid and the five native decision providers share
+ * one System One codec, transport and batch runner (`sdk/src/internal/decision/system-one-*.ts`),
+ * and the rerank backend now takes its provider error code from the same module.
  */
-const BUDGET_LINES = Number(process.env.MAX_DUPLICATED_LINES ?? 902);
+const BUDGET_LINES = Number(process.env.MAX_DUPLICATED_LINES ?? 893);
 
 const out = mkdtempSync(join(tmpdir(), "jscpd-gate-"));
 try {

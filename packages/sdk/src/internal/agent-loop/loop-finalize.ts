@@ -9,10 +9,25 @@
  * @internal
  */
 
+import type { CostBreakdown, TokenUsage } from "../../types/usage.js";
 import type { IterationBudget } from "../budget/tracker/budget.js";
 import type { LoopContext } from "./loop-context-init.js";
 import type { AgentLoopInputs, AgentLoopOutput } from "./types.js";
 import { computeUsageCost } from "./usage-and-cost.js";
+
+/**
+ * The run's token usage and cost so far, each present only when known. `finalizeLoopOutput` reports
+ * them on the result, and the `on_session_end` hook gets the same pair (getloopscale/loopzero#25).
+ */
+export function runUsageAndCost(
+  inputs: AgentLoopInputs,
+  ctx: LoopContext | undefined,
+): { usage?: TokenUsage; cost?: CostBreakdown } {
+  if (ctx === undefined || !ctx.usage.hasAny()) return {};
+  const usage = ctx.usage.toTokenUsage();
+  const cost = computeUsageCost(inputs, usage);
+  return cost !== undefined ? { usage, cost } : { usage };
+}
 
 /** The span type the telemetry handle hands back, or nothing when telemetry is off. */
 export type SendSpan =
@@ -119,8 +134,7 @@ export async function finalizeLoopOutput(
   lastTurnDecision: "continue" | "done" | "error" | undefined,
 ): Promise<AgentLoopOutput> {
   diagnoseTermination(ctx, budget, lastTurnDecision);
-  const usage = ctx.usage.hasAny() ? ctx.usage.toTokenUsage() : undefined;
-  const cost = usage !== undefined ? computeUsageCost(inputs, usage) : undefined;
+  const { usage, cost } = runUsageAndCost(inputs, ctx);
   stampSendSpan(inputs, ctx, sendSpan, usage, cost);
   await syncMemoryProvider(inputs, ctx, sendSpan);
   return {
@@ -130,6 +144,7 @@ export async function finalizeLoopOutput(
     conversation: ctx.conversation,
     ...(usage !== undefined ? { usage } : {}),
     ...(cost !== undefined ? { cost } : {}),
+    ...(ctx.servedServiceTier !== undefined ? { servedServiceTier: ctx.servedServiceTier } : {}),
     ...(ctx.error !== undefined ? { error: ctx.error } : {}),
     ...(ctx.stoppedAtIterationLimit === true ? { stoppedAtIterationLimit: true } : {}),
     ...(ctx.stoppedByDoomLoop === true ? { stoppedByDoomLoop: true } : {}),

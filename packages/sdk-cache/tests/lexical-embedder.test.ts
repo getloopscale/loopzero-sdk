@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { Cache } from "../src/cache.js";
+import * as barrel from "../src/index.js";
 import { createLexicalEmbedder } from "../src/lexical-embedder.js";
 
 /** L2 norm of a vector. */
@@ -66,8 +67,10 @@ describe("createLexicalEmbedder — usable with Cache.semantic", () => {
 });
 
 describe("sdk-cache barrel — lexical embedder", () => {
-  it("re-exports createLexicalEmbedder", async () => {
-    const mod = await import("../src/index.js");
-    expect(typeof mod.createLexicalEmbedder).toBe("function");
+  // The barrel is imported at the top of the file, so vitest transforms it while collecting the
+  // file. Importing it inside the test charged that transform to the test's 5 s budget, and on a
+  // loaded machine the transform alone took longer.
+  it("re-exports createLexicalEmbedder", () => {
+    expect(barrel.createLexicalEmbedder).toBe(createLexicalEmbedder);
   });
 });

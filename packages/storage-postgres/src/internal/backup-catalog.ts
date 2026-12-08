@@ -1,0 +1,104 @@
+import { MEMORY_TRACK, MEMORY_VECTOR_TRACK, TASK_TRACK, USAGE_TRACK } from "./family-tracks.js";
+import { type MigrationTrack, SESSION_TRACK } from "./migrations.js";
+
+/** One table as a backup copies it: the columns it carries, and the key it pages by. */
+export interface BackupTable {
+  readonly name: string;
+  /** Every stored column, in insert order. Generated columns are left out and rebuilt on restore. */
+  readonly columns: readonly string[];
+  /** The primary key, the order rows are written and read in. */
+  readonly key: readonly string[];
+  /** Set when `key` is a `BIGSERIAL`, whose sequence a restore moves past the restored rows. */
+  readonly serial?: string;
+}
+
+/** A family and its tables, in the order a restore must load them (foreign keys point backwards). */
+export interface BackupFamily {
+  readonly track: MigrationTrack;
+  readonly tables: readonly BackupTable[];
+}
+
+/** Every family this release can back up and restore. The order is the load order. */
+export const BACKUP_FAMILIES: readonly BackupFamily[] = [
+  {
+    track: SESSION_TRACK,
+    tables: [
+      {
+        name: "session_records",
+        columns: ["seq", "agent_id", "record"],
+        key: ["seq"],
+        serial: "seq",
+      },
+    ],
+  },
+  {
+    track: MEMORY_TRACK,
+    tables: [
+      {
+        name: "memory_facts",
+        columns: [
+          "seq",
+          "fact_id",
+          "user_id",
+          "agent_id",
+          "session_id",
+          "tenant_id",
+          "tags",
+          "metadata",
+          "content",
+          "created_at",
+        ],
+        key: ["seq"],
+        serial: "seq",
+      },
+    ],
+  },
+  {
+    track: MEMORY_VECTOR_TRACK,
+    tables: [
+      {
+        name: "memory_embeddings",
+        columns: ["fact_id", "model", "dimension", "embedding"],
+        key: ["fact_id", "model"],
+      },
+    ],
+  },
+  {
+    track: USAGE_TRACK,
+    tables: [
+      {
+        name: "usage_records",
+        columns: [
+          "seq",
+          "run_id",
+          "agent_id",
+          "model",
+          "status",
+          "recorded_at",
+          "input_tokens",
+          "output_tokens",
+          "total_tokens",
+          "cost_usd",
+          "record",
+        ],
+        key: ["seq"],
+        serial: "seq",
+      },
+    ],
+  },
+  {
+    track: TASK_TRACK,
+    tables: [
+      {
+        name: "tasks",
+        columns: ["task_id", "kind", "state", "submitted_at", "terminal_at", "handle"],
+        key: ["task_id"],
+      },
+    ],
+  },
+];
+
+/** The marker on a backup's first line. */
+export const BACKUP_FORMAT = "loopzero-storage-postgres-backup";
+/** The version of the file layout itself, independent of the families' schema versions. */
+export const BACKUP_FORMAT_VERSION = 1;

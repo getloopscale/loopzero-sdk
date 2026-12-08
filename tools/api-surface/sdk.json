@@ -6,6 +6,10 @@
         "tier": "experimental",
         "declaration": "export interface A2AIdentity {\n    publicKey: string;\n    privateKey: string;\n}"
       },
+      "A2AIdentityFileError": {
+        "tier": "experimental",
+        "declaration": "export declare class A2AIdentityFileError extends ConfigurationError {\n    readonly name: string;\n    readonly file: string;\n    constructor(file: string, reason: string, options?: {\n        cause?: unknown;\n    });\n}"
+      },
       "A2AMailboxError": {
         "tier": "stable",
         "declaration": "export declare class A2AMailboxError extends LoopZeroAgentError {\n    readonly status?: number | undefined;\n    readonly name = \"A2AMailboxError\";\n    readonly code: \"a2a_mailbox_error\";\n    constructor(message: string, status?: number | undefined, options?: {\n        cause?: unknown;\n    });\n}"
@@ -57,6 +61,10 @@
       "HttpMailboxOptions": {
         "tier": "stable",
         "declaration": "export interface HttpMailboxOptions {\n    token: string;\n    maxPerRecipient?: number;\n    maxBodyBytes?: number;\n    persistPath?: string;\n}"
+      },
+      "JsonIdentityStoreOptions": {
+        "tier": "experimental",
+        "declaration": "export interface JsonIdentityStoreOptions {\n    readonly sequencesFile?: string;\n}"
       },
       "MaxDelegationDepthError": {
         "tier": "stable",
@@ -132,7 +140,7 @@
       },
       "jsonIdentityStore": {
         "tier": "experimental",
-        "declaration": "export declare function jsonIdentityStore(file: string): {\n    load(): Promise<A2AIdentity>;\n};"
+        "declaration": "export declare function jsonIdentityStore(file: string, options?: JsonIdentityStoreOptions): {\n    load(): Promise<A2AIdentity>;\n};"
       },
       "jsonSequenceStore": {
         "tier": "experimental",
@@ -156,6 +164,10 @@
         "tier": "experimental",
         "declaration": "export interface A2AIdentity {\n    publicKey: string;\n    privateKey: string;\n}"
       },
+      "A2AIdentityFileError": {
+        "tier": "experimental",
+        "declaration": "export declare class A2AIdentityFileError extends ConfigurationError {\n    readonly name: string;\n    readonly file: string;\n    constructor(file: string, reason: string, options?: {\n        cause?: unknown;\n    });\n}"
+      },
       "A2AMailboxError": {
         "tier": "stable",
         "declaration": "export declare class A2AMailboxError extends LoopZeroAgentError {\n    readonly status?: number | undefined;\n    readonly name = \"A2AMailboxError\";\n    readonly code: \"a2a_mailbox_error\";\n    constructor(message: string, status?: number | undefined, options?: {\n        cause?: unknown;\n    });\n}"
@@ -207,6 +219,10 @@
       "HttpMailboxOptions": {
         "tier": "stable",
         "declaration": "export interface HttpMailboxOptions {\n    token: string;\n    maxPerRecipient?: number;\n    maxBodyBytes?: number;\n    persistPath?: string;\n}"
+      },
+      "JsonIdentityStoreOptions": {
+        "tier": "experimental",
+        "declaration": "export interface JsonIdentityStoreOptions {\n    readonly sequencesFile?: string;\n}"
       },
       "MaxDelegationDepthError": {
         "tier": "stable",
@@ -282,7 +298,7 @@
       },
       "jsonIdentityStore": {
         "tier": "experimental",
-        "declaration": "export declare function jsonIdentityStore(file: string): {\n    load(): Promise<A2AIdentity>;\n};"
+        "declaration": "export declare function jsonIdentityStore(file: string, options?: JsonIdentityStoreOptions): {\n    load(): Promise<A2AIdentity>;\n};"
       },
       "jsonSequenceStore": {
         "tier": "experimental",
@@ -302,6 +318,10 @@
       }
     },
     "./auth#import": {
+      "CHATGPT_CODEX_BASE_URL": {
+        "tier": "stable",
+        "declaration": "CHATGPT_CODEX_BASE_URL = \"https://chatgpt.com/backend-api/codex\""
+      },
       "CredentialError": {
         "tier": "stable",
         "declaration": "export declare class CredentialError extends AuthenticationError {\n    readonly name: string;\n}"
@@ -340,7 +360,7 @@
       },
       "OAuthTokens": {
         "tier": "stable",
-        "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}"
+        "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh?: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}"
       },
       "OpenAIDeviceConfig": {
         "tier": "stable",
@@ -380,7 +400,7 @@
       },
       "StoredOAuthCredential": {
         "tier": "stable",
-        "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}"
+        "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh?: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}"
       },
       "assertSecureModes": {
         "tier": "stable",
@@ -389,6 +409,10 @@
       "authFilePath": {
         "tier": "stable",
         "declaration": "export declare function authFilePath(config: CredentialStoreConfig, env?: Record<string, string | undefined>): string;"
+      },
+      "codexFetch": {
+        "tier": "stable",
+        "declaration": "export declare function codexFetch(): typeof fetch;"
       },
       "credentialHome": {
         "tier": "stable",
@@ -464,6 +488,10 @@
       }
     },
     "./auth#require": {
+      "CHATGPT_CODEX_BASE_URL": {
+        "tier": "stable",
+        "declaration": "CHATGPT_CODEX_BASE_URL = \"https://chatgpt.com/backend-api/codex\""
+      },
       "CredentialError": {
         "tier": "stable",
         "declaration": "export declare class CredentialError extends AuthenticationError {\n    readonly name: string;\n}"
@@ -502,7 +530,7 @@
       },
       "OAuthTokens": {
         "tier": "stable",
-        "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}"
+        "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh?: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}"
       },
       "OpenAIDeviceConfig": {
         "tier": "stable",
@@ -542,7 +570,7 @@
       },
       "StoredOAuthCredential": {
         "tier": "stable",
-        "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}"
+        "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh?: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}"
       },
       "assertSecureModes": {
         "tier": "stable",
@@ -551,6 +579,10 @@
       "authFilePath": {
         "tier": "stable",
         "declaration": "export declare function authFilePath(config: CredentialStoreConfig, env?: Record<string, string | undefined>): string;"
+      },
+      "codexFetch": {
+        "tier": "stable",
+        "declaration": "export declare function codexFetch(): typeof fetch;"
       },
       "credentialHome": {
         "tier": "stable",
@@ -1039,6 +1071,706 @@
         "declaration": "declare function validateCronTimezone(timezone: string): void;"
       }
     },
+    "./decision#import": {
+      "BooleanDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export interface BooleanDecisionQuestion extends DecisionQuestionBase {\n    kind: \"boolean\";\n}"
+      },
+      "ChoiceDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export interface ChoiceDecisionQuestion<L extends string = string> extends DecisionQuestionBase {\n    kind: \"choice\";\n    options: readonly L[] | {\n        readonly [K in L]: string;\n    };\n}"
+      },
+      "DecideOptions": {
+        "tier": "stable",
+        "declaration": "export interface DecideOptions<L extends string> {\n    text: string;\n    labels: readonly L[];\n    modelPath: string;\n    sha256: string;\n    tokenize: (text: string) => DecisionTokens | Promise<DecisionTokens>;\n    loadSession?: (model: Uint8Array) => Promise<DecisionSession>;\n}"
+      },
+      "Decision": {
+        "tier": "stable",
+        "declaration": "export interface Decision<L extends string> {\n    label: L;\n    scores: Record<L, number>;\n    source: \"local-onnx\";\n    modelSha256: string;\n}"
+      },
+      "DecisionAnswerError": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionAnswerError extends LoopZeroAgentError {\n    readonly kind: DecisionKind;\n    readonly model: string;\n    readonly violations: readonly DecisionViolation[];\n    readonly name: string;\n    constructor(kind: DecisionKind, model: string, violations: readonly DecisionViolation[]);\n}"
+      },
+      "DecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "export type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: DecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: DecisionError;\n};"
+      },
+      "DecisionChecksumError": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionChecksumError extends LoopZeroAgentError {\n    readonly modelPath: string;\n    readonly expected: string;\n    readonly actual: string;\n    readonly name: string;\n    constructor(modelPath: string, expected: string, actual: string);\n}"
+      },
+      "DecisionConfidence": {
+        "tier": "stable",
+        "declaration": "export type DecisionConfidence = {\n    available: true;\n    source: \"logprobs\";\n    probabilities: Record<string, number>;\n    valueProbability: number | null;\n    coveredMass: number;\n    unobservedOptions: string[];\n    probeAnswer: string | null;\n    agreesWithValue: boolean;\n} | {\n    available: false;\n    reason: DecisionConfidenceUnavailableReason;\n    detail: string;\n};"
+      },
+      "DecisionConfidenceUnavailableReason": {
+        "tier": "stable",
+        "declaration": "export type DecisionConfidenceUnavailableReason = \"score_question\" | \"too_many_options\" | \"provider_returned_no_logprobs\" | \"probe_failed\";"
+      },
+      "DecisionContext": {
+        "tier": "stable",
+        "declaration": "export type DecisionContext = string | number | boolean | null | readonly unknown[] | {\n    readonly [key: string]: unknown;\n};"
+      },
+      "DecisionError": {
+        "tier": "stable",
+        "declaration": "export type DecisionError = DecisionRequestError | DecisionAnswerError | DecisionRunError;"
+      },
+      "DecisionEvaluateTool": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionEvaluateTool {\n    private constructor();\n    static create(options: DecisionEvaluateToolOptions): CustomTool;\n}"
+      },
+      "DecisionEvaluateToolOptions": {
+        "tier": "stable",
+        "declaration": "export type DecisionEvaluateToolOptions = Omit<EvaluateDecisionOptions, \"signal\">;"
+      },
+      "DecisionKind": {
+        "tier": "stable",
+        "declaration": "export type DecisionKind = DecisionQuestion[\"kind\"];"
+      },
+      "DecisionModelSettings": {
+        "tier": "stable",
+        "declaration": "export interface DecisionModelSettings {\n    model?: string | ModelSelection;\n    maxRetries?: number;\n}"
+      },
+      "DecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export type DecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string> | ScoreDecisionQuestion;"
+      },
+      "DecisionQuestionBase": {
+        "tier": "stable",
+        "declaration": "export interface DecisionQuestionBase {\n    question: string;\n    context?: DecisionContext;\n    instructions?: string;\n}"
+      },
+      "DecisionRequestError": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionRequestError extends LoopZeroAgentError {\n    readonly detail: string;\n    readonly name: string;\n    constructor(detail: string);\n}"
+      },
+      "DecisionResult": {
+        "tier": "stable",
+        "declaration": "export interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n    confidence?: DecisionConfidence;\n}"
+      },
+      "DecisionRunError": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionRunError extends LoopZeroAgentError {\n    readonly model: string;\n    readonly status: string;\n    readonly name: string;\n    constructor(model: string, status: string, cause?: unknown);\n}"
+      },
+      "DecisionSession": {
+        "tier": "stable",
+        "declaration": "export interface DecisionSession {\n    run(tokens: DecisionTokens): Promise<number[]>;\n}"
+      },
+      "DecisionTokens": {
+        "tier": "stable",
+        "declaration": "export interface DecisionTokens {\n    inputIds: number[];\n    attentionMask?: number[];\n}"
+      },
+      "DecisionUsage": {
+        "tier": "stable",
+        "declaration": "export interface DecisionUsage {\n    inputTokens: number;\n    outputTokens: number;\n}"
+      },
+      "DecisionValue": {
+        "tier": "stable",
+        "declaration": "export type DecisionValue<Q extends DecisionQuestion> = Q extends {\n    kind: \"boolean\";\n} ? boolean : Q extends {\n    kind: \"score\";\n} ? number : Q extends {\n    options: readonly (infer L extends string)[];\n} ? L : Q extends {\n    options: infer R;\n} ? Extract<keyof R, string> : never;"
+      },
+      "DecisionViolation": {
+        "tier": "stable",
+        "declaration": "export interface DecisionViolation {\n    attempt: number;\n    kind: DecisionViolationKind;\n    detail: string;\n    raw: unknown;\n}"
+      },
+      "DecisionViolationKind": {
+        "tier": "stable",
+        "declaration": "export type DecisionViolationKind = \"no_answer\" | \"malformed_answer\" | \"choice_not_in_options\" | \"score_out_of_range\" | \"score_not_integer\";"
+      },
+      "EvaluateDecisionOptions": {
+        "tier": "stable",
+        "declaration": "export interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n    confidence?: boolean | {\n        topLogprobs: number;\n    };\n}"
+      },
+      "EvaluateDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "export interface EvaluateDecisionsOptions extends EvaluateDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "LevantoSageOptions": {
+        "tier": "stable",
+        "declaration": "export interface LevantoSageOptions {\n    apiKey?: string;\n    baseUrl?: string;\n    reasoning?: \"off\" | \"auto\" | \"on\";\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "LevantoSortQuestion": {
+        "tier": "stable",
+        "declaration": "export interface LevantoSortQuestion {\n    instructions: string;\n    items: Readonly<Record<string, string>>;\n}"
+      },
+      "LevantoSortResult": {
+        "tier": "stable",
+        "declaration": "export interface LevantoSortResult {\n    order: string[];\n    confidence: number | null;\n    model: string;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LevantoTagVerdict": {
+        "tier": "stable",
+        "declaration": "export interface LevantoTagVerdict {\n    probability: number;\n    applies: boolean | null;\n}"
+      },
+      "LevantoTagsQuestion": {
+        "tier": "stable",
+        "declaration": "export interface LevantoTagsQuestion {\n    instructions?: string;\n    content?: string;\n    image?: string;\n    tags: Readonly<Record<string, string | null>> | readonly string[];\n}"
+      },
+      "LevantoTagsResult": {
+        "tier": "stable",
+        "declaration": "export interface LevantoTagsResult {\n    tags: Record<string, LevantoTagVerdict>;\n    model: string;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LiquidBooleanEstimate": {
+        "tier": "stable",
+        "declaration": "export interface LiquidBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n}"
+      },
+      "LiquidChoiceEstimate": {
+        "tier": "stable",
+        "declaration": "export interface LiquidChoiceEstimate {\n    kind: \"choice\";\n    probabilities: Record<string, number>;\n    confidence: number;\n}"
+      },
+      "LiquidDecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "export type LiquidDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: LiquidDecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: LiquidDecisionErrorKind;\n};"
+      },
+      "LiquidDecisionError": {
+        "tier": "stable",
+        "declaration": "export declare class LiquidDecisionError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: LiquidDecisionFailureReason;\n    readonly endpoint: string;\n    readonly model: string;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: LiquidDecisionFailure);\n}"
+      },
+      "LiquidDecisionErrorKind": {
+        "tier": "stable",
+        "declaration": "export type LiquidDecisionErrorKind = DecisionRequestError | LiquidUnsupportedQuestionError | LiquidDecisionError | AuthenticationError;"
+      },
+      "LiquidDecisionEstimate": {
+        "tier": "stable",
+        "declaration": "export type LiquidDecisionEstimate = LiquidBooleanEstimate | LiquidChoiceEstimate | LiquidScoreEstimate;"
+      },
+      "LiquidDecisionFailure": {
+        "tier": "stable",
+        "declaration": "export interface LiquidDecisionFailure {\n    reason: LiquidDecisionFailureReason;\n    endpoint: string;\n    model: string;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "LiquidDecisionFailureReason": {
+        "tier": "stable",
+        "declaration": "export type LiquidDecisionFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"refused\" | \"cancelled\";"
+      },
+      "LiquidDecisionOptions": {
+        "tier": "stable",
+        "declaration": "export interface LiquidDecisionOptions {\n    model: string;\n    apiKey?: string;\n    baseUrl?: string;\n    booleanThreshold?: number;\n    images?: readonly string[];\n    audio?: readonly string[];\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "LiquidDecisionResult": {
+        "tier": "stable",
+        "declaration": "export interface LiquidDecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    estimate: LiquidDecisionEstimate;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n    booleanThreshold?: number;\n}"
+      },
+      "LiquidDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "export interface LiquidDecisionsOptions extends LiquidDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "LiquidNumberEstimate": {
+        "tier": "stable",
+        "declaration": "export interface LiquidNumberEstimate {\n    value: number;\n    interval: [\n        number,\n        number\n    ];\n    reason: string;\n    model: string;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LiquidNumberQuestion": {
+        "tier": "stable",
+        "declaration": "export interface LiquidNumberQuestion extends DecisionQuestionBase {\n    min: number;\n    max: number;\n}"
+      },
+      "LiquidScoreEstimate": {
+        "tier": "stable",
+        "declaration": "export interface LiquidScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence: number;\n}"
+      },
+      "LiquidUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "export declare class LiquidUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: LiquidUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: LiquidUnsupportedReason, detail: string);\n}"
+      },
+      "LiquidUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "export type LiquidUnsupportedReason = \"score_not_integer\";"
+      },
+      "NativeBooleanEstimate": {
+        "tier": "stable",
+        "declaration": "export interface NativeBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n    confidence?: number;\n}"
+      },
+      "NativeChoiceEstimate": {
+        "tier": "stable",
+        "declaration": "export interface NativeChoiceEstimate {\n    kind: \"choice\";\n    probabilities: Record<string, number>;\n    confidence?: number;\n}"
+      },
+      "NativeDecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: NativeDecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: NativeDecisionErrorKind;\n};"
+      },
+      "NativeDecisionError": {
+        "tier": "stable",
+        "declaration": "export declare class NativeDecisionError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly provider: NativeDecisionProvider;\n    readonly reason: NativeDecisionFailureReason;\n    readonly endpoint: string;\n    readonly model: string;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: NativeDecisionFailure);\n}"
+      },
+      "NativeDecisionErrorKind": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionErrorKind = DecisionRequestError | NativeUnsupportedQuestionError | NativeDecisionError | AuthenticationError;"
+      },
+      "NativeDecisionEstimate": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionEstimate = NativeBooleanEstimate | NativeChoiceEstimate | NativeScoreEstimate;"
+      },
+      "NativeDecisionFailure": {
+        "tier": "stable",
+        "declaration": "export interface NativeDecisionFailure {\n    provider: NativeDecisionProvider;\n    reason: NativeDecisionFailureReason;\n    endpoint: string;\n    model: string;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "NativeDecisionFailureReason": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"refused\" | \"cancelled\";"
+      },
+      "NativeDecisionOptions": {
+        "tier": "stable",
+        "declaration": "export interface NativeDecisionOptions {\n    provider: NativeDecisionProvider;\n    model?: string;\n    apiKey?: string;\n    baseUrl?: string;\n    booleanThreshold?: number;\n    images?: readonly string[];\n    store?: boolean;\n    reasoning?: \"off\" | \"auto\" | \"on\";\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "NativeDecisionProvider": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionProvider = \"celeris\" | \"fastino\" | \"levanto\" | \"nace\" | \"subq\";"
+      },
+      "NativeDecisionResult": {
+        "tier": "stable",
+        "declaration": "export interface NativeDecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    provider: NativeDecisionProvider;\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    estimate: NativeDecisionEstimate;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n    booleanThreshold?: number;\n}"
+      },
+      "NativeDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "export interface NativeDecisionsOptions extends NativeDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "NativeScoreEstimate": {
+        "tier": "stable",
+        "declaration": "export interface NativeScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence?: number;\n}"
+      },
+      "NativeUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "export declare class NativeUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly provider: NativeDecisionProvider;\n    readonly reason: NativeUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(provider: NativeDecisionProvider, reason: NativeUnsupportedReason, detail: string);\n}"
+      },
+      "NativeUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "export type NativeUnsupportedReason = \"score_not_integer\" | \"too_many_options\" | \"too_many_levels\";"
+      },
+      "RerankBackendError": {
+        "tier": "stable",
+        "declaration": "export declare class RerankBackendError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: RerankBackendFailure);\n}"
+      },
+      "RerankBackendFailure": {
+        "tier": "stable",
+        "declaration": "export interface RerankBackendFailure {\n    reason: RerankFailureReason;\n    endpoint: string;\n    protocol: RerankProtocol;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "RerankDecisionError": {
+        "tier": "stable",
+        "declaration": "export type RerankDecisionError = DecisionRequestError | RerankUnsupportedQuestionError | RerankBackendError;"
+      },
+      "RerankDecisionOptions": {
+        "tier": "stable",
+        "declaration": "export interface RerankDecisionOptions {\n    protocol: RerankProtocol;\n    baseUrl: string;\n    model?: string;\n    apiKey?: string;\n    booleanThreshold?: number;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "RerankDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export type RerankDecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string>;"
+      },
+      "RerankDecisionResult": {
+        "tier": "stable",
+        "declaration": "export interface RerankDecisionResult<Q extends RerankDecisionQuestion = RerankDecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string | null;\n    protocol: RerankProtocol;\n    scores: Record<string, number>;\n    booleanThreshold?: number;\n}"
+      },
+      "RerankFailureReason": {
+        "tier": "stable",
+        "declaration": "export type RerankFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"cancelled\";"
+      },
+      "RerankProtocol": {
+        "tier": "stable",
+        "declaration": "export type RerankProtocol = \"tei\" | \"cohere\";"
+      },
+      "RerankUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "export declare class RerankUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: RerankUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: RerankUnsupportedReason, detail: string);\n}"
+      },
+      "RerankUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "export type RerankUnsupportedReason = \"score_question\" | \"choice_instructions\";"
+      },
+      "ScoreDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export interface ScoreDecisionQuestion extends DecisionQuestionBase {\n    kind: \"score\";\n    min: number;\n    max: number;\n    integer?: boolean;\n}"
+      },
+      "decide": {
+        "tier": "stable",
+        "declaration": "export declare function decide<L extends string>(opts: DecideOptions<L>): Promise<Decision<L>>;"
+      },
+      "estimateLiquidNumber": {
+        "tier": "stable",
+        "declaration": "export declare function estimateLiquidNumber(question: LiquidNumberQuestion, options: LiquidDecisionOptions): Promise<LiquidNumberEstimate>;"
+      },
+      "evaluateDecision": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateDecision<const Q extends DecisionQuestion>(question: Q, options: EvaluateDecisionOptions): Promise<DecisionResult<Q>>;"
+      },
+      "evaluateDecisions": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateLiquidDecision": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateLiquidDecision<const Q extends DecisionQuestion>(question: Q, options: LiquidDecisionOptions): Promise<LiquidDecisionResult<Q>>;"
+      },
+      "evaluateLiquidDecisions": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateLiquidDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: LiquidDecisionsOptions): Promise<LiquidDecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateNativeDecision": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateNativeDecision<const Q extends DecisionQuestion>(question: Q, options: NativeDecisionOptions): Promise<NativeDecisionResult<Q>>;"
+      },
+      "evaluateNativeDecisions": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateNativeDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: NativeDecisionsOptions): Promise<NativeDecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateRerankDecision": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateRerankDecision<const Q extends RerankDecisionQuestion>(question: Q, options: RerankDecisionOptions): Promise<RerankDecisionResult<Q>>;"
+      },
+      "sortLevantoItems": {
+        "tier": "stable",
+        "declaration": "export declare function sortLevantoItems(question: LevantoSortQuestion, options?: LevantoSageOptions): Promise<LevantoSortResult>;"
+      },
+      "tagLevantoContent": {
+        "tier": "stable",
+        "declaration": "export declare function tagLevantoContent(question: LevantoTagsQuestion, options?: LevantoSageOptions): Promise<LevantoTagsResult>;"
+      }
+    },
+    "./decision#require": {
+      "BooleanDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export interface BooleanDecisionQuestion extends DecisionQuestionBase {\n    kind: \"boolean\";\n}"
+      },
+      "ChoiceDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export interface ChoiceDecisionQuestion<L extends string = string> extends DecisionQuestionBase {\n    kind: \"choice\";\n    options: readonly L[] | {\n        readonly [K in L]: string;\n    };\n}"
+      },
+      "DecideOptions": {
+        "tier": "stable",
+        "declaration": "export interface DecideOptions<L extends string> {\n    text: string;\n    labels: readonly L[];\n    modelPath: string;\n    sha256: string;\n    tokenize: (text: string) => DecisionTokens | Promise<DecisionTokens>;\n    loadSession?: (model: Uint8Array) => Promise<DecisionSession>;\n}"
+      },
+      "Decision": {
+        "tier": "stable",
+        "declaration": "export interface Decision<L extends string> {\n    label: L;\n    scores: Record<L, number>;\n    source: \"local-onnx\";\n    modelSha256: string;\n}"
+      },
+      "DecisionAnswerError": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionAnswerError extends LoopZeroAgentError {\n    readonly kind: DecisionKind;\n    readonly model: string;\n    readonly violations: readonly DecisionViolation[];\n    readonly name: string;\n    constructor(kind: DecisionKind, model: string, violations: readonly DecisionViolation[]);\n}"
+      },
+      "DecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "export type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: DecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: DecisionError;\n};"
+      },
+      "DecisionChecksumError": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionChecksumError extends LoopZeroAgentError {\n    readonly modelPath: string;\n    readonly expected: string;\n    readonly actual: string;\n    readonly name: string;\n    constructor(modelPath: string, expected: string, actual: string);\n}"
+      },
+      "DecisionConfidence": {
+        "tier": "stable",
+        "declaration": "export type DecisionConfidence = {\n    available: true;\n    source: \"logprobs\";\n    probabilities: Record<string, number>;\n    valueProbability: number | null;\n    coveredMass: number;\n    unobservedOptions: string[];\n    probeAnswer: string | null;\n    agreesWithValue: boolean;\n} | {\n    available: false;\n    reason: DecisionConfidenceUnavailableReason;\n    detail: string;\n};"
+      },
+      "DecisionConfidenceUnavailableReason": {
+        "tier": "stable",
+        "declaration": "export type DecisionConfidenceUnavailableReason = \"score_question\" | \"too_many_options\" | \"provider_returned_no_logprobs\" | \"probe_failed\";"
+      },
+      "DecisionContext": {
+        "tier": "stable",
+        "declaration": "export type DecisionContext = string | number | boolean | null | readonly unknown[] | {\n    readonly [key: string]: unknown;\n};"
+      },
+      "DecisionError": {
+        "tier": "stable",
+        "declaration": "export type DecisionError = DecisionRequestError | DecisionAnswerError | DecisionRunError;"
+      },
+      "DecisionEvaluateTool": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionEvaluateTool {\n    private constructor();\n    static create(options: DecisionEvaluateToolOptions): CustomTool;\n}"
+      },
+      "DecisionEvaluateToolOptions": {
+        "tier": "stable",
+        "declaration": "export type DecisionEvaluateToolOptions = Omit<EvaluateDecisionOptions, \"signal\">;"
+      },
+      "DecisionKind": {
+        "tier": "stable",
+        "declaration": "export type DecisionKind = DecisionQuestion[\"kind\"];"
+      },
+      "DecisionModelSettings": {
+        "tier": "stable",
+        "declaration": "export interface DecisionModelSettings {\n    model?: string | ModelSelection;\n    maxRetries?: number;\n}"
+      },
+      "DecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export type DecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string> | ScoreDecisionQuestion;"
+      },
+      "DecisionQuestionBase": {
+        "tier": "stable",
+        "declaration": "export interface DecisionQuestionBase {\n    question: string;\n    context?: DecisionContext;\n    instructions?: string;\n}"
+      },
+      "DecisionRequestError": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionRequestError extends LoopZeroAgentError {\n    readonly detail: string;\n    readonly name: string;\n    constructor(detail: string);\n}"
+      },
+      "DecisionResult": {
+        "tier": "stable",
+        "declaration": "export interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n    confidence?: DecisionConfidence;\n}"
+      },
+      "DecisionRunError": {
+        "tier": "stable",
+        "declaration": "export declare class DecisionRunError extends LoopZeroAgentError {\n    readonly model: string;\n    readonly status: string;\n    readonly name: string;\n    constructor(model: string, status: string, cause?: unknown);\n}"
+      },
+      "DecisionSession": {
+        "tier": "stable",
+        "declaration": "export interface DecisionSession {\n    run(tokens: DecisionTokens): Promise<number[]>;\n}"
+      },
+      "DecisionTokens": {
+        "tier": "stable",
+        "declaration": "export interface DecisionTokens {\n    inputIds: number[];\n    attentionMask?: number[];\n}"
+      },
+      "DecisionUsage": {
+        "tier": "stable",
+        "declaration": "export interface DecisionUsage {\n    inputTokens: number;\n    outputTokens: number;\n}"
+      },
+      "DecisionValue": {
+        "tier": "stable",
+        "declaration": "export type DecisionValue<Q extends DecisionQuestion> = Q extends {\n    kind: \"boolean\";\n} ? boolean : Q extends {\n    kind: \"score\";\n} ? number : Q extends {\n    options: readonly (infer L extends string)[];\n} ? L : Q extends {\n    options: infer R;\n} ? Extract<keyof R, string> : never;"
+      },
+      "DecisionViolation": {
+        "tier": "stable",
+        "declaration": "export interface DecisionViolation {\n    attempt: number;\n    kind: DecisionViolationKind;\n    detail: string;\n    raw: unknown;\n}"
+      },
+      "DecisionViolationKind": {
+        "tier": "stable",
+        "declaration": "export type DecisionViolationKind = \"no_answer\" | \"malformed_answer\" | \"choice_not_in_options\" | \"score_out_of_range\" | \"score_not_integer\";"
+      },
+      "EvaluateDecisionOptions": {
+        "tier": "stable",
+        "declaration": "export interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n    confidence?: boolean | {\n        topLogprobs: number;\n    };\n}"
+      },
+      "EvaluateDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "export interface EvaluateDecisionsOptions extends EvaluateDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "LevantoSageOptions": {
+        "tier": "stable",
+        "declaration": "export interface LevantoSageOptions {\n    apiKey?: string;\n    baseUrl?: string;\n    reasoning?: \"off\" | \"auto\" | \"on\";\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "LevantoSortQuestion": {
+        "tier": "stable",
+        "declaration": "export interface LevantoSortQuestion {\n    instructions: string;\n    items: Readonly<Record<string, string>>;\n}"
+      },
+      "LevantoSortResult": {
+        "tier": "stable",
+        "declaration": "export interface LevantoSortResult {\n    order: string[];\n    confidence: number | null;\n    model: string;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LevantoTagVerdict": {
+        "tier": "stable",
+        "declaration": "export interface LevantoTagVerdict {\n    probability: number;\n    applies: boolean | null;\n}"
+      },
+      "LevantoTagsQuestion": {
+        "tier": "stable",
+        "declaration": "export interface LevantoTagsQuestion {\n    instructions?: string;\n    content?: string;\n    image?: string;\n    tags: Readonly<Record<string, string | null>> | readonly string[];\n}"
+      },
+      "LevantoTagsResult": {
+        "tier": "stable",
+        "declaration": "export interface LevantoTagsResult {\n    tags: Record<string, LevantoTagVerdict>;\n    model: string;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LiquidBooleanEstimate": {
+        "tier": "stable",
+        "declaration": "export interface LiquidBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n}"
+      },
+      "LiquidChoiceEstimate": {
+        "tier": "stable",
+        "declaration": "export interface LiquidChoiceEstimate {\n    kind: \"choice\";\n    probabilities: Record<string, number>;\n    confidence: number;\n}"
+      },
+      "LiquidDecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "export type LiquidDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: LiquidDecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: LiquidDecisionErrorKind;\n};"
+      },
+      "LiquidDecisionError": {
+        "tier": "stable",
+        "declaration": "export declare class LiquidDecisionError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: LiquidDecisionFailureReason;\n    readonly endpoint: string;\n    readonly model: string;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: LiquidDecisionFailure);\n}"
+      },
+      "LiquidDecisionErrorKind": {
+        "tier": "stable",
+        "declaration": "export type LiquidDecisionErrorKind = DecisionRequestError | LiquidUnsupportedQuestionError | LiquidDecisionError | AuthenticationError;"
+      },
+      "LiquidDecisionEstimate": {
+        "tier": "stable",
+        "declaration": "export type LiquidDecisionEstimate = LiquidBooleanEstimate | LiquidChoiceEstimate | LiquidScoreEstimate;"
+      },
+      "LiquidDecisionFailure": {
+        "tier": "stable",
+        "declaration": "export interface LiquidDecisionFailure {\n    reason: LiquidDecisionFailureReason;\n    endpoint: string;\n    model: string;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "LiquidDecisionFailureReason": {
+        "tier": "stable",
+        "declaration": "export type LiquidDecisionFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"refused\" | \"cancelled\";"
+      },
+      "LiquidDecisionOptions": {
+        "tier": "stable",
+        "declaration": "export interface LiquidDecisionOptions {\n    model: string;\n    apiKey?: string;\n    baseUrl?: string;\n    booleanThreshold?: number;\n    images?: readonly string[];\n    audio?: readonly string[];\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "LiquidDecisionResult": {
+        "tier": "stable",
+        "declaration": "export interface LiquidDecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    estimate: LiquidDecisionEstimate;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n    booleanThreshold?: number;\n}"
+      },
+      "LiquidDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "export interface LiquidDecisionsOptions extends LiquidDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "LiquidNumberEstimate": {
+        "tier": "stable",
+        "declaration": "export interface LiquidNumberEstimate {\n    value: number;\n    interval: [\n        number,\n        number\n    ];\n    reason: string;\n    model: string;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n}"
+      },
+      "LiquidNumberQuestion": {
+        "tier": "stable",
+        "declaration": "export interface LiquidNumberQuestion extends DecisionQuestionBase {\n    min: number;\n    max: number;\n}"
+      },
+      "LiquidScoreEstimate": {
+        "tier": "stable",
+        "declaration": "export interface LiquidScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence: number;\n}"
+      },
+      "LiquidUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "export declare class LiquidUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: LiquidUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: LiquidUnsupportedReason, detail: string);\n}"
+      },
+      "LiquidUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "export type LiquidUnsupportedReason = \"score_not_integer\";"
+      },
+      "NativeBooleanEstimate": {
+        "tier": "stable",
+        "declaration": "export interface NativeBooleanEstimate {\n    kind: \"boolean\";\n    probabilityTrue: number;\n    confidence?: number;\n}"
+      },
+      "NativeChoiceEstimate": {
+        "tier": "stable",
+        "declaration": "export interface NativeChoiceEstimate {\n    kind: \"choice\";\n    probabilities: Record<string, number>;\n    confidence?: number;\n}"
+      },
+      "NativeDecisionBatchOutcome": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: NativeDecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: NativeDecisionErrorKind;\n};"
+      },
+      "NativeDecisionError": {
+        "tier": "stable",
+        "declaration": "export declare class NativeDecisionError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly provider: NativeDecisionProvider;\n    readonly reason: NativeDecisionFailureReason;\n    readonly endpoint: string;\n    readonly model: string;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: NativeDecisionFailure);\n}"
+      },
+      "NativeDecisionErrorKind": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionErrorKind = DecisionRequestError | NativeUnsupportedQuestionError | NativeDecisionError | AuthenticationError;"
+      },
+      "NativeDecisionEstimate": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionEstimate = NativeBooleanEstimate | NativeChoiceEstimate | NativeScoreEstimate;"
+      },
+      "NativeDecisionFailure": {
+        "tier": "stable",
+        "declaration": "export interface NativeDecisionFailure {\n    provider: NativeDecisionProvider;\n    reason: NativeDecisionFailureReason;\n    endpoint: string;\n    model: string;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "NativeDecisionFailureReason": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"refused\" | \"cancelled\";"
+      },
+      "NativeDecisionOptions": {
+        "tier": "stable",
+        "declaration": "export interface NativeDecisionOptions {\n    provider: NativeDecisionProvider;\n    model?: string;\n    apiKey?: string;\n    baseUrl?: string;\n    booleanThreshold?: number;\n    images?: readonly string[];\n    store?: boolean;\n    reasoning?: \"off\" | \"auto\" | \"on\";\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "NativeDecisionProvider": {
+        "tier": "stable",
+        "declaration": "export type NativeDecisionProvider = \"celeris\" | \"fastino\" | \"levanto\" | \"nace\" | \"subq\";"
+      },
+      "NativeDecisionResult": {
+        "tier": "stable",
+        "declaration": "export interface NativeDecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    provider: NativeDecisionProvider;\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    estimate: NativeDecisionEstimate;\n    usage: {\n        inputTokens: number;\n        outputTokens: number;\n    };\n    booleanThreshold?: number;\n}"
+      },
+      "NativeDecisionsOptions": {
+        "tier": "stable",
+        "declaration": "export interface NativeDecisionsOptions extends NativeDecisionOptions {\n    concurrency?: number;\n}"
+      },
+      "NativeScoreEstimate": {
+        "tier": "stable",
+        "declaration": "export interface NativeScoreEstimate {\n    kind: \"score\";\n    position: number;\n    probabilities: number[];\n    confidence?: number;\n}"
+      },
+      "NativeUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "export declare class NativeUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly provider: NativeDecisionProvider;\n    readonly reason: NativeUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(provider: NativeDecisionProvider, reason: NativeUnsupportedReason, detail: string);\n}"
+      },
+      "NativeUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "export type NativeUnsupportedReason = \"score_not_integer\" | \"too_many_options\" | \"too_many_levels\";"
+      },
+      "RerankBackendError": {
+        "tier": "stable",
+        "declaration": "export declare class RerankBackendError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: RerankBackendFailure);\n}"
+      },
+      "RerankBackendFailure": {
+        "tier": "stable",
+        "declaration": "export interface RerankBackendFailure {\n    reason: RerankFailureReason;\n    endpoint: string;\n    protocol: RerankProtocol;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
+      },
+      "RerankDecisionError": {
+        "tier": "stable",
+        "declaration": "export type RerankDecisionError = DecisionRequestError | RerankUnsupportedQuestionError | RerankBackendError;"
+      },
+      "RerankDecisionOptions": {
+        "tier": "stable",
+        "declaration": "export interface RerankDecisionOptions {\n    protocol: RerankProtocol;\n    baseUrl: string;\n    model?: string;\n    apiKey?: string;\n    booleanThreshold?: number;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
+      },
+      "RerankDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export type RerankDecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string>;"
+      },
+      "RerankDecisionResult": {
+        "tier": "stable",
+        "declaration": "export interface RerankDecisionResult<Q extends RerankDecisionQuestion = RerankDecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string | null;\n    protocol: RerankProtocol;\n    scores: Record<string, number>;\n    booleanThreshold?: number;\n}"
+      },
+      "RerankFailureReason": {
+        "tier": "stable",
+        "declaration": "export type RerankFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"cancelled\";"
+      },
+      "RerankProtocol": {
+        "tier": "stable",
+        "declaration": "export type RerankProtocol = \"tei\" | \"cohere\";"
+      },
+      "RerankUnsupportedQuestionError": {
+        "tier": "stable",
+        "declaration": "export declare class RerankUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: RerankUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: RerankUnsupportedReason, detail: string);\n}"
+      },
+      "RerankUnsupportedReason": {
+        "tier": "stable",
+        "declaration": "export type RerankUnsupportedReason = \"score_question\" | \"choice_instructions\";"
+      },
+      "ScoreDecisionQuestion": {
+        "tier": "stable",
+        "declaration": "export interface ScoreDecisionQuestion extends DecisionQuestionBase {\n    kind: \"score\";\n    min: number;\n    max: number;\n    integer?: boolean;\n}"
+      },
+      "decide": {
+        "tier": "stable",
+        "declaration": "export declare function decide<L extends string>(opts: DecideOptions<L>): Promise<Decision<L>>;"
+      },
+      "estimateLiquidNumber": {
+        "tier": "stable",
+        "declaration": "export declare function estimateLiquidNumber(question: LiquidNumberQuestion, options: LiquidDecisionOptions): Promise<LiquidNumberEstimate>;"
+      },
+      "evaluateDecision": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateDecision<const Q extends DecisionQuestion>(question: Q, options: EvaluateDecisionOptions): Promise<DecisionResult<Q>>;"
+      },
+      "evaluateDecisions": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateLiquidDecision": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateLiquidDecision<const Q extends DecisionQuestion>(question: Q, options: LiquidDecisionOptions): Promise<LiquidDecisionResult<Q>>;"
+      },
+      "evaluateLiquidDecisions": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateLiquidDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: LiquidDecisionsOptions): Promise<LiquidDecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateNativeDecision": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateNativeDecision<const Q extends DecisionQuestion>(question: Q, options: NativeDecisionOptions): Promise<NativeDecisionResult<Q>>;"
+      },
+      "evaluateNativeDecisions": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateNativeDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: NativeDecisionsOptions): Promise<NativeDecisionBatchOutcome<Q>[]>;"
+      },
+      "evaluateRerankDecision": {
+        "tier": "stable",
+        "declaration": "export declare function evaluateRerankDecision<const Q extends RerankDecisionQuestion>(question: Q, options: RerankDecisionOptions): Promise<RerankDecisionResult<Q>>;"
+      },
+      "sortLevantoItems": {
+        "tier": "stable",
+        "declaration": "export declare function sortLevantoItems(question: LevantoSortQuestion, options?: LevantoSageOptions): Promise<LevantoSortResult>;"
+      },
+      "tagLevantoContent": {
+        "tier": "stable",
+        "declaration": "export declare function tagLevantoContent(question: LevantoTagsQuestion, options?: LevantoSageOptions): Promise<LevantoTagsResult>;"
+      }
+    },
     "./errors#import": {
       "AgentDisposedError": {
         "tier": "stable",
@@ -1078,7 +1810,7 @@
       },
       "ErrorMetadata": {
         "tier": "stable",
-        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
+        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}"
       },
       "GenerationFileError": {
         "tier": "stable",
@@ -1228,7 +1960,7 @@
       },
       "ErrorMetadata": {
         "tier": "stable",
-        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
+        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}"
       },
       "GenerationFileError": {
         "tier": "stable",
@@ -1866,15 +2598,28 @@
     "./mcp-events#import": {
       "MCP_EVENT_SIGNATURE_HEADER": {
         "tier": "stable",
-        "declaration": "MCP_EVENT_SIGNATURE_HEADER = \"x-mcp-signature\""
+        "declaration": "MCP_EVENT_SIGNATURE_HEADER = \"x-mcp-signature\"",
+        "deprecatedSince": "2026-12-06"
+      },
+      "MCP_EVENT_SUBSCRIPTION_HEADER": {
+        "tier": "stable",
+        "declaration": "MCP_EVENT_SUBSCRIPTION_HEADER = \"x-mcp-subscription-id\""
+      },
+      "MCP_EVENT_TIMESTAMP_TOLERANCE_SECONDS": {
+        "tier": "stable",
+        "declaration": "MCP_EVENT_TIMESTAMP_TOLERANCE_SECONDS: number"
       },
       "McpEventDelivery": {
         "tier": "stable",
         "declaration": "export interface McpEventDelivery {\n    subscriptionId: string;\n    event: Record<string, unknown>;\n}"
       },
+      "McpEventSignatureHeaders": {
+        "tier": "stable",
+        "declaration": "export interface McpEventSignatureHeaders {\n    id: string | undefined;\n    timestamp: string | undefined;\n    signature: string | undefined;\n}"
+      },
       "McpEventSubscribeOptions": {
         "tier": "stable",
-        "declaration": "export interface McpEventSubscribeOptions {\n    events?: string[];\n    onEvent: (delivery: McpEventDelivery) => void | Promise<void>;\n}"
+        "declaration": "export interface McpEventSubscribeOptions {\n    events?: string[];\n    arguments?: Record<string, unknown>;\n    onEvent: (delivery: McpEventDelivery) => void | Promise<void>;\n    onError?: (error: Error) => void;\n}"
       },
       "McpEventSubscriber": {
         "tier": "stable",
@@ -1886,7 +2631,19 @@
       },
       "McpEventSubscription": {
         "tier": "stable",
-        "declaration": "export interface McpEventSubscription {\n    subscriptionId: string;\n    unsubscribe(): Promise<void>;\n}"
+        "declaration": "export interface McpEventSubscription {\n    subscriptionId: string;\n    readonly subscriptions?: readonly McpEventSubscriptionGrant[];\n    unsubscribe(): Promise<void>;\n}"
+      },
+      "McpEventSubscriptionGrant": {
+        "tier": "stable",
+        "declaration": "export interface McpEventSubscriptionGrant {\n    name: string;\n    id: string;\n    refreshBefore: string | undefined;\n}"
+      },
+      "McpEventWebhookCheck": {
+        "tier": "stable",
+        "declaration": "export interface McpEventWebhookCheck {\n    nowSeconds?: number;\n    toleranceSeconds?: number;\n}"
+      },
+      "createMcpEventSecret": {
+        "tier": "stable",
+        "declaration": "export declare function createMcpEventSecret(): string;"
       },
       "createMcpEventSubscriber": {
         "tier": "stable",
@@ -1894,25 +2651,48 @@
       },
       "signMcpEvent": {
         "tier": "stable",
-        "declaration": "export declare function signMcpEvent(secret: string, body: string | Buffer): string;"
+        "declaration": "export declare function signMcpEvent(secret: string, body: string | Buffer): string;",
+        "deprecatedSince": "2026-12-06"
+      },
+      "signMcpEventWebhook": {
+        "tier": "stable",
+        "declaration": "export declare function signMcpEventWebhook(secret: string, id: string, timestamp: number | string, body: string | Buffer): string;"
       },
       "verifyMcpEventSignature": {
         "tier": "stable",
-        "declaration": "export declare function verifyMcpEventSignature(secret: string, body: string | Buffer, signature: string | undefined): boolean;"
+        "declaration": "export declare function verifyMcpEventSignature(secret: string, body: string | Buffer, signature: string | undefined): boolean;",
+        "deprecatedSince": "2026-12-06"
+      },
+      "verifyMcpEventWebhook": {
+        "tier": "stable",
+        "declaration": "export declare function verifyMcpEventWebhook(secret: string, body: string | Buffer, headers: McpEventSignatureHeaders, options?: McpEventWebhookCheck): boolean;"
       }
     },
     "./mcp-events#require": {
       "MCP_EVENT_SIGNATURE_HEADER": {
         "tier": "stable",
-        "declaration": "MCP_EVENT_SIGNATURE_HEADER = \"x-mcp-signature\""
+        "declaration": "MCP_EVENT_SIGNATURE_HEADER = \"x-mcp-signature\"",
+        "deprecatedSince": "2026-12-06"
+      },
+      "MCP_EVENT_SUBSCRIPTION_HEADER": {
+        "tier": "stable",
+        "declaration": "MCP_EVENT_SUBSCRIPTION_HEADER = \"x-mcp-subscription-id\""
+      },
+      "MCP_EVENT_TIMESTAMP_TOLERANCE_SECONDS": {
+        "tier": "stable",
+        "declaration": "MCP_EVENT_TIMESTAMP_TOLERANCE_SECONDS: number"
       },
       "McpEventDelivery": {
         "tier": "stable",
         "declaration": "export interface McpEventDelivery {\n    subscriptionId: string;\n    event: Record<string, unknown>;\n}"
       },
+      "McpEventSignatureHeaders": {
+        "tier": "stable",
+        "declaration": "export interface McpEventSignatureHeaders {\n    id: string | undefined;\n    timestamp: string | undefined;\n    signature: string | undefined;\n}"
+      },
       "McpEventSubscribeOptions": {
         "tier": "stable",
-        "declaration": "export interface McpEventSubscribeOptions {\n    events?: string[];\n    onEvent: (delivery: McpEventDelivery) => void | Promise<void>;\n}"
+        "declaration": "export interface McpEventSubscribeOptions {\n    events?: string[];\n    arguments?: Record<string, unknown>;\n    onEvent: (delivery: McpEventDelivery) => void | Promise<void>;\n    onError?: (error: Error) => void;\n}"
       },
       "McpEventSubscriber": {
         "tier": "stable",
@@ -1924,7 +2704,19 @@
       },
       "McpEventSubscription": {
         "tier": "stable",
-        "declaration": "export interface McpEventSubscription {\n    subscriptionId: string;\n    unsubscribe(): Promise<void>;\n}"
+        "declaration": "export interface McpEventSubscription {\n    subscriptionId: string;\n    readonly subscriptions?: readonly McpEventSubscriptionGrant[];\n    unsubscribe(): Promise<void>;\n}"
+      },
+      "McpEventSubscriptionGrant": {
+        "tier": "stable",
+        "declaration": "export interface McpEventSubscriptionGrant {\n    name: string;\n    id: string;\n    refreshBefore: string | undefined;\n}"
+      },
+      "McpEventWebhookCheck": {
+        "tier": "stable",
+        "declaration": "export interface McpEventWebhookCheck {\n    nowSeconds?: number;\n    toleranceSeconds?: number;\n}"
+      },
+      "createMcpEventSecret": {
+        "tier": "stable",
+        "declaration": "export declare function createMcpEventSecret(): string;"
       },
       "createMcpEventSubscriber": {
         "tier": "stable",
@@ -1932,11 +2724,21 @@
       },
       "signMcpEvent": {
         "tier": "stable",
-        "declaration": "export declare function signMcpEvent(secret: string, body: string | Buffer): string;"
+        "declaration": "export declare function signMcpEvent(secret: string, body: string | Buffer): string;",
+        "deprecatedSince": "2026-12-06"
+      },
+      "signMcpEventWebhook": {
+        "tier": "stable",
+        "declaration": "export declare function signMcpEventWebhook(secret: string, id: string, timestamp: number | string, body: string | Buffer): string;"
       },
       "verifyMcpEventSignature": {
         "tier": "stable",
-        "declaration": "export declare function verifyMcpEventSignature(secret: string, body: string | Buffer, signature: string | undefined): boolean;"
+        "declaration": "export declare function verifyMcpEventSignature(secret: string, body: string | Buffer, signature: string | undefined): boolean;",
+        "deprecatedSince": "2026-12-06"
+      },
+      "verifyMcpEventWebhook": {
+        "tier": "stable",
+        "declaration": "export declare function verifyMcpEventWebhook(secret: string, body: string | Buffer, headers: McpEventSignatureHeaders, options?: McpEventWebhookCheck): boolean;"
       }
     },
     "./mcp#import": {
@@ -3078,7 +3880,7 @@
       },
       "SeccompOptions": {
         "tier": "stable",
-        "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n}"
+        "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n    arch?: \"x64\" | \"arm64\";\n}"
       },
       "allowlistedEnv": {
         "tier": "stable",
@@ -3326,7 +4128,7 @@
       },
       "SeccompOptions": {
         "tier": "stable",
-        "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n}"
+        "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n    arch?: \"x64\" | \"arm64\";\n}"
       },
       "allowlistedEnv": {
         "tier": "stable",
@@ -4046,7 +4848,7 @@
     "./testing#import": {
       "FakeModelRequest": {
         "tier": "stable",
-        "declaration": "export interface FakeModelRequest {\n    readonly model?: string;\n    readonly stream?: boolean;\n    readonly messages: ReadonlyArray<{\n        readonly role: string;\n        readonly content: unknown;\n    }>;\n    readonly tools?: unknown;\n    readonly error?: string;\n}"
+        "declaration": "export interface FakeModelRequest {\n    readonly model?: string;\n    readonly stream?: boolean;\n    readonly messages: ReadonlyArray<{\n        readonly role: string;\n        readonly content: unknown;\n    }>;\n    readonly tools?: unknown;\n    readonly body?: Readonly<Record<string, unknown>>;\n    readonly error?: string;\n}"
       },
       "FakeModelServer": {
         "tier": "stable",
@@ -4096,7 +4898,7 @@
     "./testing#require": {
       "FakeModelRequest": {
         "tier": "stable",
-        "declaration": "export interface FakeModelRequest {\n    readonly model?: string;\n    readonly stream?: boolean;\n    readonly messages: ReadonlyArray<{\n        readonly role: string;\n        readonly content: unknown;\n    }>;\n    readonly tools?: unknown;\n    readonly error?: string;\n}"
+        "declaration": "export interface FakeModelRequest {\n    readonly model?: string;\n    readonly stream?: boolean;\n    readonly messages: ReadonlyArray<{\n        readonly role: string;\n        readonly content: unknown;\n    }>;\n    readonly tools?: unknown;\n    readonly body?: Readonly<Record<string, unknown>>;\n    readonly error?: string;\n}"
       },
       "FakeModelServer": {
         "tier": "stable",
@@ -4204,6 +5006,10 @@
         "tier": "stable",
         "declaration": "declare class WorkflowAlreadyRunningError extends LoopZeroAgentError {\n    readonly workflowName: string;\n    readonly runId: string;\n    readonly name = \"WorkflowAlreadyRunningError\";\n    constructor(workflowName: string, runId: string);\n}"
       },
+      "WorkflowApprovalOutcome": {
+        "tier": "stable",
+        "declaration": "interface WorkflowApprovalOutcome {\n    readonly stepId: string;\n    readonly approved: boolean;\n}"
+      },
       "WorkflowApprovalStepDefinition": {
         "tier": "stable",
         "declaration": "interface WorkflowApprovalStepDefinition {\n    readonly id: string;\n    readonly approve: true;\n    readonly decision?: \"payload\" | \"approved\";\n}"
@@ -4234,7 +5040,11 @@
       },
       "WorkflowDefinitionOptions": {
         "tier": "stable",
-        "declaration": "interface WorkflowDefinitionOptions {\n    readonly generate: (prompt: string, input: unknown, ctx: StepContext) => Promise<unknown> | unknown;\n    readonly persistence?: WorkflowPersistenceOptions;\n    readonly onInvalid?: (file: string, error: WorkflowDefinitionError) => void;\n}"
+        "declaration": "interface WorkflowDefinitionOptions {\n    readonly generate: (prompt: string, input: unknown, ctx: StepContext) => Promise<unknown> | unknown;\n    readonly persistence?: WorkflowPersistenceOptions;\n    readonly approvalDecision?: \"payload\" | \"approved\";\n    readonly rules?: WorkflowDefinitionRules;\n    readonly onInvalid?: (file: string, error: WorkflowDefinitionError) => void;\n}"
+      },
+      "WorkflowDefinitionRules": {
+        "tier": "stable",
+        "declaration": "interface WorkflowDefinitionRules {\n    readonly namePattern?: RegExp;\n    readonly stepIdPattern?: RegExp;\n    readonly maxSteps?: number;\n    readonly maxPromptLength?: number;\n    readonly reservedNames?: ReadonlyArray<string>;\n    readonly unknownKeys?: \"reject\" | \"ignore\";\n}"
       },
       "WorkflowDescription": {
         "tier": "stable",
@@ -4292,6 +5102,10 @@
         "tier": "stable",
         "declaration": "interface WorkflowResumeOptions<TI = unknown> {\n    readonly runId: string;\n    readonly workflow: {\n        run(input: TI, opts?: WorkflowRunOptions): Promise<WorkflowRun>;\n    };\n    readonly payload?: unknown;\n    readonly signal?: AbortSignal;\n}"
       },
+      "WorkflowResumePayloadError": {
+        "tier": "stable",
+        "declaration": "declare class WorkflowResumePayloadError extends LoopZeroAgentError {\n    readonly runId: string;\n    readonly stepId: string;\n    readonly detail: string;\n    readonly name = \"WorkflowResumePayloadError\";\n    constructor(runId: string, stepId: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}"
+      },
       "WorkflowResumeStepNotFoundError": {
         "tier": "stable",
         "declaration": "declare class WorkflowResumeStepNotFoundError extends LoopZeroAgentError {\n    readonly stepId: string;\n    readonly workflowName: string;\n    readonly name = \"WorkflowResumeStepNotFoundError\";\n    constructor(stepId: string, workflowName: string);\n}"
@@ -4306,7 +5120,7 @@
       },
       "WorkflowRun": {
         "tier": "stable",
-        "declaration": "interface WorkflowRun<TOutput = unknown> {\n    readonly id: string;\n    readonly name: string;\n    readonly status: \"running\" | \"completed\" | \"failed\" | \"suspended\" | \"cancelled\";\n    readonly output?: TOutput;\n    readonly error?: {\n        name: string;\n        message: string;\n    };\n    readonly startedAt: number;\n    readonly endedAt?: number;\n    readonly stepResults: ReadonlyArray<StepResult>;\n    readonly compensation?: ReadonlyArray<CompensationResult>;\n    readonly rerunOf?: {\n        readonly runId: string;\n        readonly stepId: string;\n    };\n}"
+        "declaration": "interface WorkflowRun<TOutput = unknown> {\n    readonly id: string;\n    readonly name: string;\n    readonly status: \"running\" | \"completed\" | \"failed\" | \"suspended\" | \"cancelled\";\n    readonly output?: TOutput;\n    readonly error?: {\n        name: string;\n        message: string;\n    };\n    readonly startedAt: number;\n    readonly endedAt?: number;\n    readonly stepResults: ReadonlyArray<StepResult>;\n    readonly compensation?: ReadonlyArray<CompensationResult>;\n    readonly rerunOf?: {\n        readonly runId: string;\n        readonly stepId: string;\n    };\n    readonly approval?: WorkflowApprovalOutcome;\n}"
       },
       "WorkflowRunOptions": {
         "tier": "stable",
@@ -4359,6 +5173,10 @@
       "parseWorkflowDefinition": {
         "tier": "stable",
         "declaration": "declare function parseWorkflowDefinition(input: unknown, file?: string): WorkflowDefinition;"
+      },
+      "validateWorkflowDefinition": {
+        "tier": "stable",
+        "declaration": "declare function validateWorkflowDefinition(input: unknown, rules: WorkflowDefinitionRules, file?: string): WorkflowDefinition;"
       },
       "workflowAsTool": {
         "tier": "stable",
@@ -4434,6 +5252,10 @@
         "tier": "stable",
         "declaration": "declare class WorkflowAlreadyRunningError extends LoopZeroAgentError {\n    readonly workflowName: string;\n    readonly runId: string;\n    readonly name = \"WorkflowAlreadyRunningError\";\n    constructor(workflowName: string, runId: string);\n}"
       },
+      "WorkflowApprovalOutcome": {
+        "tier": "stable",
+        "declaration": "interface WorkflowApprovalOutcome {\n    readonly stepId: string;\n    readonly approved: boolean;\n}"
+      },
       "WorkflowApprovalStepDefinition": {
         "tier": "stable",
         "declaration": "interface WorkflowApprovalStepDefinition {\n    readonly id: string;\n    readonly approve: true;\n    readonly decision?: \"payload\" | \"approved\";\n}"
@@ -4464,7 +5286,11 @@
       },
       "WorkflowDefinitionOptions": {
         "tier": "stable",
-        "declaration": "interface WorkflowDefinitionOptions {\n    readonly generate: (prompt: string, input: unknown, ctx: StepContext) => Promise<unknown> | unknown;\n    readonly persistence?: WorkflowPersistenceOptions;\n    readonly onInvalid?: (file: string, error: WorkflowDefinitionError) => void;\n}"
+        "declaration": "interface WorkflowDefinitionOptions {\n    readonly generate: (prompt: string, input: unknown, ctx: StepContext) => Promise<unknown> | unknown;\n    readonly persistence?: WorkflowPersistenceOptions;\n    readonly approvalDecision?: \"payload\" | \"approved\";\n    readonly rules?: WorkflowDefinitionRules;\n    readonly onInvalid?: (file: string, error: WorkflowDefinitionError) => void;\n}"
+      },
+      "WorkflowDefinitionRules": {
+        "tier": "stable",
+        "declaration": "interface WorkflowDefinitionRules {\n    readonly namePattern?: RegExp;\n    readonly stepIdPattern?: RegExp;\n    readonly maxSteps?: number;\n    readonly maxPromptLength?: number;\n    readonly reservedNames?: ReadonlyArray<string>;\n    readonly unknownKeys?: \"reject\" | \"ignore\";\n}"
       },
       "WorkflowDescription": {
         "tier": "stable",
@@ -4522,6 +5348,10 @@
         "tier": "stable",
         "declaration": "interface WorkflowResumeOptions<TI = unknown> {\n    readonly runId: string;\n    readonly workflow: {\n        run(input: TI, opts?: WorkflowRunOptions): Promise<WorkflowRun>;\n    };\n    readonly payload?: unknown;\n    readonly signal?: AbortSignal;\n}"
       },
+      "WorkflowResumePayloadError": {
+        "tier": "stable",
+        "declaration": "declare class WorkflowResumePayloadError extends LoopZeroAgentError {\n    readonly runId: string;\n    readonly stepId: string;\n    readonly detail: string;\n    readonly name = \"WorkflowResumePayloadError\";\n    constructor(runId: string, stepId: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}"
+      },
       "WorkflowResumeStepNotFoundError": {
         "tier": "stable",
         "declaration": "declare class WorkflowResumeStepNotFoundError extends LoopZeroAgentError {\n    readonly stepId: string;\n    readonly workflowName: string;\n    readonly name = \"WorkflowResumeStepNotFoundError\";\n    constructor(stepId: string, workflowName: string);\n}"
@@ -4536,7 +5366,7 @@
       },
       "WorkflowRun": {
         "tier": "stable",
-        "declaration": "interface WorkflowRun<TOutput = unknown> {\n    readonly id: string;\n    readonly name: string;\n    readonly status: \"running\" | \"completed\" | \"failed\" | \"suspended\" | \"cancelled\";\n    readonly output?: TOutput;\n    readonly error?: {\n        name: string;\n        message: string;\n    };\n    readonly startedAt: number;\n    readonly endedAt?: number;\n    readonly stepResults: ReadonlyArray<StepResult>;\n    readonly compensation?: ReadonlyArray<CompensationResult>;\n    readonly rerunOf?: {\n        readonly runId: string;\n        readonly stepId: string;\n    };\n}"
+        "declaration": "interface WorkflowRun<TOutput = unknown> {\n    readonly id: string;\n    readonly name: string;\n    readonly status: \"running\" | \"completed\" | \"failed\" | \"suspended\" | \"cancelled\";\n    readonly output?: TOutput;\n    readonly error?: {\n        name: string;\n        message: string;\n    };\n    readonly startedAt: number;\n    readonly endedAt?: number;\n    readonly stepResults: ReadonlyArray<StepResult>;\n    readonly compensation?: ReadonlyArray<CompensationResult>;\n    readonly rerunOf?: {\n        readonly runId: string;\n        readonly stepId: string;\n    };\n    readonly approval?: WorkflowApprovalOutcome;\n}"
       },
       "WorkflowRunOptions": {
         "tier": "stable",
@@ -4589,6 +5419,10 @@
       "parseWorkflowDefinition": {
         "tier": "stable",
         "declaration": "declare function parseWorkflowDefinition(input: unknown, file?: string): WorkflowDefinition;"
+      },
+      "validateWorkflowDefinition": {
+        "tier": "stable",
+        "declaration": "declare function validateWorkflowDefinition(input: unknown, rules: WorkflowDefinitionRules, file?: string): WorkflowDefinition;"
       },
       "workflowAsTool": {
         "tier": "stable",
@@ -4760,10 +5594,6 @@
         "tier": "stable",
         "declaration": "type BlastRadiusReason = \"within-granted-scope\" | \"irreversible\" | \"scope-not-granted\" | \"scope-undeclared\";"
       },
-      "BooleanDecisionQuestion": {
-        "tier": "stable",
-        "declaration": "interface BooleanDecisionQuestion extends DecisionQuestionBase {\n    kind: \"boolean\";\n}"
-      },
       "Budget": {
         "tier": "stable",
         "declaration": "declare class Budget {\n    private constructor();\n    static create(options: BudgetOptions): BudgetHandle;\n    static get(name: string): BudgetHandle | undefined;\n    static list(): readonly BudgetHandle[];\n    static delete(name: string): boolean;\n    static snapshot(): readonly BudgetSnapshot[];\n    static reserve(name: string, estimatedUsd: number): BudgetReservation;\n}",
@@ -4832,10 +5662,6 @@
       "BuiltinToolName": {
         "tier": "stable",
         "declaration": "type BuiltinToolName = \"shell\" | \"memory_search\" | \"memory_get\";"
-      },
-      "ChoiceDecisionQuestion": {
-        "tier": "stable",
-        "declaration": "interface ChoiceDecisionQuestion<L extends string = string> extends DecisionQuestionBase {\n    kind: \"choice\";\n    options: readonly L[] | {\n        readonly [K in L]: string;\n    };\n}"
       },
       "CloudEnv": {
         "tier": "stable",
@@ -4983,103 +5809,11 @@
       },
       "CustomTool": {
         "tier": "stable",
-        "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}"
-      },
-      "DecideOptions": {
-        "tier": "stable",
-        "declaration": "interface DecideOptions<L extends string> {\n    text: string;\n    labels: readonly L[];\n    modelPath: string;\n    sha256: string;\n    tokenize: (text: string) => DecisionTokens | Promise<DecisionTokens>;\n    loadSession?: (model: Uint8Array) => Promise<DecisionSession>;\n}"
-      },
-      "Decision": {
-        "tier": "stable",
-        "declaration": "interface Decision<L extends string> {\n    label: L;\n    scores: Record<L, number>;\n    source: \"local-onnx\";\n    modelSha256: string;\n}"
-      },
-      "DecisionAnswerError": {
-        "tier": "stable",
-        "declaration": "declare class DecisionAnswerError extends LoopZeroAgentError {\n    readonly kind: DecisionKind;\n    readonly model: string;\n    readonly violations: readonly DecisionViolation[];\n    readonly name: string;\n    constructor(kind: DecisionKind, model: string, violations: readonly DecisionViolation[]);\n}"
-      },
-      "DecisionBatchOutcome": {
-        "tier": "stable",
-        "declaration": "type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: DecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: DecisionError;\n};"
-      },
-      "DecisionChecksumError": {
-        "tier": "stable",
-        "declaration": "declare class DecisionChecksumError extends LoopZeroAgentError {\n    readonly modelPath: string;\n    readonly expected: string;\n    readonly actual: string;\n    readonly name: string;\n    constructor(modelPath: string, expected: string, actual: string);\n}"
-      },
-      "DecisionConfidence": {
-        "tier": "stable",
-        "declaration": "type DecisionConfidence = {\n    available: true;\n    source: \"logprobs\";\n    probabilities: Record<string, number>;\n    valueProbability: number | null;\n    coveredMass: number;\n    unobservedOptions: string[];\n    probeAnswer: string | null;\n    agreesWithValue: boolean;\n} | {\n    available: false;\n    reason: DecisionConfidenceUnavailableReason;\n    detail: string;\n};"
-      },
-      "DecisionConfidenceUnavailableReason": {
-        "tier": "stable",
-        "declaration": "type DecisionConfidenceUnavailableReason = \"score_question\" | \"too_many_options\" | \"provider_returned_no_logprobs\" | \"probe_failed\";"
-      },
-      "DecisionContext": {
-        "tier": "stable",
-        "declaration": "type DecisionContext = string | number | boolean | null | readonly unknown[] | {\n    readonly [key: string]: unknown;\n};"
-      },
-      "DecisionError": {
-        "tier": "stable",
-        "declaration": "type DecisionError = DecisionRequestError | DecisionAnswerError | DecisionRunError;"
-      },
-      "DecisionEvaluateTool": {
-        "tier": "stable",
-        "declaration": "declare class DecisionEvaluateTool {\n    private constructor();\n    static create(options: DecisionEvaluateToolOptions): CustomTool;\n}"
-      },
-      "DecisionEvaluateToolOptions": {
-        "tier": "stable",
-        "declaration": "type DecisionEvaluateToolOptions = Omit<EvaluateDecisionOptions, \"signal\">;"
-      },
-      "DecisionKind": {
-        "tier": "stable",
-        "declaration": "type DecisionKind = DecisionQuestion[\"kind\"];"
+        "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    endsRun?: boolean;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}"
       },
       "DecisionModelSettings": {
         "tier": "stable",
         "declaration": "interface DecisionModelSettings {\n    model?: string | ModelSelection;\n    maxRetries?: number;\n}"
-      },
-      "DecisionQuestion": {
-        "tier": "stable",
-        "declaration": "type DecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string> | ScoreDecisionQuestion;"
-      },
-      "DecisionQuestionBase": {
-        "tier": "stable",
-        "declaration": "interface DecisionQuestionBase {\n    question: string;\n    context?: DecisionContext;\n    instructions?: string;\n}"
-      },
-      "DecisionRequestError": {
-        "tier": "stable",
-        "declaration": "declare class DecisionRequestError extends LoopZeroAgentError {\n    readonly detail: string;\n    readonly name: string;\n    constructor(detail: string);\n}"
-      },
-      "DecisionResult": {
-        "tier": "stable",
-        "declaration": "interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n    confidence?: DecisionConfidence;\n}"
-      },
-      "DecisionRunError": {
-        "tier": "stable",
-        "declaration": "declare class DecisionRunError extends LoopZeroAgentError {\n    readonly model: string;\n    readonly status: string;\n    readonly name: string;\n    constructor(model: string, status: string, cause?: unknown);\n}"
-      },
-      "DecisionSession": {
-        "tier": "stable",
-        "declaration": "interface DecisionSession {\n    run(tokens: DecisionTokens): Promise<number[]>;\n}"
-      },
-      "DecisionTokens": {
-        "tier": "stable",
-        "declaration": "interface DecisionTokens {\n    inputIds: number[];\n    attentionMask?: number[];\n}"
-      },
-      "DecisionUsage": {
-        "tier": "stable",
-        "declaration": "interface DecisionUsage {\n    inputTokens: number;\n    outputTokens: number;\n}"
-      },
-      "DecisionValue": {
-        "tier": "stable",
-        "declaration": "type DecisionValue<Q extends DecisionQuestion> = Q extends {\n    kind: \"boolean\";\n} ? boolean : Q extends {\n    kind: \"score\";\n} ? number : Q extends {\n    options: readonly (infer L extends string)[];\n} ? L : Q extends {\n    options: infer R;\n} ? Extract<keyof R, string> : never;"
-      },
-      "DecisionViolation": {
-        "tier": "stable",
-        "declaration": "interface DecisionViolation {\n    attempt: number;\n    kind: DecisionViolationKind;\n    detail: string;\n    raw: unknown;\n}"
-      },
-      "DecisionViolationKind": {
-        "tier": "stable",
-        "declaration": "type DecisionViolationKind = \"no_answer\" | \"malformed_answer\" | \"choice_not_in_options\" | \"score_out_of_range\" | \"score_not_integer\";"
       },
       "DeclaredAction": {
         "tier": "stable",
@@ -5147,15 +5881,7 @@
       },
       "ErrorMetadata": {
         "tier": "stable",
-        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
-      },
-      "EvaluateDecisionOptions": {
-        "tier": "stable",
-        "declaration": "interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n    confidence?: boolean | {\n        topLogprobs: number;\n    };\n}"
-      },
-      "EvaluateDecisionsOptions": {
-        "tier": "stable",
-        "declaration": "interface EvaluateDecisionsOptions extends EvaluateDecisionOptions {\n    concurrency?: number;\n}"
+        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}"
       },
       "EventBus": {
         "tier": "stable",
@@ -5371,7 +6097,7 @@
       },
       "LocalOptions": {
         "tier": "stable",
-        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    registry?: boolean;\n}"
+        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    usageStore?: UsageRecordStore;\n    registry?: boolean;\n}"
       },
       "LoopZero": {
         "tier": "stable",
@@ -5465,6 +6191,46 @@
         "tier": "stable",
         "declaration": "type MemoryId = string & {\n    readonly __brand: \"MemoryId\";\n};"
       },
+      "MemoryIndexChunk": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexChunk {\n    readonly startLine: number;\n    readonly endLine: number;\n    readonly text: string;\n    readonly hash: string;\n}"
+      },
+      "MemoryIndexChunkRow": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexChunkRow {\n    readonly chunkId: number;\n    readonly relPath: string;\n    readonly source: \"memory\" | \"wiki\" | \"sessions\";\n    readonly startLine: number;\n    readonly endLine: number;\n    readonly text: string;\n}"
+      },
+      "MemoryIndexEmbeddingIdentity": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexEmbeddingIdentity {\n    readonly providerId: string;\n    readonly model: string;\n    readonly dimension: number;\n}"
+      },
+      "MemoryIndexFile": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexFile {\n    readonly absPath: string;\n    readonly relPath: string;\n    readonly hash: string;\n    readonly mtimeMs: number;\n    readonly source: \"memory\" | \"wiki\" | \"sessions\";\n}"
+      },
+      "MemoryIndexHandle": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexHandle {\n    sync(): Promise<{\n        filesScanned: number;\n        filesUpdated: number;\n        chunksWritten: number;\n        chunksEmbedded: number;\n        supported: boolean;\n    }>;\n    search(query: string, options?: {\n        maxResults?: number;\n        minScore?: number;\n        sources?: ReadonlyArray<\"memory\" | \"sessions\" | \"wiki\">;\n    }): Promise<ReadonlyArray<{\n        path: string;\n        startLine: number;\n        endLine: number;\n        score: number;\n        textScore: number;\n        vectorScore?: number;\n        snippet: string;\n        source: \"memory\" | \"sessions\" | \"wiki\";\n        citation: string;\n    }>>;\n    status(): {\n        backend: \"fts-only\" | \"hybrid\";\n        filesIndexed: number;\n        chunksIndexed: number;\n        lastSyncMs?: number;\n        countsExact: boolean;\n    };\n    close(): Promise<void> | void;\n}"
+      },
+      "MemoryIndexOpenRequest": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexOpenRequest {\n    readonly memoryRoot: string;\n    readonly embedding?: MemoryIndexEmbeddingIdentity;\n}"
+      },
+      "MemoryIndexSession": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexSession {\n    counts(): Promise<{\n        files: number;\n        chunks: number;\n    }>;\n    indexedFiles(): Promise<ReadonlyMap<string, string>>;\n    replaceFile(file: MemoryIndexFile, chunks: ReadonlyArray<MemoryIndexChunk>): Promise<void>;\n    removeFile(absPath: string): Promise<void>;\n    textSearch(query: string, limit: number): Promise<MemoryIndexTextMatch[]>;\n    substringSearch(query: string, limit: number): Promise<MemoryIndexChunkRow[]>;\n    chunksById(ids: ReadonlyArray<number>): Promise<MemoryIndexChunkRow[]>;\n    chunksWithoutEmbedding(): Promise<Array<{\n        chunkId: number;\n        text: string;\n    }>>;\n    writeEmbeddings(rows: ReadonlyArray<{\n        chunkId: number;\n        vector: ReadonlyArray<number>;\n    }>): Promise<void>;\n    nearestChunks(vector: ReadonlyArray<number>, limit: number): Promise<MemoryIndexVectorMatch[]>;\n}"
+      },
+      "MemoryIndexStore": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexStore {\n    openIndex(request: MemoryIndexOpenRequest): Promise<MemoryIndexSession>;\n}"
+      },
+      "MemoryIndexTextMatch": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexTextMatch extends MemoryIndexChunkRow {\n    readonly relevance: number;\n}"
+      },
+      "MemoryIndexVectorMatch": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexVectorMatch {\n    readonly chunkId: number;\n    readonly distance: number;\n}"
+      },
       "MemoryMirrorOptions": {
         "tier": "stable",
         "declaration": "interface MemoryMirrorOptions {\n    write?: boolean;\n    recall?: \"local\" | \"adapters-first\";\n}"
@@ -5499,7 +6265,7 @@
       },
       "MemorySettings": {
         "tier": "stable",
-        "declaration": "interface MemorySettings {\n    enabled: boolean;\n    review?: MemoryReviewOptions;\n    mirror?: MemoryMirrorOptions;\n    namespace?: string;\n    userId?: string;\n    scope?: \"agent\" | \"user\" | \"team\";\n    storePath?: string;\n    directory?: string;\n    maxFacts?: number;\n    autoInject?: boolean;\n    index?: {\n        tools?: boolean;\n        backend?: \"sqlite-vec\" | \"lance\";\n        embedding?: {\n            provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\";\n            model?: string;\n        };\n    };\n    activeRecall?: {\n        enabled?: boolean;\n        queryMode?: \"message\" | \"recent\" | \"full\";\n        timeoutMs?: number;\n        maxSummaryChars?: number;\n        persistTranscripts?: boolean;\n    };\n}"
+        "declaration": "interface MemorySettings {\n    enabled: boolean;\n    review?: MemoryReviewOptions;\n    mirror?: MemoryMirrorOptions;\n    namespace?: string;\n    userId?: string;\n    scope?: \"agent\" | \"user\" | \"team\";\n    storePath?: string;\n    directory?: string;\n    maxFacts?: number;\n    autoInject?: boolean;\n    index?: {\n        tools?: boolean;\n        backend?: \"sqlite-vec\" | \"lance\";\n        embedding?: {\n            provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\";\n            model?: string;\n        };\n        store?: MemoryIndexStore;\n    };\n    activeRecall?: {\n        enabled?: boolean;\n        queryMode?: \"message\" | \"recent\" | \"full\";\n        timeoutMs?: number;\n        maxSummaryChars?: number;\n        persistTranscripts?: boolean;\n    };\n}"
       },
       "MemoryToolSchema": {
         "tier": "stable",
@@ -5533,9 +6299,13 @@
         "tier": "stable",
         "declaration": "interface ModelFallbackOptions {\n    models: string[];\n    when?: \"no-output\";\n}"
       },
+      "ModelListCost": {
+        "tier": "stable",
+        "declaration": "interface ModelListCost {\n    input?: number;\n    output?: number;\n    cacheRead?: number;\n    cacheWrite?: number;\n}"
+      },
       "ModelListItem": {
         "tier": "stable",
-        "declaration": "interface ModelListItem {\n    id: string;\n    name?: string;\n    displayName: string;\n    description?: string;\n    parameters?: ModelParameterDefinition[];\n    variants?: ModelVariant[];\n}"
+        "declaration": "interface ModelListItem {\n    id: string;\n    name?: string;\n    displayName: string;\n    description?: string;\n    parameters?: ModelParameterDefinition[];\n    variants?: ModelVariant[];\n    contextWindow?: number;\n    maxOutputTokens?: number;\n    costPerMillionTokens?: ModelListCost;\n    supportsReasoning?: boolean;\n    supportsVision?: boolean;\n    supportsToolCalling?: boolean;\n}"
       },
       "ModelParameterDefinition": {
         "tier": "stable",
@@ -5547,7 +6317,7 @@
       },
       "ModelSelection": {
         "tier": "stable",
-        "declaration": "interface ModelSelection {\n    id: string;\n    params?: ModelParameterValue[];\n    contextWindow?: number;\n    url?: string;\n}"
+        "declaration": "interface ModelSelection {\n    id: string;\n    params?: ModelParameterValue[];\n    serviceTier?: ServiceTier;\n    contextWindow?: number;\n    url?: string;\n}"
       },
       "ModelVariant": {
         "tier": "stable",
@@ -5572,6 +6342,10 @@
       "OffCapability": {
         "tier": "stable",
         "declaration": "interface OffCapability extends WiringOffReason {\n    readonly capability: string;\n}"
+      },
+      "OpenMemoryIndexOptions": {
+        "tier": "stable",
+        "declaration": "interface OpenMemoryIndexOptions {\n    cwd: string;\n    filePath?: string;\n    embedding?: {\n        provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\" | \"ollama\";\n        model?: string;\n    };\n    backend?: \"sqlite-vec\" | \"lance\";\n    store?: MemoryIndexStore;\n}"
       },
       "OutputProcessorContext": {
         "tier": "stable",
@@ -5659,7 +6433,7 @@
       },
       "PostAssistantReplyContext": {
         "tier": "stable",
-        "declaration": "interface PostAssistantReplyContext {\n    prompt: string;\n    reply: string;\n    agentId: string;\n    runId: string;\n    usedTools: boolean;\n    memoryContext?: MemoryContext;\n}"
+        "declaration": "interface PostAssistantReplyContext {\n    prompt: string;\n    reply: string;\n    agentId: string;\n    runId: string;\n    usedTools: boolean;\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n    memoryContext?: MemoryContext;\n}"
       },
       "PostToolCallContext": {
         "tier": "stable",
@@ -5715,7 +6489,7 @@
       },
       "ProviderProfile": {
         "tier": "stable",
-        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n}"
+        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n    replayReasoningContent?: boolean;\n}"
       },
       "ProviderRoute": {
         "tier": "stable",
@@ -5768,46 +6542,6 @@
       "RecordSessionSummaryArgs": {
         "tier": "stable",
         "declaration": "interface RecordSessionSummaryArgs {\n    readonly cwd: string;\n    readonly memoryRoot: MemoryRoot;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly userText: string;\n    readonly assistantText: string;\n    readonly status: \"finished\" | \"error\" | \"cancelled\";\n    readonly at: number;\n}"
-      },
-      "RerankBackendError": {
-        "tier": "stable",
-        "declaration": "declare class RerankBackendError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: RerankBackendFailure);\n}"
-      },
-      "RerankBackendFailure": {
-        "tier": "stable",
-        "declaration": "interface RerankBackendFailure {\n    reason: RerankFailureReason;\n    endpoint: string;\n    protocol: RerankProtocol;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
-      },
-      "RerankDecisionError": {
-        "tier": "stable",
-        "declaration": "type RerankDecisionError = DecisionRequestError | RerankUnsupportedQuestionError | RerankBackendError;"
-      },
-      "RerankDecisionOptions": {
-        "tier": "stable",
-        "declaration": "interface RerankDecisionOptions {\n    protocol: RerankProtocol;\n    baseUrl: string;\n    model?: string;\n    apiKey?: string;\n    booleanThreshold?: number;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
-      },
-      "RerankDecisionQuestion": {
-        "tier": "stable",
-        "declaration": "type RerankDecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string>;"
-      },
-      "RerankDecisionResult": {
-        "tier": "stable",
-        "declaration": "interface RerankDecisionResult<Q extends RerankDecisionQuestion = RerankDecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string | null;\n    protocol: RerankProtocol;\n    scores: Record<string, number>;\n    booleanThreshold?: number;\n}"
-      },
-      "RerankFailureReason": {
-        "tier": "stable",
-        "declaration": "type RerankFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"cancelled\";"
-      },
-      "RerankProtocol": {
-        "tier": "stable",
-        "declaration": "type RerankProtocol = \"tei\" | \"cohere\";"
-      },
-      "RerankUnsupportedQuestionError": {
-        "tier": "stable",
-        "declaration": "declare class RerankUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: RerankUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: RerankUnsupportedReason, detail: string);\n}"
-      },
-      "RerankUnsupportedReason": {
-        "tier": "stable",
-        "declaration": "type RerankUnsupportedReason = \"score_question\" | \"choice_instructions\";"
       },
       "ResolvedProviderRoute": {
         "tier": "stable",
@@ -5871,7 +6605,7 @@
       },
       "RunResult": {
         "tier": "stable",
-        "declaration": "interface RunResult {\n    id: string;\n    status: \"finished\" | \"error\" | \"cancelled\" | \"deferred\";\n    deferredToolCalls?: readonly DeferredToolCall[];\n    result?: string;\n    tripwire?: ProcessorTripwire;\n    model?: ModelSelection;\n    durationMs?: number;\n    git?: RunGitInfo;\n    origin?: MessageOrigin;\n    error?: RunErrorDetail;\n    modelFallbackAttempts?: ModelFallbackAttempt[];\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n    stoppedAtIterationLimit?: boolean;\n    stoppedByDoomLoop?: boolean;\n    completionCheck?: CompletionCheckResult;\n}"
+        "declaration": "interface RunResult {\n    id: string;\n    status: \"finished\" | \"error\" | \"cancelled\" | \"deferred\";\n    deferredToolCalls?: readonly DeferredToolCall[];\n    result?: string;\n    tripwire?: ProcessorTripwire;\n    model?: ModelSelection;\n    durationMs?: number;\n    git?: RunGitInfo;\n    origin?: MessageOrigin;\n    error?: RunErrorDetail;\n    modelFallbackAttempts?: ModelFallbackAttempt[];\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n    servedServiceTier?: string;\n    stoppedAtIterationLimit?: boolean;\n    stoppedByDoomLoop?: boolean;\n    completionCheck?: CompletionCheckResult;\n}"
       },
       "RunStatus": {
         "tier": "stable",
@@ -5912,6 +6646,10 @@
       "RunUntilIterator": {
         "tier": "stable",
         "declaration": "type RunUntilIterator = AsyncGenerator<GoalEvent, GoalResult, void>;"
+      },
+      "RunUsageRecord": {
+        "tier": "stable",
+        "declaration": "interface RunUsageRecord {\n    readonly runId: string;\n    readonly agentId: string;\n    readonly model: string;\n    readonly status: \"finished\" | \"error\" | \"cancelled\" | \"deferred\";\n    readonly recordedAt: string;\n    readonly usage: TokenUsage;\n    readonly cost?: CostBreakdown;\n}"
       },
       "SDKAgent": {
         "tier": "stable",
@@ -6021,10 +6759,6 @@
         "tier": "stable",
         "declaration": "SOVEREIGN_ENV_KEYS: readonly [\n    \"LOOPZERO_HOME\",\n    \"LOOPZERO_AUTH_HOME\",\n    \"LOOPZERO_TRUSTED_PROVIDERS\",\n    \"LOOPZERO_REDACT_SECRETS\",\n    \"LOOPZERO_OAUTH_TX_SALT\"\n]"
       },
-      "ScoreDecisionQuestion": {
-        "tier": "stable",
-        "declaration": "interface ScoreDecisionQuestion extends DecisionQuestionBase {\n    kind: \"score\";\n    min: number;\n    max: number;\n    integer?: boolean;\n}"
-      },
       "Security": {
         "tier": "stable",
         "declaration": "declare class Security {\n    private constructor();\n    static redact(text: unknown, opts?: {\n        codeFile?: boolean;\n    }): string;\n    static addPattern(re: RegExp): void;\n    static createMask(values: readonly string[], options?: {\n        placeholder?: string;\n        minLength?: number;\n    }): ExactValueMask;\n}"
@@ -6037,13 +6771,17 @@
         "tier": "stable",
         "declaration": "interface SendOptions {\n    queueMode?: QueueMode;\n    model?: string | ModelSelection;\n    origin?: MessageOrigin;\n    onRunEvent?: RunEventSink;\n    doomLoop?: false | DoomLoopThresholds;\n    systemPrompt?: string;\n    mcpServers?: Record<string, McpServerConfig>;\n    tools?: CustomTool[];\n    contextPaths?: readonly string[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    onStep?: (args: {\n        step: ConversationStep;\n    }) => void | Promise<void>;\n    onDelta?: (args: {\n        update: InteractionUpdate;\n    }) => void | Promise<void>;\n    toolChoice?: \"auto\" | \"none\" | \"required\";\n    toolDecisions?: readonly ToolCallDecision[];\n    activeTools?: string[];\n    local?: {\n        force?: boolean;\n    };\n    signal?: AbortSignal;\n    context?: unknown;\n    perToolTimeoutMs?: number;\n    toolResultGuard?: ToolResultGuardOptions;\n    pruneToolResults?: PruneToolResultsOptions;\n    task?: true | {\n        id?: string;\n        meta?: Record<string, unknown>;\n    };\n    maxIterations?: number;\n    completionCheck?: CompletionCheck;\n}"
       },
+      "ServiceTier": {
+        "tier": "stable",
+        "declaration": "type ServiceTier = \"default\" | \"flex\" | \"priority\";"
+      },
       "SessionHistory": {
         "tier": "stable",
         "declaration": "interface SessionHistory {\n    readonly state: \"present\" | \"absent\" | \"unreadable\";\n    readonly messages: SessionMessage[];\n    readonly skippedLines: number;\n    readonly reason?: string;\n}"
       },
       "SessionLifecycleContext": {
         "tier": "stable",
-        "declaration": "interface SessionLifecycleContext {\n    agentId: string;\n    runId: string;\n}"
+        "declaration": "interface SessionLifecycleContext {\n    agentId: string;\n    runId: string;\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n}"
       },
       "SessionMessage": {
         "tier": "stable",
@@ -6235,7 +6973,7 @@
       },
       "TaskConfigureOptions": {
         "tier": "stable",
-        "declaration": "interface TaskConfigureOptions {\n    readonly store?: TaskStoreOptions;\n    readonly maxConcurrent?: number;\n    readonly retentionMs?: number;\n}"
+        "declaration": "interface TaskConfigureOptions {\n    readonly store?: TaskStoreOptions;\n    readonly customStore?: TaskStore;\n    readonly maxConcurrent?: number;\n    readonly retentionMs?: number;\n}"
       },
       "TaskEvent": {
         "tier": "stable",
@@ -6260,6 +6998,10 @@
       "TaskState": {
         "tier": "stable",
         "declaration": "type TaskState = \"queued\" | \"running\" | \"finished\" | \"error\" | \"cancelled\";"
+      },
+      "TaskStore": {
+        "tier": "stable",
+        "declaration": "interface TaskStore {\n    insert(handle: TaskHandle): Promise<void>;\n    update(id: string, mutate: (h: TaskHandle) => TaskHandle): Promise<TaskHandle | undefined>;\n    get(id: string): Promise<TaskHandle | undefined>;\n    list(filter: TaskFilter): Promise<TaskHandle[]>;\n    delete(id: string): Promise<boolean>;\n    evictTerminalOlderThan(epochMs: number): Promise<number>;\n}"
       },
       "TaskStoreOptions": {
         "tier": "stable",
@@ -6461,6 +7203,10 @@
         "tier": "stable",
         "declaration": "declare class UsageAccumulator {\n    private input;\n    private output;\n    private cacheRead;\n    private cacheWrite;\n    private reasoning;\n    private readonly requests;\n    add(step: StepUsage): void;\n    hasAny(): boolean;\n    toTokenUsage(): TokenUsage;\n}"
       },
+      "UsageRecordStore": {
+        "tier": "stable",
+        "declaration": "interface UsageRecordStore {\n    appendUsage(record: RunUsageRecord): Promise<void>;\n    dispose?(): Promise<void>;\n}"
+      },
       "UserMessage": {
         "tier": "stable",
         "declaration": "interface UserMessage {\n    text: string;\n}"
@@ -6549,10 +7295,6 @@
         "tier": "stable",
         "declaration": "declare function createUnicodeNormalizer(opts?: UnicodeNormalizerOptions): Processor;"
       },
-      "decide": {
-        "tier": "stable",
-        "declaration": "declare function decide<L extends string>(opts: DecideOptions<L>): Promise<Decision<L>>;"
-      },
       "decideApproval": {
         "tier": "stable",
         "declaration": "declare function decideApproval(input: ApprovalInput): ApprovalDecision;"
@@ -6588,18 +7330,6 @@
       "evaluateBlastRadius": {
         "tier": "stable",
         "declaration": "declare function evaluateBlastRadius(input: BlastRadiusInput): BlastRadiusDecision;"
-      },
-      "evaluateDecision": {
-        "tier": "stable",
-        "declaration": "declare function evaluateDecision<const Q extends DecisionQuestion>(question: Q, options: EvaluateDecisionOptions): Promise<DecisionResult<Q>>;"
-      },
-      "evaluateDecisions": {
-        "tier": "stable",
-        "declaration": "declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
-      },
-      "evaluateRerankDecision": {
-        "tier": "stable",
-        "declaration": "declare function evaluateRerankDecision<const Q extends RerankDecisionQuestion>(question: Q, options: RerankDecisionOptions): Promise<RerankDecisionResult<Q>>;"
       },
       "extractRawId": {
         "tier": "stable",
@@ -6975,10 +7705,6 @@
         "tier": "stable",
         "declaration": "type BlastRadiusReason = \"within-granted-scope\" | \"irreversible\" | \"scope-not-granted\" | \"scope-undeclared\";"
       },
-      "BooleanDecisionQuestion": {
-        "tier": "stable",
-        "declaration": "interface BooleanDecisionQuestion extends DecisionQuestionBase {\n    kind: \"boolean\";\n}"
-      },
       "Budget": {
         "tier": "stable",
         "declaration": "declare class Budget {\n    private constructor();\n    static create(options: BudgetOptions): BudgetHandle;\n    static get(name: string): BudgetHandle | undefined;\n    static list(): readonly BudgetHandle[];\n    static delete(name: string): boolean;\n    static snapshot(): readonly BudgetSnapshot[];\n    static reserve(name: string, estimatedUsd: number): BudgetReservation;\n}",
@@ -7047,10 +7773,6 @@
       "BuiltinToolName": {
         "tier": "stable",
         "declaration": "type BuiltinToolName = \"shell\" | \"memory_search\" | \"memory_get\";"
-      },
-      "ChoiceDecisionQuestion": {
-        "tier": "stable",
-        "declaration": "interface ChoiceDecisionQuestion<L extends string = string> extends DecisionQuestionBase {\n    kind: \"choice\";\n    options: readonly L[] | {\n        readonly [K in L]: string;\n    };\n}"
       },
       "CloudEnv": {
         "tier": "stable",
@@ -7198,103 +7920,11 @@
       },
       "CustomTool": {
         "tier": "stable",
-        "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}"
-      },
-      "DecideOptions": {
-        "tier": "stable",
-        "declaration": "interface DecideOptions<L extends string> {\n    text: string;\n    labels: readonly L[];\n    modelPath: string;\n    sha256: string;\n    tokenize: (text: string) => DecisionTokens | Promise<DecisionTokens>;\n    loadSession?: (model: Uint8Array) => Promise<DecisionSession>;\n}"
-      },
-      "Decision": {
-        "tier": "stable",
-        "declaration": "interface Decision<L extends string> {\n    label: L;\n    scores: Record<L, number>;\n    source: \"local-onnx\";\n    modelSha256: string;\n}"
-      },
-      "DecisionAnswerError": {
-        "tier": "stable",
-        "declaration": "declare class DecisionAnswerError extends LoopZeroAgentError {\n    readonly kind: DecisionKind;\n    readonly model: string;\n    readonly violations: readonly DecisionViolation[];\n    readonly name: string;\n    constructor(kind: DecisionKind, model: string, violations: readonly DecisionViolation[]);\n}"
-      },
-      "DecisionBatchOutcome": {
-        "tier": "stable",
-        "declaration": "type DecisionBatchOutcome<Q extends DecisionQuestion = DecisionQuestion> = {\n    index: number;\n    ok: true;\n    result: DecisionResult<Q>;\n} | {\n    index: number;\n    ok: false;\n    error: DecisionError;\n};"
-      },
-      "DecisionChecksumError": {
-        "tier": "stable",
-        "declaration": "declare class DecisionChecksumError extends LoopZeroAgentError {\n    readonly modelPath: string;\n    readonly expected: string;\n    readonly actual: string;\n    readonly name: string;\n    constructor(modelPath: string, expected: string, actual: string);\n}"
-      },
-      "DecisionConfidence": {
-        "tier": "stable",
-        "declaration": "type DecisionConfidence = {\n    available: true;\n    source: \"logprobs\";\n    probabilities: Record<string, number>;\n    valueProbability: number | null;\n    coveredMass: number;\n    unobservedOptions: string[];\n    probeAnswer: string | null;\n    agreesWithValue: boolean;\n} | {\n    available: false;\n    reason: DecisionConfidenceUnavailableReason;\n    detail: string;\n};"
-      },
-      "DecisionConfidenceUnavailableReason": {
-        "tier": "stable",
-        "declaration": "type DecisionConfidenceUnavailableReason = \"score_question\" | \"too_many_options\" | \"provider_returned_no_logprobs\" | \"probe_failed\";"
-      },
-      "DecisionContext": {
-        "tier": "stable",
-        "declaration": "type DecisionContext = string | number | boolean | null | readonly unknown[] | {\n    readonly [key: string]: unknown;\n};"
-      },
-      "DecisionError": {
-        "tier": "stable",
-        "declaration": "type DecisionError = DecisionRequestError | DecisionAnswerError | DecisionRunError;"
-      },
-      "DecisionEvaluateTool": {
-        "tier": "stable",
-        "declaration": "declare class DecisionEvaluateTool {\n    private constructor();\n    static create(options: DecisionEvaluateToolOptions): CustomTool;\n}"
-      },
-      "DecisionEvaluateToolOptions": {
-        "tier": "stable",
-        "declaration": "type DecisionEvaluateToolOptions = Omit<EvaluateDecisionOptions, \"signal\">;"
-      },
-      "DecisionKind": {
-        "tier": "stable",
-        "declaration": "type DecisionKind = DecisionQuestion[\"kind\"];"
+        "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    endsRun?: boolean;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}"
       },
       "DecisionModelSettings": {
         "tier": "stable",
         "declaration": "interface DecisionModelSettings {\n    model?: string | ModelSelection;\n    maxRetries?: number;\n}"
-      },
-      "DecisionQuestion": {
-        "tier": "stable",
-        "declaration": "type DecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string> | ScoreDecisionQuestion;"
-      },
-      "DecisionQuestionBase": {
-        "tier": "stable",
-        "declaration": "interface DecisionQuestionBase {\n    question: string;\n    context?: DecisionContext;\n    instructions?: string;\n}"
-      },
-      "DecisionRequestError": {
-        "tier": "stable",
-        "declaration": "declare class DecisionRequestError extends LoopZeroAgentError {\n    readonly detail: string;\n    readonly name: string;\n    constructor(detail: string);\n}"
-      },
-      "DecisionResult": {
-        "tier": "stable",
-        "declaration": "interface DecisionResult<Q extends DecisionQuestion = DecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string;\n    attempts: number;\n    usage: DecisionUsage;\n    confidence?: DecisionConfidence;\n}"
-      },
-      "DecisionRunError": {
-        "tier": "stable",
-        "declaration": "declare class DecisionRunError extends LoopZeroAgentError {\n    readonly model: string;\n    readonly status: string;\n    readonly name: string;\n    constructor(model: string, status: string, cause?: unknown);\n}"
-      },
-      "DecisionSession": {
-        "tier": "stable",
-        "declaration": "interface DecisionSession {\n    run(tokens: DecisionTokens): Promise<number[]>;\n}"
-      },
-      "DecisionTokens": {
-        "tier": "stable",
-        "declaration": "interface DecisionTokens {\n    inputIds: number[];\n    attentionMask?: number[];\n}"
-      },
-      "DecisionUsage": {
-        "tier": "stable",
-        "declaration": "interface DecisionUsage {\n    inputTokens: number;\n    outputTokens: number;\n}"
-      },
-      "DecisionValue": {
-        "tier": "stable",
-        "declaration": "type DecisionValue<Q extends DecisionQuestion> = Q extends {\n    kind: \"boolean\";\n} ? boolean : Q extends {\n    kind: \"score\";\n} ? number : Q extends {\n    options: readonly (infer L extends string)[];\n} ? L : Q extends {\n    options: infer R;\n} ? Extract<keyof R, string> : never;"
-      },
-      "DecisionViolation": {
-        "tier": "stable",
-        "declaration": "interface DecisionViolation {\n    attempt: number;\n    kind: DecisionViolationKind;\n    detail: string;\n    raw: unknown;\n}"
-      },
-      "DecisionViolationKind": {
-        "tier": "stable",
-        "declaration": "type DecisionViolationKind = \"no_answer\" | \"malformed_answer\" | \"choice_not_in_options\" | \"score_out_of_range\" | \"score_not_integer\";"
       },
       "DeclaredAction": {
         "tier": "stable",
@@ -7362,15 +7992,7 @@
       },
       "ErrorMetadata": {
         "tier": "stable",
-        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}"
-      },
-      "EvaluateDecisionOptions": {
-        "tier": "stable",
-        "declaration": "interface EvaluateDecisionOptions {\n    model: string | ModelSelection;\n    apiKey?: string;\n    providers?: ProviderRoutingSettings;\n    cwd?: string;\n    maxRetries?: number;\n    signal?: AbortSignal;\n    confidence?: boolean | {\n        topLogprobs: number;\n    };\n}"
-      },
-      "EvaluateDecisionsOptions": {
-        "tier": "stable",
-        "declaration": "interface EvaluateDecisionsOptions extends EvaluateDecisionOptions {\n    concurrency?: number;\n}"
+        "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}"
       },
       "EventBus": {
         "tier": "stable",
@@ -7586,7 +8208,7 @@
       },
       "LocalOptions": {
         "tier": "stable",
-        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    registry?: boolean;\n}"
+        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    usageStore?: UsageRecordStore;\n    registry?: boolean;\n}"
       },
       "LoopZero": {
         "tier": "stable",
@@ -7680,6 +8302,46 @@
         "tier": "stable",
         "declaration": "type MemoryId = string & {\n    readonly __brand: \"MemoryId\";\n};"
       },
+      "MemoryIndexChunk": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexChunk {\n    readonly startLine: number;\n    readonly endLine: number;\n    readonly text: string;\n    readonly hash: string;\n}"
+      },
+      "MemoryIndexChunkRow": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexChunkRow {\n    readonly chunkId: number;\n    readonly relPath: string;\n    readonly source: \"memory\" | \"wiki\" | \"sessions\";\n    readonly startLine: number;\n    readonly endLine: number;\n    readonly text: string;\n}"
+      },
+      "MemoryIndexEmbeddingIdentity": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexEmbeddingIdentity {\n    readonly providerId: string;\n    readonly model: string;\n    readonly dimension: number;\n}"
+      },
+      "MemoryIndexFile": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexFile {\n    readonly absPath: string;\n    readonly relPath: string;\n    readonly hash: string;\n    readonly mtimeMs: number;\n    readonly source: \"memory\" | \"wiki\" | \"sessions\";\n}"
+      },
+      "MemoryIndexHandle": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexHandle {\n    sync(): Promise<{\n        filesScanned: number;\n        filesUpdated: number;\n        chunksWritten: number;\n        chunksEmbedded: number;\n        supported: boolean;\n    }>;\n    search(query: string, options?: {\n        maxResults?: number;\n        minScore?: number;\n        sources?: ReadonlyArray<\"memory\" | \"sessions\" | \"wiki\">;\n    }): Promise<ReadonlyArray<{\n        path: string;\n        startLine: number;\n        endLine: number;\n        score: number;\n        textScore: number;\n        vectorScore?: number;\n        snippet: string;\n        source: \"memory\" | \"sessions\" | \"wiki\";\n        citation: string;\n    }>>;\n    status(): {\n        backend: \"fts-only\" | \"hybrid\";\n        filesIndexed: number;\n        chunksIndexed: number;\n        lastSyncMs?: number;\n        countsExact: boolean;\n    };\n    close(): Promise<void> | void;\n}"
+      },
+      "MemoryIndexOpenRequest": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexOpenRequest {\n    readonly memoryRoot: string;\n    readonly embedding?: MemoryIndexEmbeddingIdentity;\n}"
+      },
+      "MemoryIndexSession": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexSession {\n    counts(): Promise<{\n        files: number;\n        chunks: number;\n    }>;\n    indexedFiles(): Promise<ReadonlyMap<string, string>>;\n    replaceFile(file: MemoryIndexFile, chunks: ReadonlyArray<MemoryIndexChunk>): Promise<void>;\n    removeFile(absPath: string): Promise<void>;\n    textSearch(query: string, limit: number): Promise<MemoryIndexTextMatch[]>;\n    substringSearch(query: string, limit: number): Promise<MemoryIndexChunkRow[]>;\n    chunksById(ids: ReadonlyArray<number>): Promise<MemoryIndexChunkRow[]>;\n    chunksWithoutEmbedding(): Promise<Array<{\n        chunkId: number;\n        text: string;\n    }>>;\n    writeEmbeddings(rows: ReadonlyArray<{\n        chunkId: number;\n        vector: ReadonlyArray<number>;\n    }>): Promise<void>;\n    nearestChunks(vector: ReadonlyArray<number>, limit: number): Promise<MemoryIndexVectorMatch[]>;\n}"
+      },
+      "MemoryIndexStore": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexStore {\n    openIndex(request: MemoryIndexOpenRequest): Promise<MemoryIndexSession>;\n}"
+      },
+      "MemoryIndexTextMatch": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexTextMatch extends MemoryIndexChunkRow {\n    readonly relevance: number;\n}"
+      },
+      "MemoryIndexVectorMatch": {
+        "tier": "stable",
+        "declaration": "interface MemoryIndexVectorMatch {\n    readonly chunkId: number;\n    readonly distance: number;\n}"
+      },
       "MemoryMirrorOptions": {
         "tier": "stable",
         "declaration": "interface MemoryMirrorOptions {\n    write?: boolean;\n    recall?: \"local\" | \"adapters-first\";\n}"
@@ -7714,7 +8376,7 @@
       },
       "MemorySettings": {
         "tier": "stable",
-        "declaration": "interface MemorySettings {\n    enabled: boolean;\n    review?: MemoryReviewOptions;\n    mirror?: MemoryMirrorOptions;\n    namespace?: string;\n    userId?: string;\n    scope?: \"agent\" | \"user\" | \"team\";\n    storePath?: string;\n    directory?: string;\n    maxFacts?: number;\n    autoInject?: boolean;\n    index?: {\n        tools?: boolean;\n        backend?: \"sqlite-vec\" | \"lance\";\n        embedding?: {\n            provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\";\n            model?: string;\n        };\n    };\n    activeRecall?: {\n        enabled?: boolean;\n        queryMode?: \"message\" | \"recent\" | \"full\";\n        timeoutMs?: number;\n        maxSummaryChars?: number;\n        persistTranscripts?: boolean;\n    };\n}"
+        "declaration": "interface MemorySettings {\n    enabled: boolean;\n    review?: MemoryReviewOptions;\n    mirror?: MemoryMirrorOptions;\n    namespace?: string;\n    userId?: string;\n    scope?: \"agent\" | \"user\" | \"team\";\n    storePath?: string;\n    directory?: string;\n    maxFacts?: number;\n    autoInject?: boolean;\n    index?: {\n        tools?: boolean;\n        backend?: \"sqlite-vec\" | \"lance\";\n        embedding?: {\n            provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\";\n            model?: string;\n        };\n        store?: MemoryIndexStore;\n    };\n    activeRecall?: {\n        enabled?: boolean;\n        queryMode?: \"message\" | \"recent\" | \"full\";\n        timeoutMs?: number;\n        maxSummaryChars?: number;\n        persistTranscripts?: boolean;\n    };\n}"
       },
       "MemoryToolSchema": {
         "tier": "stable",
@@ -7748,9 +8410,13 @@
         "tier": "stable",
         "declaration": "interface ModelFallbackOptions {\n    models: string[];\n    when?: \"no-output\";\n}"
       },
+      "ModelListCost": {
+        "tier": "stable",
+        "declaration": "interface ModelListCost {\n    input?: number;\n    output?: number;\n    cacheRead?: number;\n    cacheWrite?: number;\n}"
+      },
       "ModelListItem": {
         "tier": "stable",
-        "declaration": "interface ModelListItem {\n    id: string;\n    name?: string;\n    displayName: string;\n    description?: string;\n    parameters?: ModelParameterDefinition[];\n    variants?: ModelVariant[];\n}"
+        "declaration": "interface ModelListItem {\n    id: string;\n    name?: string;\n    displayName: string;\n    description?: string;\n    parameters?: ModelParameterDefinition[];\n    variants?: ModelVariant[];\n    contextWindow?: number;\n    maxOutputTokens?: number;\n    costPerMillionTokens?: ModelListCost;\n    supportsReasoning?: boolean;\n    supportsVision?: boolean;\n    supportsToolCalling?: boolean;\n}"
       },
       "ModelParameterDefinition": {
         "tier": "stable",
@@ -7762,7 +8428,7 @@
       },
       "ModelSelection": {
         "tier": "stable",
-        "declaration": "interface ModelSelection {\n    id: string;\n    params?: ModelParameterValue[];\n    contextWindow?: number;\n    url?: string;\n}"
+        "declaration": "interface ModelSelection {\n    id: string;\n    params?: ModelParameterValue[];\n    serviceTier?: ServiceTier;\n    contextWindow?: number;\n    url?: string;\n}"
       },
       "ModelVariant": {
         "tier": "stable",
@@ -7787,6 +8453,10 @@
       "OffCapability": {
         "tier": "stable",
         "declaration": "interface OffCapability extends WiringOffReason {\n    readonly capability: string;\n}"
+      },
+      "OpenMemoryIndexOptions": {
+        "tier": "stable",
+        "declaration": "interface OpenMemoryIndexOptions {\n    cwd: string;\n    filePath?: string;\n    embedding?: {\n        provider: \"openai\" | \"mistral\" | \"openrouter\" | \"voyage\" | \"deepinfra\" | \"ollama\";\n        model?: string;\n    };\n    backend?: \"sqlite-vec\" | \"lance\";\n    store?: MemoryIndexStore;\n}"
       },
       "OutputProcessorContext": {
         "tier": "stable",
@@ -7874,7 +8544,7 @@
       },
       "PostAssistantReplyContext": {
         "tier": "stable",
-        "declaration": "interface PostAssistantReplyContext {\n    prompt: string;\n    reply: string;\n    agentId: string;\n    runId: string;\n    usedTools: boolean;\n    memoryContext?: MemoryContext;\n}"
+        "declaration": "interface PostAssistantReplyContext {\n    prompt: string;\n    reply: string;\n    agentId: string;\n    runId: string;\n    usedTools: boolean;\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n    memoryContext?: MemoryContext;\n}"
       },
       "PostToolCallContext": {
         "tier": "stable",
@@ -7930,7 +8600,7 @@
       },
       "ProviderProfile": {
         "tier": "stable",
-        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n}"
+        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n    replayReasoningContent?: boolean;\n}"
       },
       "ProviderRoute": {
         "tier": "stable",
@@ -7983,46 +8653,6 @@
       "RecordSessionSummaryArgs": {
         "tier": "stable",
         "declaration": "interface RecordSessionSummaryArgs {\n    readonly cwd: string;\n    readonly memoryRoot: MemoryRoot;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly userText: string;\n    readonly assistantText: string;\n    readonly status: \"finished\" | \"error\" | \"cancelled\";\n    readonly at: number;\n}"
-      },
-      "RerankBackendError": {
-        "tier": "stable",
-        "declaration": "declare class RerankBackendError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly reason: RerankFailureReason;\n    readonly endpoint: string;\n    readonly protocol: RerankProtocol;\n    readonly detail: string;\n    readonly statusCode?: number;\n    readonly body?: string;\n    constructor(failure: RerankBackendFailure);\n}"
-      },
-      "RerankBackendFailure": {
-        "tier": "stable",
-        "declaration": "interface RerankBackendFailure {\n    reason: RerankFailureReason;\n    endpoint: string;\n    protocol: RerankProtocol;\n    detail: string;\n    statusCode?: number;\n    body?: string;\n    cause?: unknown;\n}"
-      },
-      "RerankDecisionError": {
-        "tier": "stable",
-        "declaration": "type RerankDecisionError = DecisionRequestError | RerankUnsupportedQuestionError | RerankBackendError;"
-      },
-      "RerankDecisionOptions": {
-        "tier": "stable",
-        "declaration": "interface RerankDecisionOptions {\n    protocol: RerankProtocol;\n    baseUrl: string;\n    model?: string;\n    apiKey?: string;\n    booleanThreshold?: number;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n    fetch?: typeof fetch;\n}"
-      },
-      "RerankDecisionQuestion": {
-        "tier": "stable",
-        "declaration": "type RerankDecisionQuestion = BooleanDecisionQuestion | ChoiceDecisionQuestion<string>;"
-      },
-      "RerankDecisionResult": {
-        "tier": "stable",
-        "declaration": "interface RerankDecisionResult<Q extends RerankDecisionQuestion = RerankDecisionQuestion> {\n    kind: Q[\"kind\"];\n    value: DecisionValue<Q>;\n    reason: string;\n    model: string | null;\n    protocol: RerankProtocol;\n    scores: Record<string, number>;\n    booleanThreshold?: number;\n}"
-      },
-      "RerankFailureReason": {
-        "tier": "stable",
-        "declaration": "type RerankFailureReason = \"http_status\" | \"timeout\" | \"network\" | \"invalid_response\" | \"cancelled\";"
-      },
-      "RerankProtocol": {
-        "tier": "stable",
-        "declaration": "type RerankProtocol = \"tei\" | \"cohere\";"
-      },
-      "RerankUnsupportedQuestionError": {
-        "tier": "stable",
-        "declaration": "declare class RerankUnsupportedQuestionError extends LoopZeroAgentError {\n    readonly reason: RerankUnsupportedReason;\n    readonly detail: string;\n    readonly name: string;\n    constructor(reason: RerankUnsupportedReason, detail: string);\n}"
-      },
-      "RerankUnsupportedReason": {
-        "tier": "stable",
-        "declaration": "type RerankUnsupportedReason = \"score_question\" | \"choice_instructions\";"
       },
       "ResolvedProviderRoute": {
         "tier": "stable",
@@ -8086,7 +8716,7 @@
       },
       "RunResult": {
         "tier": "stable",
-        "declaration": "interface RunResult {\n    id: string;\n    status: \"finished\" | \"error\" | \"cancelled\" | \"deferred\";\n    deferredToolCalls?: readonly DeferredToolCall[];\n    result?: string;\n    tripwire?: ProcessorTripwire;\n    model?: ModelSelection;\n    durationMs?: number;\n    git?: RunGitInfo;\n    origin?: MessageOrigin;\n    error?: RunErrorDetail;\n    modelFallbackAttempts?: ModelFallbackAttempt[];\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n    stoppedAtIterationLimit?: boolean;\n    stoppedByDoomLoop?: boolean;\n    completionCheck?: CompletionCheckResult;\n}"
+        "declaration": "interface RunResult {\n    id: string;\n    status: \"finished\" | \"error\" | \"cancelled\" | \"deferred\";\n    deferredToolCalls?: readonly DeferredToolCall[];\n    result?: string;\n    tripwire?: ProcessorTripwire;\n    model?: ModelSelection;\n    durationMs?: number;\n    git?: RunGitInfo;\n    origin?: MessageOrigin;\n    error?: RunErrorDetail;\n    modelFallbackAttempts?: ModelFallbackAttempt[];\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n    servedServiceTier?: string;\n    stoppedAtIterationLimit?: boolean;\n    stoppedByDoomLoop?: boolean;\n    completionCheck?: CompletionCheckResult;\n}"
       },
       "RunStatus": {
         "tier": "stable",
@@ -8127,6 +8757,10 @@
       "RunUntilIterator": {
         "tier": "stable",
         "declaration": "type RunUntilIterator = AsyncGenerator<GoalEvent, GoalResult, void>;"
+      },
+      "RunUsageRecord": {
+        "tier": "stable",
+        "declaration": "interface RunUsageRecord {\n    readonly runId: string;\n    readonly agentId: string;\n    readonly model: string;\n    readonly status: \"finished\" | \"error\" | \"cancelled\" | \"deferred\";\n    readonly recordedAt: string;\n    readonly usage: TokenUsage;\n    readonly cost?: CostBreakdown;\n}"
       },
       "SDKAgent": {
         "tier": "stable",
@@ -8236,10 +8870,6 @@
         "tier": "stable",
         "declaration": "SOVEREIGN_ENV_KEYS: readonly [\n    \"LOOPZERO_HOME\",\n    \"LOOPZERO_AUTH_HOME\",\n    \"LOOPZERO_TRUSTED_PROVIDERS\",\n    \"LOOPZERO_REDACT_SECRETS\",\n    \"LOOPZERO_OAUTH_TX_SALT\"\n]"
       },
-      "ScoreDecisionQuestion": {
-        "tier": "stable",
-        "declaration": "interface ScoreDecisionQuestion extends DecisionQuestionBase {\n    kind: \"score\";\n    min: number;\n    max: number;\n    integer?: boolean;\n}"
-      },
       "Security": {
         "tier": "stable",
         "declaration": "declare class Security {\n    private constructor();\n    static redact(text: unknown, opts?: {\n        codeFile?: boolean;\n    }): string;\n    static addPattern(re: RegExp): void;\n    static createMask(values: readonly string[], options?: {\n        placeholder?: string;\n        minLength?: number;\n    }): ExactValueMask;\n}"
@@ -8252,13 +8882,17 @@
         "tier": "stable",
         "declaration": "interface SendOptions {\n    queueMode?: QueueMode;\n    model?: string | ModelSelection;\n    origin?: MessageOrigin;\n    onRunEvent?: RunEventSink;\n    doomLoop?: false | DoomLoopThresholds;\n    systemPrompt?: string;\n    mcpServers?: Record<string, McpServerConfig>;\n    tools?: CustomTool[];\n    contextPaths?: readonly string[];\n    permissionMode?: PermissionMode;\n    conversation?: ConversationRef;\n    onStep?: (args: {\n        step: ConversationStep;\n    }) => void | Promise<void>;\n    onDelta?: (args: {\n        update: InteractionUpdate;\n    }) => void | Promise<void>;\n    toolChoice?: \"auto\" | \"none\" | \"required\";\n    toolDecisions?: readonly ToolCallDecision[];\n    activeTools?: string[];\n    local?: {\n        force?: boolean;\n    };\n    signal?: AbortSignal;\n    context?: unknown;\n    perToolTimeoutMs?: number;\n    toolResultGuard?: ToolResultGuardOptions;\n    pruneToolResults?: PruneToolResultsOptions;\n    task?: true | {\n        id?: string;\n        meta?: Record<string, unknown>;\n    };\n    maxIterations?: number;\n    completionCheck?: CompletionCheck;\n}"
       },
+      "ServiceTier": {
+        "tier": "stable",
+        "declaration": "type ServiceTier = \"default\" | \"flex\" | \"priority\";"
+      },
       "SessionHistory": {
         "tier": "stable",
         "declaration": "interface SessionHistory {\n    readonly state: \"present\" | \"absent\" | \"unreadable\";\n    readonly messages: SessionMessage[];\n    readonly skippedLines: number;\n    readonly reason?: string;\n}"
       },
       "SessionLifecycleContext": {
         "tier": "stable",
-        "declaration": "interface SessionLifecycleContext {\n    agentId: string;\n    runId: string;\n}"
+        "declaration": "interface SessionLifecycleContext {\n    agentId: string;\n    runId: string;\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n}"
       },
       "SessionMessage": {
         "tier": "stable",
@@ -8450,7 +9084,7 @@
       },
       "TaskConfigureOptions": {
         "tier": "stable",
-        "declaration": "interface TaskConfigureOptions {\n    readonly store?: TaskStoreOptions;\n    readonly maxConcurrent?: number;\n    readonly retentionMs?: number;\n}"
+        "declaration": "interface TaskConfigureOptions {\n    readonly store?: TaskStoreOptions;\n    readonly customStore?: TaskStore;\n    readonly maxConcurrent?: number;\n    readonly retentionMs?: number;\n}"
       },
       "TaskEvent": {
         "tier": "stable",
@@ -8475,6 +9109,10 @@
       "TaskState": {
         "tier": "stable",
         "declaration": "type TaskState = \"queued\" | \"running\" | \"finished\" | \"error\" | \"cancelled\";"
+      },
+      "TaskStore": {
+        "tier": "stable",
+        "declaration": "interface TaskStore {\n    insert(handle: TaskHandle): Promise<void>;\n    update(id: string, mutate: (h: TaskHandle) => TaskHandle): Promise<TaskHandle | undefined>;\n    get(id: string): Promise<TaskHandle | undefined>;\n    list(filter: TaskFilter): Promise<TaskHandle[]>;\n    delete(id: string): Promise<boolean>;\n    evictTerminalOlderThan(epochMs: number): Promise<number>;\n}"
       },
       "TaskStoreOptions": {
         "tier": "stable",
@@ -8676,6 +9314,10 @@
         "tier": "stable",
         "declaration": "declare class UsageAccumulator {\n    private input;\n    private output;\n    private cacheRead;\n    private cacheWrite;\n    private reasoning;\n    private readonly requests;\n    add(step: StepUsage): void;\n    hasAny(): boolean;\n    toTokenUsage(): TokenUsage;\n}"
       },
+      "UsageRecordStore": {
+        "tier": "stable",
+        "declaration": "interface UsageRecordStore {\n    appendUsage(record: RunUsageRecord): Promise<void>;\n    dispose?(): Promise<void>;\n}"
+      },
       "UserMessage": {
         "tier": "stable",
         "declaration": "interface UserMessage {\n    text: string;\n}"
@@ -8764,10 +9406,6 @@
         "tier": "stable",
         "declaration": "declare function createUnicodeNormalizer(opts?: UnicodeNormalizerOptions): Processor;"
       },
-      "decide": {
-        "tier": "stable",
-        "declaration": "declare function decide<L extends string>(opts: DecideOptions<L>): Promise<Decision<L>>;"
-      },
       "decideApproval": {
         "tier": "stable",
         "declaration": "declare function decideApproval(input: ApprovalInput): ApprovalDecision;"
@@ -8803,18 +9441,6 @@
       "evaluateBlastRadius": {
         "tier": "stable",
         "declaration": "declare function evaluateBlastRadius(input: BlastRadiusInput): BlastRadiusDecision;"
-      },
-      "evaluateDecision": {
-        "tier": "stable",
-        "declaration": "declare function evaluateDecision<const Q extends DecisionQuestion>(question: Q, options: EvaluateDecisionOptions): Promise<DecisionResult<Q>>;"
-      },
-      "evaluateDecisions": {
-        "tier": "stable",
-        "declaration": "declare function evaluateDecisions<const Q extends DecisionQuestion>(questions: readonly Q[], options: EvaluateDecisionsOptions): Promise<DecisionBatchOutcome<Q>[]>;"
-      },
-      "evaluateRerankDecision": {
-        "tier": "stable",
-        "declaration": "declare function evaluateRerankDecision<const Q extends RerankDecisionQuestion>(question: Q, options: RerankDecisionOptions): Promise<RerankDecisionResult<Q>>;"
       },
       "extractRawId": {
         "tier": "stable",

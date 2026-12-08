@@ -42,6 +42,8 @@ export interface FixtureScript {
    * how to trust the figure (`estimated` / `unknown` / `included`).
    */
   cost?: CostBreakdown;
+  /** The service tier the provider reported serving; copied onto `RunResult.servedServiceTier`. */
+  servedServiceTier?: string;
   /**
    * M1-2 (T2.2): true when the real agent loop stopped at its iteration
    * ceiling with tool work still pending (silent truncation). Copied from

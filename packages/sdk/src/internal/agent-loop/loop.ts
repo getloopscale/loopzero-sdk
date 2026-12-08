@@ -9,7 +9,7 @@ import { validateResponse } from "../runtime/validation/validate-response.js";
 import { evaluateBudgetGate } from "./budget-gate.js";
 import { firstDoomLoopVerdict } from "./doom-loop-tracker.js";
 import { initLoopContext, type LoopContext } from "./loop-context-init.js";
-import { finalizeLoopOutput } from "./loop-finalize.js";
+import { finalizeLoopOutput, runUsageAndCost } from "./loop-finalize.js";
 import { type LlmTurnOutput, streamLlmTurn } from "./loop-llm-stream.js";
 import { applyResume } from "./loop-resume.js";
 import { recordThinkingOnSilentToolRound, thinkingStep } from "./loop-thinking-steps.js";
@@ -18,6 +18,7 @@ import {
   endRunOnDeferredCalls,
   guardAndTransformToolResults,
   projectToolContextMessages,
+  terminalToolReply,
 } from "./loop-tool-steps.js";
 import { buildAssistantEvent, buildAssistantTurn } from "./message-builders.js";
 import { dispatchTools, type ResolvedTool } from "./tool-dispatch.js";
@@ -131,6 +132,7 @@ export async function runAgentLoop(inputs: AgentLoopInputs): Promise<AgentLoopOu
     await inputs.pluginManager?.runOnSessionEndHooks({
       agentId: inputs.agentId,
       runId: inputs.runId,
+      ...runUsageAndCost(inputs, ctxRef),
     });
     if (
       ctxRef !== undefined &&
@@ -290,6 +292,23 @@ async function finishOrReflect(
   return "done";
 }
 
+/**
+ * A terminal tool (`CustomTool.endsRun`) answered: finish with its reply as the run's result. The
+ * `stop` hook still fires, and its feedback can still re-prompt, as on any clean finish.
+ *
+ * @internal
+ */
+export async function endRunOnTerminalTool(
+  inputs: AgentLoopInputs,
+  ctx: LoopContext,
+  reply: string,
+): Promise<"continue" | "done"> {
+  if (await reflectAfterStop(inputs, ctx)) return "continue";
+  ctx.finalText = reply;
+  ctx.finalStatus = "finished";
+  return "done";
+}
+
 /** Append steered texts to the transcript as user messages for the next LLM call. */
 function injectSteered(ctx: LoopContext, texts: readonly string[] | undefined): void {
   if (texts === undefined) return;
@@ -306,6 +325,9 @@ async function runIteration(
   const llmOutput = await streamLlmTurn(inputs, ctx);
   await inputs.pluginManager?.runPostLlmCallHooks(hookCtx);
   accumulateUsage(ctx.usage, llmOutput);
+  // The last round that named a tier is the run's answer: a later downgrade must show.
+  if (llmOutput.servedServiceTier !== undefined)
+    ctx.servedServiceTier = llmOutput.servedServiceTier;
   trackTurnUsage(inputs, llmOutput);
   return continueOrTerminate(inputs, ctx, llmOutput);
 }
@@ -442,8 +464,22 @@ export async function continueOrTerminate(
     }
   }
   pushToolConversationSteps(ctx, llmOutput.toolCalls, toolResults);
-  if ((await inspectDoomLoop(inputs, ctx, llmOutput.toolCalls, toolResults)) === "stop")
-    return "done";
+  return closeToolStep(inputs, ctx, llmOutput.toolCalls, toolResults);
+}
+
+/**
+ * What a tool step that ran to the end decides: a terminal tool's success finishes the run, a
+ * doom-loop verdict stops it, and otherwise the tool-error streak decides whether it goes on.
+ */
+async function closeToolStep(
+  inputs: AgentLoopInputs,
+  ctx: LoopContext,
+  toolCalls: LlmToolCallPart[],
+  toolResults: LlmContentPart[],
+): Promise<"continue" | "done" | "error"> {
+  const terminal = terminalToolReply(ctx.tools, toolCalls, toolResults);
+  if (terminal !== undefined) return endRunOnTerminalTool(inputs, ctx, terminal);
+  if ((await inspectDoomLoop(inputs, ctx, toolCalls, toolResults)) === "stop") return "done";
   return handleToolErrorContinuation(inputs, ctx, toolResults);
 }
 

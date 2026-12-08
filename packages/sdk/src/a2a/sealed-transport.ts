@@ -154,6 +154,20 @@ function privateKeyObject(value: string): KeyObject {
   });
 }
 
+/**
+ * The raw base64url public key that belongs to `privateKey`. Throws when `privateKey` is not a raw
+ * 32-byte X25519 key. Used to check a stored identity before trusting it.
+ *
+ * @internal
+ */
+export function derivePublicKey(privateKey: string): string {
+  return Buffer.from(
+    createPublicKey(privateKeyObject(privateKey)).export({ format: "der", type: "spki" }),
+  )
+    .subarray(SPKI_PREFIX.length)
+    .toString("base64url");
+}
+
 function deriveKey(args: {
   dh1: Buffer;
   dh2: Buffer;

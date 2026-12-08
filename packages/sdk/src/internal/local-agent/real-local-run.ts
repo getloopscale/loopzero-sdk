@@ -143,6 +143,10 @@ function buildLoopInputs(
     model: {
       id: effectiveModelId,
       ...(options.model?.params !== undefined ? { params: options.model.params } : {}),
+      // Rebuilt field by field, so a field left out here never reaches the provider.
+      ...(options.model?.serviceTier !== undefined
+        ? { serviceTier: options.model.serviceTier }
+        : {}),
     },
     userMessage: userText,
     ...(userImages !== undefined ? { userImages } : {}),
@@ -421,8 +425,7 @@ class RealLocalRun extends FixtureRunBase {
     this.#recordDeferred(output.deferredToolCalls);
     this.script.conversation.push(...output.conversation);
     if (output.result.length > 0) this.script.result = output.result;
-    if (output.usage !== undefined) this.script.usage = output.usage;
-    if (output.cost !== undefined) this.script.cost = output.cost;
+    copyProviderReport(this.script, output);
     // M1-2 (T2.2): surface the silent-truncation signal onto the RunResult.
     if (output.stoppedAtIterationLimit === true) this.script.stoppedAtIterationLimit = true;
     // Doom-loop guard: surface the identical-repeat stop signal onto the RunResult.
@@ -493,4 +496,17 @@ async function closeOwnedMcpClients(inputs: AgentLoopInputs): Promise<void> {
       );
     }
   }
+}
+
+/**
+ * D376/D377: what the provider reported about the run (usage, cost, the service tier it served),
+ * copied for `RunResult`. Separate from `applyAgentLoopOutput` to keep it under the complexity cap.
+ */
+function copyProviderReport(
+  script: FixtureScript,
+  output: Awaited<ReturnType<typeof runAgentLoop>>,
+): void {
+  if (output.usage !== undefined) script.usage = output.usage;
+  if (output.cost !== undefined) script.cost = output.cost;
+  if (output.servedServiceTier !== undefined) script.servedServiceTier = output.servedServiceTier;
 }

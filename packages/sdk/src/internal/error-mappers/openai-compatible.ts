@@ -48,14 +48,10 @@ export function mapOpenAICompatibleError(args: MapOpenAiErrorArgs): LoopZeroAgen
   const code = mapOpenAiStatusToCode(status, body);
   // Every status carries the provider's text: it is the only place that says what went wrong.
   const message = formatMessage(providerId, status, code, boundedProviderDetail(body));
-  const metadata = buildErrorMetadata({
-    provider: providerId,
-    endpoint,
-    code,
-    status,
-    headers,
-    body,
-  });
+  const metadata = withProviderCode(
+    buildErrorMetadata({ provider: providerId, endpoint, code, status, headers, body }),
+    extractOpenAiProviderCode(body),
+  );
 
   if (status === 401 || status === 403) {
     return new AuthenticationError(message, { code: `${providerId}_auth_failed`, metadata });
@@ -93,6 +89,28 @@ function extractOpenAiErrorCode(body: unknown): string | undefined {
   if (typeof err.code === "string") return err.code;
   if (typeof err.type === "string") return err.type;
   return undefined;
+}
+
+// Typed off `buildErrorMetadata` rather than by importing `ErrorMetadata`: importing the public type
+// here moved the error classes into a different declaration chunk and changed every printed
+// declaration of `loopzero-sdk/errors` in the API surface baseline.
+type ProviderErrorMetadata = ReturnType<typeof buildErrorMetadata>;
+
+function withProviderCode(
+  metadata: ProviderErrorMetadata,
+  providerCode: string | undefined,
+): ProviderErrorMetadata {
+  return providerCode === undefined ? metadata : { ...metadata, providerCode };
+}
+
+// The provider's own `error.code` string, kept as it was sent (`server_is_overloaded`,
+// `rate_limit_exceeded`). Numeric codes (OpenRouter sends the HTTP status there) are left out:
+// they repeat `statusCode`.
+function extractOpenAiProviderCode(body: unknown): string | undefined {
+  if (body === null || typeof body !== "object") return undefined;
+  const err = (body as { error?: { code?: unknown } }).error;
+  if (err === undefined || err === null || typeof err !== "object") return undefined;
+  return typeof err.code === "string" && err.code.trim() !== "" ? err.code : undefined;
 }
 
 // Hugging Face's router answers with `{ "error": "<text>" }`, the error as a plain string

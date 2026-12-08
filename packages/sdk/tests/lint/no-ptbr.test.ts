@@ -82,6 +82,8 @@ const WORD_ALLOWLIST = new Set([
   "résumé",
   "joão",
   "brasília",
+  // The byline of a recorded Rust blog post (`packages/sdk-tools/tests/web-fetch-extract*.test.ts`).
+  "beránek",
 ]);
 
 /** Files exempt from the scan, relative to the repository root. */

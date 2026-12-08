@@ -42,12 +42,12 @@ export function listMemoryFacts(
  * {@link MemoryFactNotRemovableError} for an entry outside the write root, and with
  * {@link MemoryFactAmbiguousError} (removing nothing) when the id is found in more than one root.
  *
- * Search index: inside the same critical section as the removal, the sqlite index's rows for the
- * deleted file (or for `MEMORY.md`, when a legacy bullet went) are deleted first, so a failed
- * cleanup removes nothing and the call can be retried. A sync running in another process while the
+ * Search index: inside the same critical section as the removal, the index's rows for the deleted
+ * file (or for `MEMORY.md`, when a legacy bullet went) are deleted first, so a failed cleanup
+ * removes nothing and the call can be retried. The index is the store in `settings.index.store`
+ * when one is given, and the SQLite file under the memory root otherwise. A sync running in another process while the
  * fact goes can re-insert its chunks; the next `sync` drops them, because it prunes indexed files
- * that left the disk and re-chunks the edited `MEMORY.md`. This function feeds only the sqlite index and
- * never touches a Lance index. The `agent.memory.delete` path does: it removes the fact's rows
+ * that left the disk and re-chunks the edited `MEMORY.md`. This function never touches a Lance index. The `agent.memory.delete` path does: it removes the fact's rows
  * (source `memory`, the agent's namespace, `fact_id` equal to the MemoryId) from the Lance index
  * under the agent's own memory root, after the adapter delete. Lance rows with no `fact_id`
  * (legacy chunks migrated from SQLite) are removed only when their exact id equals the fact id;

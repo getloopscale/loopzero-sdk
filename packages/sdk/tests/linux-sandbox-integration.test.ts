@@ -26,6 +26,7 @@ import {
   seccompPathForArch,
   wrapCommandForSandbox,
 } from "../src/sandbox/index.js";
+import { seccompArchOf } from "../src/sandbox/seccomp.js";
 
 /**
  * M53 T0.2 — LinuxSandbox: kernel-enforced execute() via bubblewrap, honoring the SandboxBackend
@@ -34,6 +35,8 @@ import {
  */
 
 const HAS_BWRAP = detectBwrap(realProbes).ok;
+/** The host's seccomp architecture: x64 or arm64 get a program, any other host none. */
+const HOST_SECCOMP_ARCH = seccompArchOf(process.arch);
 const itLive = HAS_BWRAP ? it : it.skip;
 
 const workDir = mkdtempSync(path.join(tmpdir(), "m53-sbx-"));
@@ -149,10 +152,10 @@ describe("M53 review fixes — MEDIUM-1 absolute bin + MEDIUM-2 posture", () => 
       { mode: "workspace-write", bin: "/opt/trusted/bwrap" },
     );
     const wrapped = (sbx as unknown as { wrapCommand(c: string): string }).wrapCommand("echo hi");
-    // B-600: on x86_64 the bwrap argv is passed, after the program, as positional arguments of the
+    // B-600: on x86_64 and aarch64 the bwrap argv is passed, after the program, as positional arguments of the
     // `exec /bin/sh -c '<script>' sh` that pipes the seccomp program; the script `exec`s them, so
     // the bin is still the first word bwrap's process runs.
-    if (process.arch === "x64") {
+    if (HOST_SECCOMP_ARCH !== undefined) {
       expect(wrapped.startsWith("exec /bin/sh -c ")).toBe(true); // absolute: no PATH lookup
       expect(wrapped.split(/ sh '(?:\\[0-7]{3})+' '\/opt\/trusted\/bwrap' /)).toHaveLength(2);
     } else {
@@ -242,8 +245,8 @@ describe("M63 — seccomp via bwrap --seccomp (REAL integration)", () => {
     const sbx = new LinuxSandbox({ workDir: wd }, { mode: "workspace-write" });
     const w = sbx.wrapCommand("echo x");
     expect(w).not.toBeNull();
-    if (process.arch !== "x64") {
-      // The program is x86_64 only; elsewhere the wrap carries no filter at all.
+    if (HOST_SECCOMP_ARCH === undefined) {
+      // No program for this architecture; the wrap carries no filter at all.
       expect(w).not.toContain("--seccomp");
       return;
     }
@@ -309,7 +312,9 @@ describe("M57 T0.1 — wrapCommandForSandbox (pure function, single source of th
     // B-600: the instance pipes the memoized program instead of naming a file, so the pure function
     // is given the same bytes rather than a path parsed out of a `3<` redirect.
     const seccompProgram =
-      process.arch === "x64" ? buildSeccompFilter({ networkRestricted: true }) : undefined;
+      HOST_SECCOMP_ARCH === undefined
+        ? undefined
+        : buildSeccompFilter({ networkRestricted: true, arch: HOST_SECCOMP_ARCH });
     const viaPure = wrapCommandForSandbox(
       "workspace-write",
       { cwd: "/home/u/proj", network: false, bin: "/opt/bwrap", env, seccompProgram },
@@ -322,13 +327,13 @@ describe("M57 T0.1 — wrapCommandForSandbox (pure function, single source of th
 describe("B-600 — the deprecated seccompPath route binds the filter read-only", () => {
   // Live: a consumer composing its own wrap with `seccompPath`. The confined command tries every
   // route a writable root offers; the read-only bind must refuse each, and the file keep its bytes.
-  // x86_64 only: the filter it feeds bwrap is the x86_64 program, which kills every other arch.
-  (HAS_BWRAP && process.arch === "x64" ? it : it.skip)(
+  // x86_64 and aarch64 only: the filter is the host's program, which kills every other arch.
+  (HAS_BWRAP && HOST_SECCOMP_ARCH !== undefined ? it : it.skip)(
     "the_seccomp_filter_cannot_be_written_from_inside_the_sandbox",
     async () => {
       const detection = detectBwrap(realProbes);
       if (!detection.ok) throw new Error(`bwrap vanished mid-run: ${detection.reason}`);
-      const filter = seccompPathForArch("x64", () => {})!;
+      const filter = seccompPathForArch(process.arch, () => {})!;
       const dir = path.dirname(filter);
       try {
         const before = readFileSync(filter);
@@ -357,12 +362,12 @@ describe("B-600 — the deprecated seccompPath route binds the filter read-only"
   // Live: the read-only bind sits only on the wrap that loads the filter. A network-open wrap carries
   // no filter and mounts /tmp writable, so it can replace the file the helper wrote; the next wrap
   // that names that path must still load the program the helper built, not the file's new bytes.
-  (HAS_BWRAP && process.arch === "x64" ? it : it.skip)(
+  (HAS_BWRAP && HOST_SECCOMP_ARCH !== undefined ? it : it.skip)(
     "a sandbox without seccompPath cannot weaken the filter a later seccompPath wrap loads",
     async () => {
       const detection = detectBwrap(realProbes);
       if (!detection.ok) throw new Error(`bwrap vanished mid-run: ${detection.reason}`);
-      const filter = seccompPathForArch("x64", () => {})!;
+      const filter = seccompPathForArch(process.arch, () => {})!;
       const dir = path.dirname(filter);
       const allowAll = "\\006\\000\\000\\000\\000\\000\\377\\177"; // BPF_RET|K, SECCOMP_RET_ALLOW
       const inetProbe =
@@ -401,12 +406,12 @@ describe("B-600 — the deprecated seccompPath route binds the filter read-only"
 
   // Live: a helper-written path is piped from memory, so a wrap naming it must not need the file.
   // Its bind was a plain `--ro-bind`, and bwrap exited 1 once the directory was gone.
-  (HAS_BWRAP && process.arch === "x64" ? it : it.skip)(
+  (HAS_BWRAP && HOST_SECCOMP_ARCH !== undefined ? it : it.skip)(
     "a helper-written seccompPath still confines after its directory is removed",
     async () => {
       const detection = detectBwrap(realProbes);
       if (!detection.ok) throw new Error(`bwrap vanished mid-run: ${detection.reason}`);
-      const filter = seccompPathForArch("x64", () => {})!;
+      const filter = seccompPathForArch(process.arch, () => {})!;
       rmSync(path.dirname(filter), { recursive: true, force: true });
       const wrapped = wrapCommandForSandbox(
         "workspace-write",
@@ -422,14 +427,17 @@ describe("B-600 — the deprecated seccompPath route binds the filter read-only"
 
   // Live: a consumer's own filter file, which this process did not write, is the one route still
   // read through `3< <path>`. The bind must refuse the attack and bwrap still load the filter.
-  (HAS_BWRAP && process.arch === "x64" ? it : it.skip)(
+  (HAS_BWRAP && HOST_SECCOMP_ARCH !== undefined ? it : it.skip)(
     "a consumer-owned seccompPath is read from the file, bound read-only, and loaded",
     async () => {
       const detection = detectBwrap(realProbes);
       if (!detection.ok) throw new Error(`bwrap vanished mid-run: ${detection.reason}`);
       const dir = mkdtempSync(path.join(tmpdir(), "b600-foreign-"));
       const filter = path.join(dir, "filter.bpf");
-      writeFileSync(filter, buildSeccompFilter({ networkRestricted: true }));
+      writeFileSync(
+        filter,
+        buildSeccompFilter({ networkRestricted: true, arch: HOST_SECCOMP_ARCH }),
+      );
       const q = (p: string): string => `'${p.replace(/'/g, "'\\''")}'`;
       const inetProbe =
         'python3 -c "import socket\n' +
@@ -462,16 +470,18 @@ describe("B-600 — the deprecated seccompPath route binds the filter read-only"
   );
 });
 
-describe("M63 review HIGH — no brick on non-x86_64 arch", () => {
-  it("non_x64_arch_skips_seccomp_and_warns (honest fallback, never a brick)", () => {
+describe("M63 review HIGH — no brick on an architecture with no syscall table", () => {
+  it("uncovered_arch_skips_seccomp_and_warns (honest fallback, never a brick)", () => {
     const warns: string[] = [];
-    // aarch64: generating the x86_64 filter would kill EVERY syscall -> it must skip (undefined), never brick
-    expect(seccompPathForArch("arm64", (m) => warns.push(m))).toBeUndefined();
-    expect(seccompPathForArch("ppc64", () => {})).toBeUndefined(); // any non-x64
-    // x64: emits normally (the .bpf path)
-    const p = seccompPathForArch("x64", () => {});
-    expect(typeof p).toBe("string");
-    expect(p).toMatch(/\.bpf$/);
+    // A program for another architecture would kill EVERY syscall -> it must skip (undefined), never brick
+    expect(seccompPathForArch("riscv64", (m) => warns.push(m))).toBeUndefined();
+    expect(seccompPathForArch("ppc64", () => {})).toBeUndefined(); // any arch without a table
+    // x64 and arm64 (OC-133): emit normally (the .bpf path)
+    for (const arch of ["x64", "arm64"]) {
+      const p = seccompPathForArch(arch, () => {});
+      expect(typeof p).toBe("string");
+      expect(p).toMatch(/\.bpf$/);
+    }
   });
 });
 

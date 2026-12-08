@@ -57,10 +57,11 @@ import type {
 } from "./types/workflow.js";
 import {
   listDefinitionFiles,
-  parseWorkflowDefinition,
   readDefinitionFile,
+  validateWorkflowDefinition,
   type WorkflowDefinition,
   WorkflowDefinitionError,
+  type WorkflowDefinitionRules,
 } from "./workflow-definition.js";
 import { WorkflowDuplicateStepIdError, WorkflowNestedError } from "./workflow-errors.js";
 
@@ -110,8 +111,17 @@ interface WorkflowDefinitionOptions {
   ) => Promise<unknown> | unknown;
   readonly persistence?: WorkflowPersistenceOptions;
   /**
+   * The decision mode of every approval step that does not set its own `decision`. Default
+   * `"payload"`. `"approved"` makes each such step take `{ approved: boolean }` on resume and record
+   * the decision on the run (`WorkflowRun.approval`).
+   */
+  readonly approvalDecision?: "payload" | "approved";
+  /** Rules checked on top of the definition schema: name grammar, limits, reserved names. */
+  readonly rules?: WorkflowDefinitionRules;
+  /**
    * Used by {@link loadWorkflowDir} only: called with the file name and error for each file that is
-   * not a valid definition; the file is skipped. Absent: the first such file throws.
+   * not a valid definition, or whose name an earlier file already took; the file is skipped. Absent:
+   * the first such file throws.
    */
   readonly onInvalid?: (file: string, error: WorkflowDefinitionError) => void;
 }
@@ -420,15 +430,25 @@ export class Workflow<TInput = unknown, TOutput = unknown> {
    *
    * A prompt step calls `generate(prompt, input, ctx)`, where `input` is the previous step's value
    * (the run input for the first step), and its result is the step's value. An approval step suspends
-   * the run; `Workflow.resume({ workflow, runId, payload })` continues it with `payload` as the value,
-   * or with the value held before the approval when `payload` is omitted. The definition is
-   * validated first and throws {@link WorkflowDefinitionError}.
+   * the run. With `decision: "payload"`, `Workflow.resume({ workflow, runId, payload })` continues it
+   * with `payload` as the value, or with the value held before the approval when `payload` is
+   * omitted. With `decision: "approved"` the payload is `{ approved: boolean }`: `true` continues with
+   * the held value, `false` completes the run with it, and the resumed run carries the decision in
+   * `approval`. The definition is validated first, against `options.rules` too, and throws
+   * {@link WorkflowDefinitionError}.
+   *
+   * Resume contract: the compiled workflow has one step per definition step, with the same id and
+   * nothing added, and keeps no shared `state`. A suspended snapshot therefore resumes on any
+   * workflow compiled from a definition with the same `name` whose approval step still has the
+   * snapshot's `currentStepId`, whoever wrote it; the value the snapshot held becomes the input of
+   * the step after the approval. Renaming, removing or reordering steps between suspend and resume
+   * is not covered (`WorkflowResumeStepNotFoundError`, or a resume at a moved position).
    */
   static fromDefinition(
     definition: WorkflowDefinition,
     options: WorkflowDefinitionOptions,
   ): Workflow {
-    const def = parseWorkflowDefinition(definition);
+    const def = validateWorkflowDefinition(definition, options.rules ?? {});
     let builder = Workflow.create({
       name: def.name,
       ...(def.description !== undefined ? { description: def.description } : {}),
@@ -440,7 +460,9 @@ export class Workflow<TInput = unknown, TOutput = unknown> {
           ? builder.then(fn(step.id, (input, ctx) => options.generate(step.prompt, input, ctx)))
           : builder.suspend({
               id: step.id,
-              ...(step.decision === "approved" ? { decision: "approved" as const } : {}),
+              ...((step.decision ?? options.approvalDecision) === "approved"
+                ? { decision: "approved" as const }
+                : {}),
             });
     }
     return builder.commit();
@@ -736,6 +758,7 @@ export {
   WorkflowNotSerializableError,
   WorkflowOutputError,
   WorkflowParallelError,
+  WorkflowResumePayloadError,
   WorkflowResumeStepNotFoundError,
   WorkflowResumeWorkflowMismatchError,
   WorkflowSnapshotNotFoundError,
@@ -775,27 +798,41 @@ function walkStepsValidating(steps: ReadonlyArray<Step>, seen: Set<string>): voi
 
 export {
   parseWorkflowDefinition,
+  validateWorkflowDefinition,
   type WorkflowApprovalStepDefinition,
   type WorkflowDefinition,
   WorkflowDefinitionError,
+  type WorkflowDefinitionRules,
   type WorkflowPromptStepDefinition,
 } from "./workflow-definition.js";
 /** Options for `Workflow.fromDefinition` and {@link loadWorkflowDir}. */
 export type { WorkflowDefinitionOptions };
 /**
  * Load every `*.json` file directly in `dir` (not recursive, filename order) and compile each with
- * `Workflow.fromDefinition`. A file that is not valid JSON or not a valid definition throws
+ * `Workflow.fromDefinition`, applying `options.rules` to each. A file that is not valid JSON, not a
+ * valid definition, or names a workflow an earlier file already named throws
  * `WorkflowDefinitionError` naming the file and field, unless `onInvalid` is given: then it is
- * reported there and skipped.
+ * reported there and skipped, and the earlier file keeps the name.
  */
 export async function loadWorkflowDir(
   dir: string,
   options: WorkflowDefinitionOptions,
 ): Promise<Workflow[]> {
   const workflows: Workflow[] = [];
+  const fileOfName = new Map<string, string>();
   for (const file of await listDefinitionFiles(dir)) {
     try {
-      workflows.push(Workflow.fromDefinition(await readDefinitionFile(dir, file), options));
+      const def = await readDefinitionFile(dir, file, options.rules);
+      const earlier = fileOfName.get(def.name);
+      if (earlier !== undefined) {
+        throw new WorkflowDefinitionError(
+          file,
+          "name",
+          `"${def.name}" is already defined in ${earlier}`,
+        );
+      }
+      workflows.push(Workflow.fromDefinition(def, options));
+      fileOfName.set(def.name, file);
     } catch (error) {
       if (options.onInvalid === undefined || !(error instanceof WorkflowDefinitionError)) {
         throw error;

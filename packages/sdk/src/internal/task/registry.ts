@@ -25,7 +25,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 
-import { InvalidTaskIdError } from "../../errors.js";
+import { ConfigurationError, InvalidTaskIdError } from "../../errors.js";
 import type {
   TaskCancelResult,
   TaskEvent,
@@ -55,6 +55,7 @@ const reentryAls = new AsyncLocalStorage<boolean>();
 
 export interface TaskRegistryOptions {
   readonly store?: TaskStoreOptions;
+  readonly customStore?: TaskStore;
   readonly maxConcurrent?: number;
   readonly retentionMs?: number;
 }
@@ -78,7 +79,12 @@ interface InternalState {
 }
 
 function buildState(opts: TaskRegistryOptions): InternalState {
-  const store = opts.store === undefined ? new InMemoryTaskStore() : getTaskStoreFor(opts.store);
+  if (opts.store !== undefined && opts.customStore !== undefined) {
+    throw new ConfigurationError("Task.configure takes store or customStore, not both");
+  }
+  const store =
+    opts.customStore ??
+    (opts.store === undefined ? new InMemoryTaskStore() : getTaskStoreFor(opts.store));
   return {
     store,
     semaphore: createSemaphore(opts.maxConcurrent ?? DEFAULT_CONCURRENCY),

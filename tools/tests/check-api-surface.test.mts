@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   breakingChanges,
   buildSurface,
+  declaresBreakingBump,
   declaresMajor,
   differingNames,
   evaluateChange,
@@ -88,6 +89,16 @@ describe("changesets and the deprecation window", () => {
   });
 
   const dep = "/** @deprecated */\nexport declare const old: number;\n";
+  it("test_minor_counts_as_breaking_only_for_a_0_x_version", () => {
+    const minor = '---\n"loopzero-sdk": minor\n---\n\nx';
+    const major = '---\n"loopzero-sdk": major\n---\n\nx';
+    expect(declaresBreakingBump(minor, "0.3.0")).toBe(true);
+    expect(declaresBreakingBump(minor, "1.2.0")).toBe(false);
+    expect(declaresBreakingBump(minor, undefined)).toBe(false);
+    expect(declaresBreakingBump(major, "1.2.0")).toBe(true);
+    expect(declaresBreakingBump('---\n"loopzero-sdk": patch\n---\n\nx', "0.3.0")).toBe(false);
+  });
+
   it("test_removal_30_days_after_deprecation_fails", () => {
     const base = surfaceOf(dep, undefined, "2026-10-21");
     const gone = breakingChanges(base, surfaceOf(""));
@@ -115,6 +126,20 @@ describe("evaluateChange", () => {
     const req = surfaceOf(BASE.replace("a: string", "a: string; b: number"));
     expect(evaluateChange({ before, current: opt, changesets: [], today: "2026-11-20" })).toEqual([]);
     expect(evaluateChange({ before, current: req, changesets: [], today: "2026-11-20" })).toHaveLength(1);
+  });
+  // ADR api-stability-policy: "Packages still at 0.Y.Z follow the same rule with the minor standing
+  // in for the major". A `major` changeset on 0.3.0 would publish 1.0.0, which no break should force.
+  it("test_minor_is_the_breaking_bump_while_the_package_is_0_x", () => {
+    const minor = '---\n"loopzero-sdk": minor\n---\n\nx';
+    expect(
+      evaluateChange({ before, current: after, changesets: [minor], today: "2026-11-20", packageVersion: "0.3.0" }),
+    ).toEqual([]);
+    expect(
+      evaluateChange({ before, current: after, changesets: [minor], today: "2026-11-20", packageVersion: "1.0.0" }),
+    ).toHaveLength(1);
+    expect(
+      evaluateChange({ before, current: after, changesets: [], today: "2026-11-20", packageVersion: "0.3.0" }),
+    ).toHaveLength(1);
   });
   it("test_major_does_not_excuse_removal_inside_the_window", () => {
     const dep = surfaceOf("/** @deprecated */\nexport declare const old: number;\n", undefined, "2026-10-21");

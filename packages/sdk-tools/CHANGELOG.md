@@ -1,5 +1,65 @@
 # Changelog
 
+## 0.3.0
+
+### Minor Changes
+
+- [`6be7080`](https://github.com/getloopscale/loopzero-sdk/commit/6be7080200d17c95c041a57fad49a83bb14a9665) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Breaking: the computer-use tool and its X11 screenshot decoder moved from `loopzero-sdk-tools` to the new `loopzero-sdk-tools/computer` sub-path. The names keep their signatures; change the import.
+  
+  ```ts
+  // before
+  import { createComputerTool, xwdToPng } from "loopzero-sdk-tools";
+  // after
+  import { createComputerTool, xwdToPng } from "loopzero-sdk-tools/computer";
+  ```
+  
+  Moved: `createComputerTool`, `CreateComputerToolOptions`, `readXwdHeader`, `XWD_LIMITS`, `XwdFormatError`, `XwdHeader`, `XwdNotWrittenError` and `xwdToPng`. The root entry was 40568 bytes gzipped against its 38000 byte budget and is now 37294. An app that runs file and shell tools no longer loads the desktop driver.
+
+## 0.2.0
+
+### Minor Changes
+
+- [`09726aa`](https://github.com/getloopscale/loopzero-sdk/commit/09726aa6fc3733c074a728e4edb54cde85b62ee9) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Let `apply_patch`, `view_image`, `read_pdf` and `extract_document` run against an injected filesystem backend.
+  
+  - `loopzero-sdk/filesystem` gains optional backend operations: `deleteFile`, `rename` and `readFileBytes` (`FilesystemOptionalOperations`). Backends that implement only the four abstract methods still compile. `supportsFilesystemOperation` checks for one, and `requireFilesystemOperations` throws `FilesystemUnsupportedOperationError` (code `filesystem_unsupported_operation`) naming the first one missing. `LocalFilesystem` implements all three.
+  - `createApplyPatchTool`, `createViewImageTool`, `createReadPdfTool` and `createExtractDocumentTool` take an optional `filesystem` provider, the same type the read, write and edit tools take. With it set, every read, write, delete and move goes through the backend and the local disk is not touched. Paths are still confined to `projectRoot` and checked for secret segments, and the size limits are checked against the backend's `stat` and against the bytes it returns. Without it, behaviour is unchanged.
+  - `apply_patch` returns `read_only` for a read-only backend, with nothing written.
+  - `loopzero-sdk-tools` now needs `loopzero-sdk` 0.2.0 or later.
+
+- [`3407fd6`](https://github.com/getloopscale/loopzero-sdk/commit/3407fd638347e1d05cb59a7e023c4b4b55a6358a) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Add read-only GitHub and Hugging Face Hub tools.
+  
+  - `loopzero-sdk-tools/github` exports `createGithubReadTool` (`github_read`: a file or directory at a ref, or an issue or pull request with its comments and review comments), `createGithubSearchTool` (`github_search`: code, issues and pull requests, or repositories) and `createGithubTools`.
+  - `loopzero-sdk-tools/huggingface` exports `createHuggingfaceSearchTool` (`huggingface_search`: models, datasets and Spaces), `createHuggingfaceReadTool` (`huggingface_read`: metadata, files and the README card), `createHuggingfacePapersTool` (`huggingface_papers`: daily list, search and one paper) and `createHuggingfaceTools`.
+  - The token is optional, goes only to `api.github.com` or `huggingface.co`, and is never returned. Requests are built from validated input, redirects are followed only on the same origin, and every response and returned text is bounded. Failures are typed results; `rate_limited` names `reset_at` and `retry_after_seconds` when the service sends them.
+
+- Add GitHub commit, Actions and checks tools, and file reads on the Hugging Face Hub.
+  
+  - `loopzero-sdk-tools/github` adds `createGithubCommitsTool` (`github_commits`: list history by ref, path, author and date, or read one commit with its changed files and optional diff hunks), `createGithubActionsTool` (`github_actions`: list workflow runs, list a run's jobs with their failed steps, read the end of a completed job's log with its `##[error]` lines) and `createGithubChecksTool` (`github_checks`: every check run and commit status of a pull request's head or of a ref, with one overall state). `createGithubTools` now returns all five GitHub tools.
+  - Reading a job log needs a token, even on a public repository. The log is fetched from GitHub's signed storage URL without the token, and that URL never appears in a result or an error.
+  - `huggingface_read` takes `path` to return one file of a model, dataset or Space as text. A file kept in LFS comes back as `lfs_pointer: true` with its size.
+
+- Add `loopzero-sdk-tools/media-generation`, with `video_generate` and `music_generate` tools and their provider backends.
+  
+  - `createVideoGenerateTool` and `createMusicGenerateTool` save the clip or track under the project root (`videos/`, `music/`) with the confinement of `image_generate`, pass the run's cancellation signal to the provider, and call `onSaved` with the bytes so an app can attach the file to its reply. Defaults: 16 MiB per clip, 32 MiB per track.
+  - `createOpenRouterVideoGenerator` runs a job on OpenRouter's `/videos` API: submit, poll until terminal, download, under one deadline. It reaches Veo, Seedance, Hailuo, Grok Imagine, Runway and Wan with one key.
+  - `createOpenRouterMusicGenerator` streams a Google Lyria 3 track from OpenRouter's chat completions and decodes it as it arrives.
+  - `createFalVideoGenerator` and `createFalMusicGenerator` use fal's queue API, and cancel the queued job when the call is aborted or times out.
+  - Every backend rejects with a typed `MediaGenerationFailure` (`operation`, `code`, `detail`).
+
+- Add Deepgram transcription and realtime transcription to `loopzero-sdk-tools/voice`. `createDeepgramTranscriber` posts a clip to Deepgram's pre-recorded `/v1/listen` with `nova-3` and `smart_format` by default, takes the key from `apiKey` or `DEEPGRAM_API_KEY`, and passes any other Deepgram parameter through `query`. `createDeepgramRealtimeTranscriber` opens Deepgram's streaming WebSocket with Node's own `WebSocket` and returns a session: send audio chunks with `sendAudio`, read `transcript` events (interim and final), `turn`, `speech_started`, `utterance_end` and `metadata` with `for await`, and call `finalize` or `close`. The session sends `KeepAlive` when no audio flows, reopens a dropped connection with backoff (not after a `1008` bad-audio close), holds audio sent meanwhile under a byte ceiling, and fails instead of buffering without limit. `transcribeAudioStream` wraps both ends for an async iterable of audio. Error bodies from every voice backend now have the key redacted before they are cut, and a Deepgram error gives its `err_code` as `provider_code`. New failure codes: `connect_failed`, `connection_closed` and `send_buffer_full`.
+
+- Add `loopzero-sdk-tools/voice` with speech and transcription backends. `createOpenAiCompatibleSpeechSynthesizer` calls any OpenAI-compatible `/audio/speech` endpoint, OpenRouter's included, and its result can be passed straight to `createTextToSpeechTool` as `synthesize`. `createOpenAiCompatibleTranscriber` uploads a clip to `/audio/transcriptions`, and `createChatAudioTranscriber` sends it as an `input_audio` part to a chat model that takes audio, such as `google/gemini-2.5-flash-lite` on OpenRouter. The key and the base URL are always passed in, never read from the environment. Redirects are not followed, and every call has a deadline and a size ceiling. Failures reject with `VoiceProviderFailure`, which carries the operation, a code (`unauthorized`, `payment_required`, `rate_limited`, `invalid_request`, `unsupported_audio_type`, `empty_transcript`, `timeout` and others) and the provider's own message.
+
+- Add `createWhisperCliTranscriber` to `loopzero-sdk-tools/voice`, a `Transcriber` that runs whisper.cpp's `whisper-cli` as a child process on the local machine, so a voice note is transcribed without a network call or a key. It takes the path of a ggml model, writes the clip to a temporary directory it removes afterwards, and converts any clip that is not WAV, MP3 or FLAC (an Ogg/Opus or AAC voice note) to 16 kHz mono WAV with `ffmpeg` first. Each call has a deadline (5 minutes by default) that kills the process. Failures reject with `VoiceProviderFailure`, which gains the codes `binary_not_found` and `process_failed`; the latter carries the exit code and the last 300 characters of stderr.
+
+- `web_fetch` can now return the readable main content of a page instead of its raw body. Pass `contentExtractor: createReadableContentExtractor()` (from the new `loopzero-sdk-tools/web-fetch-readable` subpath) to `createWebFetchTool`, and the model gets an `extract_mode` input (`"raw"`, `"markdown"` or `"text"`) and a `max_chars` input. The extractor runs Mozilla Readability over a linkedom DOM and renders Markdown with turndown, and the result carries `title`, `byline`, `site_name`, `excerpt`, `published_time` and `lang`. Links and images keep absolute URLs, resolved against the URL after redirects. Content longer than `maxExtractedChars` (default 20 000) is cut and ends with an explicit truncation marker. Plain text, Markdown and JSON pass through unchanged. Other content types come back as `unsupported_content_type`, a page with no main content as `no_readable_content`, and a missing parser as `extractor_missing` with the install command. `@mozilla/readability`, `linkedom` and `turndown` are optional peers. Without a `contentExtractor`, `web_fetch` keeps its old schema, description and raw body. The SSRF, redirect and 1 MB guards apply in every mode.
+
+- Add `loopzero-sdk-tools/xai-code-execution`, which exports `createXaiCodeExecutionTool`. The tool is named `code_execution`. It sends one analysis task to the xAI Responses API with the server-side `code_interpreter` tool, so the Python runs in xAI's sandbox and not on the host. It returns the answer, every interpreter run (code, logs, image URLs) and token and tool-call usage. The xAI API key must be passed in and is never read from the environment, because xAI bills each call. Failures come back as typed results that carry xAI's own error code and message: `unauthorized`, `rate_limited` with `retry_after_seconds`, `invalid_request`, `incomplete_response`, `timeout` and others. Redirects are never followed, so the key cannot leave `api.x.ai`.
+
+### Patch Changes
+
+- `createSearxngWebSearchAdapter` now rejects an answer that has no results and lists `unresponsive_engines`, with a message naming each engine and its reason (`searxng_search_failed: no results and unresponsive engines: google cse (timeout)`). Before, that answer resolved to `[]`, so `web_search` told the model the search ran and found nothing when the engines had timed out or been blocked. An HTTP 403 now says the instance may not enable the json format and that `json` goes in `search.formats` of its `settings.yml`, since that is the 403 a default SearXNG install returns.
+
 ## 0.35.0
 
 ### Minor Changes
@@ -815,6 +875,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The `loopzero-sdk` peer range is `>=0.2.0 <1.0.0`.
+
+### Removed
+
+- `createComputerTool` and the xwd decoder (`xwdToPng`, `readXwdHeader`, `XWD_LIMITS`, `XwdFormatError`, `XwdNotWrittenError`, with their option and header types) left the root entry for the new `loopzero-sdk-tools/computer` sub-path, with unchanged signatures. This brings `dist/index.js` from 40568 to 37294 gzipped bytes, under its 38000 budget (getloopscale/loopzero-sdk#10).
 
 ## [0.1.0] — 2026-06-08
 

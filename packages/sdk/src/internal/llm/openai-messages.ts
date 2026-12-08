@@ -11,10 +11,22 @@
 import { toStringToolResultContent } from "./tool-result-content.js";
 import type { LlmMessage } from "./types.js";
 
-export function toOpenAIMessages(message: LlmMessage): Array<Record<string, unknown>> {
+/** Provider-specific choices in how the history is written. */
+export interface OpenAIMessageEncoding {
+  /**
+   * Put the reasoning of an assistant turn (its `thinking` parts) in a `reasoning_content` field.
+   * Off by default: the field is not in the OpenAI message schema (`ProviderProfile.replayReasoningContent`).
+   */
+  replayReasoningContent?: boolean;
+}
+
+export function toOpenAIMessages(
+  message: LlmMessage,
+  encoding: OpenAIMessageEncoding = {},
+): Array<Record<string, unknown>> {
   if (message.role === "system") return [systemMessage(message)];
   if (message.role === "user") return userOrToolMessages(message);
-  return [assistantMessage(message)];
+  return [assistantMessage(message, encoding)];
 }
 
 function systemMessage(message: LlmMessage): Record<string, unknown> {
@@ -77,7 +89,17 @@ function userOrToolMessages(message: LlmMessage): Array<Record<string, unknown>>
   return out;
 }
 
-function assistantMessage(message: LlmMessage): Record<string, unknown> {
+function reasoningText(message: LlmMessage): string {
+  return message.content
+    .filter((part) => part.type === "thinking")
+    .map((part) => (part as { text: string }).text)
+    .join("");
+}
+
+function assistantMessage(
+  message: LlmMessage,
+  encoding: OpenAIMessageEncoding,
+): Record<string, unknown> {
   const text = joinTextParts(message);
   const toolCalls = message.content
     .filter((part) => part.type === "tool_use")
@@ -90,6 +112,11 @@ function assistantMessage(message: LlmMessage): Record<string, unknown> {
       };
     });
   const result: Record<string, unknown> = { role: "assistant", content: text };
+  if (encoding.replayReasoningContent === true) {
+    // Sent with the turn it belongs to; a turn that produced no reasoning gets no field at all.
+    const reasoning = reasoningText(message);
+    if (reasoning.length > 0) result.reasoning_content = reasoning;
+  }
   if (toolCalls.length > 0) result.tool_calls = toolCalls;
   return result;
 }

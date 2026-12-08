@@ -1,5 +1,5 @@
 /**
- * #1067: the ten embedding adapters have ONE implementation. The objects exported by the built
+ * #1067: the eleven embedding adapters have ONE implementation. The objects exported by the built
  * `loopzero-sdk-memory` are the same references as those of `loopzero-sdk/internal/memory-adapters`.
  * `pnpm build` of both packages must precede this file.
  */
@@ -17,6 +17,7 @@ const NAMES = [
   "jinaMemoryEmbeddingProviderAdapter",
   "mistralMemoryEmbeddingProviderAdapter",
   "ollamaMemoryEmbeddingProviderAdapter",
+  "omlxMemoryEmbeddingProviderAdapter",
   "openAiMemoryEmbeddingProviderAdapter",
   "openRouterMemoryEmbeddingProviderAdapter",
   "voyageMemoryEmbeddingProviderAdapter",

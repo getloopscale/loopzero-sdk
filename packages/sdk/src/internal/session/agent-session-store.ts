@@ -42,6 +42,16 @@ function seedTranscript(
 /** The turn to persist: the user's text plus the rich per-turn conversation view. */
 export interface PersistTurnInput {
   userText: string;
+  /**
+   * When the send received the user message. The turn is persisted after the reply, so without it
+   * the user record would carry the time of the write, later than the assistant record.
+   */
+  userSentAt?: Date | undefined;
+  /**
+   * When the run ended. The reply and tool records carry this time: the turn is written after the
+   * caller's wait resolves, so a write-time stamp could fall after the caller's next message.
+   */
+  repliedAt?: Date | undefined;
   /** The turn resumes deferred calls: its first conversation turn holds their results, no user text is written. */
   resumed?: boolean;
   /** The turn ended on these unanswered tool calls; they are marked so a later send can resume them. */
@@ -118,12 +128,13 @@ function hasAssistantContent(a: AssistantTurn): boolean {
 function appendConversation(
   transcript: SessionTranscript,
   conversation: readonly ConversationTurn[],
+  repliedAt: Date | undefined,
 ): void {
   for (const ct of conversation) {
     if (ct.type !== "agentConversationTurn") continue;
     const { assistant, toolResults } = mapAgentTurn(ct.turn.steps);
-    if (hasAssistantContent(assistant)) transcript.appendAssistantTurn(assistant);
-    if (toolResults.length > 0) transcript.appendToolResults(toolResults);
+    if (hasAssistantContent(assistant)) transcript.appendAssistantTurn(assistant, repliedAt);
+    if (toolResults.length > 0) transcript.appendToolResults(toolResults, repliedAt);
   }
 }
 
@@ -292,8 +303,8 @@ export async function persistTurn(
     model: loc.model,
     ...(loc.memoryPartition !== undefined ? { memoryPartition: loc.memoryPartition } : {}),
   });
-  if (turn.resumed !== true) transcript.appendUserTurn(turn.userText);
-  appendConversation(transcript, turn.conversation);
+  if (turn.resumed !== true) transcript.appendUserTurn(turn.userText, turn.userSentAt);
+  appendConversation(transcript, turn.conversation, turn.repliedAt);
   if (turn.deferredToolCalls !== undefined && turn.deferredToolCalls.length > 0) {
     transcript.appendDeferredCalls(
       turn.deferredToolCalls.map((c) => ({

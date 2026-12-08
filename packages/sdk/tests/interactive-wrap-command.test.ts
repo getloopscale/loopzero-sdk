@@ -26,6 +26,7 @@ import { type BwrapDetection, interactiveWrapCommand } from "../src/sandbox/inde
 // By explicit module path, not through the barrel: these are test seams and the package keeps them
 // out of its public surface (see the note at the foot of src/sandbox/index.ts).
 import { __resetInteractiveWarnLatchForTests } from "../src/sandbox/linux-sandbox.js";
+import { seccompArchOf } from "../src/sandbox/seccomp.js";
 
 const detectOk = (): BwrapDetection => ({ ok: true, bin: "/usr/bin/bwrap" });
 const detectFailure = (): BwrapDetection => ({ ok: false, reason: "bwrap not found in PATH" });
@@ -87,7 +88,7 @@ describe("M75 T3.2 — interactiveWrapCommand", () => {
     // passed vacuously: `not.toContain("--bind /w /w")` would be true even with the bind
     // present, because the real form is `'--bind' '/w' '/w'`. A test that cannot fail proves
     // nothing, and this was precisely the one protecting read-only mode.
-    // B-600: on x86_64 the bwrap flags sit one quoting level deeper, inside the pipeline that pipes
+    // B-600: on x86_64 and aarch64 the bwrap flags sit one quoting level deeper, inside the pipeline that pipes
     // the seccomp program; `atBwrapLevel` reads them at their own level.
     expect(atBwrapLevel(out)).toContain("'--ro-bind' '/' '/'");
     expect(atBwrapLevel(out), "read-only must not write-bind the cwd").not.toContain(
@@ -111,7 +112,7 @@ describe("M75 T3.2 — interactiveWrapCommand", () => {
     expect(out, "the wrap must not read the program from a host file").not.toMatch(/3< /);
     expect(out).not.toContain(".bpf");
     expect(out).not.toContain("ab-seccomp-");
-    if (process.arch === "x64")
+    if (seccompArchOf(process.arch) !== undefined)
       expect(out, "the filter must still be installed").toContain("--seccomp");
   });
 

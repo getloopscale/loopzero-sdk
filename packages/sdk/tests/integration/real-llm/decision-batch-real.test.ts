@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { evaluateDecision, evaluateDecisions } from "../../../src/index.js";
+import { evaluateDecision, evaluateDecisions } from "../../../src/decision.js";
 import { useTempCwd } from "../../helpers/temp-workspace.js";
 import { resolveRealLlmEnv } from "./_helpers/real-llm-env.js";
 

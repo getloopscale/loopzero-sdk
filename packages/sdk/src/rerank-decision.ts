@@ -9,7 +9,6 @@
  */
 
 import { DecisionRequestError } from "./decision-evaluation.js";
-import type { ErrorCode } from "./errors-base.js";
 import { LoopZeroAgentError } from "./errors-base.js";
 import { decisionRequestProblem } from "./internal/decision/decision-contract.js";
 import {
@@ -19,6 +18,7 @@ import {
   rerankAnswer,
   rerankRequestBody,
 } from "./internal/decision/rerank-codec.js";
+import { decisionFailureErrorCode } from "./internal/decision/system-one-failure-codes.js";
 import { boundFetch } from "./internal/runtime-fetch.js";
 import { trimTrailingSlashes } from "./internal/trim-trailing-slashes.js";
 import type { DecisionValue } from "./types/decision.js";
@@ -62,16 +62,6 @@ const FAILURE_CODES: Record<RerankFailureReason, { code: string }> = {
 
 const MAX_ERROR_BODY_CHARS = 2048;
 
-function providerErrorCode(reason: RerankFailureReason, statusCode?: number): ErrorCode {
-  if (reason === "timeout") return "timeout";
-  if (reason === "network") return "network";
-  if (statusCode === 401 || statusCode === 403) return "auth_failed";
-  if (statusCode === 429) return "rate_limit";
-  if (statusCode !== undefined && statusCode >= 500) return "server_error";
-  if (statusCode !== undefined && statusCode >= 400) return "invalid_request";
-  return "unknown";
-}
-
 function isRetryableFailure(reason: RerankFailureReason, statusCode?: number): boolean {
   if (reason === "timeout" || reason === "network") return true;
   if (reason !== "http_status" || statusCode === undefined) return false;
@@ -104,7 +94,7 @@ export class RerankBackendError extends LoopZeroAgentError {
       metadata: {
         provider: `rerank-${protocol}`,
         endpoint,
-        code: providerErrorCode(reason, statusCode),
+        code: decisionFailureErrorCode(reason, statusCode),
         ...(statusCode !== undefined ? { statusCode } : {}),
         ...(body !== undefined ? { raw: body } : {}),
       },

@@ -305,6 +305,7 @@ function makeNotifier(): { promise: Promise<void>; resolve: () => void } {
 function applyScriptMetrics(base: RunResult, script: FixtureScript): void {
   if (script.usage !== undefined) base.usage = script.usage;
   if (script.cost !== undefined) base.cost = script.cost;
+  if (script.servedServiceTier !== undefined) base.servedServiceTier = script.servedServiceTier;
   if (script.stoppedAtIterationLimit === true) base.stoppedAtIterationLimit = true;
   if (script.stoppedByDoomLoop === true) base.stoppedByDoomLoop = true;
   if (script.deferredToolCalls !== undefined && base.status === "deferred") {
