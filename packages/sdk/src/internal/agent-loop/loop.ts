@@ -9,7 +9,7 @@ import { validateResponse } from "../runtime/validation/validate-response.js";
 import { evaluateBudgetGate } from "./budget-gate.js";
 import { firstDoomLoopVerdict } from "./doom-loop-tracker.js";
 import { initLoopContext, type LoopContext } from "./loop-context-init.js";
-import { finalizeLoopOutput } from "./loop-finalize.js";
+import { finalizeLoopOutput, runUsageAndCost } from "./loop-finalize.js";
 import { type LlmTurnOutput, streamLlmTurn } from "./loop-llm-stream.js";
 import { applyResume } from "./loop-resume.js";
 import { recordThinkingOnSilentToolRound, thinkingStep } from "./loop-thinking-steps.js";
@@ -132,6 +132,7 @@ export async function runAgentLoop(inputs: AgentLoopInputs): Promise<AgentLoopOu
     await inputs.pluginManager?.runOnSessionEndHooks({
       agentId: inputs.agentId,
       runId: inputs.runId,
+      ...runUsageAndCost(inputs, ctxRef),
     });
     if (
       ctxRef !== undefined &&

@@ -5989,7 +5989,7 @@
       },
       "PostAssistantReplyContext": {
         "tier": "stable",
-        "declaration": "interface PostAssistantReplyContext {\n    prompt: string;\n    reply: string;\n    agentId: string;\n    runId: string;\n    usedTools: boolean;\n    memoryContext?: MemoryContext;\n}"
+        "declaration": "interface PostAssistantReplyContext {\n    prompt: string;\n    reply: string;\n    agentId: string;\n    runId: string;\n    usedTools: boolean;\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n    memoryContext?: MemoryContext;\n}"
       },
       "PostToolCallContext": {
         "tier": "stable",
@@ -6381,7 +6381,7 @@
       },
       "SessionLifecycleContext": {
         "tier": "stable",
-        "declaration": "interface SessionLifecycleContext {\n    agentId: string;\n    runId: string;\n}"
+        "declaration": "interface SessionLifecycleContext {\n    agentId: string;\n    runId: string;\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n}"
       },
       "SessionMessage": {
         "tier": "stable",
@@ -8444,7 +8444,7 @@
       },
       "PostAssistantReplyContext": {
         "tier": "stable",
-        "declaration": "interface PostAssistantReplyContext {\n    prompt: string;\n    reply: string;\n    agentId: string;\n    runId: string;\n    usedTools: boolean;\n    memoryContext?: MemoryContext;\n}"
+        "declaration": "interface PostAssistantReplyContext {\n    prompt: string;\n    reply: string;\n    agentId: string;\n    runId: string;\n    usedTools: boolean;\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n    memoryContext?: MemoryContext;\n}"
       },
       "PostToolCallContext": {
         "tier": "stable",
@@ -8836,7 +8836,7 @@
       },
       "SessionLifecycleContext": {
         "tier": "stable",
-        "declaration": "interface SessionLifecycleContext {\n    agentId: string;\n    runId: string;\n}"
+        "declaration": "interface SessionLifecycleContext {\n    agentId: string;\n    runId: string;\n    usage?: TokenUsage;\n    cost?: CostBreakdown;\n}"
       },
       "SessionMessage": {
         "tier": "stable",

@@ -129,6 +129,7 @@
 
 ### Added
 
+- `post_assistant_reply` and `on_session_end` hooks receive the run's `usage` and `cost`, as `RunResult` reports them, so an app can record what a run the framework started for it cost (getloopscale/loopzero#25).
 - `CustomTool.endsRun`: the first successful call of a tool marked with it ends the run as `finished`, with the tool's text as the result, so a model that keeps calling a submit tool cannot run the iteration budget out; a failed call lets the model try again (getloopscale/loopzero#28).
 - An OAuth credential without a refresh token can be stored: `refresh` is optional on `StoredOAuthCredential` and `OAuthTokens`, an empty one is stored as absent, and once such a credential expires `ensureFreshCredential` throws `AuthCallbackError` code `oauth_refresh_token_missing` without calling the token endpoint (getloopscale/loopzero#26).
 - `POOLSIDE_BASE_URL` points `poolside/` at a self-managed deployment, since Poolside's hosted inference takes no new accounts. The profile's `signupUrl` now names Poolside's access-methods page (#11).

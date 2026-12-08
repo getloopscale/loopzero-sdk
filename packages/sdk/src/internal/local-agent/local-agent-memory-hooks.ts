@@ -98,6 +98,9 @@ export function wrapRunWithPostReplyHook(args: {
       // them is the signal. Computed here, inside a path that only runs when a hook is registered
       // and is already fire-and-forget, so it never lands on the caller's critical path.
       usedTools: await runCalledATool(args.run),
+      // getloopscale/loopzero#25 — the run's usage and cost, so an app records a run it did not start.
+      ...(result.usage !== undefined ? { usage: result.usage } : {}),
+      ...(result.cost !== undefined ? { cost: result.cost } : {}),
       ...(args.options.memoryContext !== undefined
         ? { memoryContext: args.options.memoryContext }
         : {}),
