@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Agent } from "../../src/index.js";
 import {
@@ -171,6 +171,9 @@ describe("startScriptedModelServer", () => {
     // a service tier. The body the SDK sends carries `service_tier`; the recorded request has to
     // show it, or a consumer reads its absence as the SDK dropping the tier.
     const server = await start([{ text: "one" }]);
+    // An openrouter route resolves its key from OPENROUTER_API_KEY, not from `apiKey`. Stubbed so
+    // the test does not depend on the developer's shell (turbo strips that variable).
+    vi.stubEnv("OPENROUTER_API_KEY", "local");
     const agent = await Agent.create({
       apiKey: "local",
       model: { id: "openrouter/openai/gpt-4o-mini", url: server.url, serviceTier: "priority" },
@@ -178,9 +181,10 @@ describe("startScriptedModelServer", () => {
     });
     try {
       const result = await (await agent.send("hi")).wait();
-      expect(result.status).toBe("finished");
+      expect(result.status, JSON.stringify(result)).toBe("finished");
     } finally {
       await agent[Symbol.asyncDispose]?.();
+      vi.unstubAllEnvs();
     }
     const body = server.requests[0]?.body;
     expect(body?.service_tier).toBe("priority");
