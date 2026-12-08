@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import * as barrel from "../src/index.js";
 import { renderToolList, withDescription, withName } from "../src/internal/tool-aci.js";
 import { createReadFileTool } from "../src/read-file.js";
 import { textHandler } from "./text-handler.js";
@@ -195,9 +196,10 @@ describe("renderToolList", () => {
 });
 
 describe("sdk-tools barrel — tool-aci", () => {
-  it("re-exports withDescription and renderToolList", async () => {
-    const mod = await import("../src/index.js");
-    expect(typeof mod.withDescription).toBe("function");
-    expect(typeof mod.renderToolList).toBe("function");
+  // Imported at the top of the file, so the barrel's transform is paid while collecting the file
+  // rather than inside this test's 5 s budget, which a loaded machine exceeded.
+  it("re-exports withDescription and renderToolList", () => {
+    expect(barrel.withDescription).toBe(withDescription);
+    expect(barrel.renderToolList).toBe(renderToolList);
   });
 });
