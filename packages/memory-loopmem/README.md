@@ -39,6 +39,7 @@ const facts = await agent.memory.recall("what does Alice eat?");
 | `apiKey` | The server's `LOOPMEM_API_KEY`, sent as a bearer token. Leave out for a server with no key. |
 | `timeoutMs` | How long one request may take. Default 30000. |
 | `fetch` | Replaces the global `fetch`. |
+| `scope` | Which id of the context `write` and `recall` use: `user` (`ctx.userId`, the default), `agent` (`ctx.agentId`) or `session` (`ctx.sessionId`). A context without that id is refused as `invalid_input`. |
 
 ## What it does
 
@@ -49,8 +50,27 @@ const facts = await agent.memory.recall("what does Alice eat?");
 | `recall(query, ctx, k)` | `POST /v1/recall` with `topK` | Returns what any session of that user wrote. `k` is held to LoopMem's bound of 100. |
 | `delete(id)` | `POST /v1/forget` | A soft delete on the server. |
 
-The adapter offers the model no tools of its own, and it does not use LoopMem's session and agent
-scopes, `reflect`, or skills.
+The adapter offers the model no tools of its own, and it does not use LoopMem's skills.
+
+## Scopes, categories and reflect
+
+`LoopMemAdapter` (exported for direct use) also takes the scope explicitly, as `{ userId }`,
+`{ agentId }` or `{ sessionId }`:
+
+| Call | Request | Notes |
+|---|---|---|
+| `remember(scope, text, opts)` | `POST /v1/remember` | `infer` is `false` unless asked. `category`, `metadata`, `expiresAt` and `idempotencyKey` are sent when given. Resolves with what was stored. |
+| `listScope(scope, opts)` | `GET /v1/scopes/<type>/<id>/memories` | Newest first, of one `category` when given, following the cursor up to `limit` (default 100). A memory a newer one replaced, or a forgotten one, is left out unless `includeInvalid`. |
+| `reflect(scope)` | `POST /v1/reflect` | Asks the server to consolidate the scope. Needs a server with a working language model. |
+| `forget(memoryId)` | `POST /v1/forget` | Takes the plain id `remember` or `listScope` returned. |
+
+An agent's standing instructions, for example, are notes in its scope that every run reads:
+
+```ts
+const memory = new LoopMemAdapter({ baseUrl, apiKey });
+await memory.remember({ agentId: "compass" }, "Answer in Portuguese.", { category: "instructions" });
+const instructions = await memory.listScope({ agentId: "compass" }, { category: "instructions" });
+```
 
 ## Errors
 
@@ -63,4 +83,6 @@ LoopMem's own error code and text. It never carries the key.
 
 `tests/live.test.ts` runs when `LOOPMEM_LIVE_URL` names a running server, with
 `LOOPMEM_LIVE_API_KEY` when the server has a key. It stores a fact, recalls it as its user, checks
-that another user does not get it, and forgets it.
+that another user does not get it, and forgets it. `tests/live-scoped.test.ts` stores an agent's
+note and checks that a new adapter lists it for that agent and category only, and that a forgotten
+note is no longer listed; it needs no working language model on the server.

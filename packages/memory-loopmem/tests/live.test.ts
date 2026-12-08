@@ -38,6 +38,8 @@ describe.skipIf(URL_ === "")("LoopMemAdapter against a real server", () => {
 
   it("a wrong key is refused as auth_failed", async () => {
     const wrong = new LoopMemAdapter({ baseUrl: URL_, apiKey: "not-the-key" });
-    await expect(wrong.recall("anything", ctx)).rejects.toMatchObject({ code: "auth_failed" });
+    await expect(wrong.recall("anything", ctx)).rejects.toMatchObject({
+      code: "auth_failed",
+    });
   }, 30_000);
 });
