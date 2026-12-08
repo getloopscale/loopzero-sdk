@@ -84,8 +84,13 @@ export function wrapRunWithPostReplyHook(args: {
 }): Run {
   const handlers = args.pluginManager.hooksFor("post_assistant_reply");
   if (handlers.length === 0) return args.run;
+  // Once per run, not once per `wait()`: the SDK awaits the run besides the caller, and the hook
+  // carries the run's cost, so a second call made an app that records usage here count it twice.
+  let fired = false;
   const wrappedWait: Run["wait"] = async () => {
     const result = await args.run.wait();
+    if (fired) return result;
+    fired = true;
     const replyText = (result as { result?: string }).result ?? "";
     const ctx = {
       prompt: args.userText,

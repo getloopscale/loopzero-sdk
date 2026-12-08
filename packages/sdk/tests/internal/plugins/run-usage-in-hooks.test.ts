@@ -119,4 +119,41 @@ describe("hooks that end a run carry its usage", () => {
       await agent[Symbol.asyncDispose]?.();
     }
   });
+
+  it("fires post_assistant_reply once per run, however many times wait() is called", async () => {
+    // Since this hook carries the cost, a second call for the same run makes an app that records
+    // usage there count it twice. The SDK itself awaits the run besides the caller, so the hook
+    // fired twice on every turn even when the caller awaited once (getloopscale/loopzero-sdk#12).
+    const server = await startScriptedModelServer({ steps: [{ text: "done" }] });
+    servers.push(server);
+    const replies: PostAssistantReplyContext[] = [];
+    const agent = await Agent.create({
+      apiKey: "local",
+      model: server.model,
+      local: { cwd: process.cwd() },
+      plugins: [
+        {
+          name: "reply-counter",
+          version: "1.0.0",
+          kind: "general",
+          register: (ctx) => {
+            ctx.on("post_assistant_reply", (c) => {
+              replies.push(c);
+            });
+          },
+        },
+      ],
+    });
+    try {
+      const run = await agent.send("hi");
+      await run.wait();
+      await run.wait();
+      await vi.waitFor(() => expect(replies.length).toBeGreaterThan(0));
+      // Let any late duplicate land before counting.
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect(replies).toHaveLength(1);
+    } finally {
+      await agent[Symbol.asyncDispose]?.();
+    }
+  });
 });
