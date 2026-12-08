@@ -18,6 +18,7 @@ export default defineConfig({
     voice: "src/voice.ts",
     "web-fetch-readable": "src/web-fetch-readable.ts",
     "media-generation": "src/media-generation.ts",
+    computer: "src/computer.ts",
   },
   format: ["esm", "cjs"],
   dts: {
@@ -37,6 +38,7 @@ export default defineConfig({
       voice: "src/voice.ts",
       "web-fetch-readable": "src/web-fetch-readable.ts",
       "media-generation": "src/media-generation.ts",
+      computer: "src/computer.ts",
     },
   },
   sourcemap: true,

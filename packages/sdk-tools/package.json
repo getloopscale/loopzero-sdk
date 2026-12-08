@@ -139,6 +139,16 @@
         "default": "./dist/xai-code-execution.cjs"
       }
     },
+    "./computer": {
+      "import": {
+        "types": "./dist/computer.d.ts",
+        "default": "./dist/computer.js"
+      },
+      "require": {
+        "types": "./dist/computer.d.cts",
+        "default": "./dist/computer.cjs"
+      }
+    },
     "./voice": {
       "import": {
         "types": "./dist/voice.d.ts",

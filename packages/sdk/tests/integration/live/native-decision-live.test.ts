@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { evaluateNativeDecisions, type NativeDecisionProvider } from "../../../src/index.js";
+import { evaluateNativeDecisions, type NativeDecisionProvider } from "../../../src/decision.js";
 
 // Celeris's documented ticket, https://docs.celeris.ai/decisions.md ("Question types").
 const TICKET = {

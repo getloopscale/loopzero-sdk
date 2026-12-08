@@ -161,6 +161,10 @@
 - `providerFromApiKeyPrefix` attributes `sk-bf-` keys to `bifrost` instead of `openai`.
 - The package is `loopzero-sdk` and its version line restarts at `0.1.0`. Nothing answers to the previous name: update imports, the `LOOPZERO_*` environment variables and the `.loopzero/` state directory when upgrading.
 
+### Removed
+
+- The decision API left the root entry for the new `loopzero-sdk/decision` sub-path: `evaluateDecision`, `DecisionEvaluateTool`, `decide`, the Liquid, native, rerank and Levanto backends, their errors and their types, 86 names in all with unchanged signatures. `AgentOptions.decisions` and `DecisionModelSettings` stay on the root. This brings `dist/index.js` from 51510 to 32604 gzipped bytes, under its 34500 budget (getloopscale/loopzero-sdk#10).
+
 ### Fixed
 
 - A token refresh whose response carries no new `refresh_token` keeps the stored one instead of failing with `token response had no refresh_token` (getloopscale/loopzero#26).

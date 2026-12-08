@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { DecisionEvaluateTool } from "../../src/decision.js";
 import { createDecisionEvaluateToolWith } from "../../src/decision-evaluate-tool.js";
 import type { DecisionAgentDeps } from "../../src/decision-evaluation.js";
 import { DecisionRequestError } from "../../src/decision-evaluation.js";
-import { Agent, ConfigurationError, DecisionEvaluateTool } from "../../src/index.js";
+import { Agent, ConfigurationError } from "../../src/index.js";
 import {
   decisionToolsForRun,
   validateDecisionSettings,

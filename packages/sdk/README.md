@@ -153,8 +153,13 @@ if (!breaker.shouldSkip("remote")) {
 `evaluateDecision` asks a model one question whose answer has a declared kind and returns the
 answer already checked against the question, with the model's reason. Code can branch on it.
 
+The decision API is imported from `loopzero-sdk/decision`: `evaluateDecision`,
+`DecisionEvaluateTool`, `decide` and the Liquid, native, rerank and Levanto backends below, with
+their types and errors. Only `AgentOptions.decisions` and its `DecisionModelSettings` type are on
+the root entry.
+
 ```ts
-import { evaluateDecision } from "loopzero-sdk";
+import { evaluateDecision } from "loopzero-sdk/decision";
 
 const route = await evaluateDecision(
   {
@@ -214,7 +219,7 @@ override included), then the agent's `model`. The tool reuses the agent's `apiKe
 and first `local.cwd`. `decisions: {}` is enough to turn the tool on. `Agent.create` refuses, with
 `invalid_decision_settings`, a `decisions` that is not an object, a bad `maxRetries`, a cloud
 agent, and a `tools` entry already named `decision_evaluate`. To give the tool to an agent by hand
-with a fixed model, use `DecisionEvaluateTool.create({ model })`.
+with a fixed model, use `DecisionEvaluateTool.create({ model })` from `loopzero-sdk/decision`.
 
 Each decision runs a short-lived agent with no builtin tools and memory off, so it leaves no
 transcript. A call costs at least two model round trips: the tool call and the reply that ends

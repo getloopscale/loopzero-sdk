@@ -103,10 +103,12 @@ See the monorepo `CHANGELOG.md` for the 1.x → 2.0 package-split migration note
 
 ## `xwdToPng`
 
+`xwdToPng`, `readXwdHeader` and `createComputerTool` are imported from `loopzero-sdk-tools/computer`.
+
 Decodes the X Window Dump that Xvfb keeps under `-fbdir` into a PNG:
 
 ```ts
-import { xwdToPng, XwdNotWrittenError } from "loopzero-sdk-tools";
+import { xwdToPng, XwdNotWrittenError } from "loopzero-sdk-tools/computer";
 
 try {
   const { png, width, height } = xwdToPng(new Uint8Array(await readFile(path)), path);
@@ -128,7 +130,7 @@ naming the file, the field and its value; a file shorter than its header or pixe
 A computer-use tool for an X11 desktop: `screenshot`, `mouse_move`, `left_click` and `type`.
 
 ```ts
-import { createComputerTool } from "loopzero-sdk-tools";
+import { createComputerTool } from "loopzero-sdk-tools/computer";
 
 const computer = createComputerTool({
   display: ":99",

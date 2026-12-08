@@ -10,6 +10,7 @@
     "skipLibCheck": true
   },
   "include": [
+    "src/decision.ts",
     "src/messages.ts",
     "src/path-safety.ts",
     "src/compaction.ts",

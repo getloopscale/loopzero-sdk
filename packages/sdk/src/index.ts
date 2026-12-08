@@ -64,27 +64,6 @@ export {
 } from "./credential-presence.js";
 // Cron façade
 export { Cron } from "./cron.js";
-export {
-  type DecideOptions,
-  type Decision,
-  DecisionChecksumError,
-  type DecisionSession,
-  type DecisionTokens,
-  decide,
-} from "./decide.js";
-export {
-  DecisionEvaluateTool,
-  type DecisionEvaluateToolOptions,
-} from "./decision-evaluate-tool.js";
-export {
-  DecisionAnswerError,
-  type DecisionBatchOutcome,
-  type DecisionError,
-  DecisionRequestError,
-  DecisionRunError,
-  evaluateDecision,
-  evaluateDecisions,
-} from "./decision-evaluation.js";
 export { type DefineProviderOptions, Provider } from "./define-provider.js";
 // SE23 — opt-in `skill_read` tool factory (model-facing lazy skill read).
 export { SkillReadTool } from "./define-skill-read-tool.js";
@@ -326,21 +305,6 @@ export {
   type LayerValues,
   verifyLayerOrdering,
 } from "./layer-fold.js";
-// Levanto's Sage `/decide`: ranking a list and a verdict per tag, on text or an image.
-export { sortLevantoItems, tagLevantoContent } from "./levanto-sage.js";
-// Liquid decisions: decision questions answered by Liquid AI's d1 models over `/systemone`.
-export {
-  estimateLiquidNumber,
-  evaluateLiquidDecision,
-  evaluateLiquidDecisions,
-  type LiquidDecisionBatchOutcome,
-} from "./liquid-decision.js";
-export {
-  LiquidDecisionError,
-  type LiquidDecisionErrorKind,
-  type LiquidDecisionFailure,
-  LiquidUnsupportedQuestionError,
-} from "./liquid-decision-errors.js";
 // Subscription primitives (G8 — ADRs D422-D429) live at the dedicated
 // `loopzero-sdk/subscription` sub-export to keep them off the main `index.ts`
 // DTS bundle (same isolation pattern as `path-safety` per tsup.config.ts
@@ -372,18 +336,6 @@ export {
   type MigrateResult,
   migrateSqliteToLance,
 } from "./migrate.js";
-// Native decisions: Celeris, Fastino, Levanto, Nace and SubQ decision models over `/systemone`.
-export {
-  evaluateNativeDecision,
-  evaluateNativeDecisions,
-  type NativeDecisionBatchOutcome,
-} from "./native-decision.js";
-export {
-  NativeDecisionError,
-  type NativeDecisionErrorKind,
-  type NativeDecisionFailure,
-  NativeUnsupportedQuestionError,
-} from "./native-decision-errors.js";
 export {
   applyMode,
   type PermissionAction,
@@ -440,13 +392,6 @@ export {
   type RetentionPolicy,
   RetentionPolicyError,
 } from "./reap-plan.js";
-// Rerank decisions: boolean and choice questions answered by a `/rerank` server.
-export {
-  evaluateRerankDecision,
-  RerankBackendError,
-  type RerankDecisionError,
-  RerankUnsupportedQuestionError,
-} from "./rerank-decision.js";
 // M23 — schema normalizer (Zod default; JSON Schema / ArkType / Valibot adapters).
 export { type NormalizedJsonSchema, normalizeSchema } from "./schema-normalizer.js";
 // Personality presets (Hermes #26, ADRs D160-D169)
@@ -535,26 +480,9 @@ export type {
 export type { AgentLike, RunLike } from "./types/agent-like.js";
 // SE7 — structured/multimodal tool-result content blocks (explicit for rollup-dts).
 export type { ImageBlock, ToolResultContentBlock } from "./types/content-blocks.js";
-// Typed decisions (`evaluateDecision`, `decision_evaluate`, `AgentOptions.decisions`).
-export type {
-  BooleanDecisionQuestion,
-  ChoiceDecisionQuestion,
-  DecisionConfidence,
-  DecisionConfidenceUnavailableReason,
-  DecisionContext,
-  DecisionKind,
-  DecisionModelSettings,
-  DecisionQuestion,
-  DecisionQuestionBase,
-  DecisionResult,
-  DecisionUsage,
-  DecisionValue,
-  DecisionViolation,
-  DecisionViolationKind,
-  EvaluateDecisionOptions,
-  EvaluateDecisionsOptions,
-  ScoreDecisionQuestion,
-} from "./types/decision.js";
+// `AgentOptions.decisions` names this type, so it stays on the root. The decision API itself
+// (`evaluateDecision`, `decision_evaluate`, the decision backends) is on `loopzero-sdk/decision`.
+export type { DecisionModelSettings } from "./types/decision.js";
 export type { EnvPolicy } from "./types/env-policy.js";
 export type { ForkOptions, ForkResult } from "./types/fork.js";
 // M80 — `JudgeResult` and `Verdict` become public.
@@ -571,27 +499,6 @@ export type { JudgeResult, Verdict } from "./types/goal-events.js";
 export type { HookApprovalGate, HookApprovalRequest } from "./types/hooks.js";
 // Type contract
 export type * from "./types/index.js";
-export type {
-  LevantoSageOptions,
-  LevantoSortQuestion,
-  LevantoSortResult,
-  LevantoTagsQuestion,
-  LevantoTagsResult,
-  LevantoTagVerdict,
-} from "./types/levanto-sage.js";
-export type {
-  LiquidBooleanEstimate,
-  LiquidChoiceEstimate,
-  LiquidDecisionEstimate,
-  LiquidDecisionFailureReason,
-  LiquidDecisionOptions,
-  LiquidDecisionResult,
-  LiquidDecisionsOptions,
-  LiquidNumberEstimate,
-  LiquidNumberQuestion,
-  LiquidScoreEstimate,
-  LiquidUnsupportedReason,
-} from "./types/liquid-decision.js";
 // OC-131 — the memory index storage port, named explicitly for rollup-dts (same reason as above).
 export type {
   MemoryIndexChunk,
@@ -604,18 +511,6 @@ export type {
   MemoryIndexTextMatch,
   MemoryIndexVectorMatch,
 } from "./types/memory-index-store.js";
-export type {
-  NativeBooleanEstimate,
-  NativeChoiceEstimate,
-  NativeDecisionEstimate,
-  NativeDecisionFailureReason,
-  NativeDecisionOptions,
-  NativeDecisionProvider,
-  NativeDecisionResult,
-  NativeDecisionsOptions,
-  NativeScoreEstimate,
-  NativeUnsupportedReason,
-} from "./types/native-decision.js";
 export type { LlmCallContext, ToolContext } from "./types/plugin.js";
 // SE24 — guardrail processor pipeline (inputProcessors / outputProcessors).
 export type {
@@ -626,15 +521,6 @@ export type {
   ProcessorTripwire,
   ProcessorViolation,
 } from "./types/processors.js";
-export type {
-  RerankBackendFailure,
-  RerankDecisionOptions,
-  RerankDecisionQuestion,
-  RerankDecisionResult,
-  RerankFailureReason,
-  RerankProtocol,
-  RerankUnsupportedReason,
-} from "./types/rerank-decision.js";
 // SE3 — multi-agent provenance. Explicit re-export so rollup-dts surfaces it in
 // the bundled .d.ts (the `export type *` star does not reliably propagate — same
 // reason as `CustomTool` above).

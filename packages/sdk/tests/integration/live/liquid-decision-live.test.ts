@@ -17,7 +17,7 @@ import {
   estimateLiquidNumber,
   evaluateLiquidDecision,
   evaluateLiquidDecisions,
-} from "../../../src/index.js";
+} from "../../../src/decision.js";
 
 const enabled =
   process.env.LOOPZERO_LIVE_LIQUID === "1" && process.env.LIQUID_API_KEY !== undefined;

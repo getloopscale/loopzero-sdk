@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { evaluateRerankDecision, type RerankProtocol } from "../../../src/index.js";
+import { evaluateRerankDecision, type RerankProtocol } from "../../../src/decision.js";
 
 const baseUrl = process.env.LOOPZERO_RERANK_BASE_URL;
 const protocol = (process.env.LOOPZERO_RERANK_PROTOCOL ?? "tei") as RerankProtocol;

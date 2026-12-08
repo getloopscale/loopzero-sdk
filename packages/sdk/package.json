@@ -88,6 +88,16 @@
         "default": "./dist/hooks-approval.cjs"
       }
     },
+    "./decision": {
+      "import": {
+        "types": "./dist/decision.d.ts",
+        "default": "./dist/decision.js"
+      },
+      "require": {
+        "types": "./dist/decision.d.cts",
+        "default": "./dist/decision.cjs"
+      }
+    },
     "./messages": {
       "import": {
         "types": "./dist/messages.d.ts",

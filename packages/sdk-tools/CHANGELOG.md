@@ -861,6 +861,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `loopzero-sdk` peer range is `>=0.2.0 <1.0.0`.
 
+### Removed
+
+- `createComputerTool` and the xwd decoder (`xwdToPng`, `readXwdHeader`, `XWD_LIMITS`, `XwdFormatError`, `XwdNotWrittenError`, with their option and header types) left the root entry for the new `loopzero-sdk-tools/computer` sub-path, with unchanged signatures. This brings `dist/index.js` from 40568 to 37294 gzipped bytes, under its 38000 budget (getloopscale/loopzero-sdk#10).
+
 ## [0.1.0] — 2026-06-08
 
 ### Added

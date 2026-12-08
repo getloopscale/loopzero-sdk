@@ -17,7 +17,7 @@ import {
   evaluateNativeDecisions,
   sortLevantoItems,
   tagLevantoContent,
-} from "../../../src/index.js";
+} from "../../../src/decision.js";
 
 const enabled =
   process.env.LOOPZERO_LIVE_LEVANTO === "1" && process.env.LEVANTO_API_KEY !== undefined;

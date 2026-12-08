@@ -30,7 +30,6 @@ export {
   type SessionArtifactStore,
   type SessionArtifactStoreOptions,
 } from "./artifact-store.js";
-export { type CreateComputerToolOptions, createComputerTool } from "./computer-tool.js";
 export {
   type CreateCurrentTimeToolOptions,
   createCurrentTimeTool,
@@ -170,11 +169,3 @@ export {
   createGenericHttpSearchAdapter,
 } from "./web-search-http.js";
 export { type CreateWriteFileToolOptions, createWriteFileTool } from "./write-file.js";
-export {
-  readXwdHeader,
-  XWD_LIMITS,
-  XwdFormatError,
-  type XwdHeader,
-  XwdNotWrittenError,
-  xwdToPng,
-} from "./xwd.js";
