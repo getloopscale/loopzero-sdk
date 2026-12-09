@@ -1,5 +1,11 @@
 # Changelog — loopzero-sdk-memory
 
+## 0.2.3
+
+### Patch Changes
+
+- The optional `better-sqlite3` peer accepts 13 as well as 12. 13 declares Node `>=22` and runs on N-API, while 12 declares Node 20 to 26 only. An app that pinned 13 used to get a second copy of `loopzero-sdk` under pnpm, one per `better-sqlite3` version, so a cron job registered through one copy was missing from `Cron.list()` on the other ([getloopscale/loopzero#37](https://github.com/getloopscale/loopzero/issues/37)). The full suite runs on 13.2.0.
+
 ## 0.2.2
 
 ### Patch Changes
