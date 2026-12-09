@@ -118,6 +118,8 @@ interface OpenAIDeltaChunk {
     /** Anthropic-on-OpenRouter passes cache_creation_tokens top-level (a peer#10266). */
     cache_creation_input_tokens?: number;
     cache_read_input_tokens?: number;
+    /** OpenRouter: the amount charged for the request, on every response (#57). */
+    cost?: unknown;
   };
   /**
    * In-stream provider error. OpenRouter (and some OpenAI-compatible proxies)
@@ -467,6 +469,8 @@ class OpenAIStreamAccumulator {
       outputTokens: this.usage.completion_tokens,
       reasoningTokens: this.usage.completion_tokens_details?.reasoning_tokens,
       servedServiceTier: this.servedServiceTier,
+      // Only OpenRouter's `cost` is its billing; another provider's field of that name is not read.
+      ...(this.providerName === "openrouter" ? { reportedCost: this.usage.cost } : {}),
     });
     if (this.tokenLogprobs.length > 0) finish.tokenLogprobs = [...this.tokenLogprobs];
     return finish;
