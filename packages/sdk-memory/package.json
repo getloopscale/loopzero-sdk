@@ -1,6 +1,6 @@
 {
   "name": "loopzero-sdk-memory",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Memory subsystem for loopzero-sdk — MemoryProvider impls (markdown file store today; LanceDB + embeddings + circuit breaker next iters). Consumes the kernel-facing port from sdk-core.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -45,7 +45,7 @@
   },
   "peerDependencies": {
     "loopzero-sdk": "workspace:^",
-    "better-sqlite3": "^12.0.0",
+    "better-sqlite3": "^12.0.0 || ^13.0.0",
     "sqlite-vec": ">=0.1.0",
     "@lancedb/lancedb": ">=0.20.0"
   },
@@ -66,7 +66,7 @@
     "vitest": "^4.1.8",
     "loopzero-sdk": "workspace:*",
     "@types/better-sqlite3": "^7.6.13",
-    "better-sqlite3": "^12.10.0",
+    "better-sqlite3": "^13.2.0",
     "sqlite-vec": "^0.1.6"
   },
   "publishConfig": {
