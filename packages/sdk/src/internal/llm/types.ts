@@ -266,6 +266,12 @@ export interface LlmFinish {
    * otherwise the provider's own word. Absent when the response names no tier.
    */
   servedServiceTier?: string;
+  /**
+   * What the provider says it charged for this request, in USD: OpenRouter's `usage.cost`, "the
+   * total amount charged to your account" (getloopscale/loopzero#57). Absent when the provider
+   * reports no charge; never estimated here.
+   */
+  reportedCostUsd?: number;
 }
 
 export interface LlmClient {

@@ -35,7 +35,7 @@ export interface TokenUsage {
 
 /**
  * Cost confidence level (D377).
- * - `actual`: returned by a provider billing API (e.g. OpenRouter `/generation`).
+ * - `actual`: what the provider billed, as it reported it (OpenRouter's `usage.cost` on each response).
  * - `estimated`: computed from bundled pricing snapshot.
  * - `included`: subscription-included route (Codex CLI, Claude Pro).
  * - `unknown`: pricing data unavailable; `amountUsd` is undefined.

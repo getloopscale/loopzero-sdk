@@ -25,6 +25,7 @@ export interface LlmTurnUsage {
   cacheReadTokens?: number;
   cacheWriteTokens?: number;
   reasoningTokens?: number;
+  reportedCostUsd?: number;
 }
 
 export function accumulateUsage(usage: UsageAccumulator, turn: LlmTurnUsage): void {
@@ -43,7 +44,25 @@ export function accumulateUsage(usage: UsageAccumulator, turn: LlmTurnUsage): vo
     cacheReadTokens: turn.cacheReadTokens,
     cacheWriteTokens: turn.cacheWriteTokens,
     reasoningTokens: turn.reasoningTokens,
+    ...(turn.reportedCostUsd === undefined ? {} : { reportedCostUsd: turn.reportedCostUsd }),
   });
+}
+
+const MICROCENT = 1e6;
+
+/**
+ * The run's cost as the provider billed it, when every request reported its charge (OpenRouter's
+ * `usage.cost`, #57); `undefined` otherwise, and the price snapshot decides.
+ */
+export function reportedUsageCost(reportedUsd: number | undefined): CostBreakdown | undefined {
+  if (reportedUsd === undefined) return undefined;
+  return {
+    amountUsd: Math.round(reportedUsd * MICROCENT) / MICROCENT,
+    status: "actual",
+    currency: "USD",
+    source: "openrouter_api",
+    pricingVersion: undefined,
+  };
 }
 
 export function computeUsageCost(

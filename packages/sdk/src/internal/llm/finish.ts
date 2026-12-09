@@ -120,6 +120,8 @@ export function makeLlmFinish(state: {
   thinking?: import("./types.js").LlmThinkingPart;
   /** The service tier the provider reported serving, already normalized (`service-tier.ts`). */
   servedServiceTier?: string;
+  /** What the provider reports charging for the request, unchecked (#57). */
+  reportedCost?: unknown;
 }): LlmFinish {
   const finish: LlmFinish = {
     stopReason: state.stopReason,
@@ -136,5 +138,16 @@ export function makeLlmFinish(state: {
   assign(finish, "reasoningTokens", state.reasoningTokens);
   if (state.thinking !== undefined) finish.thinking = state.thinking;
   if (state.servedServiceTier !== undefined) finish.servedServiceTier = state.servedServiceTier;
+  if (state.reportedCost !== undefined) {
+    const amount =
+      typeof state.reportedCost === "string" ? Number(state.reportedCost) : state.reportedCost;
+    if (typeof amount === "number" && Number.isFinite(amount) && amount >= 0)
+      finish.reportedCostUsd = amount;
+    else
+      diag(
+        `[loopzero-sdk] provider reported an unusable cost (${String(state.reportedCost)}) — dropping it. ` +
+          `The run's cost falls back to the price snapshot.\n`,
+      );
+  }
   return finish;
 }

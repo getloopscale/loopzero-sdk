@@ -18,6 +18,8 @@ interface StepUsage {
   cacheReadTokens?: number;
   cacheWriteTokens?: number;
   reasoningTokens?: number;
+  /** What the provider reported charging for the step, in USD (#57). */
+  reportedCostUsd?: number;
 }
 
 /**
@@ -42,6 +44,8 @@ export class UsageAccumulator {
   private cacheWrite = 0;
   private reasoning = 0;
   private readonly requests: Array<Omit<TokenUsage, "requests">> = [];
+  private reportedCost = 0;
+  private everyStepReported = true;
 
   add(step: StepUsage): void {
     const inputTokens = step.inputTokens ?? 0;
@@ -54,6 +58,8 @@ export class UsageAccumulator {
     this.cacheRead += cacheReadTokens;
     this.cacheWrite += cacheWriteTokens;
     this.reasoning += reasoningTokens;
+    if (step.reportedCostUsd === undefined) this.everyStepReported = false;
+    else this.reportedCost += step.reportedCostUsd;
     this.requests.push({
       inputTokens,
       outputTokens,
@@ -62,6 +68,14 @@ export class UsageAccumulator {
       ...(reasoningTokens > 0 ? { reasoningTokens } : {}),
       totalTokens: inputTokens + outputTokens,
     });
+  }
+
+  /**
+   * The sum of what the provider reported charging, when every step reported it; `undefined` when
+   * any step did not, so a partial sum is never passed off as the run's cost (#57).
+   */
+  reportedCostUsd(): number | undefined {
+    return this.requests.length > 0 && this.everyStepReported ? this.reportedCost : undefined;
   }
 
   /** Did we observe any usage at all? */

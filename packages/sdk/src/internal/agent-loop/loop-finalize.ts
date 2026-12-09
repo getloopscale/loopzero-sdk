@@ -13,7 +13,7 @@ import type { CostBreakdown, TokenUsage } from "../../types/usage.js";
 import type { IterationBudget } from "../budget/tracker/budget.js";
 import type { LoopContext } from "./loop-context-init.js";
 import type { AgentLoopInputs, AgentLoopOutput } from "./types.js";
-import { computeUsageCost } from "./usage-and-cost.js";
+import { computeUsageCost, reportedUsageCost } from "./usage-and-cost.js";
 
 /**
  * The run's token usage and cost so far, each present only when known. `finalizeLoopOutput` reports
@@ -25,7 +25,7 @@ export function runUsageAndCost(
 ): { usage?: TokenUsage; cost?: CostBreakdown } {
   if (ctx === undefined || !ctx.usage.hasAny()) return {};
   const usage = ctx.usage.toTokenUsage();
-  const cost = computeUsageCost(inputs, usage);
+  const cost = reportedUsageCost(ctx.usage.reportedCostUsd()) ?? computeUsageCost(inputs, usage);
   return cost !== undefined ? { usage, cost } : { usage };
 }
 
