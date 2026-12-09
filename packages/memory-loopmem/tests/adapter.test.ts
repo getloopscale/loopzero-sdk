@@ -25,11 +25,18 @@ const STORED = {
 };
 
 function server(answer: (path: string, body: Record<string, unknown>) => Response) {
-  const calls: Array<{ url: string; body: Record<string, unknown>; authorization: string | null }> =
-    [];
+  const calls: Array<{
+    url: string;
+    body: Record<string, unknown>;
+    authorization: string | null;
+  }> = [];
   const fetchImpl: FetchLike = async (url, init) => {
     const body = JSON.parse(String(init.body)) as Record<string, unknown>;
-    calls.push({ url, body, authorization: new Headers(init.headers).get("authorization") });
+    calls.push({
+      url,
+      body,
+      authorization: new Headers(init.headers).get("authorization"),
+    });
     return answer(new URL(url).pathname, body);
   };
   const adapter = new LoopMemAdapter({
@@ -41,7 +48,10 @@ function server(answer: (path: string, body: Record<string, unknown>) => Respons
 }
 
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
 
 describe("LoopMemAdapter.write", () => {
   it("stores a string as it is, under the user, and returns the stored id", async () => {
@@ -51,7 +61,11 @@ describe("LoopMemAdapter.write", () => {
     expect(calls).toEqual([
       {
         url: "http://mem.example.org/v1/remember",
-        body: { userId: "owner", text: "My home city is Vakodemi-4821.", infer: false },
+        body: {
+          userId: "owner",
+          text: "My home city is Vakodemi-4821.",
+          infer: false,
+        },
         authorization: "Bearer secret-key",
       },
     ]);
@@ -83,7 +97,9 @@ describe("LoopMemAdapter.write", () => {
 
   it("refuses blank content with no request", async () => {
     const { adapter, calls } = server(() => json({ items: [] }));
-    await expect(adapter.write("   ", ctx)).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(adapter.write("   ", ctx)).rejects.toMatchObject({
+      code: "invalid_input",
+    });
     expect(calls).toEqual([]);
   });
 });
@@ -91,7 +107,10 @@ describe("LoopMemAdapter.write", () => {
 describe("LoopMemAdapter.recall", () => {
   it("asks for topK and maps results to facts with score, date and category", async () => {
     const { adapter, calls } = server(() =>
-      json({ results: [{ ...STORED, score: 0.3642073073352081 }], recallId: "r-1" }),
+      json({
+        results: [{ ...STORED, score: 0.3642073073352081 }],
+        recallId: "r-1",
+      }),
     );
     const facts = await adapter.recall("home city", ctx, 3);
     expect(calls[0]).toMatchObject({
@@ -153,7 +172,10 @@ describe("LoopMemAdapter errors", () => {
     ],
     [
       422,
-      { code: "INVALID_BODY", message: "Unrecognized key(s) in object: 'limit'" },
+      {
+        code: "INVALID_BODY",
+        message: "Unrecognized key(s) in object: 'limit'",
+      },
       "invalid_input",
       "recall: LoopMem answered 422 (INVALID_BODY: Unrecognized key(s) in object: 'limit')",
     ],

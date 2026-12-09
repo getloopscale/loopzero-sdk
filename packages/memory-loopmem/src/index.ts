@@ -2,8 +2,17 @@ import { Plugin } from "loopzero-sdk";
 
 import { LoopMemAdapter, type LoopMemAdapterOptions } from "./adapter.js";
 
-export type { FetchLike, LoopMemAdapterOptions } from "./adapter.js";
-export { NOTHING_STORED } from "./adapter.js";
+export type {
+  FetchLike,
+  LoopMemAdapterOptions,
+  LoopMemListOptions,
+  LoopMemMemory,
+  LoopMemRememberOptions,
+  LoopMemScope,
+} from "./adapter.js";
+export { LoopMemAdapter, NOTHING_STORED } from "./adapter.js";
+export { type LoopMemDreamingMemory, loopmemDreamingMemory } from "./dreaming-memory.js";
+export { type LoopMemStandingNotesOptions, loopmemStandingNotes } from "./standing-notes.js";
 
 /**
  * Wire a LoopMem server as the agent's long-term memory.
