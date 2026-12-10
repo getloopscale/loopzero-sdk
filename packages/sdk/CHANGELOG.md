@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4
+
+### Patch Changes
+
+- A run on OpenRouter now reports the cost OpenRouter streamed as its actual cost. In 0.4.3 the cost was read from each response and then dropped before it reached the run, so `cost.status` stayed `unknown` ([getloopscale/loopzero#57](https://github.com/getloopscale/loopzero/issues/57)).
+
 ## 0.4.3
 
 ### Patch Changes
