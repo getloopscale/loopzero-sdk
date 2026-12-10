@@ -45,6 +45,8 @@ export interface LlmTurnOutput {
   thinking?: LlmThinkingPart;
   /** The service tier the provider reported serving this round on, when it named one. */
   servedServiceTier?: string;
+  /** What the provider charged for this round, when it reports its billing (OpenRouter, loopzero#57). */
+  reportedCostUsd?: number;
 }
 
 /**
@@ -240,6 +242,7 @@ export async function streamLlmTurn(
     reasoningTokens: result.reasoningTokens,
     ...(thinking !== undefined ? { thinking } : {}),
     ...servedServiceTierOf(result),
+    ...reportedCostOf(result),
   };
 }
 
@@ -247,6 +250,11 @@ export async function streamLlmTurn(
 function serviceTierRequest(inputs: AgentLoopInputs): Pick<LlmRequest, "serviceTier"> {
   const tier = inputs.model.serviceTier;
   return tier !== undefined ? { serviceTier: tier } : {};
+}
+
+/** loopzero#57: without this copy the run never saw the cost OpenRouter streamed. */
+function reportedCostOf(finish: LlmFinish): Pick<LlmTurnOutput, "reportedCostUsd"> {
+  return finish.reportedCostUsd !== undefined ? { reportedCostUsd: finish.reportedCostUsd } : {};
 }
 
 function servedServiceTierOf(finish: LlmFinish): Pick<LlmTurnOutput, "servedServiceTier"> {
