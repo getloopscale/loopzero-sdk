@@ -109,7 +109,7 @@ jobs:
       - name: Build
         env:
           LOOPZERO_SDK_DOCS: defer
-        run: pnpm build --summarize
+        run: pnpm build --summarize --concurrency=4
 
       - name: Generate the sdk docs (capability map, error codes)
         run: node tools/build-sdk-docs.mjs
@@ -164,10 +164,25 @@ jobs:
       - name: Build
         env:
           LOOPZERO_SDK_DOCS: defer
-        run: pnpm build
+        run: pnpm build --summarize
 
       - name: Generate the sdk docs (capability map, error codes)
         run: node tools/build-sdk-docs.mjs
+
+      - name: Build time per package
+        run: |
+          # shellcheck disable=SC2016 # the single-quoted program is JavaScript, not shell
+          node -e '
+            const fs = require("node:fs");
+            const dir = ".turbo/runs";
+            const file = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort().pop();
+            const run = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
+            const t0 = Math.min(...run.tasks.map((t) => t.execution.startTime));
+            for (const t of run.tasks.sort((a, b) => a.execution.startTime - b.execution.startTime)) {
+              const s = ((t.execution.startTime - t0) / 1000).toFixed(1);
+              const d = ((t.execution.endTime - t.execution.startTime) / 1000).toFixed(1);
+              console.log(`${t.taskId.padEnd(40)} start +${s}s  took ${d}s  ${t.cache.status}`);
+            }'
 
       - name: Wait for the floor build
         env:
