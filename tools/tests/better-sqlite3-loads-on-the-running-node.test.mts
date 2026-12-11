@@ -73,3 +73,24 @@ describe("better-sqlite3 in the lockfile", () => {
     expect(tooNew).toEqual([]);
   });
 });
+
+// What consumers install is the published peer range, not the dev install: a consumer on the
+// engines floor who takes better-sqlite3 13 crashes the same way (getloopscale/loopzero-sdk#17).
+const PUBLISHED_PEERS = ["packages/sdk", "packages/sdk-memory"];
+
+describe("better-sqlite3 in the published peer ranges", () => {
+  it.each(PUBLISHED_PEERS)("%s admits no better-sqlite3 major that needs N-API 10", (pkg) => {
+    const manifest = JSON.parse(readRootFile(`${pkg}/package.json`)) as {
+      peerDependencies?: Record<string, string>;
+    };
+    const range = manifest.peerDependencies?.["better-sqlite3"];
+
+    expect(range, `${pkg} peerDependencies["better-sqlite3"]`).toBeDefined();
+    const majors = (range as string).split("||").map((part) => {
+      const match = part.trim().match(/^[\^~]?(\d+)\.\d+\.\d+$/);
+      expect(match, `unsupported range shape "${part.trim()}" in ${pkg}`).not.toBeNull();
+      return Number((match as RegExpMatchArray)[1]);
+    });
+    expect(majors.filter((major) => major >= FIRST_MAJOR_NEEDING_NAPI_10)).toEqual([]);
+  });
+});

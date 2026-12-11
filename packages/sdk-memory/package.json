@@ -45,7 +45,7 @@
   },
   "peerDependencies": {
     "loopzero-sdk": "workspace:^",
-    "better-sqlite3": "^12.0.0 || ^13.0.0",
+    "better-sqlite3": "^12.0.0",
     "sqlite-vec": ">=0.1.0",
     "@lancedb/lancedb": ">=0.20.0"
   },

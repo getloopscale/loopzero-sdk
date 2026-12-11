@@ -255,6 +255,7 @@
 
 ### Changed
 
+- The `better-sqlite3` peer range is `^12.0.0`: better-sqlite3 13 crashes the process when it opens a database on Node 22.12, the lowest Node this package supports (#17).
 - `providerFromApiKeyPrefix` attributes `sk-bf-` keys to `bifrost` instead of `openai`.
 - The package is `loopzero-sdk` and its version line restarts at `0.1.0`. Nothing answers to the previous name: update imports, the `LOOPZERO_*` environment variables and the `.loopzero/` state directory when upgrading.
 
