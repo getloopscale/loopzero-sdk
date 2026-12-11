@@ -28,6 +28,7 @@
     },
     "loopzero-sdk#build": {
       "dependsOn": [],
+      "env": ["LOOPZERO_SDK_DOCS"],
       "inputs": [
         "src/**",
         "tsup.config.ts",

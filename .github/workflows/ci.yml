@@ -47,6 +47,7 @@ concurrency:
 #   quality          the `quality` script, split into groups by tools/run-quality-group.mjs.
 #   sdk tests        the sdk suite cut into shards with `vitest --shard`.
 #   package tests    every other package's suite, plus the tools and e2e suites.
+#   package coverage the rest of `quality:coverage`, on the floor Node.
 #   sdk merge        reassembles the shards: fails on any failed test in any shard, checks
 #                    that every shard reported, and on the floor Node enforces the coverage
 #                    floors over the merged coverage of the whole suite.
@@ -63,7 +64,7 @@ env:
   # How many slices the sdk suite is cut into. The `shard` list in the `sdk-tests` matrix must
   # count from 1 to this number; `sdk-merge` fails if any slice is missing, so a mismatch is
   # loud rather than a silently untested slice.
-  SDK_SHARD_COUNT: "12"
+  SDK_SHARD_COUNT: "16"
 
 jobs:
   build:
@@ -95,8 +96,18 @@ jobs:
 
       # No turbo cache: one was measured on 2026-09 and saved nothing on a normal push. Every
       # job downstream takes this job's output instead of building again.
+      #
+      # LOOPZERO_SDK_DOCS=defer moves the sdk's generated docs to the next step. Without it the
+      # sdk build first builds all thirteen siblings one at a time, so the capability map can
+      # read their declarations, and turbo then builds them again: 181 of 258 seconds on run
+      # 48882424749. tools/build-sdk-docs.mjs explains the switch.
       - name: Build
+        env:
+          LOOPZERO_SDK_DOCS: defer
         run: pnpm build --summarize
+
+      - name: Generate the sdk docs (capability map, error codes)
+        run: node tools/build-sdk-docs.mjs
 
       - name: Build time per package
         run: |
@@ -221,7 +232,7 @@ jobs:
       fail-fast: false
       matrix:
         node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -250,7 +261,7 @@ jobs:
       #
       # On the floor Node the slice also records coverage into a blob report, which `sdk-merge`
       # reassembles. That replaces the separate coverage job, which ran the whole suite a
-      # second time. A slice sees 1/12 of the suite, so it cannot judge the floors: the
+      # second time. A slice sees 1/16 of the suite, so it cannot judge the floors: the
       # thresholds are zeroed HERE ONLY, and `sdk-merge` enforces the floors declared in
       # packages/sdk/vitest.config.ts over the merged coverage, unchanged.
       - name: sdk suite, one slice, with coverage (floor Node)
@@ -377,10 +388,37 @@ jobs:
       - name: E2E over a real socket (aimock)
         run: pnpm run test:e2e
 
+  package-coverage:
+    # The rest of `pnpm quality:coverage`, on the floor Node only, as the coverage job always
+    # was. Its own job because it is a second full pass over these suites and it was the
+    # slowest leg after the build when it shared a job with them.
+    name: package coverage (node 22.12)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: "22.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-node-22.12
+      - name: Unpack the build output
+        run: tar -xf build-output.tar && rm build-output.tar
+
+      - name: Rebuild native bindings (better-sqlite3 ABI guard)
+        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed, preflight will surface details at test time"
+
+      - name: Install bubblewrap + enable unprivileged userns (kernel-confinement tests)
+        timeout-minutes: 6
+        run: .github/scripts/install-bubblewrap.sh
+
       # The rest of `pnpm quality:coverage`: the sdk's part is measured in `sdk-tests` and
       # enforced in `sdk-merge`. These packages declare no floors; the run still has to pass.
       - name: Coverage (packages other than the sdk)
-        if: matrix.node-version == '22.12'
         # The package list is read from the `quality:coverage` script rather than copied here,
         # so a package added there is covered here too.
         run: |
@@ -561,6 +599,7 @@ jobs:
       - sdk-tests
       - sdk-merge
       - package-tests
+      - package-coverage
       - dependency-review
       - no-reconsumed-changesets
       - sonar

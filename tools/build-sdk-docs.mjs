@@ -5,12 +5,28 @@
 // The capability map covers every published workspace package, and those build AFTER the SDK
 // (they import it). A standalone SDK build therefore builds any sibling whose declarations are
 // missing first; under turbo they are rebuilt (or restored from cache) later, which is harmless.
+//
+// Harmless, but not free. On a clean CI runner that first pass builds all thirteen siblings one
+// at a time inside `loopzero-sdk#build`, and turbo then builds them again in parallel: measured on
+// run 48882424749, `loopzero-sdk#build` took 181 s of a 258 s `pnpm build`. CI therefore sets
+// LOOPZERO_SDK_DOCS=defer for `pnpm build`, which skips this script, and runs it once more after
+// every package is built, when nothing is missing. The two files come out of the same generators
+// over the same declarations. The variable is part of the turbo hash of `loopzero-sdk#build`
+// (turbo.json), so a cached build that skipped the docs is never restored into one that expects
+// them.
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { declaredEntries, ROOT } from "./lib/published-entries.mjs";
+
+if (process.env.LOOPZERO_SDK_DOCS === "defer") {
+  console.log(
+    "[build-sdk-docs] LOOPZERO_SDK_DOCS=defer: skipped; run `node tools/build-sdk-docs.mjs` after the build",
+  );
+  process.exit(0);
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 
