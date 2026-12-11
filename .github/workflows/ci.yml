@@ -9,212 +9,168 @@ name: CI
 on:
   push:
     branches: [develop]
-  # Both promotion legs of the flow are PRs — workspace -> develop and
-  # develop -> main — so both bases must be listed here. Until 2026-08-17 only
+  # Both promotion legs of the flow are PRs (workspace -> develop and
+  # develop -> main), so both bases must be listed here. Until 2026-08-17 only
   # `main` was, which left the workspace -> develop PR with no CI at all: the
   # leg every change passes through was gated solely by the local pre-push hook,
   # which proves the author ran the gates on their machine, not that the merge
   # result is green, and which `--no-verify` skips.
   pull_request:
     branches: [main, develop]
+  # A manual run of the full matrix on any branch, used to measure this workflow itself
+  # before a change to it reaches develop.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# A branch that receives three pushes in a minute ran three full matrices, each
-# ~6 minutes across two Node legs, and only the last one could still matter.
-# Superseded runs are cancelled; `main` and `develop` are excluded because a
-# cancelled run there would leave a release commit with no verdict at all.
+# A branch that receives three pushes in a minute ran three full matrices, and only
+# the last one could still matter. Superseded runs are cancelled; `main` and `develop`
+# are excluded because a cancelled run there would leave a release commit with no
+# verdict at all.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
 
+# THE SHAPE OF THIS WORKFLOW, and why.
+#
+# Until 2026-12-11 everything ran inside one `validate` job per Node version, plus a
+# `coverage floors` job that built the tree and ran the sdk suite a second time. Measured on
+# run 48874644200: `validate (node 22)` took 17.1 minutes, of which the sdk suite was 8.6
+# (1087 files, run serially by its `--no-file-parallelism` test script), the build 4.3 and
+# the quality gates 2.0, all in sequence on one 4-core runner.
+#
+# Now the same checks run as parallel jobs:
+#   build            builds every package once per Node version and hands `dist` on.
+#   biome            needs no build, starts at once.
+#   typecheck        typecheck, publint, attw and the bundle budget, over the built tree.
+#   quality          the `quality` script, split into groups by tools/run-quality-group.mjs.
+#   sdk tests        the sdk suite cut into shards with `vitest --shard`.
+#   package tests    every other package's suite, plus the tools and e2e suites.
+#   sdk merge        reassembles the shards: fails on any failed test in any shard, checks
+#                    that every shard reported, and on the floor Node enforces the coverage
+#                    floors over the merged coverage of the whole suite.
+#
+# Every job runs on both Node versions except where a step says otherwise, and the `CI`
+# job at the bottom still fans all of them in.
+#
+# The Node matrix: 22.12 is the declared floor; 22 is current. The floor is a compatibility
+# question, not a review one, so pull requests run only 22.12 and pushes to the long-lived
+# branches (and manual runs) run both. This is safe only because branch protection requires
+# the `CI` fan-in rather than any leg by name; see the `ci-ok` job.
+
+env:
+  # How many slices the sdk suite is cut into. The `shard` list in the `sdk-tests` matrix must
+  # count from 1 to this number; `sdk-merge` fails if any slice is missing, so a mismatch is
+  # loud rather than a silently untested slice.
+  SDK_SHARD_COUNT: "12"
+
 jobs:
-  validate:
-    name: validate (node ${{ matrix.node-version }})
+  build:
+    name: build (node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
-    # The suite takes ~6 minutes. Without a ceiling a wedged process holds the
-    # runner for GitHub's 6-hour default — per leg, so 12 hours for this matrix.
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # 22.12 is the declared floor; 22 is current. Both matter and they do not both have to
-        # gate every pull request — the floor is a compatibility question, not a review one — so
-        # it runs on pushes to the long-lived branches while the current version gates PRs.
-        #
-        # This is only safe because branch protection now requires the `CI` gateway rather than
-        # these legs by name. Requiring a leg that skips leaves the check at "Expected — Waiting
-        # for status to be reported" forever, which is exactly what happened when this was first
-        # tried; see the `ci-ok` job for the mechanism.
         node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Nothing in this job pushes. Leaving the token in .git/config lets any
+          # Nothing in this workflow pushes. Leaving the token in .git/config lets any
           # later step, or any tool that reads the config, act as this repository.
           persist-credentials: false
 
-      # The install spine — Node, the package manager this repository DECLARES, a cache keyed
-      # so it cannot outlive that manager, and a frozen install.
-      #
-      # This replaces `corepack prepare pnpm@9.15.0`, which was pinned here while package.json
-      # declared 10.34.1. Nothing failed: both majors read lockfileVersion 9.0 and simply
-      # resolved differently — in hoisting, in which build scripts run, in the store layout.
-      # Every gate in this repository was green about a tree no contributor had
-      # (getloopscale/loopzero-sdk#415). The action passes no version at all; it reads the
-      # manifest, so there is no second place to forget.
+      # The install spine: Node, the package manager this repository DECLARES, a cache keyed
+      # so it cannot outlive that manager, and a frozen install. It replaced
+      # `corepack prepare pnpm@9.15.0`, pinned here while package.json declared 10.34.1, which
+      # left every gate green about a tree no contributor had (getloopscale/loopzero-sdk#415).
       #
       # @v1 is a moving major and the blanket SHA-pinning policy is suppressed for it: that
       # policy defends against a THIRD PARTY moving a ref under us, and this is the same
-      # organisation. What the action RUNS stays pinned — every action inside it by digest.
+      # organisation. What the action RUNS stays pinned, every action inside it by digest.
       - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
         with:
           node-version: ${{ matrix.node-version }}
 
-      # NO TURBO CACHE HERE, and that is a measurement rather than an omission.
-      #
-      # One was added and removed the same day. It ran correctly — restore and save both fired,
-      # 0-2 seconds each on fresh commits — and `validate` took 2.3 minutes with it and 2.3
-      # minutes without it, on the same commit. It saved nothing measurable.
-      #
-      # It had been credited with taking this job from 9.5 minutes to 2.3. That number came from
-      # a `gh run rerun` of an unchanged commit, where the SHA-keyed entry hits exactly and every
-      # task is restored — the best case, and one that says nothing about a normal push. The real
-      # gain came from elsewhere in the same batch, and attributing it here was correlation read
-      # as cause. The pnpm store is already cached by the setup action above, which is most likely
-      # what was doing the work all along.
-      #
-      # Worth re-testing only against a measurement, not against the intuition that a cache must
-      # help. Configuration that does nothing is debt wearing an optimisation's clothes, and the
-      # approving comment beside it is worse, because it convinces the next reader.
+      # No turbo cache: one was measured on 2026-09 and saved nothing on a normal push. Every
+      # job downstream takes this job's output instead of building again.
+      - name: Build
+        run: pnpm build --summarize
 
+      - name: Build time per package
+        run: |
+          # shellcheck disable=SC2016 # the single-quoted program is JavaScript, not shell
+          node -e '
+            const fs = require("node:fs");
+            const dir = ".turbo/runs";
+            const file = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort().pop();
+            const run = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
+            const t0 = Math.min(...run.tasks.map((t) => t.execution.startTime));
+            for (const t of run.tasks.sort((a, b) => a.execution.startTime - b.execution.startTime)) {
+              const s = ((t.execution.startTime - t0) / 1000).toFixed(1);
+              const d = ((t.execution.endTime - t.execution.startTime) / 1000).toFixed(1);
+              console.log(`${t.taskId.padEnd(40)} start +${s}s  took ${d}s  ${t.cache.status}`);
+            }'
+
+      # A tarball rather than the directories themselves: upload-artifact drops file modes,
+      # and the published `bin` entries are executable files that tests check.
+      - name: Pack the build output
+        run: tar -cf build-output.tar packages/*/dist packages/sdk/docs/harness-capability-map.md packages/sdk/docs/error-codes.md
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: build-node-${{ matrix.node-version }}
+          path: build-output.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  biome:
+    name: biome check (node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: ${{ matrix.node-version }}
       - name: Biome check
         run: pnpm check
 
-      - name: Build
-        # Build SDK first so packages/react typecheck can resolve
-        # `loopzero-sdk` types from `packages/sdk/dist/index.d.ts`.
-        # Mirrors the `pnpm validate` script order in package.json.
-        run: pnpm build
+  typecheck:
+    name: typecheck and package shape (node ${{ matrix.node-version }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-node-${{ matrix.node-version }}
+      - name: Unpack the build output
+        run: tar -xf build-output.tar && rm build-output.tar
 
+      # `pnpm typecheck` is `turbo run typecheck ... && pnpm run typecheck:e2e`. `--only` keeps
+      # turbo from running the `build` dependency again: the build job already produced it.
       - name: Typecheck
-        run: pnpm typecheck
-
-      # dogfood-regressions-fix-plan v1.1 T4.2 — defense in depth against
-      # NODE_MODULE_VERSION mismatch (better-sqlite3 ABI). The preflight
-      # auto-runs in vitest setup (T1.1), but CI=true makes it fail-fast
-      # WITHOUT attempting rebuild — so we rebuild explicitly here.
-      # The `|| true` is intentional: if rebuild fails (runner missing
-      # build-essential), preflight surfaces the actionable error at test
-      # time. We never silently swallow the test failure downstream.
-      - name: Rebuild native bindings (better-sqlite3 ABI guard)
-        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed — preflight will surface details at test time"
-
-      # M75 — the 10 itLive cases in tests/linux-sandbox-integration.test.ts prove REAL kernel
-      # confinement (blocks writes outside the workspace, blocks network, seccomp blocks ptrace and AF_INET).
-      # Without bwrap they SKIP, and a skipped test is reported green: the M75 review proved by mutation
-      # that, without this step, swapping buildSeccompFilter for a filter denying NOTHING passed.
-      #
-      # `apt install` alone is not enough: Ubuntu 24.04 blocks unprivileged user namespaces via
-      # AppArmor and the active detection fails. The smoke test at the end FAILS the step if userns stays blocked —
-      # without it we would be back to empty green.
-      #
-      # B-119 — this step is why two PRs burned 30 minutes each on 2026-08-19 without running a
-      # single test, and why the sibling repo `loopzero` sat on it for 1h51 (no timeout-minutes
-      # there at all). MEASURED, run 32275461285 attempt 1, job `validate (node 22)`:
-      #
-      #   16:23:14  sudo apt-get update starts
-      #   16:23:44  Ign: azure.archive.ubuntu.com noble{,-updates,-backports,-security} InRelease
-      #             — four suites, four retries each, all ignored
-      #   16:23:52  apt falls back to the second entry of /etc/apt/apt-mirrors.txt and does get
-      #             the four InRelease files from archive.ubuntu.com
-      #   16:23:53  …and then nothing at all, for 1689 seconds
-      #   16:52:02  ##[error]The operation was canceled.        ← the 30m job cap, not a test
-      #
-      # Run 32293483907 attempt 1 has the same shape on `validate (node 22.12)`.
-      #
-      # apt cannot catch this itself: Acquire::http::Timeout measures socket INACTIVITY, and the
-      # mirror was not inactive, it was trickling. The successful re-run shows the trickle in its
-      # own log — "Fetched 50.2 kB in 50s (1008 B/s)". Only a wall-clock bound fires on that, so
-      # `timeout` supplies one at every level.
-      #
-      # What this now does, and what it does not do:
-      #   1. `command -v bwrap` short-circuits — free, and correct on the day the runner image
-      #      ships bubblewrap itself.
-      #   2. `apt-get update` leaves the critical path. It pulls ~9 MB of package indexes for four
-      #      suites, and that download is where the job hung. The package is 50.2 kB and, measured
-      #      in the successful re-run, installs zero dependencies ("0 upgraded, 1 newly installed"),
-      #      so the indexes were never needed for anything.
-      #   3. Every network call is bounded twice — by curl's own --max-time and by `timeout` — and
-      #      tried against two independent mirrors before apt is reached at all.
-      #   4. `timeout-minutes: 6` is the backstop for whatever the inner bounds miss. It converts a
-      #      30-minute job-level cancellation carrying no named cause into a step failure that says
-      #      which mirror, and leaves the rest of the job budget intact.
-      #
-      # Honest about scope: this removes the measured hang site and caps the blast radius at ~6
-      # minutes with a named cause. It cannot promise that no Ubuntu mirror is ever slow.
-      #
-      # The script below is byte-identical to the one in the `coverage` job. Keep it that way:
-      # the two jobs must install the same bubblewrap or the coverage floors drift against the
-      # suite they were calibrated on.
-      - name: Install bubblewrap + enable unprivileged userns (kernel-confinement tests)
-        timeout-minutes: 6
         run: |
-          set -euo pipefail
-
-          # Pinned against the SIGNED archive index rather than against a mirror. As of
-          # 2026-08-19, dists/noble-updates/main/binary-amd64/Packages declares for this
-          # filename: Size 50178, SHA256 1b506492bd…62a, and Depends libc6 / libcap2 /
-          # libselinux1 — all three in the Ubuntu 24.04 base system. Both mirrors served
-          # exactly those bytes. dpkg is handed nothing that fails the checksum, so
-          # skipping apt costs no integrity.
-          BWRAP_DEB="bubblewrap_0.9.0-1ubuntu0.1_amd64.deb"
-          BWRAP_SHA256="1b506492bd9c7fd0cdb4f02ac822f1d3e336b0aead5113c1239baf8db5db562a"
-
-          install_bwrap() {
-            if command -v bwrap >/dev/null 2>&1; then
-              echo "→ bwrap already present — nothing to install"
-              return 0
-            fi
-
-            for host in azure.archive.ubuntu.com archive.ubuntu.com; do
-              echo "→ ${host}: fetching ${BWRAP_DEB} (50 kB, no dependencies to resolve)"
-              if timeout 70 curl --fail --silent --show-error --location \
-                   --connect-timeout 10 --max-time 60 \
-                   -o "/tmp/${BWRAP_DEB}" \
-                   "http://${host}/ubuntu/pool/main/b/bubblewrap/${BWRAP_DEB}" \
-                 && echo "${BWRAP_SHA256}  /tmp/${BWRAP_DEB}" | sha256sum --check --status \
-                 && sudo dpkg --install "/tmp/${BWRAP_DEB}"; then
-                return 0
-              fi
-              echo "::warning::${host} did not serve a verified bubblewrap .deb within 70s"
-            done
-
-            # Last resort, and the reason the pinned version above is safe to hardcode:
-            # Ubuntu drops superseded builds from pool/, so the day 0.9.0-1ubuntu0.2 is
-            # published the URLs 404 and this branch quietly restores the old behaviour —
-            # slower, but never red. Bounded, unlike the version it replaces.
-            echo "::warning::no mirror served the pinned .deb — falling back to apt-get, bounded at 5 minutes"
-            sudo timeout 180 apt-get update && sudo timeout 120 apt-get install -y bubblewrap
-          }
-
-          if ! install_bwrap; then
-            echo "::error::bubblewrap could not be installed — every Ubuntu mirror path was exhausted inside its time budget. This is an infrastructure failure, not a code defect: re-run the job. Measured 2026-08-20: a fallback mirror dribbled ~9 MB of apt indexes at 1008 B/s for 1689s and hit the 30-minute job cap, so this step fetches the pinned .deb directly and bounds every call twice."
-            exit 1
-          fi
-
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          bwrap --unshare-user --unshare-net --ro-bind / / /bin/true && echo "bwrap OK: userns liberado"
-
-      - name: Tests
-        run: pnpm test
-
-      - name: E2E over a real socket (aimock)
-        # Consumes loopzero-sdk through its `exports` map and drives it against a local
-        # mock provider. Offline by construction: no key, no egress. Runs after Tests so
-        # the build it needs is already present.
-        run: pnpm run test:e2e
+          pnpm exec turbo run typecheck --filter='./packages/*' --only
+          pnpm run typecheck:e2e
 
       - name: Publint
         run: pnpm validate:publint
@@ -222,141 +178,225 @@ jobs:
       - name: ATTW (types resolve)
         run: pnpm validate:attw
 
-      - name: Quality (dead code, cycles, LoC, duplication)
-        run: pnpm quality
-
-      # SDK 2.0 split — Phase 10 / T10.1 / ADR D9. Locks in extraction
-      # bundle gains: any package whose dist/index.js gzipped exceeds
-      # the declared budget at .bundle-budget.json fails CI before merge.
+      # SDK 2.0 split, Phase 10 / T10.1 / ADR D9. Any package whose dist/index.js gzipped
+      # exceeds the budget declared in .bundle-budget.json fails CI before merge.
       - name: Bundle budget gate
         run: pnpm check:bundle
 
-  # B-075 — the coverage floors declared in packages/sdk/vitest.config.ts were enforced by
-  # nothing. `validate` does not call `quality:coverage`, and this workflow runs `pnpm test`
-  # rather than `pnpm validate`, so a number the project set for itself could sit below its
-  # own floor without a single gate noticing. It did, on 2026-08-18: branches 74.72% against
-  # a declared 75, reported to nobody. This job is what notices.
-  #
-  # A separate job rather than a step inside `validate`: the coverage report is a second full
-  # pass over the suite (measured 2026-08-19: 233s for `vitest run`, 366s with `--coverage`
-  # on an idle machine), and appending that to both Node legs would push a 6-minute job
-  # toward its 30-minute ceiling. As its own job it runs in parallel and costs a runner
-  # rather than wall-clock on the critical path. One Node version is enough — coverage is a
-  # property of which lines the tests reach, not of the runtime.
-  #
-  # It is also deliberately NOT in the pre-push `validate` chain. Measured on a shared
-  # developer checkout on 2026-08-19, four of nine `pnpm quality:coverage` runs died before
-  # producing a report with
-  #   Error: Something removed the coverage directory ".../packages/sdk/coverage/.tmp"
-  #   Vitest created earlier. Make sure you are not running multiple Vitests with the same
-  #   "coverage.reportsDirectory" at the same time.
-  # The runs that failed were on a machine where other vitest processes came and went, and
-  # the cause was NOT isolated — a genuine race inside the v8 provider and a second vitest
-  # sharing `packages/sdk/coverage` are both consistent with the evidence. A CI runner has
-  # exactly one vitest, which is the condition the message says is required; a developer
-  # machine with `test:watch` open does not. Putting a gate that dies ~40% of the time into
-  # a hook whose only escape is `--no-verify` would teach people to use `--no-verify`.
-  # The failure is fail-closed (exit 1, no report), so it can never pass a low number.
-  # If it recurs here, investigate the duplicate vitest install first: the lockfile carries
-  # vitest@4.1.8 twice (peered to @types/node 22.19.19 and 26.1.2) and
-  # @vitest/coverage-v8 is linked to only one of them.
-  coverage:
-    name: coverage floors
+  quality:
+    name: quality ${{ matrix.group }} (node ${{ matrix.node-version }})
+    needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
+        # The two slowest gates get a job each; `rest` is every other gate in the `quality`
+        # script, read from package.json, so a new gate is picked up without editing this list.
+        group: [dts-typechecks, public-surface, rest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      # The install spine — see the note in the `validate` job above: this replaced
-      # `corepack prepare pnpm@9.15.0`, pinned while package.json declared 10.34.1
-      # (getloopscale/loopzero-sdk#415). The action reads the manifest instead of taking a
-      # version, so there is no second place to forget.
       - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-node-${{ matrix.node-version }}
+      - name: Unpack the build output
+        run: tar -xf build-output.tar && rm build-output.tar
+      - name: Quality (dead code, cycles, LoC, duplication, declarations, docs, audit)
+        env:
+          QUALITY_GROUP: ${{ matrix.group }}
+        run: node tools/run-quality-group.mjs "${QUALITY_GROUP}"
 
+  sdk-tests:
+    name: sdk tests ${{ matrix.shard }} (node ${{ matrix.node-version }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-node-${{ matrix.node-version }}
+      - name: Unpack the build output
+        run: tar -xf build-output.tar && rm build-output.tar
 
-
-      # B-139: this job ran the sdk suite against an UNBUILT tree. The suite includes
-      # `tests/sdk-2-0-npm-publish-readiness.test.ts`, which asserts every extracted package
-      # emits `dist/index.js` — so it failed with "missing dist/index.js — run 'pnpm build'"
-      # for sdk-cache, sdk-tools and the rest, on every run since this job became required.
-      #
-      # The `validate` job has always built before testing. This one was written for parity of
-      # WHAT RUNS (see the bubblewrap comment below, which says exactly that) and the build was
-      # the one step the parity missed. Same command, same reason.
-      - name: Build
-        run: pnpm build
-
-      # Same ABI guard as the validate job: the preflight in vitest setup fails fast under
-      # CI=true instead of rebuilding, so the rebuild happens here or not at all.
+      # Defense in depth against a NODE_MODULE_VERSION mismatch (better-sqlite3 ABI). The
+      # preflight in vitest setup fails fast under CI=true instead of rebuilding, so the rebuild
+      # happens here or not at all. If it fails, the preflight names the cause at test time.
       - name: Rebuild native bindings (better-sqlite3 ABI guard)
-        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed — preflight will surface details at test time"
+        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed, preflight will surface details at test time"
 
-      # Same step as the validate job, for parity of WHAT RUNS. Without bubblewrap the ten
-      # kernel-confinement tests skip. The floors were calibrated on a machine without it, so
-      # this step can only move the measured number UP relative to the calibration — which is
-      # the safe direction for a floor, and the reason a first red run here would be a real
-      # signal rather than a mis-calibration.
-      #
-      # B-119 applies here exactly as it does to `validate`, and this job doubled its blast
-      # radius the moment it became a required check: the same dead mirror now fails two jobs
-      # instead of one. Script kept byte-identical to the `validate` copy — the full measurement
-      # and the reasoning are in the comment there.
-      - name: Install bubblewrap + enable unprivileged userns
+      - name: Install bubblewrap + enable unprivileged userns (kernel-confinement tests)
         timeout-minutes: 6
+        run: .github/scripts/install-bubblewrap.sh
+
+      # The package's own `test` script (`vitest run --no-file-parallelism`) with one slice
+      # appended, so this job runs exactly what `pnpm test` runs for the sdk, cut by file.
+      #
+      # On the floor Node the slice also records coverage into a blob report, which `sdk-merge`
+      # reassembles. That replaces the separate coverage job, which ran the whole suite a
+      # second time. A slice sees 1/12 of the suite, so it cannot judge the floors: the
+      # thresholds are zeroed HERE ONLY, and `sdk-merge` enforces the floors declared in
+      # packages/sdk/vitest.config.ts over the merged coverage, unchanged.
+      - name: sdk suite, one slice, with coverage (floor Node)
+        if: matrix.node-version == '22.12'
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: >-
+          pnpm --filter=loopzero-sdk run test
+          --shard="${SHARD}/${SDK_SHARD_COUNT}"
+          --reporter=default --reporter=blob
+          --coverage
+          --coverage.thresholds.lines=0 --coverage.thresholds.functions=0
+          --coverage.thresholds.branches=0 --coverage.thresholds.statements=0
+
+      - name: sdk suite, one slice
+        if: matrix.node-version != '22.12'
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: >-
+          pnpm --filter=loopzero-sdk run test
+          --shard="${SHARD}/${SDK_SHARD_COUNT}"
+          --reporter=default --reporter=blob
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sdk-blob-node-${{ matrix.node-version }}-${{ matrix.shard }}
+          path: packages/sdk/.vitest-reports/
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
+  sdk-merge:
+    name: sdk suite merged (node ${{ matrix.node-version }})
+    needs: sdk-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: sdk-blob-node-${{ matrix.node-version }}-*
+          path: packages/sdk/.vitest-reports
+          merge-multiple: true
+
+      # A missing slice would read as fewer tests, not as a failure. vitest names each blob
+      # `blob-<index>-<count>.json`, so every index from 1 to the count must be present.
+      - name: Every slice reported
         run: |
           set -euo pipefail
+          missing=0
+          for i in $(seq 1 "${SDK_SHARD_COUNT}"); do
+            f="packages/sdk/.vitest-reports/blob-${i}-${SDK_SHARD_COUNT}.json"
+            if [ ! -f "${f}" ]; then echo "::error::missing ${f}"; missing=1; fi
+          done
+          ls -la packages/sdk/.vitest-reports
+          exit "${missing}"
 
-          # Pinned against the SIGNED archive index rather than against a mirror. As of
-          # 2026-08-19, dists/noble-updates/main/binary-amd64/Packages declares for this
-          # filename: Size 50178, SHA256 1b506492bd…62a, and Depends libc6 / libcap2 /
-          # libselinux1 — all three in the Ubuntu 24.04 base system. Both mirrors served
-          # exactly those bytes. dpkg is handed nothing that fails the checksum, so
-          # skipping apt costs no integrity.
-          BWRAP_DEB="bubblewrap_0.9.0-1ubuntu0.1_amd64.deb"
-          BWRAP_SHA256="1b506492bd9c7fd0cdb4f02ac822f1d3e336b0aead5113c1239baf8db5db562a"
+      # Replays every slice's results: exits 1 if any test failed in any slice.
+      #
+      # B-075: on the floor Node this is also the coverage-floor gate. It merges the coverage of
+      # all slices and checks it against the floors declared in packages/sdk/vitest.config.ts;
+      # vitest prints "ERROR: Coverage for <metric> (X%) does not meet global threshold (Y%)"
+      # and exits 1. Before this job existed the floors were enforced by nothing, and on
+      # 2026-08-18 branches sat at 74.72% against a declared 75 with no gate noticing.
+      - name: Merge the slices and enforce the coverage floors (floor Node)
+        if: matrix.node-version == '22.12'
+        working-directory: packages/sdk
+        run: pnpm exec vitest run --merge-reports=.vitest-reports --coverage
 
-          install_bwrap() {
-            if command -v bwrap >/dev/null 2>&1; then
-              echo "→ bwrap already present — nothing to install"
-              return 0
-            fi
+      - name: Merge the slices
+        if: matrix.node-version != '22.12'
+        working-directory: packages/sdk
+        run: pnpm exec vitest run --merge-reports=.vitest-reports
 
-            for host in azure.archive.ubuntu.com archive.ubuntu.com; do
-              echo "→ ${host}: fetching ${BWRAP_DEB} (50 kB, no dependencies to resolve)"
-              if timeout 70 curl --fail --silent --show-error --location \
-                   --connect-timeout 10 --max-time 60 \
-                   -o "/tmp/${BWRAP_DEB}" \
-                   "http://${host}/ubuntu/pool/main/b/bubblewrap/${BWRAP_DEB}" \
-                 && echo "${BWRAP_SHA256}  /tmp/${BWRAP_DEB}" | sha256sum --check --status \
-                 && sudo dpkg --install "/tmp/${BWRAP_DEB}"; then
-                return 0
-              fi
-              echo "::warning::${host} did not serve a verified bubblewrap .deb within 70s"
-            done
+  package-tests:
+    name: package tests (node ${{ matrix.node-version }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-node-${{ matrix.node-version }}
+      - name: Unpack the build output
+        run: tar -xf build-output.tar && rm build-output.tar
 
-            # Last resort, and the reason the pinned version above is safe to hardcode:
-            # Ubuntu drops superseded builds from pool/, so the day 0.9.0-1ubuntu0.2 is
-            # published the URLs 404 and this branch quietly restores the old behaviour —
-            # slower, but never red. Bounded, unlike the version it replaces.
-            echo "::warning::no mirror served the pinned .deb — falling back to apt-get, bounded at 5 minutes"
-            sudo timeout 180 apt-get update && sudo timeout 120 apt-get install -y bubblewrap
-          }
+      - name: Rebuild native bindings (better-sqlite3 ABI guard)
+        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed, preflight will surface details at test time"
 
-          if ! install_bwrap; then
-            echo "::error::bubblewrap could not be installed — every Ubuntu mirror path was exhausted inside its time budget. This is an infrastructure failure, not a code defect: re-run the job. Measured 2026-08-20: a fallback mirror dribbled ~9 MB of apt indexes at 1008 B/s for 1689s and hit the 30-minute job cap, so this step fetches the pinned .deb directly and bounds every call twice."
-            exit 1
-          fi
+      - name: Install bubblewrap + enable unprivileged userns (kernel-confinement tests)
+        timeout-minutes: 6
+        run: .github/scripts/install-bubblewrap.sh
 
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          bwrap --unshare-user --unshare-net --ro-bind / / /bin/true && echo "bwrap OK: userns liberado"
+      # `pnpm test` is `turbo run test --filter='./packages/*' && pnpm run test:tools &&
+      # pnpm run test:e2e`. The sdk's share of the first part runs in `sdk-tests`; this is the
+      # rest of it, with `--only` so turbo does not rebuild what the build job produced.
+      - name: Tests (every package but the sdk)
+        run: pnpm exec turbo run test --filter='./packages/*' --filter='!loopzero-sdk' --only
 
-      # Fails when any of lines / functions / branches / statements falls below the floor
-      # declared in packages/sdk/vitest.config.ts. vitest prints
-      # "ERROR: Coverage for <metric> (X%) does not meet global threshold (Y%)" and exits 1.
-      - name: Coverage floors (packages/sdk)
-        run: pnpm quality:coverage
+      - name: Tests (tools)
+        run: pnpm run test:tools
+
+      # Consumes loopzero-sdk through its `exports` map and drives it against a local mock
+      # provider. Offline by construction: no key, no egress.
+      - name: E2E over a real socket (aimock)
+        run: pnpm run test:e2e
+
+      # The rest of `pnpm quality:coverage`: the sdk's part is measured in `sdk-tests` and
+      # enforced in `sdk-merge`. These packages declare no floors; the run still has to pass.
+      - name: Coverage (packages other than the sdk)
+        if: matrix.node-version == '22.12'
+        # The package list is read from the `quality:coverage` script rather than copied here,
+        # so a package added there is covered here too.
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016 # the single-quoted program is JavaScript, not shell
+          filters="$(node -e '
+            const script = require("./package.json").scripts["quality:coverage"];
+            if (!script.endsWith(" exec vitest run --coverage")) {
+              throw new Error(`quality:coverage changed shape; update ci.yml to match: ${script}`);
+            }
+            const filters = script.match(/--filter=\S+/g).filter((f) => f !== "--filter=loopzero-sdk");
+            console.log(filters.join(" "));
+          ')"
+          echo "packages: ${filters}"
+          # shellcheck disable=SC2086 # one word per --filter flag is the point
+          pnpm ${filters} exec vitest run --coverage
 
   # A dependency added in a pull request is reviewed for known vulnerabilities and
   # licence before it can merge, rather than after it is already in the lockfile.
@@ -430,7 +470,7 @@ jobs:
   # SonarQube Cloud, from CI rather than Automatic Analysis.
   #
   # Automatic Analysis cannot import coverage — "code coverage information is not supported" in
-  # its documentation — so the `coverage floors` job above measured something the quality gate
+  # its documentation — so the coverage floors enforced above measured something the quality gate
   # could not see. `packages/sdk/vitest.config.ts` already emits lcov; what was missing was
   # anything reading it.
   #
@@ -514,8 +554,13 @@ jobs:
     timeout-minutes: 5
     if: always()
     needs:
-      - validate
-      - coverage
+      - build
+      - biome
+      - typecheck
+      - quality
+      - sdk-tests
+      - sdk-merge
+      - package-tests
       - dependency-review
       - no-reconsumed-changesets
       - sonar
