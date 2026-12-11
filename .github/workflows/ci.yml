@@ -47,10 +47,11 @@ concurrency:
 #   quality          the `quality` script, split into groups by tools/run-quality-group.mjs.
 #   sdk tests        the sdk suite cut into shards with `vitest --shard`.
 #   package tests    every other package's suite, plus the tools and e2e suites.
-#   package coverage the rest of `quality:coverage`, on the floor Node.
+#   package coverage the rest of `quality:coverage`, on the floor Node, in two parts.
 #   sdk merge        reassembles the shards: fails on any failed test in any shard, checks
 #                    that every shard reported, and on the floor Node enforces the coverage
-#                    floors over the merged coverage of the whole suite.
+#                    floors over the merged coverage of the whole suite. It starts with the
+#                    run and waits for the shards, so its install is off the critical path.
 #
 # Every job runs on both Node versions except where a step says otherwise, and the `CI`
 # job at the bottom still fans all of them in.
@@ -295,9 +296,16 @@ jobs:
 
   sdk-merge:
     name: sdk suite merged (node ${{ matrix.node-version }})
-    needs: sdk-tests
+    # NOT `needs: sdk-tests`, on purpose. With `needs`, this job's runner would start only after
+    # the last shard, and then spend ~30 s installing before merging for ~15 s. Instead it
+    # installs while the shards run and then waits for them in .github/scripts/wait-for-jobs.sh,
+    # which fails if any shard does not succeed or the build they depend on fails. Measured on
+    # run 48885684599: the merge started 3 s after the last shard and took 59 s.
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read # read this run's job list while waiting for the shards
     strategy:
       fail-fast: false
       matrix:
@@ -309,6 +317,16 @@ jobs:
       - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Wait for every sdk shard on this Node
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_VERSION: ${{ matrix.node-version }}
+        run: >-
+          .github/scripts/wait-for-jobs.sh
+          "^sdk tests [0-9]+ \\(node ${NODE_VERSION}\\)$"
+          "${SDK_SHARD_COUNT}"
+          "build (node ${NODE_VERSION})"
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: sdk-blob-node-${{ matrix.node-version }}-*
@@ -392,10 +410,15 @@ jobs:
     # The rest of `pnpm quality:coverage`, on the floor Node only, as the coverage job always
     # was. Its own job because it is a second full pass over these suites and it was the
     # slowest leg after the build when it shared a job with them.
-    name: package coverage (node 22.12)
+    name: package coverage ${{ matrix.part }} (node 22.12)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The package list is cut in two by position, every other package to each part.
+        part: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -421,6 +444,8 @@ jobs:
       - name: Coverage (packages other than the sdk)
         # The package list is read from the `quality:coverage` script rather than copied here,
         # so a package added there is covered here too.
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -euo pipefail
           # shellcheck disable=SC2016 # the single-quoted program is JavaScript, not shell
@@ -430,7 +455,8 @@ jobs:
               throw new Error(`quality:coverage changed shape; update ci.yml to match: ${script}`);
             }
             const filters = script.match(/--filter=\S+/g).filter((f) => f !== "--filter=loopzero-sdk");
-            console.log(filters.join(" "));
+            const part = Number(process.env.PART);
+            console.log(filters.filter((_, i) => i % 2 === part - 1).join(" "));
           ')"
           echo "packages: ${filters}"
           # shellcheck disable=SC2086 # one word per --filter flag is the point
