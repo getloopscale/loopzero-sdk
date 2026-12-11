@@ -30,12 +30,56 @@ const sse = (payload: unknown): string => `data: ${JSON.stringify(payload)}\n\n`
 
 interface Stub {
   server: Server;
+  /** The first request after a tool result asks for one more call (`call_more`) before answering. */
+  callAgainAfterResume: boolean;
   bodies: Array<{ messages: Array<{ role: string; content?: unknown; tool_call_id?: string }> }>;
+}
+
+const toolCall = (index: number, id: string, name: string) => ({
+  index,
+  id,
+  type: "function",
+  function: { name, arguments: "{}" },
+});
+
+/** The two SSE frames of a reply that asks for these tool calls. */
+function callFrames(calls: ReturnType<typeof toolCall>[]): string[] {
+  return [
+    sse({ choices: [{ index: 0, delta: { tool_calls: calls }, finish_reason: null }] }),
+    sse({ choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }] }),
+  ];
+}
+
+/** The two SSE frames of a plain text reply. */
+function textFrames(content: string): string[] {
+  return [
+    sse({ choices: [{ index: 0, delta: { content }, finish_reason: null }] }),
+    sse({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] }),
+  ];
+}
+
+/** The reply to one request, chosen from the last message it carries. */
+function replyFrames(stub: Stub, body: Stub["bodies"][number]): string[] {
+  const last = body.messages[body.messages.length - 1];
+  if (last?.role === "tool") {
+    const askedForMore = JSON.stringify(body.messages).includes("call_more");
+    return stub.callAgainAfterResume && !askedForMore
+      ? callFrames([toolCall(0, "call_more", "safe")])
+      : textFrames("all done");
+  }
+  if (last?.role === "user" && String(JSON.stringify(last.content)).includes("go")) {
+    return callFrames([toolCall(0, "call_risky", "risky"), toolCall(1, "call_safe", "safe")]);
+  }
+  return textFrames("hi");
 }
 
 /** First request of a turn asks for `risky` + `safe`; once a tool message is present it answers. */
 async function startStub(): Promise<Stub> {
-  const stub: Stub = { server: undefined as unknown as Server, bodies: [] };
+  const stub: Stub = {
+    server: undefined as unknown as Server,
+    bodies: [],
+    callAgainAfterResume: false,
+  };
   stub.server = createServer((req, res) => {
     let raw = "";
     req.on("data", (c) => {
@@ -46,37 +90,7 @@ async function startStub(): Promise<Stub> {
       stub.bodies.push(body);
       res.statusCode = 200;
       res.setHeader("content-type", "text/event-stream");
-      const last = body.messages[body.messages.length - 1];
-      if (last?.role === "tool") {
-        res.write(
-          sse({ choices: [{ index: 0, delta: { content: "all done" }, finish_reason: null }] }),
-        );
-        res.write(sse({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] }));
-      } else if (last?.role === "user" && String(JSON.stringify(last.content)).includes("go")) {
-        const call = (index: number, id: string, name: string) => ({
-          index,
-          id,
-          type: "function",
-          function: { name, arguments: "{}" },
-        });
-        res.write(
-          sse({
-            choices: [
-              {
-                index: 0,
-                delta: {
-                  tool_calls: [call(0, "call_risky", "risky"), call(1, "call_safe", "safe")],
-                },
-                finish_reason: null,
-              },
-            ],
-          }),
-        );
-        res.write(sse({ choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }] }));
-      } else {
-        res.write(sse({ choices: [{ index: 0, delta: { content: "hi" }, finish_reason: null }] }));
-        res.write(sse({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] }));
-      }
+      for (const frame of replyFrames(stub, body)) res.write(frame);
       res.end("data: [DONE]\n\n");
     });
   });
@@ -304,6 +318,36 @@ describe("agent.send with toolDecisions", () => {
       expect(sent).not.toContain("call_risky");
     } finally {
       await restarted.dispose();
+    }
+  });
+
+  it("pairs every call with its result in the turn after a resume in the same process", async () => {
+    // getloopscale/loopzero#82 made the in-memory history keep a turn's tool calls. A resumed turn
+    // opens with results whose calls belong to the deferred turn, so keeping it whole would send a
+    // `tool` message with no call before it, and providers reject that request.
+    stub.callAgainAfterResume = true;
+    const agent = await create(newId());
+    try {
+      await waitOf(await agent.send("go"));
+      const resumed = await waitOf(
+        await agent.send("", { toolDecisions: decide(["call_risky", "allow"]) }),
+      );
+      expect(resumed.status, "the resumed turn made a call of its own").toBe("finished");
+      expect(ran).toEqual(["safe", "risky", "safe"]);
+      const requests = stub.bodies.length;
+
+      const next = await waitOf(await agent.send("hello again"));
+
+      expect(next.status).toBe("finished");
+      const messages = stub.bodies[requests]?.messages ?? [];
+      const calls = messages.flatMap((m) =>
+        ((m as { tool_calls?: Array<{ id: string }> }).tool_calls ?? []).map((c) => c.id),
+      );
+      const results = messages.flatMap((m) => (m.role === "tool" ? [m.tool_call_id ?? ""] : []));
+      expect(results.filter((id) => !calls.includes(id))).toEqual([]);
+      expect(calls.filter((id) => !results.includes(id))).toEqual([]);
+    } finally {
+      await agent.dispose();
     }
   });
 });

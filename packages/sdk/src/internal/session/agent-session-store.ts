@@ -139,6 +139,24 @@ function appendConversation(
 }
 
 /**
+ * One finished turn's assistant side (calls, results, replies) as the in-memory session messages
+ * the next send replays.
+ *
+ * getloopscale/loopzero#82: the cache used to hold the reply text alone, so the turn after a tool
+ * call showed the model an answer with no call behind it, and the model told the user it had never
+ * run the command. This folds the turn through the same mapping the transcript write uses and reads
+ * it back through the same narrowing a resume uses, so a live session and a resumed one replay the
+ * turn identically. The transcript built here is a scratch value: nothing is written.
+ */
+export function conversationToSessionMessages(
+  conversation: readonly ConversationTurn[],
+): SessionMessage[] {
+  const scratch = new SessionTranscript({ cwd: "", sessionId: "", model: "" });
+  appendConversation(scratch, conversation, undefined);
+  return allMessagesFromRecords(scratch.records());
+}
+
+/**
  * The per-agent transcript metadata used to seed a {@link SessionTranscript}. The
  * actual record I/O goes through the injected {@link SessionStore} (SE41), so this
  * no longer carries a `baseDir` — the store is already bound to its location.

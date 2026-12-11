@@ -17,8 +17,10 @@ import { getCatalogModelInfo } from "../../providers/catalog-loader.js";
 import { buildDefaultSummarizer } from "../../session/compact-session.js";
 import {
   appendSessionMessage,
+  conversationToSessionMessages,
   flushSessionWrites,
   persistTurnToTranscript,
+  type SessionMessage,
 } from "../../session/index.js";
 import type { HooksExecutor } from "../hooks/hooks-executor.js";
 import type { MemoryProvider } from "../memory-glue/memory-provider.js";
@@ -209,15 +211,19 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
   const repliedAt = new Date();
   await recordRunUsage(inputs, result);
 
-  if (result.result !== undefined) {
-    // In-memory cache: seed `priorMessages` for the NEXT send.
-    appendSessionMessage(agentId, { role: "assistant", text: result.result });
-  }
-
   // SE40 — persist the WHOLE turn (user + assistant + tool blocks) to the native
   // Claude-shaped transcript, once per send, from the rich `run.conversation()` view.
   // SE41 — through the session store (FS default or injected external store).
   const conversation = await safeConversation(run);
+
+  if (result.result !== undefined) {
+    // In-memory cache: seed `priorMessages` for the NEXT send. The next send waits for this
+    // lifecycle (`local-agent.ts` awaits it before releasing the turn), so reading the conversation
+    // first cannot race it.
+    for (const message of cachedTurnMessages(conversation, result.result)) {
+      appendSessionMessage(agentId, message);
+    }
+  }
   // M50 — size-driven auto-compaction rides the SAME persistence chain: real usage from the run's
   // Completed (Codex `last_token_usage.total_tokens` analog) vs the model's context window. The
   // summarizer is the compression subsystem's aux-LLM via `buildDefaultSummarizer`.
@@ -362,6 +368,41 @@ export async function recordRunUsage(
       `[loopzero-sdk] usage record append failed (run ${result.id}, agent ${inputs.agentId}): ${message}\n`,
     );
   }
+}
+
+/**
+ * What the in-memory cache keeps of a finished turn, for the next send to replay.
+ *
+ * getloopscale/loopzero#82: it used to keep `reply` alone, so after a tool call the next turn's
+ * history held an answer with no call or result behind it. Now a turn that called tools is kept
+ * whole, in the shape a resumed session already replays.
+ *
+ * The reply alone is kept, as before, whenever the calls and results of the turn do not pair up
+ * one to one, because providers reject a request holding either half without the other:
+ * - a turn with no tool call has nothing more to keep;
+ * - a turn that ended on a call nobody answered (a deferred call) holds a `tool_use` with no result;
+ *   the transcript marks those calls for a resume instead;
+ * - a turn that resumed deferred calls opens with their results, whose calls belong to an earlier
+ *   turn this cache never held.
+ */
+function cachedTurnMessages(
+  conversation: Awaited<ReturnType<Run["conversation"]>>,
+  reply: string,
+): SessionMessage[] {
+  const replyOnly: SessionMessage[] = [{ role: "assistant", text: reply }];
+  const messages = conversationToSessionMessages(conversation);
+  const parts = messages.flatMap((m) => m.parts ?? []);
+  const calls = parts.flatMap((p) => (p.type === "tool_use" ? [p.id] : []));
+  if (calls.length === 0) return replyOnly;
+  const results = parts.flatMap((p) => (p.type === "tool_result" ? [p.toolUseId] : []));
+  const called = new Set(calls);
+  const answered = new Set(results);
+  if (!calls.every((id) => answered.has(id)) || !results.every((id) => called.has(id))) {
+    return replyOnly;
+  }
+  // The run's reply closes the turn. A conversation that stops at a tool result (a step limit, say)
+  // still owes the next request an assistant turn before the user speaks again.
+  return messages.at(-1)?.role === "assistant" ? messages : [...messages, ...replyOnly];
 }
 
 /**
