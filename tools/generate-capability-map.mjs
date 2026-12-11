@@ -32,9 +32,8 @@ const OUT = join(PACKAGES, "sdk", "docs", "harness-capability-map.md");
 
 // UNBUILT ENTRIES ABORT — they are not filtered out. Dropping them wrote a map missing a whole
 // published package and `--check` then agreed with it, while the two sibling gates built on the
-// same `declaredEntries()` refuse the identical tree. `packages/README.md` tells readers these
-// files "cannot drift silently"; a generator that quietly narrows its own input is how that
-// sentence stops being true.
+// same `declaredEntries()` refuse the identical tree. These files must not drift silently, and a
+// generator that quietly narrows its own input is how they would.
 // The ESM half only: the two conditions publish the same symbols under the same specifier, so
 // counting both doubles every number without adding a fact. Artifact-verifying gates take both.
 const declared = declaredEntries({ condition: "import" });

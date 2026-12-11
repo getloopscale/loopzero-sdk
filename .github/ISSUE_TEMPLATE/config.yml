@@ -8,7 +8,7 @@ contact_links:
     url: https://github.com/getloopscale/loopzero-sdk/security/advisories/new
     about: >
       Do NOT open a public issue. Report privately here so a fix can ship before
-      the details are public. See SECURITY.md for scope and what to include.
+      the details are public. See the security policy for what to include.
 
   - name: Usage question — how do I do X?
     url: https://github.com/getloopscale/loopzero-sdk#readme

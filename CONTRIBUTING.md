@@ -2,7 +2,7 @@
 
 Thanks for helping build the LoopScale **Harness**. The essentials are inline below; the exported TypeScript types are the canonical API contract. The code is the documentation.
 
-By taking part you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md). Security problems do **not** go in an issue — see [SECURITY.md](./SECURITY.md).
+By taking part you agree to the [Code of Conduct](https://github.com/getloopscale/.github/blob/main/CODE_OF_CONDUCT.md). Security problems do **not** go in an issue — see the [security policy](https://github.com/getloopscale/loopzero-sdk/security/policy).
 
 ## Quick start
 
@@ -655,7 +655,7 @@ CI adds a Node `22.12` / `22` matrix, CodeQL, dependency review on pull requests
 
 ## Where things live
 
-`loopzero-sdk` is a pnpm-workspaces + turbo monorepo of 12 publishable packages (flagship `loopzero-sdk` at `packages/sdk/`). Layout and the contract-vs-implementation split: [`packages/README.md`](./packages/README.md).
+`loopzero-sdk` is a pnpm-workspaces + turbo monorepo of 12 publishable packages (flagship `loopzero-sdk` at `packages/sdk/`).
 
 ## Getting help
 

@@ -135,7 +135,7 @@ and MCP servers included.
 
 **Decide** — [The open stack](#the-open-stack-layer-by-layer) · [Known limitations](#known-limitations) · [Status](#status) · [Where this fits](#where-this-fits) · [License](#license)
 
-**Project** — [`CONTRIBUTING.md`](./CONTRIBUTING.md) · [`SECURITY.md`](./SECURITY.md) · [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) · [Report a bug](https://github.com/getloopscale/loopzero-sdk/issues/new/choose)
+**Project** — [`CONTRIBUTING.md`](./CONTRIBUTING.md) · [Security policy](https://github.com/getloopscale/loopzero-sdk/security/policy) · [Code of Conduct](https://github.com/getloopscale/.github/blob/main/CODE_OF_CONDUCT.md) · [Report a bug](https://github.com/getloopscale/loopzero-sdk/issues/new/choose)
 
 ---
 

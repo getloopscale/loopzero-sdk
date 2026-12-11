@@ -19,7 +19,7 @@
  * The real leak-detection duty now lives in `tests/subscription/loopzero-subscribe-leak.test.ts`,
  * which drives `LoopZero.subscribe`'s actual SSE/WS transports (the SDK path that genuinely owns
  * connection lifetime) with fetch/WebSocket injected — no network, no `ss`, no OS auto-close
- * semantics to hide behind — and is mutation-verified. See `tests/load/README.md`.
+ * semantics to hide behind — and is mutation-verified.
  *
  * The CLOSE_WAIT check below is kept as a harness smoke check ONLY: it still confirms the driver and
  * `socket-monitor.ts` cooperate without exploding, which is worth knowing, but it proves nothing
