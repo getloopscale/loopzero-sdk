@@ -546,8 +546,8 @@ jobs:
   # The channel this repository declares and the state changesets is actually in must agree.
   # `changeset pre exit`, a bad merge, or a conflict resolved the wrong way removes
   # `.changeset/pre.json`; nothing errors; the next release publishes a stable version and moves
-  # the `latest` dist-tag for every consumer, reporting success. This is the pull-request half of
-  # the gate — `release.yml` carries the other half, for the path that never passed through here.
+  # the `latest` dist-tag for every consumer, reporting success. release.yml ships a commit only if
+  # this workflow passed on it on develop, so this job is the release's check too.
   release-channel:
     name: release channel
     runs-on: ubuntu-latest

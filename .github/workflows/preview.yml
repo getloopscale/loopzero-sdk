@@ -10,11 +10,10 @@ name: Preview releases
 #
 #   THIS workflow      — a preview per commit, on pkg.pr.new's own registry, never npm.
 #                        Costs nothing, burns no version, exists for iteration.
-#   release.yml's      — a snapshot on the real registry under a non-`latest` dist-tag.
-#   snapshot path        Burns an immutable npm version. For the artifact npm actually
-#                        serves, when that is the question.
+#   a prerelease       a version such as 1.2.0-beta.1, cut on workspace and staged by
+#                        release.yml on its own dist-tag. Burns an immutable npm version.
 #
-# Reach for this one first. Reach for the snapshot when the answer has to come from
+# Reach for this one first. Cut a prerelease when the answer has to come from
 # registry.npmjs.org specifically.
 #
 # Requires the `pkg-pr-new` GitHub App on the organisation — it is what posts the pull
