@@ -13,8 +13,8 @@ name: CodeQL
 # annotations on the diff.
 
 on:
-  push:
-    branches: [main, develop]
+  # No push trigger (2026-12-11): the weekly schedule below scans develop, and a push ran it on
+  # every promotion for findings that change from week to week.
   pull_request:
     branches: [main, develop]
   schedule:

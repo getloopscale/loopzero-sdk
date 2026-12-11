@@ -9,19 +9,8 @@ name: eval
 # model). Without it, the run is skipped so forks/untrusted PRs never hard-fail.
 
 on:
-  push:
-    # Without a branches filter this fired on a push to ANY branch touching these
-    # paths, spending real LLM budget on work-in-progress that no one was reading
-    # the result of. The integration branches are where an eval regression has to
-    # be caught; a workspace push can still request one with workflow_dispatch.
-    branches: [main, develop]
-    paths:
-      - "packages/sdk/src/eval.ts"
-      - "packages/sdk/src/scorers.ts"
-      - "packages/sdk/src/internal/eval/**"
-      - "packages/sdk/src/internal/scorers/**"
-      - "packages/sdk/tests/eval/suites/**"
-      - ".github/workflows/eval.yml"
+  # No push trigger (2026-12-11): the weekly schedule below and a manual run cover the scorers,
+  # and a push ran the evaluation again on every promotion that touched them.
   schedule:
     - cron: "0 7 * * 1" # weekly — Mondays 07:00 UTC
   workflow_dispatch:
