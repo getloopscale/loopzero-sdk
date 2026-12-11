@@ -4,13 +4,11 @@
 
 set -e
 
-# CI skip: this is a DEVELOPER push-protection hook. In CI (e.g. the changesets
-# release action's internal `git push` of the Version PR branch/tags), the
-# workflow runs its own explicit gates (`pnpm build`) — re-running the full
-# `pnpm validate` here is redundant AND blocks the release when the aggregate
-# test suite hits its pre-existing native-binding parallel-contention flakiness.
+# CI skip: this is a DEVELOPER push-protection hook. No workflow here pushes today
+# (the release stages tarballs on npm and never writes to the repository), but
 # core.hooksPath is set by the `prepare` script on every `pnpm install`, so this
-# hook is otherwise active inside CI. Dev hooks must not gate CI git operations.
+# hook would be active inside CI. A workflow runs its own gates, and a dev hook
+# must not gate a CI git operation.
 if [ "${CI:-}" = "true" ] || [ -n "${GITHUB_ACTIONS:-}" ]; then
   echo "→ pre-push: CI detected — skipping local dev gate (CI runs its own gates)."
   exit 0

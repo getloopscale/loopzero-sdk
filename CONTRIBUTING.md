@@ -31,7 +31,8 @@ The flow is `workspace → develop → main`.
 
 - **All work happens on `workspace`.** Features, fixes, refactors, docs, chores — everything commits there. We do **not** use feature branches by default.
 - **`develop` integrates.** It only advances through a `workspace → develop` pull request.
-- **`main` is release-only.** It receives release merges (`develop → main` PR + a semver tag) — never direct commits.
+- **`main` is release-only.** It only moves by fast-forward to a commit `develop` already holds, and that commit ran the full gate on its push to `develop`. Never a direct commit.
+- **A push to `main` is a release, and the release only stages.** Versions are cut on `workspace` (`pnpm version-packages`) and promoted like any other commit. `.github/workflows/release.yml` calls the shared `stage-release` workflow, which checks that `ci.yml`, `dep-check.yml`, `secret-scan.yml` and `workflow-lint.yml` passed on that exact commit on `develop`, builds and runs `pnpm run prepublish:guards`, and runs `npm stage publish` (OIDC, provenance) for every public package whose version is not on npm yet. It does not rerun the suite, open a version pull request or need an npm token. Nothing is installable until a maintainer runs `npm stage approve` with a second factor.
 - `main` is protected by a ruleset: pull request required, force-push and deletion blocked, and the CI checks must pass before a merge.
 - Never use `git checkout` (use `git switch` / `git restore`), `git revert` (write an explicit reversing commit), `git reset --hard` (use `git stash` / `--soft`), or `git push --force` on `main`/`develop`.
 
@@ -555,51 +556,33 @@ running prereleases from a branch other than the default branch"*, because other
 
 - **A prerelease line gets its own branch.** `next`, `v6`, `release-6.0` — a name, and `release.yml`
   listing it beside `main`. Never `pre enter` on the branch the current line releases from.
-- **For "I need this on the registry to test it", use the snapshot path**, not prerelease mode. It
-  already exists — `workflow_dispatch` with a `snapshot` dist-tag — publishes under a tag that is
-  never `latest`, and leaves no trace in the repository. That is what prerelease mode was being used
-  for here, and it is the cheaper tool for it.
+- **For "I need this on the registry to test it", do not enter prerelease mode.** The release
+  workflow's snapshot path was removed on 2026-12-11, when releases moved to staged publishing. What
+  is left is described in the next section.
 - **If a prerelease line is genuinely needed, expect the exit to be an event**, not a formality:
   `.changeset/pre/` reactivates, and the stable sections inherit empty. Read `changeset status`
   before the cut — that is what caught the accidental `6.0.0`.
 
-## A blocked consumer gets a snapshot, not a wait
+## A blocked consumer gets a measurable version, not a wait
 
-When you land a fix that some consumer is blocked on, **cut a snapshot at the merge instead of
-waiting for the release**. Say the version; they measure the same day.
+When you land a fix that some consumer is blocked on, give them something they can install and
+measure before the stable release, and say the version.
 
-This is not a new idea here — `5.1.0-compat-581-20260905211819` was measured against days before
-`5.1.0` reached `latest`. What was missing was writing down that it is *the path*, rather than what
-happens when somebody remembers.
+Until 2026-12-11 that was a snapshot published by a manual dispatch of `release.yml`
+(`5.1.0-compat-581-20260905211819` was measured against days before `5.1.0` reached `latest`). The
+release workflow now only stages, and it has no snapshot path. Two routes remain:
 
-**The reason is not their convenience, it is yours.** The release path is merge → Version PR →
-publish, three runs in series, and only after all three does anyone find out whether what you
-published works. A snapshot moves that answer to before the publish. Measured on 2026-09-06: three
-consumer issues sat blocked while exactly that sequence ran, and the fix that shipped in 5.2.0 had a
-defect a consumer found within the hour — a defect a snapshot measurement would have caught before
-`latest` moved.
+- **A preview** from `.github/workflows/preview.yml`, dispatched by hand. It goes to pkg.pr.new's
+  registry, never npm, and burns no version. It needs the `pkg-pr-new` GitHub App on the
+  organization.
+- **A prerelease version** (`0.4.6-fix-581.0`), set in that package's `package.json` on
+  `workspace` and promoted like any release. The staging step stages a prerelease under the
+  dist-tag named by its identifier (`fix-581` here), never `latest`, and it still waits for
+  `npm stage approve`.
 
-### Two things this convention depends on, and both were broken until recently
-
-**The snapshot version must sort ABOVE the release it is cut from.** `changeset version --snapshot`
-defaults to a `0.0.0-` base, and semver compares `major.minor.patch` before it looks at a prerelease
-suffix — so every snapshot this repository published sorted *below* every real release. A consumer
-with a version floor read it as older and silently disabled the very feature the snapshot existed to
-deliver:
-
-```
-`compatSources` was declared, but loopzero-sdk@0.0.0-compat-580-… does not know that option and
-will ignore it. It landed in 5.0.0.
-```
-
-`snapshot.useCalculatedVersion: true` in `.changeset/config.json` is what makes the convention
-possible at all. Do not remove it without reading that paragraph again.
-
-**Confirm the snapshot in the registry before naming it.** The workflow going green is not the same
-statement as "your consumer can install this". Registry metadata registers minutes before the tarball
-propagates — measured, a version absent 3.5 minutes after a *successful* publish, present at ~135
-seconds after that. Concluding "publish failed" in that window leads to republishing a version that
-already exists, and an npm version is immutable.
+Either way, the version must sort above the release it is cut from, or a consumer with a version
+floor reads it as older. `snapshot.useCalculatedVersion: true` in `.changeset/config.json` keeps
+`changeset version --snapshot` honest about that if you run it by hand.
 
 ### The rules that keep it from becoming a shortcut
 

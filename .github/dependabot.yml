@@ -76,8 +76,7 @@ updates:
           - "tsx"
           - "@types/*"
     ignore:
-      # The package manager is pinned in three places that must agree: the
-      # `packageManager` field, the corepack line in every workflow, and
-      # pnpm/action-setup in release.yml. A bot bumping one of them produces a
-      # confusing failure, so this one moves by hand.
+      # The package manager is pinned once, in the `packageManager` field, and
+      # every workflow (the release included) reads it from there through the
+      # shared setup action. It moves by hand, on purpose.
       - dependency-name: pnpm

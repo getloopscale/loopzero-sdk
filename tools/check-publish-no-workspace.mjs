@@ -146,7 +146,7 @@ export function checkPackage(packageDir, agent, opts = {}) {
         `${onDisk.length} workspace: range(s) and only pnpm rewrites them while packing, so this ` +
         `publish would ship them verbatim:\n` +
         onDisk.map((d) => `    ${d.field}.${d.name} = ${d.range}`).join("\n") +
-        `\n  Use: pnpm publish   (or \`pnpm release\`, which runs changeset publish)`,
+        `\n  Use: pnpm pack or pnpm publish (the release workflow stages tarballs made by pnpm pack)`,
     );
   }
 
