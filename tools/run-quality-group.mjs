@@ -4,15 +4,15 @@
 //
 // The list of gates stays in one place, the `quality` script in package.json. This file only
 // decides which job runs which of them: each name in ISOLATED_GATES gets a job of its own,
-// because those two take most of the wall clock, and the group `rest` runs everything else.
+// because it takes most of the wall clock, and the group `rest` runs everything else.
 // A gate added to `quality` therefore lands in `rest` without anyone touching CI, and a gate
 // named here that `quality` no longer runs is an error rather than a silent no-op.
 //
-// Usage: node tools/run-quality-group.mjs <dts-typechecks | public-surface | rest>
+// Usage: node tools/run-quality-group.mjs <dts-typechecks | rest>
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const ISOLATED_GATES = ["quality:dts-typechecks", "quality:public-surface"];
+const ISOLATED_GATES = ["quality:dts-typechecks"];
 
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const qualityScript = packageJson.scripts?.quality ?? "";

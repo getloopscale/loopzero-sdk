@@ -49,7 +49,7 @@ concurrency:
 #   quality          the `quality` script, split into groups by tools/run-quality-group.mjs.
 #   sdk tests        the sdk suite cut into shards with `vitest --shard`.
 #   package tests    every other package's suite, plus the tools and e2e suites.
-#   package coverage the rest of `quality:coverage`, on the floor Node, in two parts.
+#   package coverage the rest of `quality:coverage`, on the floor Node.
 #   sdk merge        reassembles the shards: fails on any failed test in any shard, checks
 #                    that every shard reported, and on the floor Node enforces the coverage
 #                    floors over the merged coverage of the whole suite. It starts with the
@@ -64,10 +64,17 @@ concurrency:
 # the `CI` fan-in rather than any leg by name; see the `ci-ok` job.
 
 env:
-  # How many slices the sdk suite is cut into. The `shard` list in the `sdk-tests` matrix must
-  # count from 1 to this number; `sdk-merge` fails if any slice is missing, so a mismatch is
-  # loud rather than a silently untested slice.
-  SDK_SHARD_COUNT: "16"
+  # How many slices the sdk suite is cut into on each Node. `shard-plan` builds the `sdk-tests`
+  # matrix from these, and `sdk-merge` fails if any slice is missing.
+  #
+  # The floor Node gets more slices because its slices also record coverage, which makes them
+  # slower, and its merge is the last job of the run. The counts are kept low on purpose: on
+  # run 48889527235 only 30 of the 44 jobs that became ready when the build finished got a
+  # runner at once, and 14 sdk slices started 35 to 58 seconds late. Every job also pays ~30
+  # seconds of checkout and install, so fewer, longer slices finished sooner than more,
+  # shorter ones that wait for a runner.
+  SDK_SHARDS_FLOOR: "12"
+  SDK_SHARDS_CURRENT: "8"
 
 jobs:
   build:
@@ -109,7 +116,7 @@ jobs:
       - name: Build
         env:
           LOOPZERO_SDK_DOCS: defer
-        run: pnpm build --summarize --concurrency=4
+        run: pnpm build --summarize
 
       - name: Generate the sdk docs (capability map, error codes)
         run: node tools/build-sdk-docs.mjs
@@ -164,25 +171,10 @@ jobs:
       - name: Build
         env:
           LOOPZERO_SDK_DOCS: defer
-        run: pnpm build --summarize
+        run: pnpm build
 
       - name: Generate the sdk docs (capability map, error codes)
         run: node tools/build-sdk-docs.mjs
-
-      - name: Build time per package
-        run: |
-          # shellcheck disable=SC2016 # the single-quoted program is JavaScript, not shell
-          node -e '
-            const fs = require("node:fs");
-            const dir = ".turbo/runs";
-            const file = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort().pop();
-            const run = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
-            const t0 = Math.min(...run.tasks.map((t) => t.execution.startTime));
-            for (const t of run.tasks.sort((a, b) => a.execution.startTime - b.execution.startTime)) {
-              const s = ((t.execution.startTime - t0) / 1000).toFixed(1);
-              const d = ((t.execution.endTime - t.execution.startTime) / 1000).toFixed(1);
-              console.log(`${t.taskId.padEnd(40)} start +${s}s  took ${d}s  ${t.cache.status}`);
-            }'
 
       - name: Wait for the floor build
         env:
@@ -278,9 +270,9 @@ jobs:
       fail-fast: false
       matrix:
         node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
-        # The two slowest gates get a job each; `rest` is every other gate in the `quality`
+        # The slowest gate gets a job of its own; `rest` is every other gate in the `quality`
         # script, read from package.json, so a new gate is picked up without editing this list.
-        group: [dts-typechecks, public-surface, rest]
+        group: [dts-typechecks, rest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -298,16 +290,39 @@ jobs:
           QUALITY_GROUP: ${{ matrix.group }}
         run: node tools/run-quality-group.mjs "${QUALITY_GROUP}"
 
+  shard-plan:
+    # Turns the two counts in `env` into the `sdk-tests` matrix: one entry per slice, each
+    # carrying its Node and its slice count. A plain matrix cannot give the two Node versions
+    # different counts. Pull requests plan only the floor Node, like every other job.
+    name: plan the sdk slices
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          nodes="[{\"node\": \"22.12\", \"count\": ${SDK_SHARDS_FLOOR}}"
+          if [ "${EVENT_NAME}" != "pull_request" ]; then
+            nodes="${nodes}, {\"node\": \"22\", \"count\": ${SDK_SHARDS_CURRENT}}"
+          fi
+          nodes="${nodes}]"
+          matrix="$(jq -nc --argjson nodes "${nodes}" \
+            '{include: [$nodes[] as $n | range(1; $n.count + 1) | {"node-version": $n.node, shard: ., "shard-count": $n.count}]}')"
+          echo "${matrix}"
+          echo "matrix=${matrix}" >> "${GITHUB_OUTPUT}"
+
   sdk-tests:
-    name: sdk tests ${{ matrix.shard }} (node ${{ matrix.node-version }})
-    needs: build
+    name: sdk tests ${{ matrix.shard }}/${{ matrix.shard-count }} (node ${{ matrix.node-version }})
+    needs: [build, shard-plan]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+      matrix: ${{ fromJSON(needs.shard-plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -336,16 +351,17 @@ jobs:
       #
       # On the floor Node the slice also records coverage into a blob report, which `sdk-merge`
       # reassembles. That replaces the separate coverage job, which ran the whole suite a
-      # second time. A slice sees 1/16 of the suite, so it cannot judge the floors: the
+      # second time. A slice sees only part of the suite, so it cannot judge the floors: the
       # thresholds are zeroed HERE ONLY, and `sdk-merge` enforces the floors declared in
       # packages/sdk/vitest.config.ts over the merged coverage, unchanged.
       - name: sdk suite, one slice, with coverage (floor Node)
         if: matrix.node-version == '22.12'
         env:
           SHARD: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ matrix.shard-count }}
         run: >-
           pnpm --filter=loopzero-sdk run test
-          --shard="${SHARD}/${SDK_SHARD_COUNT}"
+          --shard="${SHARD}/${SHARD_COUNT}"
           --reporter=default --reporter=blob
           --coverage
           --coverage.thresholds.lines=0 --coverage.thresholds.functions=0
@@ -355,9 +371,10 @@ jobs:
         if: matrix.node-version != '22.12'
         env:
           SHARD: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ matrix.shard-count }}
         run: >-
           pnpm --filter=loopzero-sdk run test
-          --shard="${SHARD}/${SDK_SHARD_COUNT}"
+          --shard="${SHARD}/${SHARD_COUNT}"
           --reporter=default --reporter=blob
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -395,11 +412,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NODE_VERSION: ${{ matrix.node-version }}
+          SHARD_COUNT: ${{ matrix.node-version == '22.12' && env.SDK_SHARDS_FLOOR || env.SDK_SHARDS_CURRENT }}
         run: >-
           .github/scripts/wait-for-jobs.sh
-          "^sdk tests [0-9]+ \\(node ${NODE_VERSION}\\)$"
-          "${SDK_SHARD_COUNT}"
-          "build (node ${NODE_VERSION})"
+          "^sdk tests [0-9]+/${SHARD_COUNT} \\(node ${NODE_VERSION}\\)$"
+          "${SHARD_COUNT}"
+          "build (node 22.12)"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -410,11 +428,13 @@ jobs:
       # A missing slice would read as fewer tests, not as a failure. vitest names each blob
       # `blob-<index>-<count>.json`, so every index from 1 to the count must be present.
       - name: Every slice reported
+        env:
+          SHARD_COUNT: ${{ matrix.node-version == '22.12' && env.SDK_SHARDS_FLOOR || env.SDK_SHARDS_CURRENT }}
         run: |
           set -euo pipefail
           missing=0
-          for i in $(seq 1 "${SDK_SHARD_COUNT}"); do
-            f="packages/sdk/.vitest-reports/blob-${i}-${SDK_SHARD_COUNT}.json"
+          for i in $(seq 1 "${SHARD_COUNT}"); do
+            f="packages/sdk/.vitest-reports/blob-${i}-${SHARD_COUNT}.json"
             if [ ! -f "${f}" ]; then echo "::error::missing ${f}"; missing=1; fi
           done
           ls -la packages/sdk/.vitest-reports
@@ -484,15 +504,10 @@ jobs:
     # The rest of `pnpm quality:coverage`, on the floor Node only, as the coverage job always
     # was. Its own job because it is a second full pass over these suites and it was the
     # slowest leg after the build when it shared a job with them.
-    name: package coverage ${{ matrix.part }} (node 22.12)
+    name: package coverage (node 22.12)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        # The package list is cut in two by position, every other package to each part.
-        part: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -518,8 +533,6 @@ jobs:
       - name: Coverage (packages other than the sdk)
         # The package list is read from the `quality:coverage` script rather than copied here,
         # so a package added there is covered here too.
-        env:
-          PART: ${{ matrix.part }}
         run: |
           set -euo pipefail
           # shellcheck disable=SC2016 # the single-quoted program is JavaScript, not shell
@@ -529,8 +542,7 @@ jobs:
               throw new Error(`quality:coverage changed shape; update ci.yml to match: ${script}`);
             }
             const filters = script.match(/--filter=\S+/g).filter((f) => f !== "--filter=loopzero-sdk");
-            const part = Number(process.env.PART);
-            console.log(filters.filter((_, i) => i % 2 === part - 1).join(" "));
+            console.log(filters.join(" "));
           ')"
           echo "packages: ${filters}"
           # shellcheck disable=SC2086 # one word per --filter flag is the point
@@ -694,6 +706,7 @@ jobs:
     needs:
       - build
       - build-current-node
+      - shard-plan
       - biome
       - typecheck
       - quality
