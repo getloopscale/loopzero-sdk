@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5
+
+### Patch Changes
+
+- The turn after a tool call sees that call again. The history the SDK keeps in memory for the next `send` held only the reply text of each turn, so the model received an answer with no `tool_use` or `tool_result` behind it, and could tell the user a command it had run was never run ([getloopscale/loopzero#82](https://github.com/getloopscale/loopzero/issues/82)). A turn that called tools is now kept whole, the way a resumed session already replays it. A turn whose calls and results do not pair up (a deferred call, or a turn that resumed one) keeps the reply alone, as before, because providers reject a request with half a pair.
+
 ## 0.4.4
 
 ### Patch Changes
