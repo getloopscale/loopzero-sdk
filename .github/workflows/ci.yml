@@ -41,7 +41,9 @@ concurrency:
 # the quality gates 2.0, all in sequence on one 4-core runner.
 #
 # Now the same checks run as parallel jobs:
-#   build            builds every package once per Node version and hands `dist` on.
+#   build            builds every package once, on the floor Node, and hands `dist` on to
+#                    the jobs of both Node versions; `build-current-node` builds again on
+#                    Node 22 and fails unless the output is byte-identical.
 #   biome            needs no build, starts at once.
 #   typecheck        typecheck, publint, attw and the bundle budget, over the built tree.
 #   quality          the `quality` script, split into groups by tools/run-quality-group.mjs.
@@ -69,13 +71,15 @@ env:
 
 jobs:
   build:
-    name: build (node ${{ matrix.node-version }})
+    # ONE build feeds every job on both Node versions. On run 48885684599 the two builds
+    # produced byte-identical output (1710 files, `diff -r` clean), and waiting for both put the
+    # slower runner's build on the critical path: the two took 128 s and 154 s on that run and
+    # 194 s and 167 s on the next. `build-current-node` still builds on Node 22, and fails if
+    # its output differs from this one, so the identity is checked on every run instead of
+    # assumed from one.
+    name: build (node 22.12)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.12"]') || fromJSON('["22.12", "22"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,7 +97,7 @@ jobs:
       # organisation. What the action RUNS stays pinned, every action inside it by digest.
       - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: "22.12"
 
       # No turbo cache: one was measured on 2026-09 and saved nothing on a normal push. Every
       # job downstream takes this job's output instead of building again.
@@ -132,10 +136,65 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: build-node-${{ matrix.node-version }}
+          name: build-output
           path: build-output.tar
           retention-days: 1
           if-no-files-found: error
+
+  build-current-node:
+    # The build on the current Node, kept as a check: `pnpm build` must work there too, and its
+    # output must be the same bytes as the floor build every job consumes. It runs beside the
+    # rest of the pipeline rather than in front of it. Pull requests run only the floor Node,
+    # as they always have.
+    name: build (node 22)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read # read this run's job list while waiting for the floor build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: "22"
+
+      - name: Build
+        env:
+          LOOPZERO_SDK_DOCS: defer
+        run: pnpm build
+
+      - name: Generate the sdk docs (capability map, error codes)
+        run: node tools/build-sdk-docs.mjs
+
+      - name: Wait for the floor build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-jobs.sh '^build \(node 22\.12\)$' 1 'build (node 22.12)'
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-output
+          path: ${{ runner.temp }}/floor-build
+
+      - name: The output matches the floor build byte for byte
+        env:
+          FLOOR_DIR: ${{ runner.temp }}/floor-build
+        run: |
+          set -euo pipefail
+          mkdir -p "${FLOOR_DIR}/tree"
+          tar -xf "${FLOOR_DIR}/build-output.tar" -C "${FLOOR_DIR}/tree"
+          tar -cf "${FLOOR_DIR}/current.tar" packages/*/dist packages/sdk/docs/harness-capability-map.md packages/sdk/docs/error-codes.md
+          mkdir -p "${FLOOR_DIR}/current"
+          tar -xf "${FLOOR_DIR}/current.tar" -C "${FLOOR_DIR}/current"
+          if ! diff -r "${FLOOR_DIR}/tree" "${FLOOR_DIR}/current" > "${FLOOR_DIR}/diff.txt"; then
+            head -50 "${FLOOR_DIR}/diff.txt"
+            echo "::error::the Node 22 build differs from the Node 22.12 build that every job tests; the shared build is no longer valid for both Node versions"
+            exit 1
+          fi
+          echo "identical: $(find "${FLOOR_DIR}/current" -type f | wc -l) files"
 
   biome:
     name: biome check (node ${{ matrix.node-version }})
@@ -173,7 +232,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: build-node-${{ matrix.node-version }}
+          name: build-output
       - name: Unpack the build output
         run: tar -xf build-output.tar && rm build-output.tar
 
@@ -216,7 +275,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: build-node-${{ matrix.node-version }}
+          name: build-output
       - name: Unpack the build output
         run: tar -xf build-output.tar && rm build-output.tar
       - name: Quality (dead code, cycles, LoC, duplication, declarations, docs, audit)
@@ -243,7 +302,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: build-node-${{ matrix.node-version }}
+          name: build-output
       - name: Unpack the build output
         run: tar -xf build-output.tar && rm build-output.tar
 
@@ -381,7 +440,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: build-node-${{ matrix.node-version }}
+          name: build-output
       - name: Unpack the build output
         run: tar -xf build-output.tar && rm build-output.tar
 
@@ -428,7 +487,7 @@ jobs:
           node-version: "22.12"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: build-node-22.12
+          name: build-output
       - name: Unpack the build output
         run: tar -xf build-output.tar && rm build-output.tar
 
@@ -619,6 +678,7 @@ jobs:
     if: always()
     needs:
       - build
+      - build-current-node
       - biome
       - typecheck
       - quality
@@ -643,15 +703,16 @@ jobs:
       # it asks which skips were expected, instead of accepting all of them. The three below are
       # conditional by construction (`dependency-review` and `no-reconsumed-changesets` are
       # `pull_request` only; `sonar` adds `main`), so on an ordinary push they skip and must not
-      # fail the gate.
+      # fail the gate. `build-current-node` is the fourth: it is the Node 22 leg, which pull
+      # requests do not run, so it skips on every pull request.
       #
-      # What changes is the fourth case: a job that starts skipping for a reason nobody intended
+      # What changes is the next case: a job that starts skipping for a reason nobody intended
       # now fails here instead of passing silently. Adding a job to `needs:` and forgetting it
       # here is the same class of drift the fan-in exists to remove, one level in.
       - uses: getloopscale/shared-workflows/actions/checks-pass@v1 # zizmor: ignore[unpinned-uses]
         with:
           needs: ${{ toJSON(needs) }}
-          allowed-skips: dependency-review, no-reconsumed-changesets, sonar
+          allowed-skips: dependency-review, no-reconsumed-changesets, sonar, build-current-node
 
   # The channel this repository declares and the state changesets is actually in must agree.
   # `changeset pre exit`, a bad merge, or a conflict resolved the wrong way removes
