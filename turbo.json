@@ -55,7 +55,16 @@
     },
     "loopzero-sdk#test": {
       "dependsOn": ["^build", "build"],
-      "inputs": ["src/**", "tests/**", "vitest.config.ts", "package.json", "$TURBO_ROOT$/**"],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "vitest.config.ts",
+        "package.json",
+        "$TURBO_ROOT$/**",
+        "!$TURBO_ROOT$/.git/**",
+        "!$TURBO_ROOT$/**/CHANGELOG.md",
+        "!$TURBO_ROOT$/.changeset/**"
+      ],
       "outputs": [],
       "outputLogs": "new-only"
     },

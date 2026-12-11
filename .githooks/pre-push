@@ -48,12 +48,14 @@ introduces_new_commits() {
     saw_ref=1
     if [ -n "$(git rev-list "$lsha" --not --remotes=origin 2>/dev/null | head -1)" ]; then
       verdict=0
+      NEW_TIPS="${NEW_TIPS:-} $lsha"
     fi
   done
   [ "$saw_ref" -eq 1 ] || verdict=0
   return "$verdict"
 }
 
+NEW_TIPS=""
 if ! introduces_new_commits; then
   echo "→ pre-push: no new commits in this push (tag, or a ref origin already has) — gate not re-run."
   echo "  Those commits were validated by the push that carried them."
@@ -75,7 +77,24 @@ if [ "${node_major:-0}" -lt 22 ]; then
   exit 1
 fi
 
-echo "→ pre-push: pnpm validate (full quality gates, ~30-60s)"
+# A release commit (CHANGELOG entries, changesets, `"version"` lines) changes nothing a test reads,
+# so it gets the lint gate and not the 19-minute suite the code it releases already passed.
+# `tools/push-scope.mjs` says why, and answers "code" whenever it cannot tell.
+# shellcheck disable=SC2086
+if [ "$(node tools/push-scope.mjs $NEW_TIPS 2>/dev/null || echo code)" = "release" ]; then
+  echo "→ pre-push: release bookkeeping only (changelogs, changesets, versions): pnpm check"
+  if ! pnpm -w run check; then
+    echo ""
+    echo "✗ pnpm check failed."
+    exit 1
+  fi
+  echo "✓ pre-push gates passed"
+  exit 0
+fi
+
+# Measured 2026-12-11: about 20 minutes when the SDK changed, 19 of them in its test suite. Turbo
+# replays every package whose inputs did not change, so a change elsewhere costs far less.
+echo "→ pre-push: pnpm validate (lint, build, typecheck, tests of changed packages, quality)"
 echo ""
 
 # Skip env-gated live LLM integration tests in pre-push. They require
