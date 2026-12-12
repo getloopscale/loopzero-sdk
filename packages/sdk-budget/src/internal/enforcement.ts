@@ -8,7 +8,7 @@
  *   ledger + invokes onThreshold/onExceed callbacks isolated in
  *   try/catch (EC-8).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { BudgetExceededError, type BudgetMode, type BudgetOptions } from "loopzero-sdk";

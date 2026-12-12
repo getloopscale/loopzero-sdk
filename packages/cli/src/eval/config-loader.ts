@@ -8,7 +8,7 @@
  * Validation is three hand-written checks (see {@link loadEvalConfig}); no schema library is
  * involved, despite `zod` sitting in this package's dependencies.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { existsSync } from "node:fs";

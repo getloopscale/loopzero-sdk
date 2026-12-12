@@ -3,7 +3,7 @@
  * span when available; child `agent.send` spans (existing per D34) nest
  * correctly when OTel context is active.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { getTracer, resetTracerCacheForTests, type SpanLike } from "../telemetry/tracer-loader.js";

@@ -6,7 +6,7 @@
  *
  * Source: https://docs.levanto.ai/decision-model/images.md, read 2026-12-07.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { DecisionRequestError } from "../../decision-evaluation.js";

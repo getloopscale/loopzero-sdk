@@ -23,6 +23,11 @@ const planStepSchema = z.object({
   status: z.enum(STATUS),
 });
 
+/**
+ * Creates the `update_plan` tool: the model posts an ordered plan of short steps, each `pending`,
+ * `in_progress` or `completed`, and refreshes it as it works. The result is structured JSON for the
+ * surface to render, and a plan with more than one step in progress gets a warning, not an error.
+ */
 export function createUpdatePlanTool(): CustomTool {
   return Tool.create({
     name: "update_plan",

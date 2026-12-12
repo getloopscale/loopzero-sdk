@@ -1,0 +1,14 @@
+{
+  "name": "loopzero-sdk-declaration-emit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Emits the published .d.ts and .d.cts of every package with the native TypeScript compiler.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "loopzero-sdk-declaration-emit": "./emit.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

@@ -41,6 +41,7 @@ import { isForbiddenAtAnyDepth } from "./path-scope.js";
 
 const DEFAULT_MAX_ENTRIES = 500;
 
+/** Options for {@link createListDirTool}. */
 export interface CreateListDirToolOptions {
   /**
    * M76 — the name exposed to the model. Omitted ⇒ today's literal (additive).

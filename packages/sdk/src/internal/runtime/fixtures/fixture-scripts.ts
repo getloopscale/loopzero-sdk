@@ -19,7 +19,7 @@ import type { FixtureRequest, FixtureScript } from "./types.js";
  * `FixtureScript` for one of the prompt patterns recognised by the dispatcher
  * in `fixture-responder.ts`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 // ─────────────────────────────────────────────────────────────────────────────

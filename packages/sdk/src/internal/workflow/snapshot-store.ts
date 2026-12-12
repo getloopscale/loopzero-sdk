@@ -5,7 +5,7 @@
  * `WorkflowNotSerializableError` instead of letting the underlying `TypeError`
  * leak.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { mkdir, readdir, readFile } from "node:fs/promises";

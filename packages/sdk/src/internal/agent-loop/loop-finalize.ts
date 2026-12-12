@@ -6,7 +6,7 @@
  * real: nothing here runs during a turn, so none of it is covered by the argument the loop's
  * `biome-ignore` makes about keeping the streaming contract linear.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CostBreakdown, TokenUsage } from "../../types/usage.js";

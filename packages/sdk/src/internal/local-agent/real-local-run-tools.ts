@@ -8,7 +8,7 @@
  * `reasoning: true` (guarded against a native reasoning model). Binds parent
  * credentials onto delegation tools and applies the personality whitelist.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { subAgentToolsFromDefinitions } from "../../a2a/subagent.js";

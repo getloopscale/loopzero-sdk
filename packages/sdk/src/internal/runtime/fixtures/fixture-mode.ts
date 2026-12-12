@@ -19,7 +19,7 @@
  * `shouldUseRealLocalRuntime` stays here because it COMPOSES the three — it is the decision, not the
  * policy.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

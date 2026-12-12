@@ -18,7 +18,7 @@
  * iter — sanitizeIdentifier was promoted to the public surface to
  * unblock this move). Same runtime, same grammar.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { resolve as resolvePath } from "node:path";
 

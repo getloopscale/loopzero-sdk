@@ -4,7 +4,7 @@
  * Pure functions; no IO. p50/p95 computed via sort+index (O(n log n) is
  * fine for v1; eval datasets are bounded by D210 streaming-deferral).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { EvalAggregate, EvalRowResult, PerScorerStats } from "../../types/eval.js";

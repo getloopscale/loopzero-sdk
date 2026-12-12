@@ -21,7 +21,7 @@
  * prefix then carries no information. The gate caught this file on its first commit, which is what
  * it is for.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentDefinition, AgentOptions, ModelSelection } from "../../types/agent.js";

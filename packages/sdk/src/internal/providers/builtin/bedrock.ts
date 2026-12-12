@@ -9,7 +9,7 @@
  * infer the provider via prefix routing (D186). The client strips the
  * `bedrock/` prefix before building the URL.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ProviderProfile } from "../types.js";

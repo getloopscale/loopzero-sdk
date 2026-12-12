@@ -38,7 +38,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && cp dist/index.d.ts dist/index.d.cts && node ../../tools/repair-dts-imports.mjs .",
+    "build": "tsup && node ../../tools/declaration-emit/emit.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."

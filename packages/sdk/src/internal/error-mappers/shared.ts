@@ -6,7 +6,7 @@ import type { ErrorCode } from "../../errors.js";
  * `openai-compatible.ts` — retry-after parsing, raw-body truncation,
  * and metadata assembly are dialect-agnostic.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ErrorCode, ErrorMetadata } from "../../errors.js";

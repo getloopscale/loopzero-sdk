@@ -49,7 +49,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/repair-dts-imports.mjs .",
+    "build": "tsup && node ../../tools/declaration-emit/emit.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."

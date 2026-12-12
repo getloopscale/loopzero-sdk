@@ -12,7 +12,7 @@
  * the parent do NOT mutate the fork's view, because the fork reads from
  * its own ALS frame, not from the parent's store.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";

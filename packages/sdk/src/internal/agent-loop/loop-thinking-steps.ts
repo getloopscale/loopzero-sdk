@@ -5,7 +5,7 @@
  * answer "the round produced a thinking block — where does it land in the persisted conversation",
  * and the answer differs by which path closes the round.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ConversationStep } from "../../types/conversation.js";

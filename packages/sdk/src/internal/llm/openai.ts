@@ -4,7 +4,7 @@
  *
  * Uses native `fetch` only — no `openai` SDK dependency.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { NetworkError } from "../../errors.js";

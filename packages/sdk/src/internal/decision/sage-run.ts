@@ -4,7 +4,7 @@
  * reading its envelope. Failures are `NativeDecisionError`s with `provider: "levanto"`, like those
  * of Levanto's System One endpoint, so a caller catches one error type for both.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { NativeDecisionError } from "../../native-decision-errors.js";

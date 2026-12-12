@@ -11,8 +11,6 @@
  * SE45/SE46 — relocated from `internal/providers/types.ts` into `types/` so the
  * public contract (embedded in the `Plugin` type) lives above the DIP boundary;
  * `internal/providers/types.ts` re-exports these names for back-compat.
- *
- * @public
  */
 
 export type ApiMode =

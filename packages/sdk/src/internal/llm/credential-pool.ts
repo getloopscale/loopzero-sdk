@@ -13,7 +13,7 @@
  * Two Node processes sharing the same file may double-pick momentarily
  * (worst case = 1 extra 429 per race) — acceptable per ADR D128.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

@@ -2,7 +2,7 @@
  * Execute a `DowhileStep` — loop the inner step until `condFn` returns
  * false or `maxIterations` is reached (default 100).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { DowhileStep, StepResult } from "../../types/workflow.js";

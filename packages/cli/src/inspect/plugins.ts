@@ -4,7 +4,7 @@
  * Delegates to the SDK's `listWorkspacePlugins`, so the listing is exactly what an agent started in
  * the same `cwd` would load. Does NOT execute plugin code (safe to run in CI).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { listWorkspacePlugins } from "loopzero-sdk";

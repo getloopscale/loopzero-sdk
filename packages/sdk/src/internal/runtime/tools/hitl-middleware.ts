@@ -24,7 +24,7 @@
  * is unsettled. Two characterization tests pin the current answer so a change
  * has to be deliberate — see `tests/hitl/hitl-middleware.test.ts` (B-141).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { LoopZeroAgentError } from "../../../errors.js";

@@ -8,7 +8,7 @@
  * run, and how is it handed back?" — the store lease, the pooled MCP clients, the
  * pending disk writes, and the file-discovered submanagers.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentDefinition, AgentOptions } from "../../types/agent.js";

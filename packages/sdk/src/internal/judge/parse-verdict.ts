@@ -6,7 +6,7 @@
  * `parseFailed: true` — caller's max-consecutive-failure cap stops the
  * loop after N flakes.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { JudgeResult } from "../../types/goal-events.js";

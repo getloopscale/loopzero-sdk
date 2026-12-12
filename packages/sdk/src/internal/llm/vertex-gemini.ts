@@ -8,7 +8,7 @@
  * `google-auth-library` (D288). Limitation: Vertex silently drops
  * unsupported OpenAI params (D264-style trade-off).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

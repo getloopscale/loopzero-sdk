@@ -10,7 +10,7 @@
  * agent-loop refactor; deferred to v2. v1 still validates the user-facing
  * value: "agent A reasoned about routing, agent B answered."
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { SDKAgent } from "loopzero-sdk";

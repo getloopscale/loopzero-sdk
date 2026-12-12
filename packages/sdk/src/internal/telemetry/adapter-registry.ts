@@ -6,7 +6,7 @@
  * tracer provider. Errors in any adapter are caught — they never propagate
  * to `agent.send`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { TelemetrySettings } from "../../types/agent.js";

@@ -8,7 +8,7 @@
  *   ledger + invoke onThreshold/onExceed callbacks isolated in
  *   try/catch (EC-8).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { BudgetExceededError } from "../../errors.js";

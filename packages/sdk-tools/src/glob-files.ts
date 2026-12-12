@@ -38,6 +38,7 @@ const DEFAULT_EXCLUDES = new Set(["node_modules", ".git", "dist", ".loopscale"])
  */
 const MAX_BACKEND_WALK_DEPTH = 64;
 
+/** Options for {@link createGlobTool}. */
 export interface CreateGlobToolOptions {
   /** M76 — name exposed to the model. Omitted => today's literal (additive). The name is a contract:
    *  the approval key, what the model sees and what telemetry records. */

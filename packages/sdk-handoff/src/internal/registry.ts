@@ -4,7 +4,7 @@
  * Holds the active dispatch chain (for depth + pair tracking) across the
  * lifetime of a single `agent.send()` call. Cleared between calls.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { HandoffLoopError, HandoffPairLoopError } from "../types/handoff.js";

@@ -3,11 +3,11 @@
  * once, aggregates registrations + provider profiles + memory factories
  * (T1.3, ADRs D97-D101).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";
-// SE45/SE46 — `MemoryProviderFactory` (@internal) is imported from the contract
+// SE45/SE46 — `MemoryProviderFactory` (tagged internal) is imported from the contract
 // module directly; the `./types.js` shim deliberately does not re-export it (a
 // stripped-internal re-export trips rollup-plugin-dts). See ./types.ts.
 import type { MemoryProviderFactory } from "../../types/plugin.js";

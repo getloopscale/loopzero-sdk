@@ -3,7 +3,7 @@
  * the model must give (prompt and JSON schema), and checking what the model sent against the
  * question. No I/O, so every rule here is unit-testable without a model.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type {

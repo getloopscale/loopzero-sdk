@@ -12,7 +12,7 @@
  * observability; a file touched without being edited must not cost a re-chunk, and a file restored
  * from a backup with an older mtime must not be skipped.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { readFile, stat } from "node:fs/promises";

@@ -17,7 +17,7 @@
  * mapped, and the order in which they should be added. An event outside the set is reported to the
  * operator rather than skipped in silence.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { existsSync } from "node:fs";

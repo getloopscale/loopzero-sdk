@@ -2,7 +2,7 @@
  * Tool-call collection for the eval runner, and the deterministic scorers over it
  * (`Scorers.toolCallAccuracy`, `Scorers.trajectory`).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Score, ScoreContext, ScoredToolCall } from "../../types/eval.js";

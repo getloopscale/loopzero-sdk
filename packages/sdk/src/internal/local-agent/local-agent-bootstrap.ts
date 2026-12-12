@@ -5,7 +5,7 @@
  * the resolved workspace cwd. The constructor itself stays focused on
  * the agentId / model wiring; submanager bootstrap is delegated here.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentOptions, ModelSelection } from "../../types/agent.js";

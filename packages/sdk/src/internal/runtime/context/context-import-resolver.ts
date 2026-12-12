@@ -12,7 +12,7 @@
  * with 5 imports of 30k each from ballooning to 150k of imported
  * content before the outer cap fires.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { homedir } from "node:os";

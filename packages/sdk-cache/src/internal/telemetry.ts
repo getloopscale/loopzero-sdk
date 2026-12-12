@@ -15,7 +15,7 @@
  * cache spans in the trace" means the module is missing far more often than it
  * means the cache was never consulted.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 // SDK 2.0 split: observability primitives live in loopzero-sdk.

@@ -2,7 +2,7 @@
  * The numeric limits the text-extracting readers (`read_pdf`, `extract_document`) take, validated
  * once at construction so a bad limit fails the factory call instead of the first tool call.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { z } from "zod";

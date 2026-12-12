@@ -11,7 +11,7 @@
  * partial output would corrupt the stream. Same contract as
  * `FallbackLlmClient` (D2).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

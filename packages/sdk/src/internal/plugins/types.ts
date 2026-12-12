@@ -63,8 +63,6 @@ export type Plugin = PluginType;
 /**
  * Identity helper for plugin authors. TS-only convenience — preserves
  * inferred type without forcing manual `Plugin` annotation.
- *
- * @public
  */
 export function definePlugin<P extends Plugin>(p: P): P {
   return p;

@@ -31,7 +31,7 @@
  * fails clear (typed tool error), never silently. This differs from the native `tool_calls` path,
  * whose `arguments` is JSON and is parsed into typed values.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { sanitizeToolInput } from "../../sanitize/sanitize-tool-input.js";
 import type { LlmToolCallPart } from "./types.js";

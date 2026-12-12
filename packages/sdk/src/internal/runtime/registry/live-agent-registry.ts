@@ -22,6 +22,12 @@ import type { SDKAgent } from "../../../types/agent.js";
 import { diag } from "../../diagnostics.js";
 import { globalSingleton } from "../../global-singleton.js";
 
+/**
+ * Why a live agent left the cache: `"lru"` when the cache was full, `"idle"` when the idle sweep
+ * found it unused past `idleTimeoutMs`, `"explicit"` when the caller evicted or cleared it.
+ *
+ * @public
+ */
 export type EvictReason = "lru" | "idle" | "explicit";
 
 /**

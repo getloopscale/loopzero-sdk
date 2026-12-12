@@ -6,7 +6,7 @@
  * returns the receiver's reply as `tool_result`. v1 trade-off documented
  * in dispatcher.ts.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CustomTool, SDKAgent } from "loopzero-sdk";

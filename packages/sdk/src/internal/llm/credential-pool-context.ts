@@ -6,7 +6,7 @@
  * parent's pool *by reference* so concurrent rotations all observe
  * the same cooldown state — the desired behavior per Hermes parity.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";

@@ -28,7 +28,7 @@
  * `MemorySearchHit` from `./index-manager-contract.js` and drop its
  * inline mirror. Deletion of that workaround lands in this same iter.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { IndexStatus, MemorySearchHit, SearchOptions } from "./index-manager-contract.js";

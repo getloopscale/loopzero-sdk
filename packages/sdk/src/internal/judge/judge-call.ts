@@ -15,7 +15,7 @@ import { LoopZeroAgentError } from "../../errors.js";
  * `tools: []` keeps this benign today; future callers that add tools to
  * a judge should be aware.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentOptions, SDKAgent } from "../../types/agent.js";

@@ -31,7 +31,7 @@
  * JSON exactly this way in this package for as long as it has existed. Bundlers inline it, so the
  * emitted module carries the data and reaches for nothing.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { diag } from "../diagnostics.js";

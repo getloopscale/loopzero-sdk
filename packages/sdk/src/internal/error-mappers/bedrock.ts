@@ -5,7 +5,7 @@
  * or sometimes `{ Message }` (capitalized) depending on the model dialect.
  * We accept both shapes and map to canonical `LoopZeroAgentError` subclasses.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

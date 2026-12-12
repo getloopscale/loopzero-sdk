@@ -12,7 +12,7 @@
  *   - Provider unknown / pricing missing → status="unknown" with
  *     undefined amountUsd (does NOT return a false 0).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CostBreakdown, TokenUsage } from "../../types/usage.js";

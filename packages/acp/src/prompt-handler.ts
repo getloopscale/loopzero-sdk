@@ -5,7 +5,7 @@
  * Order matters and is load-bearing: the prompt is validated and the veto is installed BEFORE the
  * run starts, so a prompt that cannot be gated never reaches a tool.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type * as acp from "@agentclientprotocol/sdk";

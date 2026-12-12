@@ -11,7 +11,7 @@
  * with install hint) from "no credentials in ADC chain" (returns undefined
  * so caller can throw a clearer downstream error).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { createRequire } from "node:module";

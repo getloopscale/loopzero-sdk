@@ -8,7 +8,7 @@
  *
  * ADRs: D74 (markdown format), D75 (1 file = 1 entity), D76 (Zod schema).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { readdir, readFile, stat } from "node:fs/promises";

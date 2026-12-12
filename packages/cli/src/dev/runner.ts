@@ -1,7 +1,7 @@
 /**
  * Spawn `tsx --watch` against the resolved entry (T4.1, ADR D197).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { type ChildProcess, spawn } from "node:child_process";

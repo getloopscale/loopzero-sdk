@@ -31,6 +31,7 @@ import {
   safePathJoin,
 } from "./internal/path-guard.js";
 
+/** Options for {@link createEditFileTool}. */
 export interface CreateEditFileToolOptions {
   /**
    * M76 — the name exposed to the model. Omitted ⇒ today's literal (additive).

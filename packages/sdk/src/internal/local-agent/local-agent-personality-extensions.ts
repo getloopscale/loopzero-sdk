@@ -14,7 +14,7 @@
  *   fork-scope no-op, registry lazy-load, then delegate to
  *   `performPersonalitySwitch` under the per-agent send mutex (EC-E).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { withCwdMutex } from "../persistence/cwd-mutex.js";

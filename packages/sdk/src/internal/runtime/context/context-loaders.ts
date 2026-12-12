@@ -6,7 +6,7 @@
  * `context_files_truncated` telemetry counter when the cap fires.
  * Pure (no I/O) for `truncateWithMarker` — testable in isolation.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { readFile } from "node:fs/promises";

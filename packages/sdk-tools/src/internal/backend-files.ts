@@ -7,7 +7,7 @@
  * these tools may reach, so confinement is checked lexically against `projectRoot` and the backend
  * then applies its own boundary (symlinks included) to the path it receives.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { isAbsolute, relative, resolve, sep } from "node:path";

@@ -19,7 +19,7 @@
  * `AbortError` also comes out of `fetch`, and wrapping it in a `NetworkError` (which is `isRetryable: true`)
  * would make an explicit user cancellation be retried three times. It propagates intact.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { LoopZeroAgentError, NetworkError } from "../../errors.js";
 

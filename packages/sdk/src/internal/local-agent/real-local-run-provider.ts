@@ -8,7 +8,7 @@
  * `real-local-run.ts` to 411 LoC against the 400 budget. The gate asked for a split and this is
  * where the split already lives.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { providerFromApiKeyPrefix } from "../auth/api-key-prefix.js";

@@ -7,7 +7,7 @@
  * Every value cites the provider's docs, read 2026-12-03. Where OpenClaw's extension
  * (`extensions/<provider>/`) disagrees with the docs, the docs win, and the line says so.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { NativeDecisionOptions, NativeDecisionProvider } from "../../types/native-decision.js";

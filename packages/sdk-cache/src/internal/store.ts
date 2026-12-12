@@ -9,7 +9,7 @@
  * vector.length === currentDim` before cosine compare. Protects against
  * dim mismatch when disk-loaded entries used a different embedder.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CacheEntry, CacheStats } from "../types/cache.js";

@@ -4,7 +4,7 @@
  * The size cap is a RUNNING total over the blocks in order, checked after each one, so the first
  * block to cross it aborts the whole extraction and later blocks are never measured.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type * as acp from "@agentclientprotocol/sdk";

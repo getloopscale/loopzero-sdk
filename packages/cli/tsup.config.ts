@@ -23,7 +23,8 @@ function readSdkVersion(): string {
 export default defineConfig({
   entry: { index: "src/index.ts", "bin/loopzero-sdk": "src/bin/loopzero-sdk.ts" },
   format: ["esm", "cjs"],
-  dts: { entry: { index: "src/index.ts" } },
+  // Declarations come from TypeScript 7 (tools/declaration-emit/emit.mjs), not from tsup.
+  dts: false,
   sourcemap: true,
   clean: true,
   treeshake: true,

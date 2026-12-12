@@ -8,7 +8,7 @@
  *     that replaces the input for the next handler. `undefined` keeps the
  *     current; `null` REPLACES current with null (EC-6 explicit).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { diag } from "../diagnostics.js";

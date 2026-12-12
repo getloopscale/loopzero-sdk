@@ -8,7 +8,7 @@
  *   - `vertex/google/gemini-2.0-flash-001` → OpenAI-compat endpoint (D291)
  *   - `vertex/anthropic/claude-sonnet-4-5@20250929` → :rawPredict (D292)
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ProviderProfile } from "../types.js";

@@ -2,7 +2,7 @@
  * Checks every System One front applies to its options before any request: the timeout, the
  * boolean threshold, the base URL, the batch concurrency and inline media, plus the API key lookup.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AuthenticationError } from "../../errors.js";

@@ -7,7 +7,7 @@
  * recognised secret redacted after, and a 2xx body that repeats the credential is discarded whole,
  * so nothing from it can reach a log.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { boundFetch } from "../runtime-fetch.js";

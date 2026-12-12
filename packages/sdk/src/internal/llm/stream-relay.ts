@@ -12,7 +12,7 @@
  * `relay` yields the prefetched first chunk and then forwards the
  * remaining generator output verbatim.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AuthenticationError, NetworkError, RateLimitError } from "../../errors.js";

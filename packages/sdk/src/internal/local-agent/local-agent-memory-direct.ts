@@ -7,7 +7,7 @@
  * write/recall). Multi-adapter fan-out for writes; merge + dedupe by
  * content for recalls.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

@@ -3,7 +3,7 @@
  *
  * Wraps `croner` (already a dep) with dispose semantics (EC-3).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { Cron } from "croner";

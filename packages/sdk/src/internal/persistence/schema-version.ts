@@ -8,7 +8,7 @@
  * Forward-only: never deletes data, never downgrades. Migration callbacks
  * own the transformation; this module owns the bookkeeping.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { readFile, rename } from "node:fs/promises";

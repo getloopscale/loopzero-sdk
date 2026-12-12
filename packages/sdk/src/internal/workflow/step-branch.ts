@@ -4,7 +4,7 @@
  * EC-2 absorbed: predicates that THROW are treated as "no match" + stderr
  * warn — user-code bugs in predicates don't take down the whole workflow.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { BranchStep, Step, StepResult } from "../../types/workflow.js";

@@ -13,7 +13,7 @@
  * the error onto `acp.RequestError` at one place. They are NOT pure: they mint ids, read the clock
  * and mutate the session store.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

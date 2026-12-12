@@ -31,7 +31,7 @@ function makeHookDisposer(
  * is wrapped in a Proxy that throws on `set`/`delete` to catch plugin
  * abuse early. In production the raw impl is returned (zero overhead).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CustomTool } from "../../types/agent.js";

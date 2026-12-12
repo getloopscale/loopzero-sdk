@@ -7,7 +7,7 @@
  * ONE place so `buildMcpMap` and the run's `finally` cannot disagree about who releases a client;
  * keeping that guarantee is the reason the two functions travel together.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentOptions } from "../../types/agent.js";

@@ -6,7 +6,7 @@
  * EC-8: `"0s"` / `0` returns 0 (effectively disables cache for that entry).
  *       Negative numbers throw `CacheInvalidTtlError`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { CacheInvalidTtlError } from "../types/cache.js";

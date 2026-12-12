@@ -14,6 +14,7 @@ import type { CustomTool } from "loopzero-sdk";
 import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
+/** One result a {@link WebSearchCallback} returns, passed to the model as is. */
 export interface WebSearchResult {
   title: string;
   url: string;

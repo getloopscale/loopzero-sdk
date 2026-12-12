@@ -8,7 +8,7 @@
  * `Agent.create` through the DI registry (see
  * `agent-factory-registry.ts` for the cycle-avoidance rationale).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentOptions, MemorySettings, SDKAgent } from "../../types/agent.js";

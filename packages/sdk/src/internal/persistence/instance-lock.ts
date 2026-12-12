@@ -24,7 +24,7 @@
  * Liveness is `kill(pid, 0)`, so every process contending for a lock must share one pid namespace
  * (not across containers or hosts sharing a volume). A filesystem without hard links is refused.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { createHash, randomBytes } from "node:crypto";

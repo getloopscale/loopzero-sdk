@@ -1,7 +1,7 @@
 /**
  * `Workflow.rerunFrom()` — fork a new run from a recorded step.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type {

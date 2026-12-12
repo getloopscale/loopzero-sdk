@@ -8,7 +8,7 @@
  *    `post_assistant_reply` fires once after `wait()` (fire-and-forget,
  *    errors → stderr per EC-O).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentOptions } from "../../types/agent.js";

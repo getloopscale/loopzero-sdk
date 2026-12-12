@@ -7,7 +7,7 @@
  * from then on the turn stays on that model for good and its events flow straight through. A failed
  * attempt's held-back events are dropped, so the caller sees only the model that answered.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

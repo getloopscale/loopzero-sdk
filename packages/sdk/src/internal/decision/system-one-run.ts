@@ -6,7 +6,7 @@
  * The provider fronts (`liquid-decision.ts`, `native-decision.ts`) own the options, the public
  * types and the typed errors; this module owns the order of the steps and the packing.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { DecisionRequestError } from "../../decision-evaluation.js";

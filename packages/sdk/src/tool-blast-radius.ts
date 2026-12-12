@@ -28,8 +28,6 @@ import type { DeclaredAction } from "./blast-radius.js";
  * reference (#335). `Symbol.for` keeps it a registry symbol, so an exported
  * binding does not weaken the property-hiding this comment describes: the value
  * was always retrievable by any code that knows the string.
- *
- * @public
  */
 export const DECLARED: unique symbol = Symbol.for("loopzero-sdk.blastRadius") as typeof DECLARED;
 

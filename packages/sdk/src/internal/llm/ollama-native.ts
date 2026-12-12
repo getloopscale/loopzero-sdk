@@ -7,7 +7,7 @@
  * Ollama (models emit raw tool JSON as text instead of structured
  * `tool_calls` blocks). Mirrors peer-project `extensions/ollama/src/stream.ts`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

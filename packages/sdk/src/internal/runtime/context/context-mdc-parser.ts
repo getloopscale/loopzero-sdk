@@ -16,7 +16,7 @@
  * Glob matching + the YAML subset are shared with the `.loopzero/rules/*.md`
  * parser via `context-glob.ts` / `context-yaml-lite.ts` (DRY, no new dep).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { z } from "zod";

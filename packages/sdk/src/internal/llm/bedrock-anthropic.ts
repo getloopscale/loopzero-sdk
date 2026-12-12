@@ -12,7 +12,7 @@
  *
  * Uses native `fetch` only — no `@aws-sdk/client-bedrock-runtime`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

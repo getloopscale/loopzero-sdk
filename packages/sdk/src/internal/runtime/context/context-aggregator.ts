@@ -9,7 +9,7 @@
  * EC-J: same-priority sources tie-break by absolute source path
  * lex-ascending for deterministic ordering (prompt-cache stability).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { truncateWithMarker } from "./context-loaders.js";

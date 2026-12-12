@@ -2,7 +2,7 @@
  * Internal Budget registry — keeps live `BudgetOptions` per name.
  * Singleton; no persistence (D385).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

@@ -3,7 +3,7 @@
  * sink. Extracted from `registry.ts` (a pure, self-contained mapping) to keep
  * the registry within the G8 LoC budget and give the bridge one home.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { RunEvent } from "../../types/run-events.js";

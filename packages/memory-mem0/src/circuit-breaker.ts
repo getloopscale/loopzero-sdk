@@ -7,7 +7,7 @@
  * toward the threshold — rate limits are a caller-pace signal, not a
  * provider-down signal (EC-K).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { MemoryAdapterError } from "loopzero-sdk";

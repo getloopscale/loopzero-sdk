@@ -37,7 +37,7 @@
  * and that direction (llm -> persistence) is the correct one: a concept depends on the storage
  * mechanism, never the reverse.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { mkdir } from "node:fs/promises";

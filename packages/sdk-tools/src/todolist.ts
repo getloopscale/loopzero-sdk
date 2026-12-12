@@ -19,6 +19,10 @@
 
 import type { CustomTool } from "loopzero-sdk";
 
+/**
+ * One entry of the `todolist`. `createdAt` and `completedAt` are epoch milliseconds; `completedAt` is
+ * set when the item is marked `done`.
+ */
 export interface TodoItem {
   id: string;
   title: string;

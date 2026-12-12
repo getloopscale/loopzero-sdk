@@ -17,7 +17,7 @@
  * trusting this paragraph — a cross-repo "lands soon" is the shape most likely to outlive its own
  * truth, because the person who lands it is not the person reading this.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

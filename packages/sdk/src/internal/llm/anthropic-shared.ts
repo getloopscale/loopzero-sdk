@@ -3,7 +3,7 @@
  * (anthropic.ts), Vertex (vertex-anthropic.ts), and Bedrock (bedrock-anthropic.ts)
  * clients. Extracted to remove cross-module clones flagged by jscpd.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { parseToolArguments } from "./finish.js";

@@ -3,7 +3,7 @@
  * concrete `AsyncIterable<DatasetEntry>`. Then the runner materializes
  * the list (v1 doesn't stream the aggregate).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Dataset, DatasetEntry } from "../../types/eval.js";

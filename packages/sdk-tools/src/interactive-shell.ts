@@ -26,6 +26,7 @@ import {
 } from "loopzero-sdk/interactive";
 import { z } from "zod";
 
+/** Options for {@link createInteractiveShellTool}. */
 export interface CreateInteractiveShellToolOptions {
   /** M76 — name exposed to the model. Omitted => today's literal (additive). The name is a contract:
    *  the approval key, what the model sees and what telemetry records. */

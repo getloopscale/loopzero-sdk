@@ -6,7 +6,7 @@
  * threshold is a caller bug, not a loop input). Ported in shape from a peer `LoopDetectionTracker`.
  * Complements the empty-round `no_progress` terminal (a DIFFERENT failure mode: model stuck repeating
  * vs model gone silent).
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

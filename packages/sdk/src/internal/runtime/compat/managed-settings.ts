@@ -24,7 +24,7 @@
  *   .claude/settings.json   → the project
  *   defineAgent({ … })      → the programmer
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

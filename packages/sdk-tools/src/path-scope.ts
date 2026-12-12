@@ -3,7 +3,7 @@
  * tools (git-diff, run-vitest, list-dir, read-file, search-text). Returns a
  * pre-formatted `path_traversal` JSON string on failure or `null` on pass.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

@@ -9,7 +9,8 @@
         "tsup.config.ts",
         "tsconfig.json",
         "tsconfig.build.json",
-        "package.json"
+        "package.json",
+        "$TURBO_ROOT$/tools/declaration-emit/**"
       ],
       "outputs": ["dist/**"],
       "outputLogs": "errors-only"
@@ -21,7 +22,8 @@
         "tsup.config.ts",
         "tsconfig.json",
         "tsconfig.build.json",
-        "package.json"
+        "package.json",
+        "$TURBO_ROOT$/tools/declaration-emit/**"
       ],
       "outputs": ["dist/**"],
       "outputLogs": "errors-only"
@@ -33,8 +35,10 @@
         "src/**",
         "tsup.config.ts",
         "tsconfig.json",
+        "tsconfig.tools-dts.json",
         "package.json",
         "$TURBO_ROOT$/tools/*.mjs",
+        "$TURBO_ROOT$/tools/declaration-emit/**",
         "$TURBO_ROOT$/tools/lib/**",
         "$TURBO_ROOT$/packages/*/src/**",
         "$TURBO_ROOT$/packages/*/package.json"

@@ -9,7 +9,7 @@
  * set (that would break the DAG). Reads reconstruct `LlmMessage[]` via
  * {@link reconstructMessages}, narrowed to the in-memory {@link SessionMessage}.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

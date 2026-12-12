@@ -2,7 +2,7 @@
  * How a failed decision request maps onto the SDK's shared error vocabulary: the provider error
  * code in `metadata.code`, and whether the same request may succeed when sent again.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ErrorCode, ErrorMetadata } from "../../errors-base.js";

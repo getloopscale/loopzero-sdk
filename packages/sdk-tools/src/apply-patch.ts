@@ -51,6 +51,7 @@ import {
 } from "./internal/path-guard.js";
 import { applyUpdateChunks, parseV4A, type V4AHunk, V4APatchError } from "./internal/v4a-patch.js";
 
+/** Options for {@link createApplyPatchTool}. */
 export interface CreateApplyPatchToolOptions {
   /** M76 — name exposed to the model. Omitted => today's literal (additive). The name is a contract:
    *  the approval key, what the model sees and what telemetry records. */

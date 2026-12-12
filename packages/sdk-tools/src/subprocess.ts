@@ -3,7 +3,7 @@
  * run-vitest). Wires the on(close)/on(error) settle pattern in a single
  * place to eliminate the cross-file clone flagged by jscpd.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ChildProcess } from "node:child_process";

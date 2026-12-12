@@ -4,7 +4,7 @@
  *
  * Lazy user-plugin discovery is handled by `discovery.ts` (T3.4).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { globalSingleton } from "../../global-singleton.js";

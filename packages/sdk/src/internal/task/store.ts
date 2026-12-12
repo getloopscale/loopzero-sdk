@@ -19,7 +19,7 @@
  *   - EC-15 (DOCUMENT): `JsonFileTaskStore` JSDoc documents the
  *     single-process invariant; v0.2 SQLite covers cross-process.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { mkdirSync, readdirSync } from "node:fs";

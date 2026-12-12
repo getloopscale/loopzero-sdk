@@ -18,7 +18,7 @@
  *   reword if you need this — and note that the block form was, for a while,
  *   what this line recommended and the parser could not read.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { parseFrontmatterYaml } from "./frontmatter.js";

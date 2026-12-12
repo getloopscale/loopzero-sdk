@@ -15,7 +15,7 @@
  * calls `checkToolWhitelist` after the repair middleware and before
  * `tools.find`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";

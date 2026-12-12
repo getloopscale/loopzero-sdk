@@ -12,7 +12,7 @@
  * DB is opened. The corrupt file is renamed, NOT backed up — the timestamped
  * `.corrupt-*` file is kept for manual recovery.
  *
- * @internal — public via `loopzero-sdk/internal/persistence` (semver-exempt)
+ * Internal module: public via `loopzero-sdk/internal/persistence` (semver-exempt)
  */
 
 import { mkdir, rename } from "node:fs/promises";

@@ -5,7 +5,7 @@
  * for explicit HTTP upgrade integration. Dynamic `import('ws')` keeps the lib
  * optional at module-load time + emits an actionable error if the peer is missing.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

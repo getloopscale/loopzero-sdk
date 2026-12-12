@@ -19,7 +19,7 @@
  *     ALS marker to bypass the semaphore queue, avoiding deadlock under
  *     low concurrency caps.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";

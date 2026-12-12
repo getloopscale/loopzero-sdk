@@ -13,7 +13,7 @@
  * Every failure of the round-trip blocks: timeout, host-side cancel, an explicit deny, and a
  * transport error are all vetoes. The tool never runs on ambiguity.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

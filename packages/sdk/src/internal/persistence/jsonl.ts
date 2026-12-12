@@ -12,7 +12,7 @@
  * (parseJsonl + line-N error) and swebench-batch.ts:113,205 (resume + per-line
  * flush).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import {
   closeSync,

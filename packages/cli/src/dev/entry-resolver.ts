@@ -13,7 +13,7 @@
  *
  * Throws an `Error` whose `code` is `entry_not_found` when nothing matches.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { existsSync, readFileSync } from "node:fs";

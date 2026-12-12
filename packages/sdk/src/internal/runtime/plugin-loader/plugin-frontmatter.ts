@@ -6,7 +6,7 @@
  * `{ name, version, capabilities, entry }`. Frontmatter is flat — no
  * nested provider object (parseSimpleYaml doesn't support nesting).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { z } from "zod";

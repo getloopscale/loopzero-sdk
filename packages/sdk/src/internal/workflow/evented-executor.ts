@@ -7,7 +7,7 @@
  *
  * EC-3: implements [Symbol.dispose]() to stop cron timer on GC/dispose.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

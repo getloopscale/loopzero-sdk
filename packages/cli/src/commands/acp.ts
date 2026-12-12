@@ -11,7 +11,7 @@
  *
  * ADRs D357 + EC-4 (CJS interop fallback).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { pathToFileURL } from "node:url";

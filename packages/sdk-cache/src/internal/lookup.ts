@@ -5,7 +5,7 @@
  * EC-3: empty / whitespace prompt bypasses cache (avoids hash collision).
  * EC-5: telemetry span ends in finally even on early-return.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CacheEmbedderRuntime, CacheTTLConfig } from "../types/cache.js";

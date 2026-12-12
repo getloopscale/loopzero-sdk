@@ -5,7 +5,7 @@
  * decision itself was answered by. Only the primary provider is used: a fallback is a different
  * model, and its probabilities would describe another answerer.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { EvaluateDecisionOptions } from "../../types/decision.js";

@@ -10,7 +10,7 @@
  * EC-C fix: pre-aborted signals emit only `[paused]`, not `[active, paused]`.
  * EC-D: `maxTurns: 0` is supported (vacuous yield active → failed).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { SDKAgent } from "../../../types/agent.js";

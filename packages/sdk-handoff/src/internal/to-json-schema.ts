@@ -4,7 +4,7 @@
  * Uses Zod v4's native `z.toJSONSchema()` directly. v3 fallback removed
  * after zod-v4-migration plan (ADR D2).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { toJSONSchema } from "zod";

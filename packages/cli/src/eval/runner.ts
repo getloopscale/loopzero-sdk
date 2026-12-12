@@ -7,7 +7,7 @@
  * generator + existing tests depend on it. The SDK's `EvalRun` is a
  * superset; we adapt at the boundary.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

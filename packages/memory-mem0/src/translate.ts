@@ -4,7 +4,7 @@
  * Mem0 keeps `user_id`, `agent_id`, `app_id`, `run_id` orthogonal —
  * we map each `MemoryContext` field onto its native primitive.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { MemoryContext } from "loopzero-sdk";

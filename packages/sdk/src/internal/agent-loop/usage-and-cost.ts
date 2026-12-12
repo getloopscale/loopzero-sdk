@@ -10,7 +10,7 @@
  *   registry lookup to produce the matching `CostBreakdown`. Returns
  *   `undefined` for the `auto` sentinel model.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CostBreakdown, TokenUsage } from "../../types/usage.js";

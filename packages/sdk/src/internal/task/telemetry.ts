@@ -9,7 +9,7 @@
  * Uses the existing tracer seam (D34); when OTel is absent, every helper
  * returns the shared no-op span. No new peer deps.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { getTracer, noopSpan, type SpanLike } from "../telemetry/tracer-loader.js";

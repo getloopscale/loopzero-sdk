@@ -17,7 +17,7 @@
  * and the append path has no session in scope; inventing one would be worse than omitting a field
  * the format already treats as optional.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

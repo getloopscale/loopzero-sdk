@@ -13,7 +13,7 @@
  * (EC-F). Git worktrees work transparently because `.git` exists as a
  * file in that case (EC-N).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { existsSync, realpathSync } from "node:fs";

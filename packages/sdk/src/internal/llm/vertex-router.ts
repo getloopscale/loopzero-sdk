@@ -6,7 +6,7 @@
  * at stream time and delegates to either `VertexGeminiClient` (OpenAI-compat
  * for Gemini) or `VertexAnthropicClient` (`:rawPredict` for Claude).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { inferModelDialect } from "../providers/builtin/vertex.js";

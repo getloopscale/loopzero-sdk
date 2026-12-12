@@ -22,7 +22,7 @@
  *     time from `memoryGlue.X()` direct calls to `provider.X(handle)`
  *     calls.
  *
- * @internal — sdk-core's bridging glue. Replaced by sdk-memory rich impl
+ * Internal module: sdk-core's bridging glue. Replaced by sdk-memory rich impl
  * in Stage 3.
  */
 

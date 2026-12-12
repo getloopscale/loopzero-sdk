@@ -5,7 +5,7 @@
  * Source: https://docs.liquid.ai/lfm/models/d1.md, "Estimate a Number", read 2026-12-07; the
  * earlier models answer `422` ("does not answer estimate questions"), probed the same day.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ScoreDecisionQuestion } from "../../types/decision.js";

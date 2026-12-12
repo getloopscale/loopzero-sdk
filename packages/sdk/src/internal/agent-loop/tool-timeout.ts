@@ -5,7 +5,7 @@
  *
  * Stdlib only (`AbortSignal.any` / `AbortSignal.timeout`, Node ≥22.12).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ToolResult } from "./tool-executors.js";

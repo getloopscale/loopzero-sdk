@@ -7,7 +7,7 @@
  *   plus a one-time warning through `log` (a shared agent defeats per-session isolation).
  * - Anything else → `InvalidAgentError` thrown synchronously.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentLike } from "loopzero-sdk";

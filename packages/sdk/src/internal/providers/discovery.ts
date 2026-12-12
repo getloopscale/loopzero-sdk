@@ -9,7 +9,7 @@
  * EC-9: dynamic `import()` in Node 22 needs `file://` URL for absolute
  * paths in ESM contexts. `pathToFileURL` handles both.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { existsSync } from "node:fs";

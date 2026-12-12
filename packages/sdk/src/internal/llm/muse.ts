@@ -17,7 +17,7 @@
  * client spoke a pre-1.4 line protocol that Muse 1.4.x rejects with `-32600`; it ignored the
  * rejection and waited forever (getloopscale/loopzero-sdk#4).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AgentRunError } from "../../errors.js";

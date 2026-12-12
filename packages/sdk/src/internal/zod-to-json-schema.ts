@@ -6,7 +6,7 @@
  * to `zod ^4.0.0` only — the `zod-to-json-schema` peer dep is no longer
  * needed.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { toJSONSchema } from "zod";

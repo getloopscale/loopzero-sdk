@@ -8,7 +8,7 @@
  * — silently, with no warning, unlike `loopzero-sdk`'s own tracer, which prints one
  * when `telemetry.enabled = true` and OTel is absent.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 // Inline tracer-loader (same workaround as loopzero-sdk-cache/internal/telemetry.ts):

@@ -10,7 +10,7 @@
  * The device flows follow their published specs: the RFC 8628 device grant (device_code →
  * authorization_pending / slow_down) and OpenAI's two-step headless flow with JWT-claim account attribution.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { AuthCallbackError } from "../../server/auth/errors.js";
 import { authFilePath, readStoredOAuth, writeCredential } from "./credential-store.js";

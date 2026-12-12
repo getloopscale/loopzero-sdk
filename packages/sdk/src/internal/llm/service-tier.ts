@@ -19,7 +19,7 @@
  * tier that provider has) and anything else is refused, never dropped and never served by another
  * model.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

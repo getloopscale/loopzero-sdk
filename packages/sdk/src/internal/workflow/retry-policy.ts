@@ -5,7 +5,7 @@
  * `maxAttempts` reached. Aborts mid-backoff when signal fires.
  * Non-retryable errors (by name) propagate immediately.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { RetryPolicy } from "../../types/workflow.js";

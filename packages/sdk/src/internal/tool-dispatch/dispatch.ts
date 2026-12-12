@@ -14,7 +14,7 @@
  * inflates message history. Compression integration (separate plan) is
  * the canonical mitigation.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { type RepairableTool, repairToolCall, type ToolCall } from "./repair-middleware.js";

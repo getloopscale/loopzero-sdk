@@ -144,10 +144,15 @@ function resolvedBy(work, sub, file, names) {
     process.exit(1);
   }
 
+  // TS2459 ("declares 'X' locally, but it is not exported") is a refusal too. A bundled `.d.ts`
+  // holds every declaration it needs, exported or not, so a probe for an unexported name got TS2459
+  // and, before this pattern was added, counted as resolved.
   const complained = new Set(
     [
-      ...output.matchAll(/has no exported member named? '([^']+)'|no exported member '([^']+)'/g),
-    ].map((m) => m[1] ?? m[2]),
+      ...output.matchAll(
+        /has no exported member named? '([^']+)'|no exported member '([^']+)'|declares '([^']+)' locally, but it is not exported/g,
+      ),
+    ].map((m) => m[1] ?? m[2] ?? m[3]),
   );
   return names.filter((n) => !complained.has(n));
 }

@@ -4,7 +4,7 @@
  * `for await`. Buffers events emitted before the consumer is ready; `end()`
  * closes the iterator so a pending/next `next()` resolves `done: true`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { WorkflowEvent } from "../../types/workflow.js";

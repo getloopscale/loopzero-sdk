@@ -8,7 +8,7 @@
  * Multi-process write race is the documented limitation: one SDK process per
  * cwd (EC-10).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { join } from "node:path";

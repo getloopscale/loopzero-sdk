@@ -433,7 +433,7 @@
     "**/agent.cjs"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/repair-dts-imports.mjs . && node ../../tools/build-sdk-docs.mjs",
+    "build": "tsup && node ../../tools/declaration-emit/emit.mjs --project tsconfig.tools-dts.json && node scripts/mirror-dts-to-cts.mjs && node ../../tools/build-sdk-docs.mjs",
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest",
     "eval": "vitest run --no-file-parallelism tests/eval/suites",
@@ -549,6 +549,7 @@
     "proper-lockfile": "^4.1.2",
     "sqlite-vec": "^0.1.9",
     "typedoc": "^0.28.19",
+    "typescript": "^5.8.0",
     "ws": "^8.23.1"
   }
 }

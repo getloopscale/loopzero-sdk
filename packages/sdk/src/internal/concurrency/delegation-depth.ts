@@ -22,7 +22,7 @@
  * separate concern with a separate lifetime — the credentials scope is opened once per run by the
  * run loop, while depth is opened per delegation by the dispatching tool.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";

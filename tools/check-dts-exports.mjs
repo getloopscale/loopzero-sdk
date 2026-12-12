@@ -54,16 +54,56 @@ const KNOWN = new Map([
   // failed at runtime. That is DIRECTION 2 exactly, the defect this gate was written for, parked in
   // its own exception list because the note said fixing it "means post-processing the bundled .d.ts".
   //
-  // `tools/repair-dts-imports.mjs` now does that post-processing, driven by the source barrel rather
-  // than a heuristic: it restores the `type` modifier on names the barrel exports type-only. Removed
-  // 2026-08-20 after confirming this gate passes with the entry gone — fixed, not suppressed.
+  // A post-build repair over the bundled output restored the `type` modifier on names the barrel
+  // exports type-only, and the entry was removed on 2026-08-20 after this gate passed without it.
+  // Since 2026-12-12 tsc emits the declarations file by file, with the barrel's own `export type`,
+  // so neither the rollup defect nor the repair exists any more.
 ]);
 
+const IMPORT = /import\s*\{([^}]*)\}\s*from\s*["'](\.[^"']+)["']/gs;
+const LOCAL_EXPORT = /export\s*\{([^}]*)\}\s*;/g;
+
+/** The local name each `{ a, type b, c as d }` member binds, or exports. */
+function bindingNames(list) {
+  return list
+    .split(",")
+    .map((part) =>
+      part
+        .trim()
+        .replace(/^type\s+/, "")
+        .split(/\s+as\s+/)
+        .pop()
+        ?.trim(),
+    )
+    .filter(Boolean);
+}
+
+/**
+ * Names a file-per-module `.d.ts` exports by importing them and listing them in `export { X };`
+ * (tsc writes `import { X } from "./x.js"; export { X };` for a source `export { X }` of an
+ * imported binding). Each counts only when the module it is imported from declares it, so a
+ * declaration stripInternal deleted there is still caught.
+ */
+function reExportedImports(text, file, seen) {
+  const exported = new Set([...text.matchAll(LOCAL_EXPORT)].flatMap((m) => bindingNames(m[1])));
+  const names = [];
+  for (const m of text.matchAll(IMPORT)) {
+    const source = resolve(dirname(file), m[2].replace(/\.js$/, ".d.ts"));
+    if (!existsSync(source)) continue;
+    const declared = declaredIn(source, seen);
+    names.push(...bindingNames(m[1]).filter((n) => exported.has(n) && declared.has(n)));
+  }
+  return names;
+}
+
 /** Names a `.d.ts` declares locally. */
-function declaredIn(file) {
+function declaredIn(file, seen = new Set()) {
   const names = new Set();
+  if (seen.has(file)) return names;
+  seen.add(file);
   const text = readFileSync(file, "utf8");
   for (const m of text.matchAll(DECLARES)) names.add(m[1]);
+  for (const n of reExportedImports(text, file, seen)) names.add(n);
   // `export { X } from "..."` also satisfies a downstream re-export of X.
   for (const m of text.matchAll(REEXPORT)) {
     for (const part of m[1].split(",")) {

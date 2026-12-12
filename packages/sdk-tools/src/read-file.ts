@@ -52,6 +52,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 /** Byte window inspected for null bytes when deciding binary vs text. */
 const BINARY_PROBE_BYTES = 8 * 1024;
 
+/** Options for {@link createReadFileTool}. */
 export interface CreateReadFileToolOptions {
   /** M76 — name exposed to the model. Omitted => today's literal (additive). The name is a contract:
    *  the approval key, what the model sees and what telemetry records. */

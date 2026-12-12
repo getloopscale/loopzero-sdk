@@ -7,7 +7,7 @@
  * destination not empty without `--force`); `1` anything else, including a destination that is a
  * symlink.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import * as p from "@clack/prompts";

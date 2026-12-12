@@ -16,7 +16,7 @@
  * collision-avoidance property (unique per userId+session pair) while staying inside
  * the vendor's allowed alphabet.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { MemoryContext } from "loopzero-sdk";

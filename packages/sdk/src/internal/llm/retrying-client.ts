@@ -27,7 +27,7 @@
  * violation -> fail immediately". A 401 retried three times delays the error by seconds without
  * changing the outcome — and hides the real cause from the user for longer.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import {
   CredentialPoolExhaustedError,

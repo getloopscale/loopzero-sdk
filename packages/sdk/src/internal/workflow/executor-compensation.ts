@@ -1,7 +1,7 @@
 /**
  * Saga compensation for top-level fn steps (#1098).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type {

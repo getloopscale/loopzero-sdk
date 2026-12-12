@@ -7,7 +7,7 @@
  * EC-10 / D266: skip storage when the run invoked tools (replay loses
  * side-effects).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CacheEmbedderRuntime, CacheTTLConfig } from "../types/cache.js";

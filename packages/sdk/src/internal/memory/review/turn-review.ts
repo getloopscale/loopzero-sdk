@@ -5,7 +5,7 @@
  * The queue is per agent and serial, so a busy chat never fans out into a crowd of model calls.
  * A failing review is reported on the diagnostics channel and never reaches the user's `wait()`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { Tool } from "../../../define-tool.js";

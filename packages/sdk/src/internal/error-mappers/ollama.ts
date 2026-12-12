@@ -12,7 +12,7 @@
  * 2. **HTTP 404 with `not found, try pulling`** → "Run `ollama pull <model>`"
  * 3. **HTTP 503 with `model is loading`** → retryable (model warming up)
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError, type LoopZeroAgentError, NetworkError } from "../../errors.js";

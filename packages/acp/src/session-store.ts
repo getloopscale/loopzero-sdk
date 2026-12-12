@@ -3,7 +3,7 @@
  *
  * Per-`serveAcp()` invocation. No global state.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentLike } from "loopzero-sdk";

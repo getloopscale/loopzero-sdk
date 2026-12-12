@@ -26,6 +26,7 @@ import { checkPathScope } from "./path-scope.js";
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_MAX_STDOUT_BYTES = 5 * 1024 * 1024;
 
+/** Options for {@link createGitDiffTool}. */
 export interface CreateGitDiffToolOptions {
   /** M76 — name exposed to the model. Omitted => today's literal (additive). The name is a contract:
    *  the approval key, what the model sees and what telemetry records. */

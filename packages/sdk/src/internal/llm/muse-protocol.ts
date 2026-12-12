@@ -3,7 +3,7 @@
  * `muse serve`, the typed errors each failure maps to, and {@link MuseConnection}, one JSON-RPC
  * conversation bounded by the turn deadline. The client that drives a turn lives in `muse.ts`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomBytes } from "node:crypto";

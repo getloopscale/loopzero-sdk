@@ -8,7 +8,7 @@
  * probes for third-party integrations. The flow shells out to the upstream
  * tool's own setup whenever that's safer than re-implementing OAuth.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import pc from "picocolors";

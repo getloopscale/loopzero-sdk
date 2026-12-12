@@ -3,7 +3,7 @@
  * Task in the observable registry. Extracted from `local-agent.ts`
  * to keep that file under the 400-LoC quality gate (G8).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Run } from "../../types/run.js";

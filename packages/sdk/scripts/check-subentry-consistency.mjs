@@ -2,8 +2,7 @@
 // Sub-entry consistency gate — B-101.
 //
 // Publishing a new `loopzero-sdk` sub-entry needs FOUR coordinated edits:
-// `package.json` `exports`, `tsup.config.ts` `entry` (plus the small `dts.entry`
-// exemption list), `tsconfig.tools-dts.json` `include`, and
+// `package.json` `exports`, `tsup.config.ts` `entry`, `tsconfig.tools-dts.json` `include`, and
 // `scripts/mirror-dts-to-cts.mjs`'s `targets`. Measured 2026-08-19 (B-101): only the
 // `tsup.config.ts` entry fails fast when it is missing (nothing to import — the JS
 // file is never emitted). Omitting `tsconfig.tools-dts.json` `include` or
@@ -18,10 +17,8 @@
 // into the root `check` script (fast, pre-commit-level), not `validate`
 // (~10-minute, pre-push-level): see root `package.json`.
 //
-// Six entries are exempt from the `tsconfig.tools-dts.json` / mirror-targets checks:
-// whatever `tsup.config.ts`'s own `dts: { entry: {...} } }` block lists. Those use
-// tsup's native `rollup-plugin-dts` path, which emits BOTH `.d.ts` and `.d.cts`
-// directly — no `tsc` pass, no mirror step, nothing to omit.
+// Every entry is checked the same way: since 2026-12-12 no entry goes through tsup's own
+// declaration path, so none is exempt from the tsconfig and mirror checks.
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -31,7 +28,6 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SDK_ROOT = join(HERE, "..");
 
 const TOP_ENTRY_START = /\bentry:\s*\{/;
-const NATIVE_DTS_ENTRY_START = /\bdts:\s*\{\s*entry:\s*\{/;
 
 /**
  * Parse `key: "value"` pairs out of the FIRST brace-delimited block whose opening
@@ -123,15 +119,13 @@ function isCoveredByMirror(mirrorTargets, dtsFile) {
 }
 
 /** The missing-file messages for one sub-entry, given the three parsed config sources. */
-function missingFor(entryKey, { topEntry, nativeDtsEntry, tsconfigInclude, mirrorTargets }) {
+function missingFor(entryKey, { topEntry, tsconfigInclude, mirrorTargets }) {
   const expectedSrc = `src/${entryKey}.ts`;
   const missing = [];
 
   if (!(entryKey in topEntry)) {
     missing.push(`tsup.config.ts: entry["${entryKey}"] (expected "${expectedSrc}")`);
   }
-
-  if (entryKey in nativeDtsEntry) return missing; // rollup-plugin-dts emits both files natively
 
   if (!isCoveredByTsconfig(tsconfigInclude, expectedSrc)) {
     missing.push(`tsconfig.tools-dts.json: include "${expectedSrc}" (or a covering "X/**/*" glob)`);
@@ -148,7 +142,6 @@ function missingFor(entryKey, { topEntry, nativeDtsEntry, tsconfigInclude, mirro
 export function checkSubentryConsistency({ exportsMap, tsupSrc, tsconfigInclude, mirrorSrc }) {
   const config = {
     topEntry: parseEntryBlock(tsupSrc, TOP_ENTRY_START),
-    nativeDtsEntry: parseEntryBlock(tsupSrc, NATIVE_DTS_ENTRY_START),
     tsconfigInclude,
     mirrorTargets: parseMirrorTargets(mirrorSrc),
   };

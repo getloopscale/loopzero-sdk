@@ -10,7 +10,7 @@
  *
  * Reference: https://html.spec.whatwg.org/multipage/server-sent-events.html
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { SSEvent } from "./sse-encoder.js";

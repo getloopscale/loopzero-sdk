@@ -5,7 +5,7 @@
  * suspend (sentinel pattern; D236), single-flight (D242), abort signal
  * boundaries (D245), and snapshot persistence opt-in (D235).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { z } from "zod";

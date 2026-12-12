@@ -35,6 +35,7 @@ async function execViaSandbox(
     : JSON.stringify({ ok: true, stdout: r.stdout, stderr: r.stderr, exit_code: r.exitCode });
 }
 
+/** Options for {@link createShellTool}. */
 export interface CreateShellToolOptions {
   /**
    * M76 — the name exposed to the model. Omitted ⇒ today's literal (additive).

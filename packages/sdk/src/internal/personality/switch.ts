@@ -11,7 +11,7 @@
  * Same-slug switches are no-ops: no marker, no cache invalidation, no
  * store write (EC-18).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

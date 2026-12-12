@@ -53,12 +53,15 @@ const MAX_SHOWN = 12;
  * It held seven for a few hours on 2026-08-20, while the tsup/rollup-plugin-dts defect behind #345
  * had no fix: the rollup emits a symbol as a RE-EXPORT from a chunk and omits it from that chunk's
  * `import`, so a local declaration using the bare name has nothing bound. 51 diagnostics, 10 of 12
- * published packages. `tools/repair-dts-imports.mjs` now binds those names at build time, driven by
- * the compiler's own diagnostics, so there is nothing left to waive.
+ * published packages. A post-build repair bound those names until 2026-12-12, when tsc replaced the
+ * rollup and the defect went with it.
+ *
+ * The same diagnostic has a second known source with tsc: `stripInternal` deletes an `import` whose
+ * leading comment carries the tag, which a file header right above the imports does. The
+ * declarations then name types nothing imports.
  *
  * Adding a name here means shipping a declaration that does not compile for a consumer running
- * type-aware lint. It requires proving the same shape AND that the repair cannot bind it — and it
- * is a regression to be removed, not a threshold to be tuned.
+ * type-aware lint. It is a regression to be removed, not a threshold to be tuned.
  */
 const KNOWN_UPSTREAM_UNBOUND = new Set([]);
 

@@ -2,7 +2,7 @@
  * Where a chat-completions provider is reached: the base-URL variable a provider documents, and the
  * refusal of a provider whose endpoint resolved to nothing.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

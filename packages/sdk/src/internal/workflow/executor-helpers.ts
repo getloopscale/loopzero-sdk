@@ -3,7 +3,7 @@
  * abort, whole-workflow schema validation (SE27), and the shared-state
  * controller (SE29). No executor-internal dependencies — safe to import both ways.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ZodType } from "zod";

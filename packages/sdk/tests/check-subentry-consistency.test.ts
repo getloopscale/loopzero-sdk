@@ -11,8 +11,6 @@
  *   - the REAL repo config (all 33 current sub-entries) passes with zero problems
  *   - a sub-entry declared ONLY in `package.json` `exports` — the "added it, and
  *     stopped" case — fails naming exactly the three still-missing places
- *   - an entry covered by tsup's native `dts.entry` path is exempt from the
- *     tsconfig/mirror checks (it needs neither)
  *   - a glob-covered tsconfig include (`"src/context/**\/*"`) satisfies coverage
  *     without a literal per-file entry
  *   - the CLI wrapper, invoked as a real subprocess against the real repo files,
@@ -72,21 +70,6 @@ describe("check-subentry-consistency — B-101", () => {
     expect(problem.missing[0]).toMatch(/tsup\.config\.ts.*entry\["newthing"\]/);
     expect(problem.missing[1]).toMatch(/tsconfig\.tools-dts\.json.*include.*src\/newthing\.ts/);
     expect(problem.missing[2]).toMatch(/mirror-dts-to-cts\.mjs.*targets.*newthing\.d\.ts/);
-  });
-
-  it("test_an_entry_covered_by_tsups_native_dts_entry_is_exempt_from_tsconfig_and_mirror_checks", () => {
-    const fixture = realFixture();
-    // "cron" is a real dts.entry key (tsup.config.ts) — tsc/mirror coverage would
-    // fail if required, since neither file mentions "src/cron.ts" or "cron.d.ts".
-    const exportsMap = {
-      "./cron": {
-        import: { types: "./dist/cron.d.ts", default: "./dist/cron.js" },
-        require: { types: "./dist/cron.d.cts", default: "./dist/cron.cjs" },
-      },
-    };
-
-    const problems = checkSubentryConsistency({ ...fixture, exportsMap });
-    expect(problems).toEqual([]);
   });
 
   it("test_a_glob_covering_tsconfig_include_satisfies_coverage_without_a_literal_entry", () => {

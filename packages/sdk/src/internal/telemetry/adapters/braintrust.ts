@@ -2,7 +2,7 @@
  * Braintrust adapter (T10.2, ADR D449). Detects `braintrust` and
  * configures its eval tracing.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { safeRequire, type TelemetryAdapter, type TelemetryWiring } from "../safe-require.js";

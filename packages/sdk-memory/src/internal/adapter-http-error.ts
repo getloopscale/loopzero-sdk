@@ -24,7 +24,7 @@
  * file so all 8 embedding adapter moves (catalog + 7 providers) share one
  * import target.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

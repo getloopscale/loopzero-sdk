@@ -10,7 +10,7 @@
  *
  * Nothing is estimated when the provider gives no log probabilities: the result then says so.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type {

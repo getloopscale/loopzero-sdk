@@ -11,7 +11,7 @@
  * Layered behind `InMemoryCacheStore` — disk is just persistence; all
  * lookups still hit the in-memory Map for O(1) KV / O(N) vector scan.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { mkdir, readFile } from "node:fs/promises";

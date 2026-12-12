@@ -3,7 +3,7 @@
  * `spawn` search it, starts `muse serve --no-session-log`, and turns its stdout into a stream of
  * JSON-RPC lines. The protocol spoken over it lives in `muse-protocol.ts`, the client in `muse.ts`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { spawn } from "node:child_process";

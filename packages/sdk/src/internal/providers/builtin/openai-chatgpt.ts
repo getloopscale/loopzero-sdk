@@ -8,7 +8,7 @@
  *   dynamic `ChatGPT-Account-Id`), so a mid-turn expiry refreshes transparently with NO agent rebuild;
  * - the protocol values (endpoint, models, oauth config, `originator` header) are SDK-owned constants.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { homedir } from "node:os";

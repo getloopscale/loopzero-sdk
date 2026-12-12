@@ -3,7 +3,7 @@
  * Neutral module so the in-memory adapter does not import the fs adapter (which
  * would pull `node:fs` into an fs-less context) just to reach this pure function.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

@@ -2,7 +2,7 @@
  * The Chat Completions request body: messages, sampling, reasoning, tools, response format,
  * logprobs and service tier, each in the wire shape the target provider accepts.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { collapseSystemText } from "./finish.js";

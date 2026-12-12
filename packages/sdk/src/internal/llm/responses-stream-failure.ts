@@ -7,7 +7,7 @@
  * recorded from the Codex backend on 2026-12-04 (getloopscale/loopzero#27). The run stops at
  * whichever arrives first, so both are read.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { mapOpenAICompatibleError } from "../error-mappers/openai-compatible.js";
 

@@ -3,7 +3,7 @@
  * charged yet; `preflightCheck` adds the open holds to committed spend so concurrent calls see
  * each other's estimates.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

@@ -5,7 +5,7 @@
  * represents one context source with structured frontmatter + optional
  * prose body explaining why this source is part of the agent's context.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { z } from "zod";

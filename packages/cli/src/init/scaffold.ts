@@ -13,7 +13,7 @@
  *
  * **EC-G MUST TEST**: symlinks at `<dest>` are rejected (path-guard).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomBytes } from "node:crypto";

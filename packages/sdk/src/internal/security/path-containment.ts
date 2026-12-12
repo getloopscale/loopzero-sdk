@@ -19,7 +19,7 @@
  * rather than about line count — one piece of knowledge, one representation, so the two cannot
  * drift apart again.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { realpathSync } from "node:fs";

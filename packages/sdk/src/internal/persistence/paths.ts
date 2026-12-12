@@ -24,7 +24,7 @@
  *     regardless of which is active.
  *   - `displayLoopZeroHome(cwd)` returns a human-readable path for logs.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { homedir } from "node:os";

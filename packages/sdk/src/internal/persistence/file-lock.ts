@@ -9,7 +9,7 @@
  * `withFileLock` works even when the target `path` does not exist yet.
  * Without this, fresh installs that lock-then-create would crash with ENOENT.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { diag } from "../diagnostics.js";

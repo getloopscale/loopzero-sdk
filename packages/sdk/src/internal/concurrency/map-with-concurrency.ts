@@ -7,7 +7,7 @@
  * clones this consolidates). Backed by the in-house {@link createSemaphore}
  * (ADR D135 — no `p-limit`/`p-map` dependency).
  *
- * @internal — public via `loopzero-sdk/concurrency`
+ * Internal module: public via `loopzero-sdk/concurrency`
  */
 
 import { createSemaphore } from "./async-semaphore.js";

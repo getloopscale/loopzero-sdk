@@ -9,7 +9,7 @@
  * Design choices: network I/O + clock + sleep are INJECTED (deterministic tests), failures raise the SDK's
  * typed `AuthCallbackError`, and a device-code expiry DEADLINE guards each poll loop.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { AuthCallbackError } from "../../server/auth/errors.js";
 import { exchangeCode } from "./oauth-engine.js";

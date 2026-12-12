@@ -5,7 +5,7 @@
  * `Coder` vs `coder` becoming distinct registry keys (Map verbatim).
  * Forcing lowercase eliminates the ambiguity at validation time.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { z } from "zod";

@@ -16,6 +16,7 @@ import type { CustomTool } from "loopzero-sdk";
 import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
+/** Options for {@link createSecretsTool}. */
 export interface CreateSecretsToolOptions {
   /** Secret store: name → value. Values are read at call time, never returned to the model. */
   secrets: Record<string, string> | (() => Record<string, string>);

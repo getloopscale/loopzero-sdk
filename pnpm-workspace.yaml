@@ -1,5 +1,9 @@
 packages:
   - 'packages/*'
+  # Holds TypeScript 7 for declaration emit only. It is a workspace of its own so that its `tsc`
+  # binary never replaces the TypeScript 5 `tsc` every other script runs: pnpm links the newer
+  # version when two dependencies of one workspace declare the same command.
+  - 'tools/declaration-emit'
 
 auditConfig:
   ignoreGhsas:

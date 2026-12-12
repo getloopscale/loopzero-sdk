@@ -14,7 +14,7 @@
  * NFS not honoring O_EXCL is documented (D61 — same stance as
  * `withFileLock`); the SDK target is ext4/APFS/NTFS.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { open } from "node:fs/promises";

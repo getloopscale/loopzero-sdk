@@ -3,7 +3,7 @@
  * `decision_evaluate` tool for each run, answered by the decision model or, when none is set, by
  * the model that run uses.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { DecisionEvaluateTool } from "../../decision-evaluate-tool.js";

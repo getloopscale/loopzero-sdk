@@ -2,7 +2,7 @@
  * Execute a `SleepStep` — pause for `durationMs`. Aborts mid-sleep
  * when the signal fires (D245).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { SleepStep, StepContext, StepResult } from "../../types/workflow.js";

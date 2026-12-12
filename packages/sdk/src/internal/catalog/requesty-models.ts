@@ -16,7 +16,7 @@
  * - A price, limit or flag the row does not give validly stays absent. OpenClaw writes `0` for a
  *   missing price and copies a static catalog's limits, which states facts Requesty never sent.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { UnknownAgentError } from "../../errors.js";

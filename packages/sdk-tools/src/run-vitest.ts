@@ -37,6 +37,7 @@ import { armTimeoutKill, attachChildSettlers } from "./subprocess.js";
 const DEFAULT_TIMEOUT_MS = 120_000;
 const DEFAULT_MAX_STDOUT_BYTES = 10 * 1024 * 1024;
 
+/** Options for {@link createRunVitestTool}. */
 export interface CreateRunVitestToolOptions {
   /** M76 — name exposed to the model. Omitted => today's literal (additive). The name is a contract:
    *  the approval key, what the model sees and what telemetry records. */

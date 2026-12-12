@@ -1,35 +1,3 @@
-/**
- * `Budget` — token cost enforcement primitive (Adoption Roadmap #1
- * post-Tasks, ADRs D375-D388).
- *
- * Static facade delegating to the in-process registry + ledger.
- * 3 modes: `audit` (log-only), `warn` (callbacks + log), `block`
- * (preflight throw before LLM call).
- *
- * @public
- *
- * @deprecated since SDK 2.0 (iter 18+) — import this facade from
- * `loopzero-sdk-budget` instead. The sources backing this facade have
- * been physically extracted to `loopzero-sdk-budget/internal/` per
- * ADR-008. The sdk-core copies are retained for the v1.x sync API
- * contract; consumers MUST migrate before sdk-core v3.0.
- *
- * Migration:
- *
- * ```ts
- * // Before (sdk-core, deprecated):
- * import { Budget, computeCost } from "loopzero-sdk";
- *
- * // After (sdk-budget, authoritative):
- * import {
- *   chargeAndCheckThresholds,
- *   createBudget,
- *   computeUsdCost,  // replaces computeCost
- *   createUsdBudgetTracker,
- * } from "loopzero-sdk-budget";
- * ```
- */
-
 import { computeCost } from "./internal/budget/compute-cost.js";
 import {
   chargeAndCheckThresholds,
@@ -64,6 +32,37 @@ export {
   UsageAccumulator,
 };
 
+/**
+ * `Budget` — token cost enforcement primitive (Adoption Roadmap #1
+ * post-Tasks, ADRs D375-D388).
+ *
+ * Static facade delegating to the in-process registry + ledger.
+ * 3 modes: `audit` (log-only), `warn` (callbacks + log), `block`
+ * (preflight throw before LLM call).
+ *
+ * @public
+ *
+ * @deprecated since SDK 2.0 (iter 18+) — import this facade from
+ * `loopzero-sdk-budget` instead. The sources backing this facade have
+ * been physically extracted to `loopzero-sdk-budget/internal/` per
+ * ADR-008. The sdk-core copies are retained for the v1.x sync API
+ * contract; consumers MUST migrate before sdk-core v3.0.
+ *
+ * Migration:
+ *
+ * ```ts
+ * // Before (sdk-core, deprecated):
+ * import { Budget, computeCost } from "loopzero-sdk";
+ *
+ * // After (sdk-budget, authoritative):
+ * import {
+ *   chargeAndCheckThresholds,
+ *   createBudget,
+ *   computeUsdCost,  // replaces computeCost
+ *   createUsdBudgetTracker,
+ * } from "loopzero-sdk-budget";
+ * ```
+ */
 export class Budget {
   // D375 — static class with private constructor.
   private constructor() {

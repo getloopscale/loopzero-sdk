@@ -1,7 +1,7 @@
 /**
  * OAuth 2.1 PKCE flow runner for MCP HTTP servers. See ADR D41.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { createHash, randomBytes } from "node:crypto";

@@ -7,7 +7,7 @@
  * `ModelSelection`. `"inherit"` is an `AgentOptions`-only sentinel handled inline
  * at the create seam — NOT here — so this helper stays `string | ModelSelection`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

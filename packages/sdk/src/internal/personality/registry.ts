@@ -12,7 +12,7 @@
  * **EC-M (documented):** body content is NOT sanitized against
  * prompt-injection — users own their preset content.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { homedir } from "node:os";

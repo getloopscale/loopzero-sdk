@@ -20,7 +20,7 @@
  * Per ADR D344 v1.2: credentials live at upstream's default `~/.google-mcp/`.
  * Per ADR D345 v1.2: OAuth is fully delegated to upstream.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { spawn } from "node:child_process";

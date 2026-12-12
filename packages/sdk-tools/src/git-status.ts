@@ -26,6 +26,7 @@ import { formatGitResult, runGitProcess, shq } from "./internal/git-exec.js";
 
 import { checkPathScope } from "./path-scope.js";
 
+/** Options for {@link createGitStatusTool}. */
 export interface CreateGitStatusToolOptions {
   /** Absolute path to the project root. Every invocation is gated against this boundary. */
   projectRoot: string;

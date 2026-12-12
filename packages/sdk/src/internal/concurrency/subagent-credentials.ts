@@ -28,9 +28,9 @@
  * so one subagent tool shared by two agents got last-writer-wins. The scope is per run.
  *
  * Nothing is exposed to third-party tool code: the store is module-private, credentials never touch
- * a handler's `ctx`, and `currentInheritedSubAgentCredentials` is `@internal`.
+ * a handler's `ctx`, and `currentInheritedSubAgentCredentials` is tagged internal.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";

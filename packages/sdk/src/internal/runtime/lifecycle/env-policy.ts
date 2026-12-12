@@ -15,7 +15,7 @@
  * Explicit `overrides` ALWAYS win (merged last), so a tool can re-inject a var
  * it genuinely needs even under a scrubbing policy.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { EnvPolicy } from "../../../types/env-policy.js";

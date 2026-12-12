@@ -4,7 +4,7 @@
  * Format: `${namespace}:${embedderId}:${modelId}:${hash(normalizedPrompt)}`.
  * Normalizes whitespace + lowercases. Hash = first 16 hex chars of SHA-256.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { createHash } from "node:crypto";

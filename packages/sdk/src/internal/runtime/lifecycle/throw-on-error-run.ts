@@ -10,7 +10,7 @@
  * The view is lazy and memoised, like `wrap-output-run.ts`: no rejected promise exists until
  * somebody calls `wait()`, so a caller who never awaits a failed run sees no unhandled rejection.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Run, RunResult } from "../../../types/run.js";

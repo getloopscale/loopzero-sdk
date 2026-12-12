@@ -14,7 +14,7 @@
  *
  * Uses native `fetch` only — no `@anthropic-ai/vertex-sdk` (D294).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

@@ -8,7 +8,7 @@
  * Attributes:
  *   - `workflow.name`, `workflow.run_id`, `step.kind`, `step.status`, `step.attempts`
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { getTracer, noopSpan, type SpanLike } from "../telemetry/tracer-loader.js";

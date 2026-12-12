@@ -10,7 +10,7 @@
  * the fork has its own `PluginManager.initialize` and double-registering
  * is redundant.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentOptions, SDKAgent } from "../../../types/agent.js";

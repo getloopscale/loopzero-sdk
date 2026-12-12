@@ -15,7 +15,7 @@
  * logs WARN with redacted metadata, and returns the ORIGINAL
  * conversation unchanged (counter incremented toward cap 3).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 // Canonical origin moved to the public `compaction.ts` (leaf type — M42 DTS lesson); re-exported

@@ -4,7 +4,7 @@
  * modules). Lazy-loads `@opentelemetry/api` via `createRequire`; users
  * without OTel installed pay zero cost.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { createRequire } from "node:module";

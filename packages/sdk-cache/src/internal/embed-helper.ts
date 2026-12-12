@@ -4,7 +4,7 @@
  * clone flagged by jscpd. EC-1 absorbed: embedder failure is silent (caller
  * decides what to do via the boolean return).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CacheEmbedderRuntime } from "../types/cache.js";

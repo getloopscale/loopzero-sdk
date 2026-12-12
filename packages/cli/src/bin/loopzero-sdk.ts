@@ -14,7 +14,7 @@
  * `chmod +x` is applied post-build via `prepare` script so the
  * file is directly executable in published installs.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { main } from "../main.js";

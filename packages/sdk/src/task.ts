@@ -30,6 +30,12 @@ import type {
   TaskSubmitOptions,
 } from "./types/task.js";
 
+/**
+ * What a task's work function receives: `signal` aborts when the task is cancelled, and
+ * `emit(payload)` publishes a `progress` event to the task's subscribers.
+ *
+ * @public
+ */
 export interface TaskWorkContext {
   readonly signal: AbortSignal;
   emit(payload: unknown): void;

@@ -6,7 +6,7 @@
  * Cloud guard: agents marked as `CloudAgent` throw `UnsupportedRunOperationError`
  * (workflows are local-only in v1).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { UnsupportedRunOperationError } from "../../errors.js";

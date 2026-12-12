@@ -5,7 +5,7 @@
  * `prevStepResults`). Inner steps from inside `.parallel` / `.branch` /
  * `.foreach` are not reachable.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ForeachStep, StepResult } from "../../types/workflow.js";

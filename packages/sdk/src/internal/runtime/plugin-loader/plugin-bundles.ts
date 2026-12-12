@@ -4,7 +4,7 @@
  * Shared by the skills and subagents loaders, which both need the same answer to "which folders in
  * this project are plugins" and would otherwise each grow their own copy of the directory walk.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Dirent } from "node:fs";

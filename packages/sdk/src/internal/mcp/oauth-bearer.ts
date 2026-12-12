@@ -4,7 +4,7 @@
  * Stored token still valid -> used. Expired with a refresh token -> refreshed (one refresh in
  * flight per server). Otherwise the PKCE flow runs and its result is stored.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import type { McpAuthConfig, McpOAuthConfig } from "../../types/mcp.js";
 import { refreshAccessToken, runPkceFlow } from "./oauth.js";

@@ -10,7 +10,7 @@
  *
  * Persistence cross-restart: deferred to v0.2 (JsonFile pattern).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { type BudgetWindow, withCwdMutex } from "loopzero-sdk";

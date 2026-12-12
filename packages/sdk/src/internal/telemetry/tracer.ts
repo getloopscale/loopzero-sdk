@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
  * no-op. See ADR D34. Auto-instrumentation of Langfuse/Sentry/PostHog is
  * wired here (ADR D42).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { TelemetrySettings } from "../../types/agent.js";

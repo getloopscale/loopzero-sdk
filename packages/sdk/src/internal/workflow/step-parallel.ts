@@ -11,7 +11,7 @@
  *
  * EC-6 absorbed: empty `branches[]` returns `output: []` without error.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ParallelStep, Step, StepResult } from "../../types/workflow.js";

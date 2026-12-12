@@ -9,7 +9,7 @@
  *    the content is neutralized so it cannot break out of the frame.
  *  - `redactPii`: replace common PII patterns (email, phone) with `[REDACTED]`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ToolResultGuardOptions } from "../../types/run.js";

@@ -7,7 +7,7 @@
  * — an OBJECT, not an array. The new Plugin[] is an ARRAY. We discriminate
  * by `Array.isArray` first, then by shape per-kind.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Plugin } from "./types.js";

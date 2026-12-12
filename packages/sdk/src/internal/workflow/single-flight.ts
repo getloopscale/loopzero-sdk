@@ -9,7 +9,7 @@
  * user-supplied `name`, so two `Workflow` instances sharing a name don't
  * collide on each other's locks.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { WorkflowAlreadyRunningError } from "../../workflow-errors.js";

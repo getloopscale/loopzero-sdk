@@ -23,7 +23,7 @@
  * the session is called. SHA-256 is deterministic, so a session resumed in a new process derives the
  * same key and can still hit the cache — which a random per-process value could not.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { createHash } from "node:crypto";
 

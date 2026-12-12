@@ -5,11 +5,8 @@ export default defineConfig({
     index: "src/index.ts",
   },
   format: ["esm", "cjs"],
-  dts: {
-    entry: {
-      index: "src/index.ts",
-    },
-  },
+  // Declarations come from TypeScript 7 (tools/declaration-emit/emit.mjs), not from tsup.
+  dts: false,
   sourcemap: true,
   clean: true,
   treeshake: true,

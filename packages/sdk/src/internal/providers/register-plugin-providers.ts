@@ -7,7 +7,7 @@
  * `registerProvider` is idempotent + WARN-on-override (ADR D107), so calling
  * this once per local run is safe.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { registerProvider } from "./registry.js";

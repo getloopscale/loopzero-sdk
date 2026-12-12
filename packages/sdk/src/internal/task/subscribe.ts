@@ -3,7 +3,7 @@
  * + live tail). The returned AsyncIterable implements `return()` for
  * leak-free cleanup (EC-10).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { TaskNotFoundError } from "../../errors.js";

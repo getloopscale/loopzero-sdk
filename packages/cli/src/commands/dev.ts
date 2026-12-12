@@ -6,7 +6,7 @@
  * the CHILD process's exit code, so a crashing agent makes `loopzero-sdk dev` exit non-zero for reasons
  * that have nothing to do with the CLI.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import pc from "picocolors";

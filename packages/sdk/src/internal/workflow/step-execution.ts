@@ -12,7 +12,7 @@
  * workflow's. That override is now written as `{ ...exec, prevStepResults: [] }`, which says what it
  * does, where before it was a bare `[]` in the fifth position.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Step, StepContext, StepResult, WorkflowOptions } from "../../types/workflow.js";

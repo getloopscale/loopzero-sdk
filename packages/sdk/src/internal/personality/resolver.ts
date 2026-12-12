@@ -29,7 +29,7 @@
  * If the active slug exists in store but is missing from the registry
  * (e.g., file deleted at runtime) → log warn once + drop overlay.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { SystemPromptContext, SystemPromptResolver } from "../../types/agent.js";

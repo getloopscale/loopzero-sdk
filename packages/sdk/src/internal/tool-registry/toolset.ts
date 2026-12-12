@@ -5,7 +5,7 @@
  * `resolveToolset` drops missing tools silently; `resolveToolsetStrict`
  * throws — caller picks.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ToolEntry, ToolRegistry } from "./registry.js";

@@ -5,7 +5,7 @@
  * a `name` logs to stderr (D107 last-writer-wins with WARN). Alias
  * collisions also warn (EC-5).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { diag } from "../diagnostics.js";

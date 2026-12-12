@@ -4,7 +4,7 @@
  * both the Anthropic and OpenAI streaming clients — neither vendor sends
  * binary SSE so a simple text decoder is enough.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { NetworkError } from "../../errors.js";

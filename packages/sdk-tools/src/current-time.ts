@@ -17,6 +17,7 @@ import type { CustomTool } from "loopzero-sdk";
 import { Tool } from "loopzero-sdk";
 import { z } from "zod";
 
+/** Options for {@link createCurrentTimeTool}. */
 export interface CreateCurrentTimeToolOptions {
   /** M76 — name exposed to the model. Omitted => today's literal (additive). The name is a contract:
    *  the approval key, what the model sees and what telemetry records. */

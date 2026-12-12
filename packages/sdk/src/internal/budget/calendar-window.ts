@@ -11,7 +11,7 @@
  * = "since midnight UTC", not a rolling 24h.
  * `30d`/`365d` are relative because nobody expects "since the 1st".
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { BudgetWindow } from "../../types/budget.js";

@@ -5,7 +5,7 @@
  * `name`. Layer 2 (Toolset) decides exposure; Layer 3 (check-fn-cache)
  * decides availability. Each layer mutates independently.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CustomTool } from "../../types/agent.js";

@@ -4,7 +4,7 @@
  * Per ADR D422 (Form 4 Hybrid). Hosts registered {@link SubscriptionDescriptor}
  * + dispatches incoming subscription requests across SSE / WS transports.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { LoopZeroAgentError } from "../../errors.js";

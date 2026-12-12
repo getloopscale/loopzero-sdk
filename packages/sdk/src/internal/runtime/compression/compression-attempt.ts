@@ -13,7 +13,7 @@
  * uses this to decide whether to retry the LLM turn with compressed
  * messages or propagate the original error.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CompressionState } from "./compression-decision.js";

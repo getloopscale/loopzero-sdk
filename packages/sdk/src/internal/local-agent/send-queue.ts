@@ -2,7 +2,7 @@
  * Queue-mode state for `LocalAgent.send` (`SendOptions.queueMode`): the steer queue of the turn in
  * flight and the pending collect batch.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Run, SDKUserMessage } from "../../types/run.js";

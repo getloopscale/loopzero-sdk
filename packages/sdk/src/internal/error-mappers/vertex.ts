@@ -4,7 +4,7 @@
  * Vertex returns `{ error: { code, status, message, details } }` (Google
  * AIP-193 standard error shape).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

@@ -7,7 +7,7 @@
  * produces the aggregated public shape with `requests[]` populated
  * when there were ≥2 steps.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { TokenUsage } from "../../types/usage.js";

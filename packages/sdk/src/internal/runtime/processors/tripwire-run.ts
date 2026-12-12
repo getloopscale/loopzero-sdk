@@ -5,7 +5,7 @@
  * run-event is emitted by the caller via `SendOptions.onRunEvent` before this
  * run is returned.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ModelSelection } from "../../../types/agent.js";

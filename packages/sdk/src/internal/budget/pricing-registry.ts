@@ -12,7 +12,7 @@
  *   3. Anthropic dot-to-dash normalization (claude-opus-4.7 → claude-opus-4-7)
  *   4. Strip `openrouter/` prefix
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { getCatalogModelInfo, isPatchedModelKey } from "../providers/catalog-loader.js";

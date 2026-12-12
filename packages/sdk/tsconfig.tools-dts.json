@@ -10,6 +10,11 @@
     "skipLibCheck": true
   },
   "include": [
+    "src/index.ts",
+    "src/subagents-loader.ts",
+    "src/cron.ts",
+    "src/workflow.ts",
+    "src/persistence.ts",
     "src/decision.ts",
     "src/messages.ts",
     "src/path-safety.ts",

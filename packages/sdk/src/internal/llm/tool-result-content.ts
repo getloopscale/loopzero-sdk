@@ -6,7 +6,7 @@
  * - `toStringToolResultContent` — for a string-only wire (fail-fast on an image).
  * - `renderToolResultContentText` — map the text parts through a fn (for the guard).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

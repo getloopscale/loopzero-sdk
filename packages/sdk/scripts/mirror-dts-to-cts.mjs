@@ -42,6 +42,11 @@ async function* walkDts(dir) {
 // `check` script) when this list — or `tsconfig.tools-dts.json`'s `include`, or
 // `tsup.config.ts`'s `entry` — falls out of sync with what is published.
 const targets = [
+  // The root and three more entries that tsup's rollup-plugin-dts mirrored itself until 2026-12-12.
+  join(DIST, "index.d.ts"),
+  join(DIST, "errors.d.ts"),
+  join(DIST, "subagents-loader.d.ts"),
+  join(DIST, "cron.d.ts"),
   // #10: the decision API sub-path.
   join(DIST, "decision.d.ts"),
   // M1-5: SDKMessage readers sub-path.

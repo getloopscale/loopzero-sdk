@@ -188,7 +188,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/repair-dts-imports.mjs .",
+    "build": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."

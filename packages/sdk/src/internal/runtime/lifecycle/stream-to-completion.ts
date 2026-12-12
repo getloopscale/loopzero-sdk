@@ -16,7 +16,7 @@
  * A plain `for await...of` consumes the yielded messages but discards the return
  * value (EC-1).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { SDKMessage } from "../../../types/messages.js";

@@ -12,7 +12,7 @@
  * `loopzero-sdk db check-schema-drift` uses 1 to mean "drift found", and `loopzero-sdk dev` forwards the
  * child process's exit code verbatim. Each command module documents its own.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { Command } from "commander";

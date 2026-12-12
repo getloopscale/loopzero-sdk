@@ -27,7 +27,7 @@
  * Ships with the lancedb-backend-ship-v1-1 plan (close D12, supersede via
  * D43). v1.4.0 of `loopzero-sdk`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { IndexStatus, MemorySearchHit, SearchOptions } from "./index-manager-contract.js";

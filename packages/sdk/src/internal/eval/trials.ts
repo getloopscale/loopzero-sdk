@@ -7,7 +7,7 @@
  * mean over the trials — an errored trial contributes 0 (a reliability signal),
  * so the denominator is always `trials`, not the count of successful trials.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { DatasetEntry, EvalRowResult } from "../../types/eval.js";

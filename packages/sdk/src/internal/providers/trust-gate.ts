@@ -8,7 +8,7 @@
  * which shares the fail-closed file reader below. Both are read on every call and never cached, so
  * an entry the operator adds takes effect on the next `Agent.create` rather than after a restart.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { existsSync, readFileSync } from "node:fs";

@@ -5,7 +5,7 @@
  * tripwire that short-circuits the rest), or `warn()` (fire `onViolation`,
  * continue). A processor's own bug (a non-abort throw) propagates (fail-fast).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type {

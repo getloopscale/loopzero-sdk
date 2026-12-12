@@ -11,7 +11,7 @@
  * for defense against caller bugs, but leaking the release function
  * permanently consumes one permit (EC-G — caller responsibility).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

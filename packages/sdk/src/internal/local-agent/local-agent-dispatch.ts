@@ -2,7 +2,7 @@
  * Dispatch helpers extracted from `LocalAgent` to keep its file under
  * G8 (≤400 LoC). Builds the args for real-LLM and fixture run paths.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { readFile } from "node:fs/promises";

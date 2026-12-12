@@ -21,7 +21,7 @@
  *
  * Never throws — caller is already in an error path.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

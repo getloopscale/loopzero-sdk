@@ -12,7 +12,7 @@
  * construction. The resolved config is consumed by the aux-LLM
  * client (step 3) which builds the actual `PoolAwareLlmClient`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { resolveCompressionModel } from "./compression-model-registry.js";

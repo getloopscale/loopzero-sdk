@@ -3,7 +3,7 @@
  * ask for them (`logprobs: true` + `top_logprobs`) and the reader that turns each streamed chunk's
  * `choices[].logprobs.content` into {@link LlmTokenLogprob}s. Used by `openai.ts`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { LlmRequest, LlmTokenLogprob } from "./types.js";

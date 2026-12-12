@@ -11,6 +11,7 @@ import {
   differingNames,
   evaluateChange,
   main,
+  normalizeDeclaration,
   onlyAddsOptionalProperties,
   windowViolations,
 } from "../check-api-surface.mjs";
@@ -52,6 +53,71 @@ describe("surface", () => {
     expect(differingNames(surfaceOf(BASE), surfaceOf("export declare function run(): void;\n"))).toEqual([
       ".#import Opts",
     ]);
+  });
+});
+
+/** A surface built from several files, `index.d.ts` being the entry. */
+function surfaceOfFiles(files: Record<string, string>) {
+  const dir = mkdtempSync(join(tmpdir(), "api-surface-"));
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(join(dir, name, ".."), { recursive: true });
+    writeFileSync(join(dir, name), text);
+  }
+  return buildSurface([{ subpath: ".", condition: "import", typesAbs: join(dir, "index.d.ts") }]);
+}
+
+describe("declaration layout", () => {
+  // The same API, once as a bundle writes it and once file by file the way tsc emits it.
+  const bundled = {
+    "index.d.ts": [
+      "type Mode = \"b\" | \"a\";",
+      "interface Shape$1 { mode: Mode }",
+      "declare class Store { read(): import(\"./chunk-AbC.js\").Row; shape: Shape$1 }",
+      "export { Mode, Shape$1 as Shape, Store };",
+      "",
+    ].join("\n"),
+    "chunk-AbC.d.ts": "export interface Row { id: string }\n",
+  };
+  const perModule = {
+    "index.d.ts": [
+      "export type { Mode } from \"./mode.js\";",
+      "export type { Shape } from \"./shape.js\";",
+      "export { Store } from \"./store.js\";",
+      "",
+    ].join("\n"),
+    "mode.d.ts": "export type Mode = \"a\" | \"b\";\n",
+    "shape.d.ts": "import type { Mode } from \"./mode.js\";\nexport interface Shape { mode: Mode }\n",
+    "row.d.ts": "export interface Row { id: string }\n",
+    "store.d.ts": [
+      "import type { Shape as ShapeAlias } from \"./shape.js\";",
+      "export declare class Store { read(): import(\"./row.js\").Row; shape: ShapeAlias }",
+      "",
+    ].join("\n"),
+  };
+
+  it("test_a_bundle_and_a_file_per_module_emit_of_one_api_record_the_same_surface", () => {
+    expect(surfaceOfFiles(perModule)).toEqual(surfaceOfFiles(bundled));
+  });
+
+  it("test_a_changed_member_type_is_still_a_breaking_change_across_layouts", () => {
+    const changed = {
+      ...perModule,
+      "shape.d.ts": "import type { Mode } from \"./mode.js\";\nexport interface Shape { mode: Mode | number }\n",
+    };
+    const breaking = breakingChanges(surfaceOfFiles(bundled), surfaceOfFiles(changed));
+    expect(breaking.map((b) => `${b.name}: ${b.reason}`)).toEqual(["Shape: declaration changed"]);
+  });
+
+  it("test_a_baseline_written_from_a_bundle_normalizes_to_the_file_per_module_text", () => {
+    expect(normalizeDeclaration('declare function f(): import("./chunk").Row | "b" | "a";')).toBe(
+      normalizeDeclaration('export declare function f(): "a" | "b" | Row;'),
+    );
+  });
+
+  it("test_a_union_of_different_members_does_not_normalize_to_the_same_text", () => {
+    expect(normalizeDeclaration('type M = "a" | "b";')).not.toBe(
+      normalizeDeclaration('type M = "a" | "c";'),
+    );
   });
 });
 

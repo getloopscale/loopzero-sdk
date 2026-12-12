@@ -80,8 +80,6 @@ function plainText(content: unknown): string | undefined {
  *
  * `trigger` is READ from the compaction that is happening, never inferred from the call site: the
  * inference would be right today and silently wrong the first time a third caller appears.
- *
- * @public
  */
 export interface PreCompactContext {
   /** The messages about to be summarised — what the handler gets a last look at. */

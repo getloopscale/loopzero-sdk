@@ -5,7 +5,7 @@
  * (HTTP, package import) don't burn latency every turn. `requiresEnv` is
  * NOT cached — env lookup is O(1).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { ToolEntry } from "./registry.js";

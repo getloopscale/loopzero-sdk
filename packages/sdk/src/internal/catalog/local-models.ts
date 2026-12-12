@@ -11,7 +11,7 @@
  * targets the same endpoint shape. Mirrors the relevant Hermes
  * `models.dev` catalog behavior for local providers.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

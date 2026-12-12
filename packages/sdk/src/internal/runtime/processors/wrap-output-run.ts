@@ -6,7 +6,7 @@
  * (v1 processes the buffered `wait()` path only); a Proxy preserves every other
  * Run member (`stream`, `cancel`, `conversation`, …).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { Processor } from "../../../types/processors.js";

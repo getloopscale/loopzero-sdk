@@ -15,7 +15,7 @@
  * the lock's companion `<path>.lock` file needs an existing parent dir (the SE40
  * `mkdir(dirname)`-before-lock fix).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { existsSync } from "node:fs";

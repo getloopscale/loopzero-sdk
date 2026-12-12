@@ -5,7 +5,7 @@
  * Validates input/output via Zod when schemas are supplied. EC-4 / D229
  * pattern: empty/undefined input parses as `{}` only when schema is defined.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { FnStep, StepContext, StepResult } from "../../types/workflow.js";

@@ -3,7 +3,7 @@
  * throws a `WorkflowSuspendedSentinel` (defined here) that the executor
  * catches to persist a snapshot (D236).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { StepContext } from "../../types/workflow.js";

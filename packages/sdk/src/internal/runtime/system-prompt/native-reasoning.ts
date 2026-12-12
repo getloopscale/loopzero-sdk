@@ -8,7 +8,7 @@
  * native reasoning param is detected, `reasoning: true` is INERT (with a
  * one-time warn) — native reasoning wins.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { z } from "zod";

@@ -5,7 +5,7 @@
  * Adapter failures never propagate: a failed write is reported on the diagnostics channel with the
  * adapter id, and a failed or empty recall falls back to the local facts.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { MemoryMirrorOptions } from "../../types/agent.js";

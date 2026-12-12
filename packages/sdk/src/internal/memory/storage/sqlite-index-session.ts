@@ -7,7 +7,7 @@
  * embedding identity in `meta`. It answers synchronously and wraps the answers in promises; the
  * port is async because a networked store cannot be anything else.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type {

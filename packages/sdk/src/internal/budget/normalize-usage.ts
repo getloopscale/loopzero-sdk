@@ -17,7 +17,7 @@
  *   - String token counts → parsed via int.
  *   - Negative values → clamped to 0 (defensive against proxy bugs).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { TokenUsage } from "../../types/usage.js";

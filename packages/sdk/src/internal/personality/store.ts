@@ -22,7 +22,7 @@
  * `atomicWriteJson` (atomic rename). Reads always re-load from disk
  * inside the lock so concurrent writers don't lose updates (EC-6).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { mkdir, readFile } from "node:fs/promises";

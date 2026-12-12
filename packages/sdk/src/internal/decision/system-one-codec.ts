@@ -27,7 +27,7 @@
  *   reads as "the label says enough");
  * - an integer score becomes a rubric with one level per whole number from `min` to `max`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { DecisionQuestion, ScoreDecisionQuestion } from "../../types/decision.js";

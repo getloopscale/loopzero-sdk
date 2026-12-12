@@ -3,7 +3,7 @@
  * `Agent.batch` fanout, scorer application, aggregate computation, and
  * single-flight lifecycle.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

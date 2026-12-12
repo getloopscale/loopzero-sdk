@@ -7,7 +7,7 @@
  * value like `userId: "user:123"` cannot silently land in a different
  * bucket via tag mis-parsing.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { MemoryContext } from "loopzero-sdk";

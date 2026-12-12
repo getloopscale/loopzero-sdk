@@ -6,7 +6,7 @@
  * + AbortSignal. The credential pool (D131) is shared across all
  * in-flight agents via `withCredentialPool` ALS scope (EC-A fix).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { randomUUID } from "node:crypto";

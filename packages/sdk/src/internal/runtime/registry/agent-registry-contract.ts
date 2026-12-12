@@ -16,7 +16,7 @@
  * cycle members. This file is a true leaf — verifiable by `madge --circular`
  * absence of any cycle containing `agent-registry-contract.ts`.
  *
- * @internal — NOT part of the `loopzero-sdk` public API.
+ * Internal module: NOT part of the `loopzero-sdk` public API.
  */
 import type { AgentOptions, ModelSelection } from "../../../types/agent.js";
 

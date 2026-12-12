@@ -23,7 +23,7 @@
  * `compression-config.ts`. Step 3 builds the OTel-instrumented aux
  * client. Step 4 wires into `loop.ts` ContextWindowExceededError catch.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { LoopZeroAgentError } from "../../../errors.js";

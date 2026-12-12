@@ -26,7 +26,7 @@
  * A second writer that WAITED would block `exec` behind a TUI session that can last hours. The typed
  * error lets the caller choose: fork to a new id, or give up with a real diagnosis.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import {

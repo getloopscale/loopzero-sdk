@@ -15,7 +15,7 @@
  * `tests/lint/no-unguarded-path-input.test.ts` prevents regression
  * (ADR D85).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { createHash } from "node:crypto";

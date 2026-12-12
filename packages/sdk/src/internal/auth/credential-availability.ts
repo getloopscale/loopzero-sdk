@@ -11,7 +11,7 @@
  * and would make a decision that belongs at request time — an unreachable Ollama or an expired token
  * must surface as a typed error from the call, not as a silent fall-through to fixture data.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { existsSync } from "node:fs";

@@ -2,7 +2,7 @@
  * Shared `baseDir` resolver for the file-writing tools (#1060): the base for RELATIVE paths in the
  * model's input, kept separate from `projectRoot`, which stays the confinement boundary.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { isAbsolute, relative, resolve } from "node:path";

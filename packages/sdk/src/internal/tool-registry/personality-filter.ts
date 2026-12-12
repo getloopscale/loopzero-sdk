@@ -24,7 +24,7 @@
  *
  * The function is **pure**: it never mutates the input array.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { warnOnce } from "../runtime/hooks/hooks-source.js";

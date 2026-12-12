@@ -2,7 +2,7 @@
  * Dispatch helpers for `IndexManager.open`. Extracted to keep
  * `index-manager.ts` under the G8 400-LoC budget (lancedb-backend-ship-v1-1).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { ConfigurationError } from "../../errors.js";

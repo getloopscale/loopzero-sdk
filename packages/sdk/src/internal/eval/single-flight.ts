@@ -3,13 +3,17 @@
  * tracks running names; `acquire` throws on collision; `release` is
  * idempotent.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { LoopZeroAgentError } from "../../errors.js";
 
 const RUNNING = new Set<string>();
 
+/**
+ * Thrown when an eval starts under a name another run in this process is still using. Code
+ * `eval_already_running`, not retryable: pick a unique name per concurrent run.
+ */
 export class EvalAlreadyRunningError extends LoopZeroAgentError {
   override readonly name = "EvalAlreadyRunningError";
   readonly evalName: string;

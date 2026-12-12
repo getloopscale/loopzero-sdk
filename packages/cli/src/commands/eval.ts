@@ -12,7 +12,7 @@
  * via `safePathJoin` (D80) BEFORE writing. Without this, --output
  * `../../../etc/passwd-report.md` escapes cwd.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { writeFileSync } from "node:fs";

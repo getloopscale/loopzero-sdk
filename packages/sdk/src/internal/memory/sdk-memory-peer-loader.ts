@@ -16,7 +16,7 @@
  * delegation refactor. No behavior changes yet — this iter only
  * adds the loader; iter 77+ wires Memory class methods to use it.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { diag } from "../diagnostics.js";

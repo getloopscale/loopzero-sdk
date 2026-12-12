@@ -5,7 +5,7 @@
  * the `tools/list` result and refuses a call to a filtered-out name before any request is sent.
  * Names are the server's own, before any SDK prefixing.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { ConfigurationError } from "../../errors.js";
 import type { McpServerConfig } from "../../types/mcp.js";

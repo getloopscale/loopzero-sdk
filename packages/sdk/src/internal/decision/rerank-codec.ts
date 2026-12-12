@@ -11,7 +11,7 @@
  *   option (its description, or the label). The best-scored option wins; a tie goes to the option
  *   declared first.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { DecisionQuestion } from "../../types/decision.js";

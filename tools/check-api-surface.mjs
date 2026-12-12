@@ -42,13 +42,139 @@ const printer = ts.createPrinter({ removeComments: true });
 const entryKey = (e) => `${e.subpath}#${e.condition}`;
 const isInternal = (subpath) => subpath === "./internal" || subpath.startsWith("./internal/");
 
-function declarationText(symbol) {
-  const texts = (symbol.declarations ?? []).map((d) =>
+/**
+ * A printed declaration without what the declaration FILE layout puts into it.
+ *
+ * A bundled `.d.ts` prints `declare class X`, writes a type it did not import as
+ * `import("./chunk-AbC.js").T`, reaches zod through `zod.ZodType`, and renames a clashing `T` to
+ * `T$1`. A file-per-module `.d.ts` prints `export declare class X`, `import("../types/t.js").T` and
+ * `import("zod").ZodType`. The checker also orders unions, and the properties of an inferred object
+ * type, by the order it met the types in. None of that is the API: the export map says what is
+ * exported, and `T` is the same type wherever its file sits. So the text is parsed back, every
+ * qualified type name is reduced to its last name, every union and every object type made only of
+ * properties is sorted, and the result is printed again. Applied to both sides of a comparison, so
+ * a baseline written from either layout compares with the other.
+ */
+export function normalizeDeclaration(text) {
+  const plain = text
+    .replace(/(^|\n)export (declare |type |interface |const |function |abstract )/g, "$1$2")
+    .replace(/\b([A-Za-z_]\w*)\$\d+\b/g, "$1");
+  const file = ts.createSourceFile("d.ts", plain, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+  if (file.parseDiagnostics?.length) return plain;
+  const byText = (x, y) =>
     printer
-      .printNode(ts.EmitHint.Unspecified, d, d.getSourceFile())
-      .replace(/import\("\.\/[^"]*"\)/g, 'import("./chunk")'),
+      .printNode(ts.EmitHint.Unspecified, x, file)
+      .localeCompare(printer.printNode(ts.EmitHint.Unspecified, y, file));
+  const canonical = (context) => {
+    const visit = (node) => canonicalNode(ts.visitEachChild(node, visit, context), byText);
+    return visit;
+  };
+  const result = ts.transform(file, [canonical]);
+  const printed = printer.printFile(result.transformed[0]).trimEnd();
+  result.dispose();
+  return printed;
+}
+
+/** A type name written without the module or namespace that qualifies it. */
+function unqualified(name) {
+  return ts.factory.createIdentifier(ts.isQualifiedName(name) ? name.right.text : name.text);
+}
+
+/** One node of a declaration in canonical form; its children are already canonical. */
+function canonicalNode(n, byText) {
+  if (ts.isImportTypeNode(n) && n.qualifier && !n.isTypeOf) {
+    return ts.factory.createTypeReferenceNode(unqualified(n.qualifier), n.typeArguments);
+  }
+  if (ts.isTypeReferenceNode(n) && ts.isQualifiedName(n.typeName)) {
+    return ts.factory.updateTypeReferenceNode(n, unqualified(n.typeName), n.typeArguments);
+  }
+  if (ts.isUnionTypeNode(n)) {
+    return ts.factory.updateUnionTypeNode(n, ts.factory.createNodeArray([...n.types].sort(byText)));
+  }
+  if (ts.isTypeLiteralNode(n) && n.members.every(ts.isPropertySignature)) {
+    return ts.factory.updateTypeLiteralNode(
+      n,
+      ts.factory.createNodeArray([...n.members].sort(byText)),
+    );
+  }
+  return n;
+}
+
+/**
+ * The name `identifier` was declared under, when it is a local alias of it (`import type { Skill
+ * as SkillShape }`); undefined otherwise.
+ */
+function declaredName(checker, identifier) {
+  const symbol = checker.getSymbolAtLocation(identifier);
+  if (!symbol || !(symbol.flags & ts.SymbolFlags.Alias)) return undefined;
+  const target = checker.getAliasedSymbol(symbol);
+  // An alias the program cannot resolve (`types: []` leaves `node:http` out) lands on the checker's
+  // `unknown` symbol, which has no declaration; a namespace import lands on a module, whose name
+  // is a file path. Both keep the name they are written with.
+  if (!target?.declarations?.length || target.flags & ts.SymbolFlags.Module) return undefined;
+  const name = target.getName();
+  return name !== identifier.text && !name.startsWith("__") ? name : undefined;
+}
+
+/** `node` with an aliased name replaced by its declared name, or undefined when nothing changes. */
+function renamedNode(checker, node, visit) {
+  const f = ts.factory;
+  if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName)) {
+    const name = declaredName(checker, node.typeName);
+    return name && f.createTypeReferenceNode(name, visitArgs(node, visit));
+  }
+  if (ts.isQualifiedName(node) && ts.isIdentifier(node.left)) {
+    const name = declaredName(checker, node.left);
+    return name && f.createQualifiedName(f.createIdentifier(name), node.right);
+  }
+  if (ts.isExpressionWithTypeArguments(node) && ts.isIdentifier(node.expression)) {
+    const name = declaredName(checker, node.expression);
+    return (
+      name && f.createExpressionWithTypeArguments(f.createIdentifier(name), visitArgs(node, visit))
+    );
+  }
+  return undefined;
+}
+
+function visitArgs(node, visit) {
+  return node.typeArguments && ts.visitNodes(node.typeArguments, visit);
+}
+
+/**
+ * Prints a declaration with every aliased name written as the name it was declared under:
+ * `import type { Skill as SkillShape }` makes a file-per-module `.d.ts` say `SkillShape` where the
+ * bundle said `Skill`, and the checker knows both are `Skill`.
+ */
+function printCanonicalNames(checker, decl) {
+  const sourceFile = decl.getSourceFile();
+  const rename = (context) => {
+    const visit = (node) =>
+      renamedNode(checker, node, visit) ?? ts.visitEachChild(node, visit, context);
+    return visit;
+  };
+  const result = ts.transform(decl, [rename]);
+  const printed = printer.printNode(ts.EmitHint.Unspecified, result.transformed[0], sourceFile);
+  result.dispose();
+  return printed;
+}
+
+function declarationText(checker, symbol) {
+  const texts = (symbol.declarations ?? []).map((d) =>
+    normalizeDeclaration(printCanonicalNames(checker, d)),
   );
   return texts.join("\n");
+}
+
+/** `surface` with every declaration normalized; for a baseline written before normalization. */
+function normalizedSurface(surface) {
+  const entries = {};
+  for (const [key, names] of Object.entries(surface.entries)) {
+    entries[key] = {};
+    for (const [name, record] of Object.entries(names)) {
+      entries[key][name] = { ...record, declaration: normalizeDeclaration(record.declaration) };
+    }
+  }
+  return { ...surface, entries };
 }
 
 function surfaceOfEntry(entry) {
@@ -69,7 +195,7 @@ function surfaceOfEntry(entry) {
     const tags = target.getJsDocTags(checker).map((t) => t.name);
     names[exported.getName()] = {
       tier: tags.includes("experimental") ? "experimental" : "stable",
-      declaration: declarationText(target),
+      declaration: declarationText(checker, target),
       ...(tags.includes("deprecated") ? { deprecated: true } : {}),
     };
   }
@@ -353,7 +479,7 @@ function compareToBase(current, today, log, ctx) {
     return [];
   }
   return evaluateChange({
-    before,
+    before: normalizedSurface(before),
     current,
     changesets: addedChangesets(ctx.root, base),
     today,

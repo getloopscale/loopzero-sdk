@@ -19,7 +19,7 @@
  * them. The caller supplies the list because only the caller knows which session is live; the
  * enforcement lives here because that is where the write happens.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { closeSync, fstatSync, openSync, readFileSync, readSync, writeSync } from "node:fs";

@@ -3,7 +3,7 @@
  *
  * The provider registry, as public API.
  *
- * It was `@internal`, which meant the SDK was the only thing that could answer "which providers
+ * It was tagged internal, which meant the SDK was the only thing that could answer "which providers
  * exist, and what does each one need?". `loopzero` consequently kept a hand-written list of three —
  * against the 46 registered here — so an agent declaring `ollama/qwen2.5:3b` routed to whatever
  * key happened to be set instead of to Ollama (getloopscale/loopzero#326).

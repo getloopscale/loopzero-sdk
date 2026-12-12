@@ -1,7 +1,7 @@
 /**
  * Command resolution and child-process handling for `connectAcpAgent`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { type ChildProcess, spawn } from "node:child_process";

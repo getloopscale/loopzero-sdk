@@ -8,7 +8,7 @@
  * (`DecideRequestPublic`, `MetaPublic`, `UsagePublic`). The responses in the tests were recorded
  * from `levanto-sage-2` on the same day.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { DecisionQuestion } from "../../types/decision.js";

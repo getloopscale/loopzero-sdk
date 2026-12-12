@@ -6,7 +6,7 @@
  * (`loopzero-gateway-telegram`, `loopzero-gateway-discord`). We detect
  * presence by attempting to resolve the package; absent = not installed.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { createRequire } from "node:module";

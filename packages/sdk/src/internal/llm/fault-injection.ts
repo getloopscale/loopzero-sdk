@@ -28,7 +28,7 @@
  * provider returns). Error mapping reuses `mapOpenAICompatibleError` so the
  * injected errors are byte-equal to what the real provider would raise.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { diag } from "../diagnostics.js";

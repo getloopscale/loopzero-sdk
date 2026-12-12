@@ -13,7 +13,7 @@
  * Rows come back as `Record<string, unknown>` for the same reason: the repository knows what it
  * SELECTed, not what the caller will make of it.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { MemoryDb } from "./index-db.js";

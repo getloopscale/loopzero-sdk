@@ -10,7 +10,7 @@
  * `relative(gitRoot ?? cwd, ...)` — NEVER absolute paths in
  * `<source name="">`.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { readFile } from "node:fs/promises";

@@ -12,7 +12,7 @@
  * every terminal is unit-testable with a fake send — fixture mode never sets
  * `stoppedAtIterationLimit`, so injection is the only deterministic path.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type {

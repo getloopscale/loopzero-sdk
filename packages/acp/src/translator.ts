@@ -12,7 +12,7 @@
  * counted, and the translator stops after MAX_CONSECUTIVE_SEND_FAILURES consecutive ones
  * (SHOULD-TEST EC-10) — a run of failures usually means the host is gone.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type * as acp from "@agentclientprotocol/sdk";

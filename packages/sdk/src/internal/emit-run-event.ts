@@ -6,7 +6,7 @@
  * `internal/diagnostics.ts`, which swallows sink failures on the same principle and for the same
  * reason: observability degrades what you can SEE, never what the agent DOES.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { RunEvent, RunEventSink } from "../types/run-events.js";

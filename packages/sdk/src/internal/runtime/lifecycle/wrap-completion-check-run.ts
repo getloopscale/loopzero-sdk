@@ -14,7 +14,7 @@
  * The judge fires from `wait()` (not from `stream()`); a stream-only consumer
  * must call `wait()` to trigger the verdict + the `completion_check` event.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { JudgeResult } from "../../../types/goal-events.js";

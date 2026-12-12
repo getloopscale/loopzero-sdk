@@ -10,7 +10,7 @@
  * or whose default export is not a general plugin, fails `Agent.create` with a typed error rather
  * than being skipped: the operator trusted that code, so dropping it silently would hide a bug.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { realpathSync } from "node:fs";

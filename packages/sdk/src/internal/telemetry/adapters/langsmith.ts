@@ -2,7 +2,7 @@
  * LangSmith adapter (T10.2, ADR D449). Detects `langsmith` and
  * configures its tracing client for span export.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { safeRequire, type TelemetryAdapter, type TelemetryWiring } from "../safe-require.js";

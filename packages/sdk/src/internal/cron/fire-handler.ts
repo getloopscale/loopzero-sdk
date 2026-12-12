@@ -7,7 +7,7 @@
  * already-terminal {@link WorkflowRun} — no `wait()`); `isAgentRun` discriminates
  * so the handler records the correct terminal status/runId for each shape.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { CronJob } from "../../types/cron.js";

@@ -1,7 +1,7 @@
 /**
  * Markdown report emitter for `loopzero-sdk eval` (T5.1).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { EvalRunResult } from "./types.js";

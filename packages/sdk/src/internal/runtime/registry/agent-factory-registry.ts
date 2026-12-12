@@ -14,7 +14,7 @@
  * `agent.ts` evaluation always precedes any internal call (the consumer must
  * obtain a handle from the `Agent` facade first).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import type { AgentOptions, SDKAgent, SDKAgentInfo } from "../../../types/agent.js";

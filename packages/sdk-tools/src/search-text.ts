@@ -53,6 +53,7 @@ const PREVIEW_MAX = 200;
  */
 const MAX_BACKEND_WALK_DEPTH = 64;
 
+/** Options for {@link createSearchTextTool}. */
 export interface CreateSearchTextToolOptions {
   /**
    * M76 — the name exposed to the model. Omitted ⇒ today's literal (additive).

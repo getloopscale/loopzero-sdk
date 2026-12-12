@@ -11,7 +11,7 @@
  * token. Caller (router) is responsible for throwing a helpful error
  * (D279/EC-6) — this module is auth-resolution only.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { createRequire } from "node:module";

@@ -4,7 +4,7 @@
  * Leaf module — only depends on `node:path` — so neither `runtime/memory-store.ts`
  * nor `internal/memory/markdown-store.ts` introduces a dependency cycle.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 import { resolve as resolvePath } from "node:path";
 

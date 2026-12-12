@@ -8,7 +8,7 @@
  * (`providers/trust-gate.ts`) authorizes no workspace folder. Read on every call, never cached;
  * fail-closed like the provider list, whose reader it shares.
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { readFileSync } from "node:fs";

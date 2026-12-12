@@ -6,7 +6,7 @@
  * API — to avoid `ERR_PACKAGE_PATH_NOT_EXPORTED` against published
  * installs (EC-E fix).
  *
- * @internal
+ * Internal module, not part of the public API.
  */
 
 import { LoopZero } from "loopzero-sdk";
