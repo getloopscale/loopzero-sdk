@@ -14,6 +14,7 @@
  */
 import { AuthCallbackError } from "../../server/auth/errors.js";
 import { authFilePath, readStoredOAuth, writeCredential } from "./credential-store.js";
+import { withFileLock } from "../persistence/file-lock.js";
 import type {
   CredentialStoreConfig,
   HttpDeps,
@@ -150,7 +151,8 @@ export function persistOAuthTokens(
  * In-flight refreshes, keyed by the auth-file path. Refresh tokens ROTATE (single-use) on many providers,
  * so two concurrent turns must NOT both POST the same refresh token — the second would present an
  * already-consumed token and fail. This coalesces concurrent refreshes of the same store onto one promise.
- * Process-local — the single-credential store is per-user; a cross-process lock would be over-engineering.
+ * Process-local coalescing avoids duplicate work inside one process. The refresh itself also takes the
+ * auth-file lock so separate processes cannot spend the same rotating refresh token.
  */
 const inFlightRefresh = new Map<string, Promise<OAuthTokens>>();
 
@@ -208,37 +210,50 @@ async function refreshStoredCredential(
   env: Record<string, string | undefined>,
   deps: HttpDeps,
 ): Promise<OAuthTokens> {
-  const stored = readStoredOAuth(opts.store, env);
-  if (stored === undefined) {
-    // The resolved credential said oauth but the store no longer holds it — do not fabricate; surface it.
-    throw new AuthCallbackError(
-      "oauth_token_exchange_failed",
-      "no stored oauth credential to refresh",
-    );
-  }
-  if (stored.refresh === undefined) {
-    // Nothing to refresh with: the provider issued an access token alone. Fail without a
-    // network call so the caller can send the user through the sign-in flow again.
-    throw new AuthCallbackError(
-      "oauth_refresh_token_missing",
-      `the ${provider} oauth credential expired and has no refresh token; sign in again`,
-    );
-  }
-  const fresh = await refreshOAuthTokens(opts.config, stored.refresh, deps);
-  // M43 D4 fix #1 — the OAuth refresh response returns JWTs, not a top-level `account_id`, so
-  // `parseTokenResponse` leaves `fresh.accountId` undefined. Prefer a freshly-derived id, else PRESERVE
-  // the stored one (account_id is stable) — otherwise the Codex `ChatGPT-Account-Id` header empties after
-  // the first refresh and the backend 401/403s.
-  // The refresh response may carry no ID token; keep the stored one rather than lose it (#821).
-  const idToken = fresh.idToken ?? stored.id_token;
-  // RFC 6749 section 6: the server MAY issue a new refresh token. When it does not, the one
-  // already held stays valid, so it is kept rather than dropped.
-  const merged: OAuthTokens = {
-    ...fresh,
-    refresh: fresh.refresh ?? stored.refresh,
-    accountId: fresh.accountId ?? stored.account_id,
-    ...(idToken !== undefined ? { idToken } : {}),
-  };
-  persistOAuthTokens(provider, merged, opts.store, env);
-  return merged;
+  return withFileLock(authFilePath(opts.store, env), async () => {
+    // Re-read only after acquiring the cross-process lock. Another process may have refreshed and
+    // atomically replaced the file while this caller was waiting for the lock.
+    const stored = readStoredOAuth(opts.store, env);
+    if (stored === undefined) {
+      // The resolved credential said oauth but the store no longer holds it — do not fabricate; surface it.
+      throw new AuthCallbackError(
+        "oauth_token_exchange_failed",
+        "no stored oauth credential to refresh",
+      );
+    }
+    if (stored.expires > deps.now() + REFRESH_SKEW_MS) {
+      return {
+        access: stored.access,
+        ...(stored.refresh !== undefined ? { refresh: stored.refresh } : {}),
+        expires: stored.expires,
+        ...(stored.account_id !== undefined ? { accountId: stored.account_id } : {}),
+        ...(stored.id_token !== undefined ? { idToken: stored.id_token } : {}),
+      };
+    }
+    if (stored.refresh === undefined) {
+      // Nothing to refresh with: the provider issued an access token alone. Fail without a
+      // network call so the caller can send the user through the sign-in flow again.
+      throw new AuthCallbackError(
+        "oauth_refresh_token_missing",
+        `the ${provider} oauth credential expired and has no refresh token; sign in again`,
+      );
+    }
+    const fresh = await refreshOAuthTokens(opts.config, stored.refresh, deps);
+    // M43 D4 fix #1 — the OAuth refresh response returns JWTs, not a top-level `account_id`, so
+    // `parseTokenResponse` leaves `fresh.accountId` undefined. Prefer a freshly-derived id, else PRESERVE
+    // the stored one (account_id is stable) — otherwise the Codex `ChatGPT-Account-Id` header empties after
+    // the first refresh and the backend 401/403s.
+    // The refresh response may carry no ID token; keep the stored one rather than lose it (#821).
+    const idToken = fresh.idToken ?? stored.id_token;
+    // RFC 6749 section 6: the server MAY issue a new refresh token. When it does not, the one
+    // already held stays valid, so it is kept rather than dropped.
+    const merged: OAuthTokens = {
+      ...fresh,
+      refresh: fresh.refresh ?? stored.refresh,
+      accountId: fresh.accountId ?? stored.account_id,
+      ...(idToken !== undefined ? { idToken } : {}),
+    };
+    persistOAuthTokens(provider, merged, opts.store, env);
+    return merged;
+  });
 }

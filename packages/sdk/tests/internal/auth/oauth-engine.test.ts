@@ -177,6 +177,32 @@ describe("oauth-engine — ensureFreshCredential (skew / refresh / coalescing)",
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it("re-reads the credential after waiting for the file lock", async () => {
+    const store = newStore();
+    writeCredential(
+      {
+        type: "oauth",
+        provider: "openai",
+        access: "REFRESHED-BY-OTHER-PROCESS",
+        refresh: "ROTATED-REFRESH",
+        expires: FIXED_NOW + 3600 * 1000,
+        account_id: "acct-1",
+        id_token: "id-token-1",
+      },
+      store,
+    );
+    const fetch = vi.fn();
+    const out = await ensureFreshCredential(
+      oauthCred(FIXED_NOW),
+      { config, store },
+      { now: () => FIXED_NOW, fetch: fetch as unknown as typeof globalThis.fetch },
+    );
+
+    expect(out.apiKey).toBe("REFRESHED-BY-OTHER-PROCESS");
+    expect(out.expiresAt).toBe(FIXED_NOW + 3600 * 1000);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("refreshes an expired token and re-persists it at 0600", async () => {
     const store = newStore();
     writeCredential(
