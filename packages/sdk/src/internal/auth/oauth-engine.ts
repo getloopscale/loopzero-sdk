@@ -202,7 +202,7 @@ export async function ensureFreshCredential(
   if (refresh === undefined) {
     refresh = withFileLock(
       path,
-      () => refreshStoredCredential(resolved.provider, opts, env, deps, opts.rejectedAccess),
+      () => refreshStoredCredential(resolved.provider, opts, env, deps),
       REFRESH_LOCK,
     );
     inFlightRefresh.set(path, refresh);
@@ -237,10 +237,9 @@ function tokensOf(stored: StoredOAuthCredential): OAuthTokens {
  */
 async function refreshStoredCredential(
   provider: string,
-  opts: { config: OAuthProviderConfig; store: CredentialStoreConfig },
+  opts: { config: OAuthProviderConfig; store: CredentialStoreConfig; rejectedAccess?: string },
   env: Record<string, string | undefined>,
   deps: HttpDeps,
-  rejectedAccess?: string,
 ): Promise<OAuthTokens> {
   const stored = readStoredOAuth(opts.store, env);
   if (stored === undefined) {
@@ -254,7 +253,7 @@ async function refreshStoredCredential(
   // the only one the provider still accepts, so use it instead of spending the old refresh token.
   // A token the provider rejected is never reused, whatever expiry the store gives it.
   const unexpired = stored.expires > deps.now() + REFRESH_SKEW_MS;
-  if (unexpired && stored.access !== rejectedAccess) return tokensOf(stored);
+  if (unexpired && stored.access !== opts.rejectedAccess) return tokensOf(stored);
   if (stored.refresh === undefined) {
     // Nothing to refresh with: the provider issued an access token alone. Fail without a
     // network call so the caller can send the user through the sign-in flow again.
