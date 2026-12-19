@@ -118,6 +118,9 @@ function serializeLocal(local: AgentOptions["local"]): SerializedAgentOptions["l
   // #578 — same reason as `settingSources` beside it: the declaration is the operator's, and a
   // resume that forgets it degrades the agent without anybody having asked for that.
   if (Array.isArray(local.compatSources)) out.compatSources = [...local.compatSources];
+  // getloopscale/loopzero#159 — a resume that forgot it would read the role files the operator
+  // declined, which is the regression the option exists to prevent.
+  if (Array.isArray(local.subagentSources)) out.subagentSources = [...local.subagentSources];
   // Sandbox config — not a secret; needs to survive resume so that
   // safe-by-default doesn't silently regress to unsandboxed on restart.
   if (local.sandboxOptions !== undefined) {
@@ -234,6 +237,7 @@ export interface SerializedAgentOptions {
     // stopped being visible. Not a secret. Shaped rather than typed, because this is the
     // serialization boundary and the stored JSON outlives any one version of the declaration type.
     compatSources?: ReadonlyArray<unknown>;
+    subagentSources?: ReadonlyArray<unknown>;
     sandboxOptions?: { enabled: boolean };
   };
   cloud?: {

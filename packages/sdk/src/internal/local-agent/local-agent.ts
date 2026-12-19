@@ -59,6 +59,7 @@ import {
   includesSetting,
   registerLocalAgent,
   resolveCwd,
+  subagentLevels,
 } from "./local-agent-bootstrap.js";
 import { localAgentCapabilities } from "./local-agent-capabilities.js";
 import { dispatchLocalRun } from "./local-agent-dispatch.js";
@@ -285,7 +286,8 @@ export class LocalAgent implements SDKAgent {
     await this.pluginManagerCode.initialize([...codePlugins, ...manifestPlugins]);
     this.resolvedSubagents = await loadSubagents(
       this.workspaceCwd,
-      { project: this.settingSourcesIncludeProject, user: includesSetting(this.options, "user") },
+      // Narrowed by `local.subagentSources`, checked here at create (getloopscale/loopzero#159).
+      subagentLevels(this.options, this.settingSourcesIncludeProject),
       this.options.agents,
       resolveCompatSources(this.options, this.workspaceCwd),
     );

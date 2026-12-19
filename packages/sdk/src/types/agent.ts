@@ -206,6 +206,17 @@ export interface LocalOptions {
   cwd?: string | string[];
   settingSources?: SettingSource[];
   /**
+   * The levels the runtime reads subagent definitions (`agents/*.md`) from. Default: every level
+   * `settingSources` grants, which is `"project"` and `"user"` at most.
+   *
+   * This only narrows: a level `settingSources` does not grant stays unread whatever this says.
+   * It exists for a host that discovers its roles itself and passes them as `agents`
+   * (getloopscale/loopzero#159). Granting `"user"` for `mcp.json` used to make the runtime merge
+   * every user-level role file into that set, so a role the host had refused came back from disk.
+   * `[]` keeps the runtime to the inline `agents`. Delegated children inherit it.
+   */
+  subagentSources?: Array<"project" | "user">;
+  /**
    * Foreign configuration dialects to import. Default: none — `.loopzero/` only.
    *
    * `.claude/` used to be read unconditionally across hooks, plugins, skills and subagents, so a

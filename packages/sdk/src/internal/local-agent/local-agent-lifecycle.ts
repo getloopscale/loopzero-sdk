@@ -25,7 +25,7 @@ import { loadSubagents } from "../runtime/skills/subagents-loader.js";
 import { discardSession } from "../session/agent-session.js";
 import { flushSessionWrites, hydrateSession } from "../session/index.js";
 import { claimSessionOwner } from "../session/session-owner.js";
-import { includesSetting } from "./local-agent-bootstrap.js";
+import { subagentLevels } from "./local-agent-bootstrap.js";
 import { disposeSessionMcpClients } from "./real-local-run-mcp.js";
 
 /**
@@ -166,7 +166,7 @@ export async function reloadLocalAgent(
   if (agent.pluginsManager !== undefined) await agent.pluginsManager.refresh();
   return await loadSubagents(
     agent.workspaceCwd,
-    { project: agent.settingSourcesIncludeProject, user: includesSetting(agent.options, "user") },
+    subagentLevels(agent.options, agent.settingSourcesIncludeProject),
     agent.options.agents,
   );
 }

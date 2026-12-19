@@ -313,6 +313,9 @@ function buildChildLocalOptions(
   if (sandbox !== undefined) local.sandboxOptions = { enabled: sandbox };
   if (inherited?.settingSources !== undefined) local.settingSources = [...inherited.settingSources];
   if (inherited?.compatSources !== undefined) local.compatSources = [...inherited.compatSources];
+  if (inherited?.subagentSources !== undefined) {
+    local.subagentSources = [...inherited.subagentSources];
+  }
   return Object.keys(local).length > 0 ? local : undefined;
 }
 
@@ -683,7 +686,10 @@ export interface SubagentParent {
   /** The parent's builtin opt-in (`shell`). */
   builtinTools?: readonly "shell"[];
   plugins?: readonly Plugin[];
-  local?: Pick<LocalOptions, "cwd" | "settingSources" | "compatSources" | "sandboxOptions">;
+  local?: Pick<
+    LocalOptions,
+    "cwd" | "settingSources" | "subagentSources" | "compatSources" | "sandboxOptions"
+  >;
 }
 
 /** Builtins a scoped definition did not list: a whitelist also covers what the SDK registers itself. */
@@ -707,6 +713,9 @@ function inheritedFromParent(parent: SubagentParent): InheritedCredentials {
       : {}),
     ...(parent.local?.compatSources !== undefined
       ? { compatSources: parent.local.compatSources }
+      : {}),
+    ...(parent.local?.subagentSources !== undefined
+      ? { subagentSources: parent.local.subagentSources }
       : {}),
     ...(parent.withheldBuiltinTools !== undefined
       ? { withheldBuiltinTools: parent.withheldBuiltinTools }

@@ -15,6 +15,7 @@ import { diag } from "../diagnostics.js";
 const KNOWN_LOCAL_OPTION_KEYS: ReadonlySet<string> = new Set([
   "cwd",
   "settingSources",
+  "subagentSources",
   "compatSources",
   "hooks",
   "sandboxOptions",

@@ -108,7 +108,7 @@
       },
       "SubagentParent": {
         "tier": "stable",
-        "declaration": "interface SubagentParent {\n    apiKey?: string;\n    model?: ModelSelection | string;\n    tools?: readonly CustomTool[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    builtinTools?: readonly \"shell\"[];\n    plugins?: readonly Plugin[];\n    local?: Pick<LocalOptions, \"compatSources\" | \"cwd\" | \"sandboxOptions\" | \"settingSources\">;\n}"
+        "declaration": "interface SubagentParent {\n    apiKey?: string;\n    model?: ModelSelection | string;\n    tools?: readonly CustomTool[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    builtinTools?: readonly \"shell\"[];\n    plugins?: readonly Plugin[];\n    local?: Pick<LocalOptions, \"compatSources\" | \"cwd\" | \"sandboxOptions\" | \"settingSources\" | \"subagentSources\">;\n}"
       },
       "ToolContextMessage": {
         "tier": "stable",
@@ -266,7 +266,7 @@
       },
       "SubagentParent": {
         "tier": "stable",
-        "declaration": "interface SubagentParent {\n    apiKey?: string;\n    model?: ModelSelection | string;\n    tools?: readonly CustomTool[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    builtinTools?: readonly \"shell\"[];\n    plugins?: readonly Plugin[];\n    local?: Pick<LocalOptions, \"compatSources\" | \"cwd\" | \"sandboxOptions\" | \"settingSources\">;\n}"
+        "declaration": "interface SubagentParent {\n    apiKey?: string;\n    model?: ModelSelection | string;\n    tools?: readonly CustomTool[];\n    withheldBuiltinTools?: readonly BuiltinToolName[];\n    builtinTools?: readonly \"shell\"[];\n    plugins?: readonly Plugin[];\n    local?: Pick<LocalOptions, \"compatSources\" | \"cwd\" | \"sandboxOptions\" | \"settingSources\" | \"subagentSources\">;\n}"
       },
       "ToolContextMessage": {
         "tier": "stable",
@@ -6729,7 +6729,7 @@
       },
       "LocalOptions": {
         "tier": "stable",
-        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    sessionOwnerId?: string;\n    usageStore?: UsageRecordStore;\n    registry?: boolean;\n}"
+        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    subagentSources?: Array<\"project\" | \"user\">;\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    sessionOwnerId?: string;\n    usageStore?: UsageRecordStore;\n    registry?: boolean;\n}"
       },
       "LoopZero": {
         "tier": "stable",
@@ -8952,7 +8952,7 @@
       },
       "LocalOptions": {
         "tier": "stable",
-        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    sessionOwnerId?: string;\n    usageStore?: UsageRecordStore;\n    registry?: boolean;\n}"
+        "declaration": "interface LocalOptions {\n    cwd?: string | string[];\n    settingSources?: SettingSource[];\n    subagentSources?: Array<\"project\" | \"user\">;\n    compatSources?: CompatSource[];\n    hooks?: HookApprovalGate;\n    sandboxOptions?: {\n        enabled: boolean;\n    };\n    sessionDir?: string;\n    baseDir?: string;\n    sessionStore?: SessionStore;\n    sessionOwnerId?: string;\n    usageStore?: UsageRecordStore;\n    registry?: boolean;\n}"
       },
       "LoopZero": {
         "tier": "stable",

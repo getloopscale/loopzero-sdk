@@ -79,6 +79,8 @@ export function resolveInheritedCredentials(agentOptions: AgentOptions): Inherit
   // the parent's cwd, so it reaches no directory the parent could not.
   const parentSettingSources = agentOptions.local?.settingSources;
   const parentCompatSources = agentOptions.local?.compatSources;
+  // getloopscale/loopzero#159 — a restriction, handed down beside the grant it narrows.
+  const parentSubagentSources = agentOptions.local?.subagentSources;
   // #580 — the builtins the parent removed from its catalog. Unlike the two above, this crossed no
   // carrier at all: a parent withholding `shell` produced a child that had `shell`, so delegation
   // WIDENED authority the operator revoked. It is a restriction, so it is handed down like the
@@ -94,6 +96,7 @@ export function resolveInheritedCredentials(agentOptions: AgentOptions): Inherit
     ...(parentSandbox !== undefined ? { sandbox: parentSandbox } : {}),
     ...(parentSettingSources !== undefined ? { settingSources: parentSettingSources } : {}),
     ...(parentCompatSources !== undefined ? { compatSources: parentCompatSources } : {}),
+    ...(parentSubagentSources !== undefined ? { subagentSources: parentSubagentSources } : {}),
     ...(parentWithheld !== undefined ? { withheldBuiltinTools: parentWithheld } : {}),
     ...(parentBuiltins !== undefined ? { builtinTools: parentBuiltins } : {}),
   };
