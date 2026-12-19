@@ -363,6 +363,22 @@ export function declaresBreakingBump(text, version) {
   return bump === "minor" && typeof version === "string" && version.startsWith("0.");
 }
 
+/**
+ * True when the version moved from `baseVersion` to `version` by a major, or by a minor while the
+ * base is 0.Y.Z. A release commit consumes the changesets that declared a break, so from that
+ * commit on the version it wrote is the declaration.
+ */
+export function releasedBreakingBump(baseVersion, version) {
+  const parse = (v) => (typeof v === "string" ? /^(\d+)\.(\d+)\.(\d+)/.exec(v) : null);
+  const from = parse(baseVersion);
+  const to = parse(version);
+  if (!from || !to) return false;
+  const [fromMajor, fromMinor] = [Number(from[1]), Number(from[2])];
+  const [toMajor, toMinor] = [Number(to[1]), Number(to[2])];
+  if (toMajor > fromMajor) return true;
+  return fromMajor === 0 && toMajor === 0 && toMinor > fromMinor;
+}
+
 function git(root, args) {
   return execFileSync("git", args, {
     cwd: root,
@@ -456,12 +472,22 @@ function baseBaseline(root, base, rel) {
 
 /**
  * The gate decision, pure: problems for the move from `before` to `current`, given the texts of the
- * changesets added in the PR range.
+ * changesets added in the PR range and the SDK version at the base.
  */
-export function evaluateChange({ before, current, changesets, today, packageVersion }) {
+export function evaluateChange({
+  before,
+  current,
+  changesets,
+  today,
+  packageVersion,
+  baseVersion,
+}) {
   const breaking = breakingChanges(before, current);
   const problems = windowViolations(breaking, today);
-  if (breaking.length > 0 && !changesets.some((c) => declaresBreakingBump(c, packageVersion))) {
+  const declared =
+    changesets.some((c) => declaresBreakingBump(c, packageVersion)) ||
+    releasedBreakingBump(baseVersion, packageVersion);
+  if (breaking.length > 0 && !declared) {
     problems.push(
       ...breaking.map(
         (b) =>
@@ -489,10 +515,17 @@ function compareToBase(current, today, log, ctx) {
     changesets: addedChangesets(ctx.root, base),
     today,
     packageVersion: ctx.packageVersion,
+    baseVersion: baseSdkVersion(ctx.root, base),
   });
 }
 
 const sdkEntries = () => declaredEntries().filter((e) => e.pkg === PACKAGE);
+
+/** The version in `packages/sdk/package.json` at `base`, or undefined when the file is not there. */
+function baseSdkVersion(root, base) {
+  const text = tryGit(root, ["show", `${base}:packages/sdk/package.json`]);
+  return text === undefined ? undefined : JSON.parse(text).version;
+}
 
 /** The version in `packages/sdk/package.json`, or undefined when there is none (a test fixture). */
 function sdkVersion(root) {

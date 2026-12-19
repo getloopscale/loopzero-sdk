@@ -216,6 +216,21 @@ describe("evaluateChange", () => {
       evaluateChange({ before, current: after, changesets: [], today: "2026-11-20", packageVersion: "0.3.0" }),
     ).toHaveLength(1);
   });
+  // A release commit consumes the changesets that declared the break; the version it writes is
+  // the declaration from then on.
+  it("test_release_commit_that_bumped_the_breaking_level_passes_without_changesets", () => {
+    const release = (baseVersion: string, packageVersion: string) =>
+      evaluateChange({ before, current: after, changesets: [], today: "2026-11-20", baseVersion, packageVersion });
+    expect(release("0.13.0", "0.14.0")).toEqual([]);
+    expect(release("1.4.2", "2.0.0")).toEqual([]);
+  });
+  it("test_release_commit_with_a_non_breaking_bump_still_fails", () => {
+    const release = (baseVersion: string, packageVersion: string) =>
+      evaluateChange({ before, current: after, changesets: [], today: "2026-11-20", baseVersion, packageVersion });
+    expect(release("0.13.0", "0.13.1")).toHaveLength(1);
+    expect(release("1.4.2", "1.5.0")).toHaveLength(1);
+    expect(release("0.13.0", "0.13.0")).toHaveLength(1);
+  });
   it("test_major_does_not_excuse_removal_inside_the_window", () => {
     const dep = surfaceOf("/** @deprecated */\nexport declare const old: number;\n", undefined, "2026-10-21");
     const out = evaluateChange({ before: dep, current: surfaceOf(""), changesets: [major], today: "2026-11-20" });
