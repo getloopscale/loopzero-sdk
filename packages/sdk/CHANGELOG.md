@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.17.0
+
+### Minor Changes
+
+- [`bcfcd4c`](https://github.com/getloopscale/loopzero-sdk/commit/bcfcd4cda5e403aa3cb8cac8c578b28464f6359b) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `ProviderProfile` gains `reasoningSummaries`. On a `responses_api` profile that sets it, a request with a reasoning effort also sends `reasoning.summary: "auto"`, and the summaries the provider streams arrive as thinking events. The builtin `openai-chatgpt` profile sets it, so a run on a ChatGPT login now shows the model's reasoning; before, it showed none at any effort. Other profiles send the request they sent before ([#181](https://github.com/getloopscale/loopzero-sdk/issues/181)).
+
+### Patch Changes
+
+- [`5c5dc23`](https://github.com/getloopscale/loopzero-sdk/commit/5c5dc23bab8c37aa2cfe3d648e928781d9a7d6f8) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The search for a project's git root, which keys the Claude Code memory directory and bounds context discovery, now stops at `GIT_CEILING_DIRECTORIES` as git does: it does not move up into a directory that variable names. Before, a `.git` left in a parent such as the system temp directory made every directory below it one repository ([#25](https://github.com/getloopscale/loopzero-sdk/issues/25)).
+
+- [`f516ff3`](https://github.com/getloopscale/loopzero-sdk/commit/f516ff33a806cd36716259b682c9873fa03982cb) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `memory_search` over the sessions corpus now finds the turn that finished last, also when another agent in the same process ran it. The transcript of a finished turn is written after `send()` resolves, and the index learned about it only at its next sync, so a search made right after the turn could miss it. A search now waits for the transcripts of turns that already ended under its memory root, at most 10 seconds, and syncs the index when a transcript landed since its last sync. A search made while another turn is still running does not wait for that turn ([getloopscale/loopzero#109](https://github.com/getloopscale/loopzero/issues/109)).
+
+- [`bcfcd4c`](https://github.com/getloopscale/loopzero-sdk/commit/bcfcd4cda5e403aa3cb8cac8c578b28464f6359b) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A Responses request whose reasoning effort the model does not offer now answers instead of failing. When the provider refuses `reasoning.effort` with `unsupported_value` and lists the efforts the model offers, as the ChatGPT backend does for `minimal` on `gpt-5.6-luna`, the transport sends the request once more with the nearest offered effort on the scale `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, the higher one on a tie, and keeps that choice for later rounds of the same client. The substitution is reported once on the diagnostics channel. Any other refusal fails as before ([#180](https://github.com/getloopscale/loopzero-sdk/issues/180)).
+
 ## 0.16.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # loopzero-workflow-temporal
 
+## 0.1.9
+
+### Patch Changes
+
+- Updated dependencies [[`5c5dc23`](https://github.com/getloopscale/loopzero-sdk/commit/5c5dc23bab8c37aa2cfe3d648e928781d9a7d6f8), [`f516ff3`](https://github.com/getloopscale/loopzero-sdk/commit/f516ff33a806cd36716259b682c9873fa03982cb), [`bcfcd4c`](https://github.com/getloopscale/loopzero-sdk/commit/bcfcd4cda5e403aa3cb8cac8c578b28464f6359b), [`bcfcd4c`](https://github.com/getloopscale/loopzero-sdk/commit/bcfcd4cda5e403aa3cb8cac8c578b28464f6359b)]:
+  - loopzero-sdk@0.17.0
+
 ## 0.1.8
 
 ### Patch Changes
