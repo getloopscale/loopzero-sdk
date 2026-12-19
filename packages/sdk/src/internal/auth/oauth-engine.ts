@@ -178,13 +178,21 @@ export async function ensureFreshCredential(
     config: OAuthProviderConfig;
     store: CredentialStoreConfig;
     env?: Record<string, string | undefined>;
+    /**
+     * An access token the provider answered 401 to. The provider can revoke a token before the
+     * expiry the store holds, so a credential whose access token equals this one is refreshed even
+     * though it looks valid. A different stored token means another caller already renewed it,
+     * and that one is returned.
+     */
+    rejectedAccess?: string;
   },
   deps: HttpDeps,
 ): Promise<ResolvedCredential> {
   if (resolved.kind !== "oauth") return resolved;
 
   const now = deps.now();
-  if (resolved.expiresAt !== undefined && resolved.expiresAt > now + REFRESH_SKEW_MS) {
+  const rejected = opts.rejectedAccess !== undefined && opts.rejectedAccess === resolved.apiKey;
+  if (!rejected && resolved.expiresAt !== undefined && resolved.expiresAt > now + REFRESH_SKEW_MS) {
     return resolved; // still valid — no network, no rewrite
   }
 
@@ -194,7 +202,7 @@ export async function ensureFreshCredential(
   if (refresh === undefined) {
     refresh = withFileLock(
       path,
-      () => refreshStoredCredential(resolved.provider, opts, env, deps),
+      () => refreshStoredCredential(resolved.provider, opts, env, deps, opts.rejectedAccess),
       REFRESH_LOCK,
     );
     inFlightRefresh.set(path, refresh);
@@ -232,6 +240,7 @@ async function refreshStoredCredential(
   opts: { config: OAuthProviderConfig; store: CredentialStoreConfig },
   env: Record<string, string | undefined>,
   deps: HttpDeps,
+  rejectedAccess?: string,
 ): Promise<OAuthTokens> {
   const stored = readStoredOAuth(opts.store, env);
   if (stored === undefined) {
@@ -243,7 +252,9 @@ async function refreshStoredCredential(
   }
   // Another process may have refreshed while this one waited for the lock. Its rotated token is
   // the only one the provider still accepts, so use it instead of spending the old refresh token.
-  if (stored.expires > deps.now() + REFRESH_SKEW_MS) return tokensOf(stored);
+  // A token the provider rejected is never reused, whatever expiry the store gives it.
+  const unexpired = stored.expires > deps.now() + REFRESH_SKEW_MS;
+  if (unexpired && stored.access !== rejectedAccess) return tokensOf(stored);
   if (stored.refresh === undefined) {
     // Nothing to refresh with: the provider issued an access token alone. Fail without a
     // network call so the caller can send the user through the sign-in flow again.

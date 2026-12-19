@@ -376,7 +376,7 @@
       },
       "ResolveCredentialOptions": {
         "tier": "stable",
-        "declaration": "interface ResolveCredentialOptions {\n    provider: string;\n    store: CredentialStoreConfig;\n    env?: Record<string, string | undefined>;\n    oauth?: OAuthProviderConfig;\n    deps?: {\n        fetch?: typeof fetch;\n        now?: () => number;\n    };\n}"
+        "declaration": "interface ResolveCredentialOptions {\n    provider: string;\n    store: CredentialStoreConfig;\n    env?: Record<string, string | undefined>;\n    oauth?: OAuthProviderConfig;\n    deps?: {\n        fetch?: typeof fetch;\n        now?: () => number;\n    };\n    rejectedAccess?: string;\n}"
       },
       "ResolveProviderCredentialInput": {
         "tier": "stable",
@@ -424,7 +424,7 @@
       },
       "ensureFreshCredential": {
         "tier": "stable",
-        "declaration": "declare function ensureFreshCredential(resolved: ResolvedCredential, opts: {\n    config: OAuthProviderConfig;\n    env?: Record<string, string | undefined>;\n    store: CredentialStoreConfig;\n}, deps: HttpDeps): Promise<ResolvedCredential>;"
+        "declaration": "declare function ensureFreshCredential(resolved: ResolvedCredential, opts: {\n    config: OAuthProviderConfig;\n    env?: Record<string, string | undefined>;\n    rejectedAccess?: string;\n    store: CredentialStoreConfig;\n}, deps: HttpDeps): Promise<ResolvedCredential>;"
       },
       "exchangeCode": {
         "tier": "stable",
@@ -546,7 +546,7 @@
       },
       "ResolveCredentialOptions": {
         "tier": "stable",
-        "declaration": "interface ResolveCredentialOptions {\n    provider: string;\n    store: CredentialStoreConfig;\n    env?: Record<string, string | undefined>;\n    oauth?: OAuthProviderConfig;\n    deps?: {\n        fetch?: typeof fetch;\n        now?: () => number;\n    };\n}"
+        "declaration": "interface ResolveCredentialOptions {\n    provider: string;\n    store: CredentialStoreConfig;\n    env?: Record<string, string | undefined>;\n    oauth?: OAuthProviderConfig;\n    deps?: {\n        fetch?: typeof fetch;\n        now?: () => number;\n    };\n    rejectedAccess?: string;\n}"
       },
       "ResolveProviderCredentialInput": {
         "tier": "stable",
@@ -594,7 +594,7 @@
       },
       "ensureFreshCredential": {
         "tier": "stable",
-        "declaration": "declare function ensureFreshCredential(resolved: ResolvedCredential, opts: {\n    config: OAuthProviderConfig;\n    env?: Record<string, string | undefined>;\n    store: CredentialStoreConfig;\n}, deps: HttpDeps): Promise<ResolvedCredential>;"
+        "declaration": "declare function ensureFreshCredential(resolved: ResolvedCredential, opts: {\n    config: OAuthProviderConfig;\n    env?: Record<string, string | undefined>;\n    rejectedAccess?: string;\n    store: CredentialStoreConfig;\n}, deps: HttpDeps): Promise<ResolvedCredential>;"
       },
       "exchangeCode": {
         "tier": "stable",
