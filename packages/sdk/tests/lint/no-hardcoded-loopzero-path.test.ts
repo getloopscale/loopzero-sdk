@@ -21,10 +21,11 @@
  * @internal
  */
 
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTsSource, listSourceFiles } from "./_source-files.js";
 
 const SRC_ROOT = join(__dirname, "..", "..", "src");
 
@@ -50,23 +51,9 @@ interface Offender {
   text: string;
 }
 
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const entries = await readdir(dir);
-  for (const name of entries) {
-    const full = join(dir, name);
-    const s = await stat(full);
-    if (s.isDirectory()) {
-      await walk(full, out);
-    } else if (name.endsWith(".ts") && !name.endsWith(".d.ts")) {
-      out.push(full);
-    }
-  }
-  return out;
-}
-
 describe("lint: no hardcoded .loopzero paths in src/", () => {
   it("all `.loopzero` literals are either in paths.ts or explicitly allowed", async () => {
-    const files = await walk(SRC_ROOT);
+    const files = await listSourceFiles(SRC_ROOT, isTsSource);
     expectScopeCovered(files, "index.ts", SRC_ROOT);
     const offenders: Offender[] = [];
 

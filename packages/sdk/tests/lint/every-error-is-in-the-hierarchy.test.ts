@@ -20,18 +20,9 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTs, listSourceFiles } from "./_source-files.js";
 
 const SRC_ROOT = join(__dirname, "..", "..", "src");
-
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const { readdir, stat } = await import("node:fs/promises");
-  for (const name of await readdir(dir)) {
-    const full = join(dir, name);
-    if ((await stat(full)).isDirectory()) await walk(full, out);
-    else if (full.endsWith(".ts")) out.push(full);
-  }
-  return out;
-}
 
 /** `export class SomethingError extends Error` — the exact declaration this forbids. */
 const BARE = /export class (\w*Error) extends Error\b/g;
@@ -46,7 +37,7 @@ function bareErrorClassesIn(file: string): string[] {
 
 describe("every exported error joins the SDK hierarchy", () => {
   it("no exported *Error extends bare Error", async () => {
-    const files = await walk(SRC_ROOT);
+    const files = await listSourceFiles(SRC_ROOT, isTs);
     expectScopeCovered(files, "errors.ts", SRC_ROOT);
     const offenders = files.flatMap(bareErrorClassesIn);
 

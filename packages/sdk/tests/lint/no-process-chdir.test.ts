@@ -24,10 +24,11 @@
  * @internal
  */
 
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTsSource, listSourceFiles } from "./_source-files.js";
 
 const TESTS_ROOT = join(__dirname, "..");
 
@@ -35,17 +36,6 @@ interface Offender {
   file: string;
   line: number;
   text: string;
-}
-
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const entries = await readdir(dir);
-  for (const name of entries) {
-    const full = join(dir, name);
-    const s = await stat(full);
-    if (s.isDirectory()) await walk(full, out);
-    else if (full.endsWith(".ts") && !full.endsWith(".d.ts")) out.push(full);
-  }
-  return out;
 }
 
 // A live call: `process.chdir(` NOT preceded (on the same line, ignoring leading
@@ -74,12 +64,10 @@ async function scanFile(file: string): Promise<Offender[]> {
 
 describe("no live process.chdir() under tests/ (B-093)", () => {
   it("packages/sdk/tests/ has no live process.chdir() call", async () => {
-    const files = await walk(TESTS_ROOT);
+    const files = await listSourceFiles(TESTS_ROOT, isTsSource);
     expectScopeCovered(files, "lint/no-process-chdir.test.ts", TESTS_ROOT);
-    const offenders: Offender[] = [];
-    for (const file of files) {
-      offenders.push(...(await scanFile(file)));
-    }
+    // Read together rather than one after another, so the scan waits on the disk once, not per file.
+    const offenders = (await Promise.all(files.map(scanFile))).flat();
     expect(offenders).toEqual([]);
   });
 });

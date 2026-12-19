@@ -2,18 +2,9 @@ import { readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
+import { isTs, listSourceFiles } from "./_source-files.js";
 
 const SRC_ROOT = join(__dirname, "..", "..", "src");
-
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const { readdir, stat } = await import("node:fs/promises");
-  for (const name of await readdir(dir)) {
-    const full = join(dir, name);
-    if ((await stat(full)).isDirectory()) await walk(full, out);
-    else if (full.endsWith(".ts")) out.push(full);
-  }
-  return out;
-}
 
 const STATIC_IMPORT = /from\s+"([^"]+\.js)"/g;
 /** `await import("./x.js")` — missing these makes the check report a false orphan. */
@@ -78,7 +69,7 @@ describe("no new internal module whose only consumer is a test", () => {
   let scanned: string[] = [];
 
   beforeAll(async () => {
-    scanned = await walk(SRC_ROOT);
+    scanned = await listSourceFiles(SRC_ROOT, isTs);
     const imported = importedFrom(scanned);
     orphans = scanned
       .filter((f) => f.includes(`${join("src", "internal")}`) && !f.endsWith("index.ts"))

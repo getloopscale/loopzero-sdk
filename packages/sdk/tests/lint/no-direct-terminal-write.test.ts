@@ -16,10 +16,11 @@
  *   Those are listed explicitly, so adding one is a decision rather than a drift.
  */
 
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTs, listSourceFiles } from "./_source-files.js";
 
 const SRC_ROOT = join(__dirname, "..", "..", "src");
 
@@ -61,19 +62,9 @@ interface Offender {
   rule: string;
 }
 
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  for (const name of await readdir(dir)) {
-    const full = join(dir, name);
-    const s = await stat(full);
-    if (s.isDirectory()) await walk(full, out);
-    else if (name.endsWith(".ts")) out.push(full);
-  }
-  return out;
-}
-
 async function findOffenders(): Promise<Offender[]> {
   const offenders: Offender[] = [];
-  const scanned = await walk(SRC_ROOT);
+  const scanned = await listSourceFiles(SRC_ROOT, isTs);
   expectScopeCovered(scanned, "index.ts", SRC_ROOT);
   for (const file of scanned) {
     const rel = relative(SRC_ROOT, file);

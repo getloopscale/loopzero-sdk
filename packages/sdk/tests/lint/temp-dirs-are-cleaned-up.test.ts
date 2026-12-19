@@ -4,18 +4,9 @@ import { join, relative } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTestFile, listSourceFiles } from "./_source-files.js";
 
 const TESTS_ROOT = join(__dirname, "..");
-
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const { readdir, stat } = await import("node:fs/promises");
-  for (const name of await readdir(dir)) {
-    const full = join(dir, name);
-    if ((await stat(full)).isDirectory()) await walk(full, out);
-    else if (full.endsWith(".test.ts")) out.push(full);
-  }
-  return out;
-}
 
 /** Any of the ways this suite removes a directory it created. */
 const CLEANS_UP = /removeTempDirRobust|createTempWorkspace|useTempCwd|\brmSync\s*\(|\brm\s*\(/;
@@ -42,7 +33,7 @@ describe("a test that creates a temp dir removes it", () => {
   let leakers: string[] = [];
 
   beforeAll(async () => {
-    scanned = await walk(TESTS_ROOT);
+    scanned = await listSourceFiles(TESTS_ROOT, isTestFile);
     leakers = scanned
       .filter((f) => {
         const text = readFileSync(f, "utf8");

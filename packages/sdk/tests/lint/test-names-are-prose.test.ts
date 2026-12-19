@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTs, listSourceFiles } from "./_source-files.js";
 
 /**
  * `it("test_the_fork_destination_is_born_0600")` reads as "it test the fork destination is born
@@ -21,17 +22,6 @@ import { expectScopeCovered } from "./_scope-sentinel.js";
  * the gate would not notice. It refuses one form, it does not confer quality on the other.
  */
 const TESTS_ROOT = join(import.meta.dirname, "..");
-
-/** Local, like every sibling gate in this directory — a fifth caller would earn a shared module. */
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const { readdir, stat } = await import("node:fs/promises");
-  for (const name of await readdir(dir)) {
-    const full = join(dir, name);
-    if ((await stat(full)).isDirectory()) await walk(full, out);
-    else if (full.endsWith(".ts")) out.push(full);
-  }
-  return out;
-}
 
 /**
  * Re-pin downward whenever this drops. A cap that never moves is a cap nobody is working against.
@@ -67,7 +57,7 @@ describe("test names are prose, and the snake_case minority does not grow", () =
   let worst: string[] = [];
 
   beforeAll(async () => {
-    files = await walk(TESTS_ROOT);
+    files = await listSourceFiles(TESTS_ROOT, isTs);
     const perFile = files
       .map((f) => ({ file: relative(TESTS_ROOT, f).split("\\").join("/"), n: countIn(f) }))
       .filter((e) => e.n > 0)

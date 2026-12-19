@@ -8,11 +8,12 @@
  */
 
 import { existsSync } from "node:fs";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTsSource, listSourceFiles } from "./_source-files.js";
 
 const SRC_ROOT = join(__dirname, "..", "..", "src");
 
@@ -28,16 +29,6 @@ interface Offender {
   file: string;
   line: number;
   excerpt: string;
-}
-
-async function walkTs(dir: string, out: string[] = []): Promise<string[]> {
-  for (const name of await readdir(dir)) {
-    const full = join(dir, name);
-    const s = await stat(full);
-    if (s.isDirectory()) await walkTs(full, out);
-    else if (name.endsWith(".ts") && !name.endsWith(".d.ts")) out.push(full);
-  }
-  return out;
 }
 
 function scanFile(rel: string, content: string): Offender[] {
@@ -71,7 +62,7 @@ describe("lint: no history mutation outside agent-loop (T5.3, ADR D85)", () => {
   });
 
   it("scans src/ for unguarded history mutation", async () => {
-    const files = await walkTs(SRC_ROOT);
+    const files = await listSourceFiles(SRC_ROOT, isTsSource);
     expectScopeCovered(files, "index.ts", SRC_ROOT);
     const offenders: Offender[] = [];
     for (const file of files) {

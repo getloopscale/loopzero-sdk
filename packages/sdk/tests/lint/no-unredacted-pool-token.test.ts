@@ -15,10 +15,11 @@
  * @internal
  */
 
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTsSource, listSourceFiles } from "./_source-files.js";
 
 const SRC_ROOT = join(__dirname, "..", "..", "src");
 
@@ -44,17 +45,6 @@ interface Offender {
   text: string;
 }
 
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const entries = await readdir(dir);
-  for (const name of entries) {
-    const full = join(dir, name);
-    const s = await stat(full);
-    if (s.isDirectory()) await walk(full, out);
-    else if (full.endsWith(".ts") && !full.endsWith(".d.ts")) out.push(full);
-  }
-  return out;
-}
-
 const PATTERN = /\.accessToken\b/;
 
 async function scanFile(file: string): Promise<Offender[]> {
@@ -74,7 +64,7 @@ async function scanFile(file: string): Promise<Offender[]> {
 
 describe("no unredacted pool accessToken in src (T5.2)", () => {
   it("packages/sdk/src/ has no `.accessToken` references outside the credential-pool module", async () => {
-    const files = await walk(SRC_ROOT);
+    const files = await listSourceFiles(SRC_ROOT, isTsSource);
     expectScopeCovered(files, "index.ts", SRC_ROOT);
     const offenders: Offender[] = [];
     for (const file of files) {

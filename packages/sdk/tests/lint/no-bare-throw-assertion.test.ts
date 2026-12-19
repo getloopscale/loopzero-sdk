@@ -22,21 +22,12 @@ import { join, relative } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTestFile, listSourceFiles } from "./_source-files.js";
 
 const TESTS_ROOT = join(__dirname, "..");
 
 /** This file, excluded from its own offender scan — see the note in the loop. */
 const SELF = join("lint", "no-bare-throw-assertion.test.ts");
-
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const { readdir, stat } = await import("node:fs/promises");
-  for (const name of await readdir(dir)) {
-    const full = join(dir, name);
-    if ((await stat(full)).isDirectory()) await walk(full, out);
-    else if (full.endsWith(".test.ts")) out.push(full);
-  }
-  return out;
-}
 
 /** A line that ASSERTS a throw without naming anything about it. Comments do not count. */
 function isBareThrowAssertion(line: string): boolean {
@@ -59,7 +50,7 @@ describe("no bare throw assertions", () => {
   const offenders: string[] = [];
 
   beforeAll(async () => {
-    scanned = await walk(TESTS_ROOT);
+    scanned = await listSourceFiles(TESTS_ROOT, isTestFile);
     for (const file of scanned) {
       // This file names the forbidden form in its own assertion text and its own matcher check, so it
       // flagged itself on the first run. Excluded from the OFFENDER scan only — it stays in

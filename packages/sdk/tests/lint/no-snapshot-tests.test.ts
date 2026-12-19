@@ -22,10 +22,11 @@
  * @internal
  */
 
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { expectScopeCovered } from "./_scope-sentinel.js";
+import { isTsSource, listSourceFiles } from "./_source-files.js";
 
 const TESTS_ROOT = join(__dirname, "..", "..", "tests");
 
@@ -40,17 +41,6 @@ interface Offender {
   file: string;
   line: number;
   text: string;
-}
-
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const entries = await readdir(dir);
-  for (const name of entries) {
-    const full = join(dir, name);
-    const s = await stat(full);
-    if (s.isDirectory()) await walk(full, out);
-    else if (full.endsWith(".ts") && !full.endsWith(".d.ts")) out.push(full);
-  }
-  return out;
 }
 
 // Matches both `toMatchSnapshot()` and `toMatchInlineSnapshot()` — plus
@@ -76,7 +66,7 @@ async function scanFile(file: string): Promise<Offender[]> {
 
 describe("no snapshot tests (testing-invariant-vs-snapshot)", () => {
   it("packages/sdk/tests/ has no toMatchSnapshot / toMatchInlineSnapshot calls", async () => {
-    const files = await walk(TESTS_ROOT);
+    const files = await listSourceFiles(TESTS_ROOT, isTsSource);
     expectScopeCovered(files, "lint/no-snapshot-tests.test.ts", TESTS_ROOT);
     const offenders: Offender[] = [];
     for (const file of files) {

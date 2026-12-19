@@ -2,18 +2,9 @@ import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
+import { isTs, listSourceFiles } from "./_source-files.js";
 
 const SRC_ROOT = join(__dirname, "..", "..", "src");
-
-async function walk(dir: string, out: string[] = []): Promise<string[]> {
-  const { readdir, stat } = await import("node:fs/promises");
-  for (const name of await readdir(dir)) {
-    const full = join(dir, name);
-    if ((await stat(full)).isDirectory()) await walk(full, out);
-    else if (full.endsWith(".ts")) out.push(full);
-  }
-  return out;
-}
 
 const TAG = "biome-ignore lint/complexity/noExcessiveCognitiveComplexity";
 
@@ -60,7 +51,7 @@ describe("complexity suppressions are budgeted, not merely explained", () => {
   let all: Array<{ where: string; reason: string }> = [];
 
   beforeAll(async () => {
-    const files = await walk(SRC_ROOT);
+    const files = await listSourceFiles(SRC_ROOT, isTs);
     all = files.flatMap((file) =>
       readFileSync(file, "utf8")
         .split("\n")
