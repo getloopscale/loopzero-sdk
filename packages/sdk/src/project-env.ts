@@ -55,8 +55,10 @@
 // A `//` block, not a docblock: this is history about a REMOVED entry, and as JSDoc it stranded the
 // documentation for the constant below and would have shipped in its place.
 export const SOVEREIGN_ENV_KEYS = [
-  /** Locates the SDK home — sessions, and the credential store beneath it. */
+  /** Locates the user-level root, and by default the runtime state of every project beneath it. */
   "LOOPZERO_HOME",
+  /** Locates one project's runtime state directly, for a server or container with no stable home. */
+  "LOOPZERO_STATE_DIR",
   /** Locates the credential store explicitly, independently of `LOOPZERO_HOME`. */
   "LOOPZERO_AUTH_HOME",
   /** A trust decision: which providers are honoured without further checks. */

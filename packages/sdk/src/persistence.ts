@@ -93,7 +93,10 @@ export {
   type SessionIdSource,
   type SessionListing,
 } from "./internal/persistence/list-sessions.js";
-export { getProfilesRoot } from "./internal/persistence/paths.js";
+// The two roots of the runtime layout: the user level (`LOOPZERO_HOME`, else `~/.loopzero`) and a
+// project's runtime state under it (`LOOPZERO_STATE_DIR`, else `<userRoot>/projects/<encoded cwd>`).
+// Exported so a host or a migration tool locates state the way the SDK does, not by a copy.
+export { getProfilesRoot, stateRoot, userRoot } from "./internal/persistence/paths.js";
 export { PersistenceSchema } from "./internal/persistence/persistence-schema.js";
 export type {
   ResolvedProfile,

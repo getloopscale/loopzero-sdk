@@ -73,11 +73,11 @@ export interface MemoryIndexHandle {
  * @public
  */
 export interface DreamingSweepOptions {
-  /** Workspace cwd holding `.loopzero/memory/`. */
+  /** Workspace cwd whose memory store (`<stateRoot(cwd)>/memory/` by default) is used. */
   cwd: string;
   /**
    * Absolute path (or `~/`-prefixed) of the memory root to sweep, when the agent that wrote it set
-   * `memory.directory`. Defaults to `<cwd>/.loopzero/memory`.
+   * `memory.directory`. Defaults to `<stateRoot(cwd)>/memory`.
    */
   directory?: string;
   /**
@@ -133,7 +133,7 @@ export interface DreamingSweepResult {
  * @public
  */
 export interface OpenMemoryIndexOptions {
-  /** Workspace cwd holding `.loopzero/memory/`. */
+  /** Workspace cwd whose memory store (`<stateRoot(cwd)>/memory/` by default) is used. */
   cwd: string;
   /** Override storage file path (SQLite) OR storage directory (Lance). */
   filePath?: string;

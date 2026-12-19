@@ -32,7 +32,7 @@ const SEARCH_DESCRIPTION =
   "Mandatory recall step: semantically search MEMORY.md + memory/notes/*.md (and optional wiki supplements) before answering questions about prior work, decisions, dates, people, preferences, or todos. `corpus=memory` (default) restricts to indexed memory files; `corpus=wiki` restricts to read-only wiki supplements; `corpus=all` returns both. Returns ranked `{ path, startLine, endLine, score, snippet, citation }` hits.";
 
 const GET_DESCRIPTION =
-  "Safe exact excerpt read from MEMORY.md or memory/notes/*.md. Defaults to a bounded excerpt (200 lines). Returns `{ path, from, linesReturned, totalLines, truncated, remainingLines, text }`. Paths are resolved against the memory root — attempts to read outside `.loopzero/memory/` are rejected.";
+  "Safe exact excerpt read from MEMORY.md or memory/notes/*.md. Defaults to a bounded excerpt (200 lines). Returns `{ path, from, linesReturned, totalLines, truncated, remainingLines, text }`. Paths are resolved against the memory root; attempts to read outside it are rejected.";
 
 const MEMORY_SEARCH_SCHEMA: Record<string, unknown> = {
   type: "object",
@@ -50,7 +50,7 @@ const MEMORY_GET_SCHEMA: Record<string, unknown> = {
   type: "object",
   required: ["path"],
   properties: {
-    path: { type: "string", description: "Path relative to .loopzero/memory/" },
+    path: { type: "string", description: "Path relative to the memory root" },
     from: { type: "integer", minimum: 1 },
     lines: { type: "integer", minimum: 1, maximum: 2000 },
   },

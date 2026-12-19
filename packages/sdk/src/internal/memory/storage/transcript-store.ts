@@ -7,7 +7,7 @@ import type { MemoryRoot } from "./memory-root.js";
  * Optional on-disk persistence for Active Memory recall transcripts (ADR D6).
  *
  * Writes one JSON file per run under
- * `.loopzero/memory/transcripts/active-memory/<runId>.json` when the agent
+ * `<memory root>/transcripts/active-memory/<runId>.json` when the agent
  * passes `persistTranscripts: true`. Failures are swallowed with a stderr
  * warning so transcript IO never crashes the agent run.
  *

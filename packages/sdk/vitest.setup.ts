@@ -50,6 +50,7 @@ import { ensureNativeBindings } from "../../tools/preflight-native-bindings.mjs"
 // re-export shim) to avoid any possibility of a separate module instance
 // between setup and tests when path-resolvers normalize differently.
 import { setDiagnosticsSink } from "./src/internal/diagnostics.js";
+import { _resetLegacyStateWarning } from "./src/internal/persistence/legacy-state.js";
 import { _resetForTests } from "./src/internal/security/redact.js";
 import { removeTempDirRobustSync } from "./tests/helpers/temp-workspace.js";
 
@@ -138,6 +139,9 @@ beforeEach(async (ctx) => {
     "node",
     "corepack",
   );
+  // The old-location warning fires once per process; reset it so whether a test sees it does not
+  // depend on which test in the same worker read old state first.
+  _resetLegacyStateWarning();
   // Secret-redaction EC-3: clear user-added patterns + force ON.
   _resetForTests({ enabled: true, clearExtras: true });
   // B-117: process-wide agent registry Map does not follow LOOPZERO_HOME — reset it too.

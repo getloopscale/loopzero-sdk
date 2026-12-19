@@ -29,13 +29,15 @@ import {
   containsCjk,
   createExclusive,
   displayLoopZeroHome,
-  getLoopZeroHome,
   getProfilesRoot,
+  legacyStateRoot,
   migrateSchema,
   PersistenceSchema,
   readVersionedJson,
   replaceFileAtomic,
   sanitizeFts5Query,
+  stateRoot,
+  userRoot,
   withCwdMutex,
   withFileLock,
   writeVersionedJson,
@@ -75,7 +77,9 @@ describe("internal/persistence barrel (in-repo only, no longer a published sub-p
   });
 
   it("test_path_helpers_exported", () => {
-    expect(typeof getLoopZeroHome).toBe("function");
+    expect(typeof userRoot).toBe("function");
+    expect(typeof stateRoot).toBe("function");
+    expect(typeof legacyStateRoot).toBe("function");
     expect(typeof getProfilesRoot).toBe("function");
     expect(typeof displayLoopZeroHome).toBe("function");
   });

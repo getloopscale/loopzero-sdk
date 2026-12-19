@@ -17,7 +17,7 @@ export interface MemoryConfig {
   scope?: "agent" | "user" | "team";
   storePath?: string;
   /**
-   * Absolute path (or `~/`-prefixed) of the memory root. Defaults to `<cwd>/.loopzero/memory`.
+   * Absolute path (or `~/`-prefixed) of the memory root. Defaults to `<stateRoot(cwd)>/memory`.
    * See `storage/memory-root.ts` for why a relative value is refused rather than resolved.
    */
   directory?: string;

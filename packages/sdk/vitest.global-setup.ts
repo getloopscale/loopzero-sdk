@@ -9,8 +9,12 @@
  * The cause is a default, not a mistake anyone made once. `Agent.create` and `Agent.getOrCreate`
  * resolve the workspace to `process.cwd()` when given neither `local` nor `cloud`, and during a
  * vitest run that is `packages/sdk` itself — so ~151 call sites across 59 test files persisted real
- * session state into the repository. `LOOPZERO_HOME` does not redirect it: the per-project store is
- * `join(cwd, ".loopzero")` and `internal/persistence/paths.ts` says the two defaults differ on purpose.
+ * session state into the repository. `LOOPZERO_HOME` did not redirect it then: the per-project store
+ * was `join(cwd, ".loopzero")`.
+ *
+ * That cause is gone. Runtime state lives under `stateRoot(cwd)`, below the per-test `LOOPZERO_HOME`
+ * the setup file installs, so a run writes nothing into the project at all. The gate stays and now
+ * watches `.loopzero` itself: any entry a run adds there is the old defect coming back.
  *
  * WHY IT REACHED SIX FIGURES BEFORE ANYONE NOTICED, and why the gate has to be here rather than in a
  * test file: `.gitignore` excludes `.loopzero/`, so it never appeared in `git status`, in a diff, in
@@ -30,7 +34,7 @@
 import { readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const WATCHED = [".loopzero/agents", ".loopzero/memory/sessions"] as const;
+const WATCHED = [".loopzero", ".loopzero/agents", ".loopzero/memory/sessions"] as const;
 
 /** The entries of each watched directory, with when each was last written. */
 async function snapshot(): Promise<Map<string, Map<string, number>>> {

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { Agent, ConfigurationError, UnknownAgentError } from "../../../src/index.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import {
   clearAgentRegistry,
   invalidateRegistryHydration,
@@ -41,7 +42,7 @@ describe("Agent registry persistence (T0.1 / ADR D17 + D21)", () => {
     });
     await agent.dispose();
 
-    const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+    const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
     // Post-D62: versioned envelope `{ _schemaVersion: 1, data: {...} }`.
     const parsed = JSON.parse(raw) as {
       _schemaVersion: number;
@@ -85,10 +86,10 @@ describe("Agent registry persistence (T0.1 / ADR D17 + D21)", () => {
     try {
       // Read original registry and write it into the sibling so the resume
       // call's persistenceCwd locates the entry there.
-      const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+      const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
       const { mkdir } = await import("node:fs/promises");
-      await mkdir(join(siblingCwd, ".loopzero", "agents"), { recursive: true });
-      await writeFile(join(siblingCwd, ".loopzero", "agents", "registry.json"), raw);
+      await mkdir(join(stateRoot(siblingCwd), "agents"), { recursive: true });
+      await writeFile(join(stateRoot(siblingCwd), "agents", "registry.json"), raw);
       // Now wipe the original cwd, then resume from the sibling.
       await rm(cwd, { recursive: true, force: true });
 
@@ -111,7 +112,7 @@ describe("Agent registry persistence (T0.1 / ADR D17 + D21)", () => {
     });
     await agent.dispose();
 
-    const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+    const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
     expect(raw).not.toContain("apiKey");
     expect(raw).not.toContain("loopzero_test_should_not_be_persisted");
     expect(raw).not.toContain("sk-ultra-secret");
@@ -128,7 +129,7 @@ describe("Agent registry persistence (T0.1 / ADR D17 + D21)", () => {
     const agents = await Promise.all(creates);
     await Promise.all(agents.map((a) => a.dispose()));
 
-    const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+    const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
     // Post-D62: versioned envelope `{ _schemaVersion: 1, data: {...} }`.
     const parsed = JSON.parse(raw) as { _schemaVersion: number; data: Record<string, unknown> };
     // 50 distinct agentIds (auto-generated) must all be present.
@@ -207,8 +208,8 @@ describe("Agent registry persistence (T0.1 / ADR D17 + D21)", () => {
 
   it("recovers-from-corrupt-json (EC-4) — invalid bytes → loadRegistry returns {} + next save overwrites", async () => {
     const { mkdir } = await import("node:fs/promises");
-    await mkdir(join(cwd, ".loopzero", "agents"), { recursive: true });
-    const registryPath = join(cwd, ".loopzero", "agents", "registry.json");
+    await mkdir(join(stateRoot(cwd), "agents"), { recursive: true });
+    const registryPath = join(stateRoot(cwd), "agents", "registry.json");
     await writeFile(registryPath, "{ this is :: NOT json", "utf8");
 
     clearAgentRegistry();
@@ -265,8 +266,8 @@ describe("Agent registry persistence (T0.1 / ADR D17 + D21)", () => {
       });
       await agentB.dispose();
 
-      const rawA = await readFile(join(cwdA, ".loopzero", "agents", "registry.json"), "utf8");
-      const rawB = await readFile(join(cwdB, ".loopzero", "agents", "registry.json"), "utf8");
+      const rawA = await readFile(join(stateRoot(cwdA), "agents", "registry.json"), "utf8");
+      const rawB = await readFile(join(stateRoot(cwdB), "agents", "registry.json"), "utf8");
       expect(rawA).toContain("agent-only-in-a");
       expect(rawA).not.toContain("agent-only-in-b");
       expect(rawB).toContain("agent-only-in-b");

@@ -8,7 +8,7 @@ import { legacyMemoryJsonPath, type MemoryConfig, type MemoryFact } from "./type
  * One-shot legacy-JSON → markdown migration (ADR D8 of memory-system-peer-project-parity).
  *
  * Triggers when `.loopzero/memory/<namespace>/<scope>-<userId>.json` exists AND
- * `.loopzero/memory/MEMORY.md` does not. Reads the JSON facts, writes each
+ * `MEMORY.md` under the memory root does not. Reads the JSON facts, writes each
  * bullet to MEMORY.md, then deletes the JSON file. Idempotent.
  *
  * @internal
@@ -73,7 +73,7 @@ export interface MigrationResult {
  * exist it stops and leaves both alone: merging would need a conflict rule
  * nobody has picked, and losing hand-written notes is worse than skipping. On
  * success each fact is appended under the memory root (`config.directory`, or
- * `<cwd>/.loopzero/memory` without one) and the JSON file is deleted.
+ * `<stateRoot(cwd)>/memory` without one) and the JSON file is deleted.
  *
  * Guarded by a per-process set keyed on cwd, namespace, scope and user id, so
  * the second call for the same key returns `already-migrated` without touching

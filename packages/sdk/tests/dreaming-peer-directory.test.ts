@@ -1,6 +1,6 @@
 /**
  * B-442: with `loopzero-sdk-memory` installed, `Memory.runDreamingSweep({ directory })` reads and
- * writes the configured directory, not `<cwd>/.loopzero/memory`. Offline; `pnpm build` must precede it.
+ * writes the configured directory, not the default store. Offline; `pnpm build` must precede it.
  */
 import { access, mkdtemp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -13,6 +13,7 @@ import {
   tryLoadSdkMemoryPeer,
 } from "../src/internal/memory/sdk-memory-peer-loader.js";
 import { appendFactToMarkdown } from "../src/internal/memory/storage/markdown-store.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 import { Memory } from "../src/memory.js";
 import { removeTempDirRobust } from "./helpers/temp-workspace.js";
 
@@ -79,13 +80,13 @@ describe("peer dreaming sweep honours memory.directory", () => {
     expect(await exists(join(cwd, ".loopzero", "memory"))).toBe(false);
   });
 
-  it("without directory still uses <cwd>/.loopzero/memory", async () => {
+  it("without directory uses the default store under stateRoot", async () => {
     const cwd = await temp("dream-peer-default-");
     await seed(cwd);
     const r = await Memory.runDreamingSweep({ cwd, embedding: { provider: "ollama" } });
     expect(r.status).toBe("ok");
     expect(r.factsBefore).toBe(3);
-    const root = join(cwd, ".loopzero", "memory");
+    const root = join(stateRoot(cwd), "memory");
     expect(await exists(join(root, "dream-diary.md"))).toBe(true);
     expect((await readdir(join(root, "notes"))).length).toBeGreaterThan(0);
   });

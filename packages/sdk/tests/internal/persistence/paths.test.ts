@@ -1,5 +1,6 @@
 /**
- * RED tests for T0.1 — `getLoopZeroHome`, `getProfilesRoot`, `displayLoopZeroHome`.
+ * RED tests for T0.1: `legacyStateRoot` (the old cwd-anchored resolver, now a read-only fallback
+ * source), `getProfilesRoot`, `displayLoopZeroHome`.
  */
 
 import { homedir } from "node:os";
@@ -8,11 +9,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
   displayLoopZeroHome,
-  getLoopZeroHome,
   getProfilesRoot,
+  legacyStateRoot,
 } from "../../../src/internal/persistence/paths.js";
 
-describe("getLoopZeroHome", () => {
+describe("legacyStateRoot", () => {
   let originalEnv: string | undefined;
 
   beforeEach(() => {
@@ -26,28 +27,28 @@ describe("getLoopZeroHome", () => {
   });
 
   it("returns cwd default when env unset", () => {
-    expect(getLoopZeroHome("/work/repo")).toBe(join("/work/repo", ".loopzero"));
+    expect(legacyStateRoot("/work/repo")).toBe(join("/work/repo", ".loopzero"));
   });
 
   it("returns env value when LOOPZERO_HOME set", () => {
     process.env.LOOPZERO_HOME = "/tmp/xyz";
-    expect(getLoopZeroHome("/work/repo")).toBe("/tmp/xyz");
+    expect(legacyStateRoot("/work/repo")).toBe("/tmp/xyz");
   });
 
   it("treats empty string env as unset", () => {
     process.env.LOOPZERO_HOME = "";
-    expect(getLoopZeroHome("/work/repo")).toBe(join("/work/repo", ".loopzero"));
+    expect(legacyStateRoot("/work/repo")).toBe(join("/work/repo", ".loopzero"));
   });
 
   it("treats whitespace-only env as unset", () => {
     process.env.LOOPZERO_HOME = "   ";
-    expect(getLoopZeroHome("/work/repo")).toBe(join("/work/repo", ".loopzero"));
+    expect(legacyStateRoot("/work/repo")).toBe(join("/work/repo", ".loopzero"));
   });
 
   it("is idempotent — same input yields same output", () => {
     process.env.LOOPZERO_HOME = "/tmp/state";
-    const first = getLoopZeroHome("/work");
-    const second = getLoopZeroHome("/work");
+    const first = legacyStateRoot("/work");
+    const second = legacyStateRoot("/work");
     expect(first).toBe(second);
   });
 });
@@ -79,27 +80,39 @@ describe("displayLoopZeroHome", () => {
   let originalEnv: string | undefined;
 
   beforeEach(() => {
-    originalEnv = process.env.LOOPZERO_HOME;
-    delete process.env.LOOPZERO_HOME;
+    originalEnv = process.env.LOOPZERO_STATE_DIR;
+    delete process.env.LOOPZERO_STATE_DIR;
   });
 
   afterEach(() => {
-    if (originalEnv === undefined) delete process.env.LOOPZERO_HOME;
-    else process.env.LOOPZERO_HOME = originalEnv;
+    if (originalEnv === undefined) delete process.env.LOOPZERO_STATE_DIR;
+    else process.env.LOOPZERO_STATE_DIR = originalEnv;
   });
 
   it("collapses $HOME to ~ when path is under home", () => {
-    process.env.LOOPZERO_HOME = join(homedir(), "state", ".loopzero");
+    process.env.LOOPZERO_STATE_DIR = join(homedir(), "state", ".loopzero");
     expect(displayLoopZeroHome("/ignored")).toBe("~/state/.loopzero");
   });
 
   it("returns ~ alone when path equals home", () => {
-    process.env.LOOPZERO_HOME = homedir();
+    process.env.LOOPZERO_STATE_DIR = homedir();
     expect(displayLoopZeroHome("/ignored")).toBe("~");
   });
 
+  it("shows the default stateRoot under the user root", () => {
+    delete process.env.LOOPZERO_STATE_DIR;
+    const before = process.env.LOOPZERO_HOME;
+    process.env.LOOPZERO_HOME = join(homedir(), ".loopzero");
+    try {
+      expect(displayLoopZeroHome("/work/repo")).toBe("~/.loopzero/projects/-work-repo");
+    } finally {
+      if (before === undefined) delete process.env.LOOPZERO_HOME;
+      else process.env.LOOPZERO_HOME = before;
+    }
+  });
+
   it("returns absolute path unchanged when not under home", () => {
-    process.env.LOOPZERO_HOME = "/var/lib/loopzero";
+    process.env.LOOPZERO_STATE_DIR = "/var/lib/loopzero";
     expect(displayLoopZeroHome("/ignored")).toBe("/var/lib/loopzero");
   });
 });

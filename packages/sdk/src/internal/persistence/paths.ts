@@ -1,30 +1,23 @@
 /**
  * Path resolution for SDK state files (ADR D60).
  *
- * LoopZero anchors state at `<cwd>/.loopzero/` by default (per-cwd). An
- * optional `LOOPZERO_HOME` environment variable overrides this, enabling
- * test isolation, profile switching, and multi-tenant deployments.
+ * Two levels, and one question each:
  *
- * Rules:
- *   - `getLoopZeroHome(cwd)` is the canonical resolver **for cwd-anchored state**. Never hardcode
- *     `path.join(cwd, ".loopzero")` in callers — use this function so tests
- *     and overrides stay consistent.
+ *   - `loopzeroConfigRoot(cwd)` is the project's own `<cwd>/.loopzero`: what a person writes and
+ *     commits (rules, skills, hooks, personalities, MCP servers). Never moved by any variable.
+ *   - `userRoot()` is the user level: `LOOPZERO_HOME` when set, `~/.loopzero` otherwise. It holds the
+ *     user's own configuration (`mcp.json`, personalities), caches, MCP tokens and, under
+ *     `projects/`, the runtime state of every project.
+ *   - `stateRoot(cwd)` is where a project's RUNTIME state lives: the agent registry, the credential
+ *     pool, the active personality, memory and session transcripts. `LOOPZERO_STATE_DIR` when set,
+ *     `<userRoot>/projects/<encoded cwd>` otherwise. A run never writes into the project for these.
+ *   - `legacyStateRoot(cwd)` is where that state lived before, kept only so a store can READ a file an
+ *     earlier version left there (see `legacy-state.ts`). Nothing writes to it.
+ *   - `getProfilesRoot()` is intentionally home-anchored (not affected by `LOOPZERO_HOME`) so
+ *     `loopzero-sdk profile list` discovers all profiles regardless of which is active.
+ *   - `displayLoopZeroHome(cwd)` returns `stateRoot(cwd)` shortened for logs.
  *
- *     M94 — this comment said "the ONLY canonical resolver", and stopped being true: the
- *     transcript gained `transcriptRoot()`, which is **home-anchored** (`~/.loopzero`) with the same
- *     `LOOPZERO_HOME` override. The two defaults differ on purpose — unifying would move the
- *     transcript of everyone who does NOT set the variable, which is a data migration and not a
- *     re-export.
- *
- *     A consequence worth writing down: **without `LOOPZERO_HOME` the state stays split in two**
- *     — registry in `<cwd>/.loopzero`, transcript in `~/.loopzero`. M94 unifies only for those who set
- *     the variable. Unifying both defaults is another milestone's work.
- *   - `getProfilesRoot()` is intentionally home-anchored (not affected by
- *     `LOOPZERO_HOME`) so `loopzero-sdk profile list` discovers all profiles
- *     regardless of which is active.
- *   - `displayLoopZeroHome(cwd)` returns a human-readable path for logs.
- *
- * Internal module, not part of the public API.
+ * Internal module, not part of the public API, except where `src/persistence.ts` re-exports a name.
  */
 
 import { homedir } from "node:os";
@@ -42,38 +35,86 @@ import {
 // without its runtime contract (#522).
 
 /**
- * Resolve the directory cwd-anchored SDK state lives in.
+ * The value of an environment variable naming a directory, or `undefined` when it is unset or blank.
  *
- * `LOOPZERO_HOME` wins when it is set and not blank after trimming; the trimmed value is used, and
- * it is used VERBATIM — it is not resolved against `cwd`, so a relative value stays relative and
- * `.loopzero` is not appended to it. Otherwise the answer is `<cwd>/.loopzero`.
- *
- * The environment is read on every call, so a change to the variable takes effect immediately
- * rather than being frozen at import.
- *
- * This creates nothing and checks nothing: the returned path may not exist, and the caller owns
- * the `mkdir`. Call it instead of writing `join(cwd, ".loopzero")` by hand, or the override stops
- * working for that one call site and tests silently touch the real home.
- *
- * Not the whole story about where state lives — the transcript is home-anchored via
- * `transcriptRoot()`, honoring the same variable but defaulting to `~/.loopzero`. With
- * `LOOPZERO_HOME` unset, state is genuinely split between two roots.
- *
- * Semver-exempt: reachable via the `loopzero-sdk/internal/persistence` sub-path, which the package
- * declares in `exports` but does NOT cover with its semver contract.
+ * Blank counts as unset on purpose: `LOOPZERO_HOME=""` taken literally resolves to a CWD-relative
+ * path, and `"   "` to a directory named three spaces. Neither is a location anyone meant.
  */
-export function getLoopZeroHome(cwd: string): string {
-  const override = process.env.LOOPZERO_HOME?.trim();
-  if (override !== undefined && override.length > 0) {
-    return override;
-  }
-  return join(cwd, LOOPZERO_DIR_LITERAL);
+function directoryFromEnv(name: "LOOPZERO_HOME" | "LOOPZERO_STATE_DIR"): string | undefined {
+  const value = process.env[name]?.trim();
+  return value !== undefined && value.length > 0 ? value : undefined;
+}
+
+/** Claude Code path convention: cwd with every non-alphanumeric replaced by `-`. */
+export function encodeProjectDir(cwd: string): string {
+  return cwd.replace(/[^a-zA-Z0-9]/g, "-");
+}
+
+/**
+ * The user-level root: `LOOPZERO_HOME` when set (trimmed, used verbatim), `~/.loopzero` otherwise.
+ *
+ * This is the only thing `LOOPZERO_HOME` means. It used to also relocate cwd-anchored state; that
+ * state now lives under {@link stateRoot}, which sits below this root by default.
+ *
+ * Read on every call, so a change to the variable takes effect immediately. Creates nothing.
+ *
+ * Public: exported from `loopzero-sdk/persistence`.
+ */
+export function userRoot(): string {
+  return directoryFromEnv("LOOPZERO_HOME") ?? join(userHome(), LOOPZERO_DIR_LITERAL);
+}
+
+/**
+ * The home directory, read from the environment on every call: `USERPROFILE` on Windows, `HOME`
+ * elsewhere, which is the variable `os.homedir()` itself prefers on each platform, then
+ * `os.homedir()`.
+ *
+ * Reading the variable first matters inside a worker thread, where `process.env` is a JS-level copy
+ * and `os.homedir()` reads the real process environment. The MCP token store established this rule
+ * (its docblock in `mcp/token-storage.ts` has the measurements) and now resolves through here.
+ */
+function userHome(): string {
+  const fromEnv =
+    process.platform === "win32" ? process.env.USERPROFILE?.trim() : process.env.HOME?.trim();
+  return fromEnv !== undefined && fromEnv.length > 0 ? fromEnv : homedir();
+}
+
+/**
+ * Where a project's runtime state lives.
+ *
+ * `LOOPZERO_STATE_DIR` when set, used verbatim and for every cwd: it is meant for a server or a
+ * container whose home is ephemeral and which runs one project. Otherwise
+ * `<userRoot>/projects/<encoded cwd>`, the directory session transcripts have always used, so the
+ * transcripts of an existing install stay where they are.
+ *
+ * `cwd` is encoded as given, not resolved, for the same reason: it is the key the transcripts were
+ * written under, and resolving it here would move them for any caller that passed a relative path.
+ *
+ * Read on every call. Creates nothing; the caller owns the `mkdir`.
+ *
+ * Public: exported from `loopzero-sdk/persistence`.
+ */
+export function stateRoot(cwd: string): string {
+  return (
+    directoryFromEnv("LOOPZERO_STATE_DIR") ?? join(userRoot(), "projects", encodeProjectDir(cwd))
+  );
+}
+
+/**
+ * Where an earlier version put the cwd-anchored state that now lives under {@link stateRoot}:
+ * `LOOPZERO_HOME` when set, `<cwd>/.loopzero` otherwise.
+ *
+ * Only for READING a file that version left behind, through `legacy-state.ts`. Writing here is the
+ * pollution the move exists to end, so no store takes a write path from this function.
+ */
+export function legacyStateRoot(cwd: string): string {
+  return directoryFromEnv("LOOPZERO_HOME") ?? join(cwd, LOOPZERO_DIR_LITERAL);
 }
 
 /**
  * The project's own configuration root: `<cwd>/.loopzero`, always — never `LOOPZERO_HOME`.
  *
- * `LOOPZERO_HOME` relocates cwd-anchored SDK STATE (sessions, credentials). A project's
+ * Runtime state lives under {@link stateRoot}, never here. A project's
  * CONFIGURATION belongs to the repository: hooks, MCP servers, context sources, subagents, the
  * personality a project declares, all committed to git and shared by a team. Following the
  * override for any of them would move where a project's declared capabilities come from — a
@@ -206,12 +247,12 @@ export function getProfilesRoot(): string {
 }
 
 /**
- * The same path `getLoopZeroHome(cwd)` returns, shortened for display: the home directory prefix
+ * The same path `stateRoot(cwd)` returns, shortened for display: the home directory prefix
  * collapses to `~`, so `/home/ada/.loopzero` prints as `~/.loopzero`.
  *
  * For humans only — log lines, CLI output, error messages. The result is NOT a usable path: `~`
  * is a shell convention that `fs` does not expand, so passing this to a filesystem call resolves
- * a literal directory named `~` relative to the process cwd. Use `getLoopZeroHome` for anything
+ * a literal directory named `~` relative to the process cwd. Use `stateRoot` for anything
  * that touches disk.
  *
  * Collapsing is a prefix match on the home directory followed by a literal `/`, so a sibling like
@@ -223,7 +264,7 @@ export function getProfilesRoot(): string {
  * declares in `exports` but does NOT cover with its semver contract.
  */
 export function displayLoopZeroHome(cwd: string): string {
-  const resolved = getLoopZeroHome(cwd);
+  const resolved = stateRoot(cwd);
   const home = homedir();
   if (resolved === home) return "~";
   if (resolved.startsWith(`${home}/`)) {

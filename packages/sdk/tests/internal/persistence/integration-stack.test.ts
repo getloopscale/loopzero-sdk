@@ -19,18 +19,18 @@ import { describe, expect, it } from "vitest";
 import {
   applyWalWithFallback,
   atomicWriteJson,
-  getLoopZeroHome,
   migrateSchema,
   readVersionedJson,
   sanitizeFts5Query,
+  stateRoot,
   withFileLock,
   writeVersionedJson,
 } from "../../../src/internal/persistence/index.js";
 
 describe("persistence stack integration", () => {
   it("end-to-end: env → atomic-write → file-lock → migrate → WAL → FTS5", async () => {
-    // 1. LOOPZERO_HOME override (autouse setup in vitest.setup.ts)
-    const home = getLoopZeroHome("/should-be-ignored");
+    // 1. LOOPZERO_HOME override (autouse setup in vitest.setup.ts) carries the state root with it
+    const home = stateRoot("/should-be-ignored");
     expect(home).toContain("loopzero-test-");
 
     // 2. atomicWriteJson auto-creates nested dirs

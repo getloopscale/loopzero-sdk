@@ -10,7 +10,7 @@ import type { MemoryRoot } from "./memory-root.js";
  * Per-run session summary writer (ADR D20).
  *
  * After every finished run, write a markdown summary to
- * `.loopzero/memory/sessions/<runId>.md`. IndexManager picks these up with
+ * `<memory root>/sessions/<runId>.md`. IndexManager picks these up with
  * `source="sessions"` so `memory_search({ corpus: "sessions" })` can recall
  * past conversations.
  *

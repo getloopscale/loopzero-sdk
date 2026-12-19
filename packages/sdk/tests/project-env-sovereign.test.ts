@@ -107,6 +107,7 @@ describe("loadProjectEnv — a project .env cannot set a sovereign key", () => {
       "LOOPZERO_HOME",
       "LOOPZERO_OAUTH_TX_SALT",
       "LOOPZERO_REDACT_SECRETS",
+      "LOOPZERO_STATE_DIR",
       "LOOPZERO_TRUSTED_PROVIDERS",
     ]);
   });

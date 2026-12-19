@@ -6,6 +6,7 @@ import { runActiveMemory } from "../../../src/internal/memory/active-memory.js";
 import { IndexManager } from "../../../src/internal/memory/index-manager.js";
 import { memoryMdPath } from "../../../src/internal/memory/storage/markdown-store.js";
 import { resolveMemoryRoot } from "../../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { SystemPromptPipeline } from "../../../src/internal/runtime/system-prompt/pipeline.js";
 import { ActiveMemoryPromptProvider } from "../../../src/internal/runtime/system-prompt/sources/active-memory-provider.js";
 import type { SystemPromptAssemblyContext } from "../../../src/internal/runtime/system-prompt/types.js";
@@ -25,7 +26,7 @@ describe("runActiveMemory", () => {
     onTestFinished(async () => {
       await removeTempDirRobust(__cwdCleanup1);
     });
-    await mkdir(join(cwd, ".loopzero", "memory"), { recursive: true });
+    await mkdir(join(stateRoot(cwd), "memory"), { recursive: true });
     await writeFile(
       memoryMdPath(resolveMemoryRoot(cwd)),
       "# Memory\n\n## Facts\n\n- magic-number is 8675309.\n- vitest preferred test runner.\n- alice prefers dark mode.\n",

@@ -16,6 +16,7 @@ import {
   projectMemoryDir,
   resolveMemoryRoot,
 } from "../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import { removeTempDirRobustSync } from "../helpers/temp-workspace.js";
 
 /*
@@ -23,7 +24,7 @@ import { removeTempDirRobustSync } from "../helpers/temp-workspace.js";
  *
  * `appendFact` used to relocate on `local.sessionDir` while thirteen other call sites — the
  * indexer, the `memory_get` path guard, `MEMORY.md`, `sessions/`, `notes/`, the index database —
- * stayed on `<cwd>/.loopzero/memory`. A relocated fact was therefore written, never indexed, and
+ * stayed on the project store (then `<cwd>/.loopzero/memory`). A relocated fact was therefore written, never indexed, and
  * unreadable by the tool meant to read it, while a second `MEMORY.md` appeared beside it.
  *
  * Two changes close it. The location is now its own option (`memory.directory`) instead of a side
@@ -35,8 +36,8 @@ import { removeTempDirRobustSync } from "../helpers/temp-workspace.js";
 const CONFIG = { enabled: true } as const;
 
 describe("resolveMemoryRoot — the one answer to where memory lives", () => {
-  it("test_the_default_is_the_project_store_under_cwd", () => {
-    expect(resolveMemoryRoot("/work")).toBe(join("/work", ".loopzero", "memory"));
+  it("test_the_default_is_the_project_store_under_the_state_root", () => {
+    expect(resolveMemoryRoot("/work")).toBe(join(stateRoot("/work"), "memory"));
   });
 
   it("test_an_absolute_directory_is_used_exactly_as_given", () => {
@@ -75,7 +76,7 @@ describe("memoryReadRoots — write one, read all", () => {
   it("test_it_covers_the_configured_root_the_project_store_and_the_cli_store", () => {
     const roots = memoryReadRoots("/work", { ...CONFIG, directory: "/srv/mem" });
     expect(roots).toContain("/srv/mem");
-    expect(roots).toContain(join("/work", ".loopzero", "memory"));
+    expect(roots).toContain(join(stateRoot("/work"), "memory"));
     expect(roots).toContain(claudeProjectMemoryDir("/work"));
   });
 
@@ -110,7 +111,7 @@ describe("a fact written into a configured memory directory", () => {
   it("test_the_project_store_gets_no_second_index_pointing_at_files_it_does_not_have", async () => {
     await appendFact(cwd, config, { text: "MOVED-FACT" });
     expect(existsSync(join(dir, "MEMORY.md"))).toBe(true);
-    expect(existsSync(join(cwd, ".loopzero", "memory", "MEMORY.md"))).toBe(false);
+    expect(existsSync(join(projectMemoryDir(cwd), "MEMORY.md"))).toBe(false);
   });
 
   // The half that was broken: written, and then invisible to everything that reads.
@@ -151,9 +152,9 @@ describe("a fact written into a configured memory directory", () => {
   });
 
   it("test_facts_recorded_before_the_directory_was_configured_are_still_read", async () => {
-    mkdirSync(join(cwd, ".loopzero", "memory"), { recursive: true });
+    mkdirSync(projectMemoryDir(cwd), { recursive: true });
     writeFileSync(
-      join(cwd, ".loopzero", "memory", "older.md"),
+      join(projectMemoryDir(cwd), "older.md"),
       "---\nname: older\ndescription: older\nmetadata:\n  node_type: memory\n---\n\nOLD-FACT.\n",
     );
     await appendFact(cwd, config, { text: "NEW-FACT" });
@@ -175,12 +176,14 @@ describe("the default path, which must keep working", () => {
 
   it("test_without_a_configured_directory_a_fact_lands_in_the_project_store", async () => {
     await appendFact(cwd, CONFIG, { text: "PLAIN-FACT" });
-    expect(existsSync(join(cwd, ".loopzero", "memory", "plain-fact.md"))).toBe(true);
+    expect(existsSync(join(stateRoot(cwd), "memory", "plain-fact.md"))).toBe(true);
+    expect(existsSync(join(cwd, ".loopzero"))).toBe(false);
   });
 
   it("test_a_disabled_config_still_touches_no_disk", async () => {
     await appendFact(cwd, { enabled: false }, { text: "NOPE" });
     expect(existsSync(join(cwd, ".loopzero", "memory"))).toBe(false);
+    expect(existsSync(projectMemoryDir(cwd))).toBe(false);
   });
 
   it("test_appendFactToMarkdown_still_takes_an_explicit_target_directory", async () => {

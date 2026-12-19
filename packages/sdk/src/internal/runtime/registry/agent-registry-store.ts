@@ -1,7 +1,7 @@
 /**
  * Persistent agent registry (ADR D17).
  *
- * Per-cwd JSON file at `.loopzero/agents/registry.json`. Atomic writes via
+ * Per-cwd JSON file at `<stateRoot(cwd)>/agents/registry.json`. Atomic writes via
  * `replaceFileAtomic`. Secrets in `options` are stripped before persisting
  * (D17 + reuses the cloud-config-serializer allow-list philosophy).
  *
@@ -17,7 +17,8 @@ import type { AgentOptions } from "../../../types/agent.js";
 import type { ModelSelection } from "../../../types/agent-prims.js";
 import { sweepStaleAtomicTemps } from "../../persistence/atomic-write.js";
 import { withCwdMutex } from "../../persistence/cwd-mutex.js";
-import { loopzeroConfigRoot } from "../../persistence/paths.js";
+import { readableStatePath } from "../../persistence/legacy-state.js";
+import { loopzeroConfigRoot, stateRoot } from "../../persistence/paths.js";
 import { readVersionedJson, writeVersionedJson } from "../../persistence/schema-version.js";
 import { asPluginsSettings } from "../../plugins/enabled-names.js";
 import { normalizeModel } from "../model-selection.js";
@@ -26,7 +27,8 @@ import type { AgentRuntime, RegisteredAgent } from "./agent-registry-contract.js
 /** Current numeric schema version for the agent registry (ADR D62). */
 const SCHEMA_VERSION = 1;
 const LEGACY_SCHEMA_VERSION_STRING = "1.0";
-// Kept as a project-relative SUFFIX: loopzeroConfigRoot(cwd) supplies the cwd-anchored root.
+// Relative to the root: stateRoot(cwd) now, and loopzeroConfigRoot(cwd) for the file an earlier
+// version wrote into the project (read only, see legacy-state.ts).
 const REGISTRY_RELATIVE_SUFFIX = join("agents", "registry.json");
 
 /** Legacy on-disk shape (pre-D62 — `schemaVersion` string field + flat `agents`). */
@@ -272,6 +274,11 @@ export interface SerializedAgentOptions {
 }
 
 function registryPath(cwd: string): string {
+  return join(stateRoot(cwd), REGISTRY_RELATIVE_SUFFIX);
+}
+
+/** The registry an earlier version wrote: always the project's own `.loopzero`, never the override. */
+function legacyRegistryPath(cwd: string): string {
   return join(loopzeroConfigRoot(cwd), REGISTRY_RELATIVE_SUFFIX);
 }
 
@@ -291,7 +298,7 @@ export async function loadRegistry(cwd: string): Promise<Record<string, Serializ
   // — housekeeping must never fail the read it was attached to.
   void sweepStaleAtomicTemps(registryPath(cwd)).catch(() => undefined);
   return readVersionedJson<Record<string, SerializedAgent>>({
-    path: registryPath(cwd),
+    path: readableStatePath(registryPath(cwd), legacyRegistryPath(cwd)),
     currentVersion: SCHEMA_VERSION,
     defaultValue: () => ({}),
     // EC-2 fix: `parsed` is the full object so we can detect + migrate legacy

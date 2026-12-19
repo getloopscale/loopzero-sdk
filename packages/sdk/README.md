@@ -308,7 +308,7 @@ const agent = await Agent.create({
 });
 ```
 
-Use a fresh `InMemorySessionStore` per agent; resume works only while you keep the same instance. `registry: false` keeps the agent out of `<cwd>/.loopzero/agents/registry.json`, but it stays visible to `Agent.list` in the current process. Tools, plugins and other features you enable can still write files of their own.
+Use a fresh `InMemorySessionStore` per agent; resume works only while you keep the same instance. `registry: false` keeps the agent out of the persisted registry (`agents/registry.json` under the project's runtime state directory, see below), but it stays visible to `Agent.list` in the current process. Tools, plugins and other features you enable can still write files of their own.
 
 ## Writing your own SessionStore
 
@@ -341,7 +341,9 @@ Each case throws an `Error` naming the violated rule. Set `exclusiveLeases: fals
 
 ## Memory
 
-Durable facts live under `<cwd>/.loopzero/memory/`. To keep several users of one agent app apart, give each agent a `userId`; each user then gets their own partition (`.loopzero/memory/users/<userId>/`) for facts, index and session summaries:
+Durable facts live in `memory/` under the project's runtime state directory, `stateRoot(cwd)` from `loopzero-sdk/persistence`. That is `~/.loopzero/projects/<encoded cwd>/` by default (`LOOPZERO_HOME` moves the `~/.loopzero` part), or `LOOPZERO_STATE_DIR` when set, which suits a server or container whose home does not persist. The agent registry, the credential pool and the active personality live there too, so a run writes nothing into the project; the project's `.loopzero/` holds only what you write. State an earlier version left in `<cwd>/.loopzero/` is still read, with a one-time warning, until `loopzero migrate layout` moves it.
+
+To keep several users of one agent app apart, give each agent a `userId`; each user then gets their own partition (`memory/users/<userId>/`) for facts, index and session summaries:
 
 ```ts
 const alice = await Agent.create({ memory: { enabled: true, userId: "alice" } });
@@ -1320,9 +1322,10 @@ Apache-2.0 — see [LICENSE](./LICENSE).
 ## Loading a project `.env` safely
 
 `loadProjectEnv()` reads the project's `.env` into `process.env`, then restores every sovereign key
-(`SOVEREIGN_ENV_KEYS`: `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME`, `LOOPZERO_TRUSTED_PROVIDERS`,
-`LOOPZERO_REDACT_SECRETS`, `LOOPZERO_OAUTH_TX_SALT`) to its earlier value, so a cloned repository
-cannot move the credential store or switch off a trust decision.
+(`SOVEREIGN_ENV_KEYS`: `LOOPZERO_HOME`, `LOOPZERO_STATE_DIR`, `LOOPZERO_AUTH_HOME`,
+`LOOPZERO_TRUSTED_PROVIDERS`, `LOOPZERO_REDACT_SECRETS`, `LOOPZERO_OAUTH_TX_SALT`) to its earlier
+value, so a cloned repository cannot move the credential store or the runtime state, or switch off a
+trust decision.
 
 ```ts
 import { loadProjectEnv } from "loopzero-sdk";

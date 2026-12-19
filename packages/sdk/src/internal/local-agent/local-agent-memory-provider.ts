@@ -53,7 +53,7 @@ interface AdapterState {
 export interface LocalAgentMemoryProviderOptions {
   /** AgentOptions slice — required for memory subsystem config (cfg.memory). */
   readonly agentOptions: AgentOptions;
-  /** Workspace cwd — used for `.loopzero/memory/` paths. */
+  /** Workspace cwd, which locates the default memory root `<stateRoot(cwd)>/memory/`. */
   readonly workspaceCwd: string;
   /** Agent id — required for per-agent cache + telemetry. */
   readonly agentId: string;

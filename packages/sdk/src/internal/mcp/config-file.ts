@@ -5,11 +5,10 @@
  */
 
 import { readFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { ConfigurationError } from "../../errors.js";
 import type { McpServerConfig } from "../../types/mcp.js";
-import { getLoopZeroHome, loopzeroConfigRoot } from "../persistence/paths.js";
+import { loopzeroConfigRoot, userRoot } from "../persistence/paths.js";
 
 /**
  * The servers of the `mcp.json` files `local.settingSources` names. A project server wins over a user
@@ -20,7 +19,7 @@ export async function readMcpServersFromFiles(
   sources: { readonly project: boolean; readonly user: boolean },
 ): Promise<Record<string, McpServerConfig>> {
   return {
-    ...(sources.user ? await readServers(join(getLoopZeroHome(homedir()), "mcp.json")) : {}),
+    ...(sources.user ? await readServers(join(userRoot(), "mcp.json")) : {}),
     ...(sources.project ? await readServers(join(loopzeroConfigRoot(cwd), "mcp.json")) : {}),
   };
 }

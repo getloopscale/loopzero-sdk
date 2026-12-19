@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { Retry } from "../../retry.js";
 import { diag } from "../diagnostics.js";
+import { userRoot } from "../persistence/paths.js";
 import { boundFetch } from "../runtime-fetch.js";
 import { registerBuiltins } from "./builtin/index.js";
 import { getCatalogModelInfo, loadProviderCatalog, patchModelInfo } from "./catalog-loader.js";
@@ -97,9 +97,8 @@ export interface RefreshModelCatalogResult {
 
 /** The cache file for a source URL (custom URLs get a hash-suffixed name). */
 export function cachePathFor(url: string): string {
-  // M44 L8 fix — honor the SDK home override so tests and multi-home setups never touch the real ~/.loopzero.
-  const base = process.env.LOOPZERO_HOME?.trim() || join(homedir(), ".loopzero");
-  const dir = join(base, "cache", "models-dev");
+  // M44 L8 fix: a user-level cache, so it follows the user root and its LOOPZERO_HOME override.
+  const dir = join(userRoot(), "cache", "models-dev");
   if (url === DEFAULT_URL) return join(dir, "api.json");
   const hash = createHash("sha256").update(url).digest("hex").slice(0, 12);
   return join(dir, `api-${hash}.json`);

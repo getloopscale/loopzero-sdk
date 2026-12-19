@@ -15,6 +15,7 @@ import {
   saveCredentialPoolStore,
 } from "../../../src/internal/llm/credential-pool-store.js";
 import type { CredentialPoolSnapshot } from "../../../src/internal/llm/credential-pool-types.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 
 describe("credential-pool persistence (T2.1)", () => {
   let cwd: string;
@@ -80,7 +81,7 @@ describe("credential-pool persistence (T2.1)", () => {
   it("save writes the v1 schema envelope", async () => {
     await saveCredentialPoolStore(cwd, new Map());
     const { readFileSync } = await import("node:fs");
-    const path = join(cwd, ".loopzero", "credential-pool.json");
+    const path = join(stateRoot(cwd), "credential-pool.json");
     const text = readFileSync(path, "utf-8");
     const parsed = JSON.parse(text);
     expect(parsed._schemaVersion).toBe(1);
@@ -89,7 +90,7 @@ describe("credential-pool persistence (T2.1)", () => {
 
   it("load falls back to empty on corrupt JSON (writes stderr warn)", async () => {
     const { writeFileSync, mkdirSync } = await import("node:fs");
-    const dir = join(cwd, ".loopzero");
+    const dir = stateRoot(cwd);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "credential-pool.json"), "{ not: valid json");
     const warn = vi.spyOn(process.stderr, "write");

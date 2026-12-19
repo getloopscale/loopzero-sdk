@@ -3606,6 +3606,10 @@
         "tier": "stable",
         "declaration": "declare function sessionUuidFor(id: string): string;"
       },
+      "stateRoot": {
+        "tier": "stable",
+        "declaration": "declare function stateRoot(cwd: string): string;"
+      },
       "transcriptPath": {
         "tier": "stable",
         "declaration": "declare function transcriptPath(baseDir: string, cwd: string, sessionId: string): string;"
@@ -3613,6 +3617,10 @@
       "transcriptRoot": {
         "tier": "stable",
         "declaration": "declare function transcriptRoot(): string;"
+      },
+      "userRoot": {
+        "tier": "stable",
+        "declaration": "declare function userRoot(): string;"
       },
       "withCwdMutex": {
         "tier": "stable",
@@ -3852,6 +3860,10 @@
         "tier": "stable",
         "declaration": "declare function sessionUuidFor(id: string): string;"
       },
+      "stateRoot": {
+        "tier": "stable",
+        "declaration": "declare function stateRoot(cwd: string): string;"
+      },
       "transcriptPath": {
         "tier": "stable",
         "declaration": "declare function transcriptPath(baseDir: string, cwd: string, sessionId: string): string;"
@@ -3859,6 +3871,10 @@
       "transcriptRoot": {
         "tier": "stable",
         "declaration": "declare function transcriptRoot(): string;"
+      },
+      "userRoot": {
+        "tier": "stable",
+        "declaration": "declare function userRoot(): string;"
       },
       "withCwdMutex": {
         "tier": "stable",
@@ -7401,7 +7417,7 @@
       },
       "SOVEREIGN_ENV_KEYS": {
         "tier": "stable",
-        "declaration": "SOVEREIGN_ENV_KEYS: readonly[\"LOOPZERO_HOME\",\n    \"LOOPZERO_AUTH_HOME\",\n    \"LOOPZERO_TRUSTED_PROVIDERS\",\n    \"LOOPZERO_REDACT_SECRETS\",\n    \"LOOPZERO_OAUTH_TX_SALT\"];"
+        "declaration": "SOVEREIGN_ENV_KEYS: readonly[\"LOOPZERO_HOME\",\n    \"LOOPZERO_STATE_DIR\",\n    \"LOOPZERO_AUTH_HOME\",\n    \"LOOPZERO_TRUSTED_PROVIDERS\",\n    \"LOOPZERO_REDACT_SECRETS\",\n    \"LOOPZERO_OAUTH_TX_SALT\"];"
       },
       "Security": {
         "tier": "stable",
@@ -9624,7 +9640,7 @@
       },
       "SOVEREIGN_ENV_KEYS": {
         "tier": "stable",
-        "declaration": "SOVEREIGN_ENV_KEYS: readonly[\"LOOPZERO_HOME\",\n    \"LOOPZERO_AUTH_HOME\",\n    \"LOOPZERO_TRUSTED_PROVIDERS\",\n    \"LOOPZERO_REDACT_SECRETS\",\n    \"LOOPZERO_OAUTH_TX_SALT\"];"
+        "declaration": "SOVEREIGN_ENV_KEYS: readonly[\"LOOPZERO_HOME\",\n    \"LOOPZERO_STATE_DIR\",\n    \"LOOPZERO_AUTH_HOME\",\n    \"LOOPZERO_TRUSTED_PROVIDERS\",\n    \"LOOPZERO_REDACT_SECRETS\",\n    \"LOOPZERO_OAUTH_TX_SALT\"];"
       },
       "Security": {
         "tier": "stable",

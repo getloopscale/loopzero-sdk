@@ -84,7 +84,7 @@ export interface PostRunLifecycleInputs {
 }
 
 /**
- * Whether a finished run may write its transcript to `<cwd>/.loopzero/memory/sessions/<runId>.md`.
+ * Whether a finished run may write its transcript to `<stateRoot(cwd)>/memory/sessions/<runId>.md`.
  *
  * getloopscale/loopzero-sdk#382 — it could not previously be stopped. An agent built with
  * `memory: { enabled: false }` still had the full user prompt and assistant reply written into the

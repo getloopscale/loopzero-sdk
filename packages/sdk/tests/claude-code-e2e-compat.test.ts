@@ -1,16 +1,10 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vitest";
 import { DEFAULT_DISCOVERY_SPECS, runDiscovery } from "../src/context/index.js";
 import { readFactsFromMarkdown } from "../src/internal/memory/storage/markdown-store.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 import { loadHookConfig } from "../src/internal/runtime/hooks/hooks-source.js";
 import { PluginsManager } from "../src/internal/runtime/plugin-loader/plugins-manager.js";
 import { SkillsManager } from "../src/internal/runtime/skills/skills-manager.js";
@@ -232,9 +226,9 @@ describe("a real Claude Code project, read end to end", () => {
     expect(existsSync(join(readOnly, ".loopzero"))).toBe(false);
   });
 
-  // The counterpart, and the reason the case above is not vacuous: running an agent DOES create the
-  // directory. Asserting only the first half would let "creates nothing, ever" pass unchallenged.
-  it("test_running_an_agent_creates_loopzero_and_only_sdk_state_in_it", async () => {
+  // The counterpart. Running an agent DOES write state, and the registry under stateRoot is what
+  // keeps the `.loopzero` assertion from passing on a run that wrote nothing anywhere.
+  it("test_running_an_agent_keeps_its_state_out_of_the_project", async () => {
     const ran = mkdtempSync(join(tmpdir(), "cc-e2e-ran-"));
     onTestFinished(() => {
       removeTempDirRobustSync(ran);
@@ -245,23 +239,12 @@ describe("a real Claude Code project, read end to end", () => {
       local: { cwd: ran, sessionDir: claudeHome },
       memory: { enabled: true },
     });
-    await agent.send("hello");
+    await (await agent.send("hello")).wait();
+    // Dispose drains the registry save, which is scheduled rather than awaited by `send`.
+    await agent.dispose();
 
-    expect(existsSync(join(ran, ".loopzero"))).toBe(true);
-    // Only this SDK's own state — nothing here is a Claude Code shape the CLI would try to read.
-    //
-    // `memory/` USED TO BE IN THIS LIST, and its disappearance is a real behaviour change from the
-    // 2026-09-02 kernel flip rather than a weakened assertion. The legacy path called
-    // `memoryGlue.ensureTools()` inside `executeSendLocked` — BEFORE the fixture-vs-real fork — so
-    // the SQLite index was created on any send at all, including this one, which uses a
-    // `loopzero_test_*` key and is answered by the fixture responder without the agent loop ever
-    // running. The port path initialises memory through `provider.init()` inside the loop, so a run
-    // that never reaches the loop no longer leaves an empty index behind.
-    //
-    // Where it matters the behaviour is unchanged, and that is asserted elsewhere rather than
-    // assumed: `golden/memory/sessions-corpus.golden.test.ts` drives a REAL loop and still finds the
-    // summary indexed and searchable after `run.wait()`.
-    expect(readdirSync(join(ran, ".loopzero")).sort()).toEqual(["agents"]);
+    expect(existsSync(join(stateRoot(ran), "agents", "registry.json"))).toBe(true);
+    expect(existsSync(join(ran, ".loopzero"))).toBe(false);
     // 60s for THIS test, not for the suite. It does a full Agent.create + send against the 20s global
     // budget and timed out once under full-suite load while passing in isolation and while its
     // siblings in this same file, doing the same work, passed. Raising the global timeout would
@@ -304,6 +287,6 @@ describe("a real Claude Code project, read end to end", () => {
       memory: { enabled: true },
     });
     await agent.send("Remember: stays put");
-    expect(existsSync(join(plain, ".loopzero", "memory", "stays-put.md"))).toBe(true);
+    expect(existsSync(join(stateRoot(plain), "memory", "stays-put.md"))).toBe(true);
   });
 });

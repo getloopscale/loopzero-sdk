@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import { isLanceAvailable } from "../../../src/internal/memory/lance-index.js";
 import { migrateSqliteToLance } from "../../../src/internal/memory/migrate-sqlite-to-lance.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
 
 /**
@@ -83,13 +84,13 @@ describe("migrateSqliteToLance (ADR D44)", () => {
     expect(Array.isArray(result.sampleComparisons)).toBe(true);
   });
 
-  it("lancePath points to <cwd>/.loopzero/memory/lance", async () => {
+  it("lancePath points to <stateRoot(cwd)>/memory/lance", async () => {
     const result = await migrateSqliteToLance({
       cwd,
       dryRun: true,
       logger: (m) => logs.push(m),
     });
-    expect(result.lancePath).toBe(join(cwd, ".loopzero", "memory", "lance"));
+    expect(result.lancePath).toBe(join(stateRoot(cwd), "memory", "lance"));
   });
 
   it("isLanceAvailable() reflects environment state", () => {

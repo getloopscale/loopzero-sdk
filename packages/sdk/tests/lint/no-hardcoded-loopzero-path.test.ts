@@ -8,15 +8,15 @@
  *   - `loopzeroConfigRoot(cwd)` — hooks, MCP servers, context sources, subagents, the personality a
  *     project declares. Always `<cwd>/.loopzero`. These are committed to git and shared by a team;
  *     following the override would move where a project's declared capabilities come from.
- *   - `getLoopZeroHome(cwd)` — sessions, credentials: state that legitimately relocates when an
- *     operator sets `LOOPZERO_HOME`, and which tests need to isolate via the same override.
+ *   - `stateRoot(cwd)` and `userRoot()`: runtime state (sessions, the agent registry, memory) and
+ *     the user level. Both follow `LOOPZERO_HOME`, which tests use to isolate them.
  *
- * Migrating a CONFIG-class literal to `getLoopZeroHome` is not a fix — it is the exact silent
+ * Migrating a CONFIG-class literal to `stateRoot` is not a fix. It is the exact silent
  * behaviour change this file exists to prevent, aimed at the wrong target.
  *
  * The audit is informational at v1.3 (allowlist covers the long migration
  * tail). Each entry that lands in the allowlist must justify itself in a
- * comment OR move toward `getLoopZeroHome` over time.
+ * comment OR move toward a named resolver over time.
  *
  * @internal
  */
@@ -37,7 +37,7 @@ const SRC_ROOT = join(__dirname, "..", "..", "src");
  *     Claude Code hook was executed without `$CLAUDE_PROJECT_DIR`. `paths.ts` imports it.
  *   - Documented migration debt (per-file comment explaining why).
  *
- * As callers migrate to `getLoopZeroHome(cwd)`, entries leave this list.
+ * As callers migrate to a named resolver, entries leave this list.
  */
 const ALLOWLIST = new Set<string>([
   "internal/persistence/paths.ts",
@@ -102,10 +102,10 @@ describe("lint: no hardcoded .loopzero paths in src/", () => {
         .join("\n");
       // Soft-fail with informational message: this is migration debt.
       // The current allowlist is intentionally small; new code MUST use
-      // `getLoopZeroHome(cwd)`. Existing callers migrate per ADR D60 §4.
+      // a named resolver. Existing callers migrate per ADR D60 §4.
       process.stderr.write(
         `[lint:no-hardcoded-loopzero-path] ${offenders.length} legacy literal(s) found ` +
-          "(use loopzeroConfigRoot() for project config, getLoopZeroHome() for SDK state):\n" +
+          "(use loopzeroConfigRoot() for project config, stateRoot() or userRoot() for SDK state):\n" +
           `${summary}\n`,
       );
     }
@@ -129,19 +129,25 @@ describe("lint: no hardcoded .loopzero paths in src/", () => {
     //
     // 14 → 13 when the stored-credential lookup left `credential-availability.ts`, taking its
     // `dirName: ".loopzero"` with it.
+    //
+    // 13 → 8 when runtime state moved under `stateRoot(cwd)` and the user-level readers onto
+    // `userRoot()`: the memory store's default subpath, the transcript root, the models.dev cache
+    // and the MCP token store each spelled the literal out, and the `memory_get` description named
+    // the old memory path.
     expect(
       offenders.length,
-      offenders.length > 13
-        ? `${offenders.length} hardcoded \`.loopzero\` literals, up from the pinned 13. Use ` +
-            "loopzeroConfigRoot() (project config) or getLoopZeroHome() (SDK state) instead."
-        : `${offenders.length} literals remain, below the pinned 13 — lower the number in this file ` +
+      offenders.length > 8
+        ? `${offenders.length} hardcoded \`.loopzero\` literals, up from the pinned 8. Use ` +
+            "loopzeroConfigRoot() (project config) or stateRoot() / userRoot() (SDK state) instead."
+        : `${offenders.length} literals remain, below the pinned 8; lower the number in this file ` +
             "to lock the ground in.",
-    ).toBe(13);
+    ).toBe(8);
   });
 
   it("the canonical resolver paths.ts is present", async () => {
     const path = join(SRC_ROOT, "internal", "persistence", "paths.ts");
     const content = await readFile(path, "utf-8");
-    expect(content).toMatch(/export function getLoopZeroHome/);
+    expect(content).toMatch(/export function stateRoot/);
+    expect(content).toMatch(/export function userRoot/);
   });
 });

@@ -6,6 +6,7 @@ import { defaultIndexPath } from "../../../src/internal/memory/index-db.js";
 import { IndexManager } from "../../../src/internal/memory/index-manager.js";
 import { memoryMdPath, notesDir } from "../../../src/internal/memory/storage/markdown-store.js";
 import { resolveMemoryRoot } from "../../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
 
 /**
@@ -13,7 +14,7 @@ import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
  */
 
 async function setupMemoryCorpus(cwd: string): Promise<void> {
-  await mkdir(join(cwd, ".loopzero", "memory"), { recursive: true });
+  await mkdir(join(stateRoot(cwd), "memory"), { recursive: true });
 }
 
 describe("IndexManager", () => {
@@ -139,7 +140,7 @@ describe("IndexManager", () => {
 
   it("recovers from a corrupt DB by renaming aside + rebuilding schema (EC-7)", async () => {
     const dbPath = defaultIndexPath(resolveMemoryRoot(cwd));
-    await mkdir(join(cwd, ".loopzero", "memory", ".index"), { recursive: true });
+    await mkdir(join(stateRoot(cwd), "memory", ".index"), { recursive: true });
     await writeFile(dbPath, "this is not a valid SQLite database file", "utf8");
     const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
     manager = await IndexManager.open({ cwd });

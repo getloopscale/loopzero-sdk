@@ -114,7 +114,7 @@ export async function disposeLocalAgentSession(agent: LocalAgentDisposeTarget): 
   agent.lifecycleAbortController.abort();
   // Wait for any in-flight send + post-run lifecycle to release the per-agent send mutex.
   // Without this, `dispose()` could return before `writeSessionSummary` finishes, leaving the
-  // caller to read a partially-written `.loopzero/memory/sessions/<runId>.md` file.
+  // caller to read a partially-written `<memory root>/sessions/<runId>.md` file.
   await withCwdMutex(`agent-send:${agent.agentId}`, () => Promise.resolve());
   // M77 — release this session's pooled MCP clients (`mcpLifecycle: 'session'`). A pooled client
   // outlives the run by design; without this it would outlive the AGENT too, leaving an orphan

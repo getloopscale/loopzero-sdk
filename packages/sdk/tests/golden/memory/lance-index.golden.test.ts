@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +9,7 @@ import {
   lanceStoragePath,
 } from "../../../src/internal/memory/lance-index.js";
 import { resolveMemoryRoot } from "../../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 
 /**
  * SOURCE-LEVEL guards on `lance-index.ts` — Phase 5 of v1.2 plan (ADR D43).
@@ -45,7 +46,7 @@ describe("LanceIndex (ADR D43)", () => {
     "throws ConfigurationError(lance_backend_unavailable) when module absent",
     async () => {
       const tmp = lanceStoragePath(resolveMemoryRoot("/tmp/lance-unavailable-test"));
-      expect(tmp.endsWith(".loopzero/memory/lance")).toBe(true);
+      expect(tmp).toBe(join(stateRoot("/tmp/lance-unavailable-test"), "memory", "lance"));
       // Mock embedding runtime — never invoked because open() fails fast.
       const fakeEmbedding = {
         id: "test",
@@ -69,12 +70,12 @@ describe("LanceIndex (ADR D43)", () => {
 
   it("lanceStoragePath returns path under the resolved memory root", () => {
     expect(lanceStoragePath(resolveMemoryRoot("/some/project"))).toBe(
-      "/some/project/.loopzero/memory/lance",
+      join(stateRoot("/some/project"), "memory", "lance"),
     );
   });
 
   // The half the default hides: with `memory.directory` set, the Lance store follows the root
-  // rather than re-deriving `<cwd>/.loopzero/memory` from a literal of its own (#463).
+  // rather than re-deriving the default store from a literal of its own (#463).
   it("lanceStoragePath follows a configured memory directory", () => {
     expect(lanceStoragePath(resolveMemoryRoot("/some/project", { directory: "/srv/mem" }))).toBe(
       "/srv/mem/lance",

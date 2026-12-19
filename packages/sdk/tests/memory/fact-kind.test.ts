@@ -2,6 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import {
   appendMemoryFact,
   extractMemoryFact,
@@ -48,7 +49,7 @@ describe("appendMemoryFact — #401", () => {
     });
     await appendMemoryFact(cwd, { enabled: true }, { text: "prefer tabs", kind: "feedback" });
 
-    const dir = join(cwd, ".loopzero", "memory");
+    const dir = join(stateRoot(cwd), "memory");
     const file = readdirSync(dir).find((f) => f !== "MEMORY.md");
     expect(file).toBeDefined();
     expect(readFileSync(join(dir, file as string), "utf8")).toContain("type: feedback");
@@ -60,7 +61,7 @@ describe("appendMemoryFact — #401", () => {
       removeTempDirRobustSync(cwd);
     });
     await appendMemoryFact(cwd, { enabled: true }, { text: "prefer tabs" });
-    const dir = join(cwd, ".loopzero", "memory");
+    const dir = join(stateRoot(cwd), "memory");
     const file = readdirSync(dir).find((f) => f !== "MEMORY.md");
     expect(readFileSync(join(dir, file as string), "utf8")).toContain("prefer tabs");
   });

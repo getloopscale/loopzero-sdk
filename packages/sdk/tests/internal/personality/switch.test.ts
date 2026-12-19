@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ConfigurationError } from "../../../src/errors.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { PersonalityRegistry } from "../../../src/internal/personality/registry.js";
 import { PersonalityStore } from "../../../src/internal/personality/store.js";
 import { performPersonalitySwitch } from "../../../src/internal/personality/switch.js";
@@ -39,7 +40,9 @@ describe("performPersonalitySwitch (T5.1)", () => {
   beforeEach(() => {
     homeBackup = process.env.HOME;
     loopzeroHomeBackup = process.env.LOOPZERO_HOME;
-    delete process.env.LOOPZERO_HOME;
+    // LOOPZERO_HOME keeps the per-test temp root `vitest.setup.ts` installs. The active
+    // personality is runtime state under `stateRoot(cwd)`, below that root, and with HOME pointed
+    // at an unwritable directory it is the only writable place for it to land.
   });
   afterEach(() => {
     if (homeBackup !== undefined) process.env.HOME = homeBackup;
@@ -151,7 +154,7 @@ describe("performPersonalitySwitch (T5.1)", () => {
       opts: { save: true },
     });
     const { readFile } = await import("node:fs/promises");
-    const json = JSON.parse(await readFile(join(cwd, ".loopzero", "personality.json"), "utf8")) as {
+    const json = JSON.parse(await readFile(join(stateRoot(cwd), "personality.json"), "utf8")) as {
       agents: Record<string, string>;
     };
     expect(json.agents.a1).toBe("poet");
