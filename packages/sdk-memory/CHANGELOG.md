@@ -1,5 +1,16 @@
 # Changelog — loopzero-sdk-memory
 
+## 0.5.0
+
+### Minor Changes
+
+- [`722c68c`](https://github.com/getloopscale/loopzero-sdk/commit/722c68c3fee4b818a1d3ce37f7f8156197522034) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The in-memory markdown provider now writes session summaries to `sessions/` under the SDK's memory root for the project, which is `~/.loopzero/projects/<encoded cwd>/memory` by default, instead of the project's `.loopzero/memory/sessions`. A run no longer creates `.loopzero/` in the project. For one minor version, recall still reads the old `.loopzero/memory/sessions` when the new directory does not exist.
+
+### Patch Changes
+
+- Updated dependencies [[`d67c5af`](https://github.com/getloopscale/loopzero-sdk/commit/d67c5afead43d3a46a66ba449e0bb415d868fe60), [`baeb734`](https://github.com/getloopscale/loopzero-sdk/commit/baeb7344707fa6c59bca1d74001c079c62170caf)]:
+  - loopzero-sdk@0.15.0
+
 ## 0.4.6
 
 ### Patch Changes

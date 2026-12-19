@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.15.0
+
+### Minor Changes
+
+- [`d67c5af`](https://github.com/getloopscale/loopzero-sdk/commit/d67c5afead43d3a46a66ba449e0bb415d868fe60) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The `openai-chatgpt` provider now renews a token the ChatGPT backend rejects with 401 before its stored expiry, for example after a subscription lapsed and was renewed. It refreshes once through the stored refresh token, saves the new token and sends the request again. When the refresh fails, or the new token is rejected too, it throws `AuthenticationError` with code `oauth_sign_in_again` and a message that names the login command. `resolveCredential` and `ensureFreshCredential` take a new `rejectedAccess` option for the same purpose.
+
+- [`baeb734`](https://github.com/getloopscale/loopzero-sdk/commit/baeb7344707fa6c59bca1d74001c079c62170caf) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Runtime state no longer lands in the project's `.loopzero/`. The agent registry (`agents/registry.json`), the credential pool, the active personality (`personality.json`) and memory, including the transcript of each finished run under `memory/sessions/`, now live in one directory per project under the user level: `~/.loopzero/projects/<encoded cwd>/`, the same directory session transcripts already used, so existing transcripts stay where they are. A run in a project that has no `.loopzero/` no longer creates one, and the project's `.loopzero/` holds only what a person writes. Two environment variables decide the location. `LOOPZERO_HOME` now means only the user-level root (default `~/.loopzero`), and no longer moves cwd-anchored state on its own. The new `LOOPZERO_STATE_DIR` names one project's state directory directly, for a server or container whose home does not persist; it also moves session transcripts written under the default root, and like `LOOPZERO_HOME` it cannot be set from a project's `.env`. `userRoot()` and `stateRoot(cwd)` are exported from `loopzero-sdk/persistence` so a host finds the state the way the SDK does.
+  
+  For this minor version, a store whose new file is missing still reads the file an earlier version left at the old location (`<cwd>/.loopzero/`, or `LOOPZERO_HOME` itself for the credential pool and the active personality), and memory still reads facts from `<cwd>/.loopzero/memory/`. The first such read prints one warning per process, naming the old path, the new path and `loopzero migrate layout`. Nothing is written to the old location and nothing is moved. The `loopzero migrate layout` command that moves the files is coming in the framework's CLI. Old memory files stay readable as facts but are not reindexed for `memory_search` and cannot be removed with `removeMemoryFact` until they are moved.
+
 ## 0.14.0
 
 ### Minor Changes
