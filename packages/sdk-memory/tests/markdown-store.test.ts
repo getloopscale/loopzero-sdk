@@ -165,6 +165,9 @@ describe("sdk-memory markdown-store (iter 56)", () => {
       const facts = await readFactsFromMarkdown(cwd);
       const got = facts.map((f) => f.text).sort();
       expect(got).toEqual(inputs.sort());
-    });
+      // Ten serialized appends are twenty fsyncs (the fact file and the index). That takes about
+      // 0.4 s alone, but passed the default 5 s with every package's suite on the same disk in the
+      // pre-push hook. The test is about ordering, not speed, so it gets a bound the disk can meet.
+    }, 30_000);
   });
 });
