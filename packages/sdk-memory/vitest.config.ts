@@ -9,6 +9,7 @@ export default defineConfig({
     maxWorkers: Math.max(2, cpus().length - 4),
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    setupFiles: ["./vitest.setup.ts"],
     pool: "forks",
     coverage: {
       // `lcov` is the reporter SonarCloud reads, and `sonar-project.properties` names this package's

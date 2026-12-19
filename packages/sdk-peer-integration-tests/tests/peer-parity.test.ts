@@ -41,6 +41,7 @@ const sdkMemory = _sdkMemory as typeof _sdkMemory & {
 };
 
 import { LoopZero, Memory, migrateSqliteToLance } from "loopzero-sdk";
+import { stateRoot } from "loopzero-sdk/persistence";
 import { describe, expect, it } from "vitest";
 
 async function makeCwd(prefix: string): Promise<string> {
@@ -69,9 +70,9 @@ describe("sdk-core ↔ sdk-memory behavior parity (iter 79, Phase 4 #4)", () => 
         expect(coreResult.validated).toBe(memoryResult.validated);
         expect(coreResult.sampleComparisons).toEqual(memoryResult.sampleComparisons);
         expect(coreResult.committed).toBe(memoryResult.committed);
-        // lancePath differs only by cwd prefix — relative suffix identical.
-        expect(coreResult.lancePath.endsWith(".loopzero/memory/lance")).toBe(true);
-        expect(memoryResult.lancePath.endsWith(".loopzero/memory/lance")).toBe(true);
+        // Each lancePath is the memory root of its own cwd.
+        expect(coreResult.lancePath).toBe(join(stateRoot(cwdSdkCore), "memory", "lance"));
+        expect(memoryResult.lancePath).toBe(join(stateRoot(cwdSdkMemory), "memory", "lance"));
       } finally {
         await rm(cwdSdkCore, { recursive: true, force: true });
         await rm(cwdSdkMemory, { recursive: true, force: true });
@@ -83,10 +84,10 @@ describe("sdk-core ↔ sdk-memory behavior parity (iter 79, Phase 4 #4)", () => 
       const cwdSdkMemory = await makeCwd("parity-mem-dst-");
       try {
         // Pre-create the Lance destination in both temp dirs.
-        await mkdir(join(cwdSdkCore, ".loopzero", "memory", "lance"), {
+        await mkdir(join(stateRoot(cwdSdkCore), "memory", "lance"), {
           recursive: true,
         });
-        await mkdir(join(cwdSdkMemory, ".loopzero", "memory", "lance"), {
+        await mkdir(join(stateRoot(cwdSdkMemory), "memory", "lance"), {
           recursive: true,
         });
 

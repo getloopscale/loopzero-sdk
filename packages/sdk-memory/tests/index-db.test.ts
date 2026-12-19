@@ -19,7 +19,7 @@
 import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import {
   defaultIndexPath,
   type MemoryDb,
@@ -56,7 +56,7 @@ describe("sdk-memory index-db (iter 65)", () => {
   describe("defaultIndexPath", () => {
     it("test_resolves_to_loopzero_memory_dotindex_memory_sqlite", () => {
       expect(defaultIndexPath(resolveMemoryRoot(cwd))).toBe(
-        join(cwd, ".loopzero", "memory", ".index", "memory.sqlite"),
+        join(stateRoot(cwd), "memory", ".index", "memory.sqlite"),
       );
     });
   });
@@ -111,7 +111,7 @@ describe("sdk-memory index-db (iter 65)", () => {
 
       // Pre-seed the path with garbage bytes — SQLite will refuse to open.
       const { mkdir } = await import("node:fs/promises");
-      await mkdir(join(cwd, ".loopzero", "memory", ".index"), { recursive: true });
+      await mkdir(join(stateRoot(cwd), "memory", ".index"), { recursive: true });
       await writeFile(filePath, "NOT A VALID SQLITE FILE — should trigger EC-7");
 
       // openMemoryDb must rename the bad file aside and create a fresh one.
@@ -122,7 +122,7 @@ describe("sdk-memory index-db (iter 65)", () => {
 
       // Bad file should have been renamed to something with the `.corrupt-` suffix.
       const { readdir } = await import("node:fs/promises");
-      const entries = await readdir(join(cwd, ".loopzero", "memory", ".index"));
+      const entries = await readdir(join(stateRoot(cwd), "memory", ".index"));
       const corrupt = entries.find((e) => e.includes(".corrupt-"));
       expect(corrupt).toBeDefined();
     });
@@ -135,7 +135,7 @@ describe("sdk-memory index-db (iter 65)", () => {
       const filePath = defaultIndexPath(resolveMemoryRoot(cwd));
 
       const { mkdir } = await import("node:fs/promises");
-      await mkdir(join(cwd, ".loopzero", "memory", ".index"), { recursive: true });
+      await mkdir(join(stateRoot(cwd), "memory", ".index"), { recursive: true });
       await writeFile(filePath, "ANOTHER GARBAGE STREAM");
 
       await expect(openMemoryDb({ filePath, recoverCorrupt: false })).rejects.toThrow();

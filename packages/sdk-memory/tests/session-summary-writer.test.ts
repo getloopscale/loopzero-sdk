@@ -19,7 +19,7 @@
 import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import {
   resolveMemoryRoot,
   type SessionSummaryInput,
@@ -54,14 +54,12 @@ describe("sdk-memory session-summary-writer (iter 61)", () => {
 
   describe("path helpers", () => {
     it("test_sessionsDir_resolves_to_loopzero_memory_sessions", () => {
-      expect(sessionsDir(resolveMemoryRoot(cwd))).toBe(
-        join(cwd, ".loopzero", "memory", "sessions"),
-      );
+      expect(sessionsDir(resolveMemoryRoot(cwd))).toBe(join(stateRoot(cwd), "memory", "sessions"));
     });
 
     it("test_sessionSummaryPath_uses_runId_md_filename", () => {
       expect(sessionSummaryPath(resolveMemoryRoot(cwd), "abc-123")).toBe(
-        join(cwd, ".loopzero", "memory", "sessions", "abc-123.md"),
+        join(stateRoot(cwd), "memory", "sessions", "abc-123.md"),
       );
     });
 
@@ -72,7 +70,7 @@ describe("sdk-memory session-summary-writer (iter 61)", () => {
       // collision-resistant where the underscore collapse was not. The test pinned the copy's
       // staleness — exactly the drift #430 removed and #463 paid for again.
       const path = sessionSummaryPath(resolveMemoryRoot(cwd), "../../etc/passwd");
-      const dir = join(cwd, ".loopzero", "memory", "sessions");
+      const dir = join(stateRoot(cwd), "memory", "sessions");
       expect(path.startsWith(`${dir}/`)).toBe(true);
       expect(path.slice(dir.length + 1)).toMatch(/^[a-zA-Z0-9_-]+\.md$/);
     });

@@ -25,7 +25,7 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import { type MigrateResult, migrateSqliteToLance } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -55,7 +55,7 @@ describe("sdk-memory migrate-sqlite-to-lance (iter 71)", () => {
       countLance: 0,
       validated: true,
       sampleComparisons: [],
-      lancePath: join(cwd, ".loopzero", "memory", "lance"),
+      lancePath: join(stateRoot(cwd), "memory", "lance"),
       committed: false,
     });
 
@@ -68,7 +68,7 @@ describe("sdk-memory migrate-sqlite-to-lance (iter 71)", () => {
   it("test_destination_exists_throws_typed_ConfigurationError", async () => {
     // Pre-create the final Lance directory. Migration MUST refuse rather
     // than overwriting it.
-    const finalPath = join(cwd, ".loopzero", "memory", "lance");
+    const finalPath = join(stateRoot(cwd), "memory", "lance");
     await mkdir(finalPath, { recursive: true });
 
     await expect(migrateSqliteToLance({ cwd, logger: () => undefined })).rejects.toMatchObject({
@@ -90,6 +90,6 @@ describe("sdk-memory migrate-sqlite-to-lance (iter 71)", () => {
       logger: () => undefined,
     });
     // lanceStoragePath canonical layout per iter 68.
-    expect(result.lancePath).toBe(join(cwd, ".loopzero", "memory", "lance"));
+    expect(result.lancePath).toBe(join(stateRoot(cwd), "memory", "lance"));
   });
 });

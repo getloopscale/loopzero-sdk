@@ -19,6 +19,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { stateRoot } from "loopzero-sdk/persistence";
 import {
   appendFact,
   appendFactToMarkdown,
@@ -45,15 +46,15 @@ describe("sdk-memory markdown-store (iter 56)", () => {
 
   describe("path helpers", () => {
     it("test_memoryDir_returns_dot_loopzero_memory", () => {
-      expect(resolveMemoryRoot(cwd)).toBe(join(cwd, ".loopzero", "memory"));
+      expect(resolveMemoryRoot(cwd)).toBe(join(stateRoot(cwd), "memory"));
     });
     it("test_memoryMdPath_returns_MEMORY_md_inside_dir", () => {
       expect(memoryMdPath(resolveMemoryRoot(cwd))).toBe(
-        join(cwd, ".loopzero", "memory", "MEMORY.md"),
+        join(stateRoot(cwd), "memory", "MEMORY.md"),
       );
     });
     it("test_notesDir_returns_notes_inside_dir", () => {
-      expect(notesDir(resolveMemoryRoot(cwd))).toBe(join(cwd, ".loopzero", "memory", "notes"));
+      expect(notesDir(resolveMemoryRoot(cwd))).toBe(join(stateRoot(cwd), "memory", "notes"));
     });
   });
 

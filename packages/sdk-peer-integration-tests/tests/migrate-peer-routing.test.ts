@@ -20,6 +20,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { migrateSqliteToLance } from "loopzero-sdk";
+import { stateRoot } from "loopzero-sdk/persistence";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("sdk-core migrateSqliteToLance peer routing (iter 78, Phase 4 #3)", () => {
@@ -44,14 +45,14 @@ describe("sdk-core migrateSqliteToLance peer routing (iter 78, Phase 4 #3)", () 
     expect(result.validated).toBe(true);
     expect(result.sampleComparisons).toEqual([]);
     expect(result.committed).toBe(false);
-    expect(result.lancePath).toBe(join(cwd, ".loopzero", "memory", "lance"));
+    expect(result.lancePath).toBe(join(stateRoot(cwd), "memory", "lance"));
   });
 
   it("test_destination_exists_throws_typed_error_through_peer_path", async () => {
     // Pre-create the final Lance destination — peer's iter 71 copy
     // throws `migration_destination_exists`. The same error message
     // shape is preserved through the routing wrapper.
-    const finalPath = join(cwd, ".loopzero", "memory", "lance");
+    const finalPath = join(stateRoot(cwd), "memory", "lance");
     await mkdir(finalPath, { recursive: true });
 
     await expect(migrateSqliteToLance({ cwd, logger: () => undefined })).rejects.toMatchObject({
@@ -77,6 +78,6 @@ describe("sdk-core migrateSqliteToLance peer routing (iter 78, Phase 4 #3)", () 
       cwd,
       logger: () => undefined,
     });
-    expect(result.lancePath).toBe(join(cwd, ".loopzero", "memory", "lance"));
+    expect(result.lancePath).toBe(join(stateRoot(cwd), "memory", "lance"));
   });
 });

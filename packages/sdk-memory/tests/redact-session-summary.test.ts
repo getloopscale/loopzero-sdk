@@ -13,7 +13,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import { createInMemoryMarkdownProvider, resolveMemoryRoot } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -45,7 +45,7 @@ describe("recordSessionSummary secret redaction (iter 42)", () => {
       at: Date.now(),
     });
 
-    const filePath = join(cwd, ".loopzero", "memory", "sessions", "redact-test-1.md");
+    const filePath = join(stateRoot(cwd), "memory", "sessions", "redact-test-1.md");
     const content = await readFile(filePath, "utf-8");
     // The raw key must NOT survive verbatim
     expect(content).not.toContain(FAKE_KEY);
@@ -71,7 +71,7 @@ describe("recordSessionSummary secret redaction (iter 42)", () => {
       at: Date.now(),
     });
 
-    const filePath = join(cwd, ".loopzero", "memory", "sessions", "redact-test-2.md");
+    const filePath = join(stateRoot(cwd), "memory", "sessions", "redact-test-2.md");
     const content = await readFile(filePath, "utf-8");
     expect(content).not.toContain(FAKE_USER_KEY);
     expect(content).not.toContain(FAKE_ASSISTANT_KEY);
@@ -93,7 +93,7 @@ describe("recordSessionSummary secret redaction (iter 42)", () => {
       at: Date.now(),
     });
 
-    const filePath = join(cwd, ".loopzero", "memory", "sessions", "no-secrets.md");
+    const filePath = join(stateRoot(cwd), "memory", "sessions", "no-secrets.md");
     const content = await readFile(filePath, "utf-8");
     // The original text shows up verbatim.
     expect(content).toContain("what is the capital of France?");
