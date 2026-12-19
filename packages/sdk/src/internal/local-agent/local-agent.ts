@@ -14,7 +14,6 @@ import type {
 import type { Run, SDKUserMessage, SendOptions } from "../../types/run.js";
 import type { AgentOperation } from "../../types/sdk-agent.js";
 import type { SessionStore } from "../../types/session-store.js";
-import { diagFailure } from "../diagnostics.js";
 import { generateLocalAgentId } from "../ids.js";
 import type { MemoryMirror } from "../memory/mirror.js";
 import type { TurnReviewQueue } from "../memory/review/turn-review.js";
@@ -94,10 +93,12 @@ import { reportUnknownLocalOptions } from "./local-option-keys.js";
 import {
   type ActiveTurn,
   type CollectBatch,
+  followUpUnsteered,
   hasImages,
   joinCollected,
   TurnSteerQueue,
 } from "./send-queue.js";
+import { trackTurnTranscript } from "./turn-transcript.js";
 
 /**
  * Local SDKAgent implementation. Owns the workspace cwd plus the file-based
@@ -412,14 +413,6 @@ export class LocalAgent implements SDKAgent {
     return declared !== undefined ? { contextWindow: declared } : {};
   }
 
-  /** A steered message the loop never picked up (run errored, was cancelled) still gets answered. */
-  private followUpUnsteered(leftover: string[]): void {
-    if (leftover.length === 0) return;
-    this.send(leftover.join("\n\n")).catch((err) =>
-      diagFailure(`[loopzero-sdk] steered message followup failed: ${String(err)}`),
-    );
-  }
-
   private async runLockedSendCycle(
     message: string | SDKUserMessage,
     options: SendOptions,
@@ -457,6 +450,9 @@ export class LocalAgent implements SDKAgent {
     // T3.2: opt-in Task wrapping (ADRs D363/D374).
     if (options.task !== undefined) registerRunAsTask(run, this.agentId, options.task, userText);
     const view = callerView(run, this.options.throwOnError);
+    // #109: registered before the caller holds the run, so a search another agent starts once the
+    // turn has ended waits for the transcript the lifecycle below writes.
+    const transcriptSettled = trackTurnTranscript(run, this.workspaceCwd, this.options.memory);
     res(view);
     resolve(view);
     try {
@@ -484,10 +480,11 @@ export class LocalAgent implements SDKAgent {
         usageStore: this.options.local?.usageStore,
       });
     } finally {
+      transcriptSettled();
       turn.sendSpan.end();
       this.activeTurn = undefined;
       this.activeSendSpan = undefined;
-      this.followUpUnsteered(steer.closeAndTake());
+      followUpUnsteered((text) => this.send(text), steer.closeAndTake());
     }
   }
 

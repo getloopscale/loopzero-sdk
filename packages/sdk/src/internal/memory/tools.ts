@@ -62,6 +62,11 @@ const DEFAULT_MAX_TOTAL_CHARS = 16384;
 /** Inputs for {@link createMemorySearchTool}: the index to search and the output size caps. */
 export interface MemorySearchToolOptions {
   index: Pick<MemoryIndex, "search">;
+  /**
+   * Awaited before every search: the place to bring the index up to date with what landed since it
+   * was opened, such as the transcript of a turn another agent just finished (#109).
+   */
+  beforeSearch?: () => Promise<void>;
   /** Cap on the JSON response size (EC-10 of edge-case review). Default 16384. */
   maxTotalChars?: number;
 }
@@ -84,6 +89,7 @@ export function createMemorySearchTool(opts: MemorySearchToolOptions): MemoryToo
         ...(minScore !== undefined ? { minScore } : {}),
         ...(sources !== undefined ? { sources } : {}),
       };
+      await opts.beforeSearch?.();
       const hits = await opts.index.search(query, searchOptions);
       return JSON.stringify(capByTotalChars(hits, cap));
     },

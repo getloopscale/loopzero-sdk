@@ -5,6 +5,7 @@ import { replaceFileAtomic } from "../../persistence/atomic-write.js";
 import { safeFilenameForId } from "../../security/path-guard.js";
 import { redactSecrets } from "../types.js";
 import type { MemoryRoot } from "./memory-root.js";
+import { markSessionTranscriptWritten } from "./pending-session-transcripts.js";
 
 /**
  * Per-run session summary writer (ADR D20).
@@ -100,4 +101,6 @@ export async function writeSessionSummary(input: SessionSummaryInput): Promise<v
   ].join("\n");
 
   await replaceFileAtomic(path, body);
+  // #109: a search already holding an index syncs it before it reads.
+  markSessionTranscriptWritten(input.memoryRoot);
 }
