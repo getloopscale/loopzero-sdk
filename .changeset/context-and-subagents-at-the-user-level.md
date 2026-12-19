@@ -1,5 +1,0 @@
----
-"loopzero-sdk": minor
----
-
-A local agent now reads the user level for its instructions, rules and subagents, as it already did for `mcp.json`. When `local.settingSources` names `"user"` (or `"all"`), the agent loads `LOOPZERO.md`, `rules/*.md` and `agents/*.md` from the user root (`LOOPZERO_HOME` when set, `~/.loopzero` otherwise). Without `"user"` nothing changes, and the default reads no user file. The user `LOOPZERO.md` and the project's are both loaded, the user's first, so the project's text comes later in the prompt. A project rule or subagent with the same name as a user one wins, and the user one is not loaded. `agent.context.snapshot()` names the user files `user:LOOPZERO.md` and `user:rules/<file>`, without their path. `discoverSubagents` and `loadSubagentDefinition` accept `"user"` in `settingSources`, which still defaults to `["project"]`, and `Agent.describe` lists user subagents. Only `.md` files under `agents/` are read, so state such as an `agents/registry.json` is never taken for a definition.

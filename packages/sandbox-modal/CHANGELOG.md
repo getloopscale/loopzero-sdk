@@ -1,5 +1,12 @@
 # loopzero-sandbox-modal
 
+## 0.2.4
+
+### Patch Changes
+
+- Updated dependencies [[`395a830`](https://github.com/getloopscale/loopzero-sdk/commit/395a8306e3bd43ddaec96b1e7318ea84bc9332a6)]:
+  - loopzero-sdk@0.16.0
+
 ## 0.2.3
 
 ### Patch Changes
