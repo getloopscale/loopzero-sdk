@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, onTestFinished } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   claudeProjectMemoryDir,
   memoryReadRoots,
@@ -34,6 +34,8 @@ describe("the Claude Code interop memory root", () => {
   let nested: string;
 
   beforeEach(() => {
+    // sdk#25: a `.git` another process leaves in the temp directory must not become this test's repository.
+    vi.stubEnv("GIT_CEILING_DIRECTORIES", tmpdir());
     repo = mkdtempSync(join(tmpdir(), "gitroot-"));
     onTestFinished(() => {
       removeTempDirRobustSync(repo);
@@ -44,6 +46,7 @@ describe("the Claude Code interop memory root", () => {
     process.env.CLAUDE_CONFIG_DIR = mkdtempSync(join(tmpdir(), "cchome-"));
   });
   afterEach(() => {
+    vi.unstubAllEnvs();
     // `process.env.X = undefined` does NOT clear the variable — Node coerces the assignment, and the
     // variable is left holding the seven-character string "undefined". The resolver this file
     // exercises reads `process.env.CLAUDE_CONFIG_DIR?.trim()`, which a non-empty string passes, so
