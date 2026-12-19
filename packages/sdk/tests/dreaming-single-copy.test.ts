@@ -56,8 +56,13 @@ const counts = (r: DreamingSweepResult) => ({
 
 let wrapper: SdkMemoryModule & { runDreamingSweep: ReturnType<typeof vi.fn> };
 
+/**
+ * Loaded once, when the file is collected, so the cold import of the built peer is outside every
+ * hook's time limit: under a full parallel run it pushed this file's first `beforeEach` past 20 s.
+ */
+const realPeer = (await import("../../sdk-memory/dist/index.js")) as unknown as SdkMemoryModule;
+
 beforeEach(async () => {
-  const realPeer = (await import("../../sdk-memory/dist/index.js")) as unknown as SdkMemoryModule;
   wrapper = {
     ...realPeer,
     MEMORY_EMBEDDING_ADAPTERS: {

@@ -66,14 +66,17 @@ function failingEmbedding(): EmbeddingRuntime {
 type Path = "peer" | "fallback";
 
 let cwd: string;
-let realPeer: SdkMemoryModule;
+/**
+ * Loaded once, when the file is collected, so the cold import of the built peer is outside every
+ * hook's time limit: under a full parallel run it pushed this file's first `beforeEach` past 20 s.
+ */
+const realPeer = (await import("../../sdk-memory/dist/index.js")) as unknown as SdkMemoryModule;
 let wrapper: SdkMemoryModule & { runDreamingSweep: ReturnType<typeof vi.fn> };
 let stub: EmbeddingRuntime;
 
 beforeEach(async () => {
   cwd = await mkdtemp(join(tmpdir(), "dreaming-left-out-"));
   onTestFinished(() => removeTempDirRobust(cwd));
-  realPeer = (await import("../../sdk-memory/dist/index.js")) as unknown as SdkMemoryModule;
   stub = oneHotEmbedding();
   wrapper = {
     ...realPeer,
