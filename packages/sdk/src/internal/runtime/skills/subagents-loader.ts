@@ -5,7 +5,7 @@ import { ConfigurationError } from "../../../errors.js";
 import type { AgentDefinition } from "../../../types/agent.js";
 import type { ModelSelection } from "../../../types/agent-prims.js";
 import { diag } from "../../diagnostics.js";
-import { projectConfigRoots } from "../../persistence/paths.js";
+import { projectConfigRoots, userRoot } from "../../persistence/paths.js";
 import type { CompatSourceDeclaration } from "../compat/foreign-config-sources.js";
 import { readWorkspaceDir } from "../config/workspace-dir.js";
 import {
@@ -16,8 +16,9 @@ import { type FrontmatterValue, parseSimpleYaml } from "../context/yaml-frontmat
 import { pluginBundleDirs } from "../plugin-loader/plugin-bundles.js";
 
 /**
- * Load file-based subagents from `.loopzero/agents/*.md` and merge with
- * inline definitions. Inline overrides file-based on name conflict.
+ * Load file-based subagents from `.loopzero/agents/*.md` (and, when the user level is granted, from
+ * `agents/*.md` under `userRoot()`) and merge with inline definitions. Inline overrides file-based on
+ * name conflict.
  *
  * Each markdown file has YAML frontmatter (description + optional model)
  * and a body that becomes the subagent prompt.
@@ -26,18 +27,22 @@ import { pluginBundleDirs } from "../plugin-loader/plugin-bundles.js";
  */
 export async function loadSubagents(
   cwd: string,
-  settingSourcesIncludeProject: boolean,
+  /**
+   * Which levels `local.settingSources` grants. A bare boolean is the project level alone, which is
+   * what every caller that predates the user level passes.
+   */
+  settingSources: boolean | { readonly project: boolean; readonly user: boolean },
   inline: Record<string, AgentDefinition> | undefined,
   /** Declared foreign dialects (#524). Empty reads `.loopzero/` only. */
   compatSources: readonly CompatSourceDeclaration[] = [],
 ): Promise<Record<string, AgentDefinition>> {
-  const result: Record<string, AgentDefinition> = {};
-  if (settingSourcesIncludeProject) {
-    const projectAgents = await readProjectSubagents(cwd, compatSources);
-    for (const [name, definition] of Object.entries(projectAgents)) {
-      result[name] = definition;
-    }
-  }
+  const levels =
+    typeof settingSources === "boolean" ? { project: settingSources, user: false } : settingSources;
+  const result: Record<string, AgentDefinition> = await readDiskSubagents(
+    cwd,
+    compatSources,
+    levels,
+  );
   if (inline !== undefined) {
     for (const [name, definition] of Object.entries(inline)) {
       result[name] = definition;
@@ -47,23 +52,39 @@ export async function loadSubagents(
 }
 
 /**
- * Read agent declarations from every project config root (`.loopzero`, then `.claude`).
+ * Read agent declarations from every granted level, in precedence order: the project config roots
+ * (`.loopzero`, then `.claude`), then the user's `agents/` under `userRoot()`, then the agents of
+ * the project's plugin bundles.
  *
- * FIRST occurrence of a name wins, which is what makes `projectConfigRoots`' order a contract rather
- * than a detail: a project declaring the same agent in both means the explicit namespace.
+ * FIRST occurrence of a name wins, which is what makes this order a contract rather than a detail: a
+ * project declaring the same agent in both roots means the explicit namespace, and a project agent
+ * shadows a user agent of the same name. The user level sits between the project and its plugins,
+ * the order the Claude Code CLI gives `.claude/agents/`, `~/.claude/agents/` and plugin agents.
+ *
+ * Only `*.md` files are read (see `readSubagentsFrom`), so state kept beside the definitions, such
+ * as an `agents/registry.json`, is never taken for one.
  */
-async function readProjectSubagents(
+async function readDiskSubagents(
   cwd: string,
   compatSources: readonly CompatSourceDeclaration[],
+  sources: { readonly project: boolean; readonly user: boolean },
 ): Promise<Record<string, AgentDefinition>> {
   const subagents: Record<string, AgentDefinition> = {};
-  for (const configRoot of projectConfigRoots(cwd, compatSources, "subagents")) {
-    await readSubagentsFrom(join(configRoot, "agents"), subagents);
+  if (sources.project) {
+    for (const configRoot of projectConfigRoots(cwd, compatSources, "subagents")) {
+      await readSubagentsFrom(join(configRoot, "agents"), subagents);
+    }
   }
-  // A Claude Code plugin is a BUNDLE, and its `agents/` is what it exists to contribute. Read after
-  // the project's own, so a project can shadow an agent a plugin ships without editing the plugin.
-  for (const bundle of await pluginBundleDirs(cwd, compatSources)) {
-    await readSubagentsFrom(join(bundle, "agents"), subagents);
+  if (sources.user) {
+    await readSubagentsFrom(join(userRoot(), "agents"), subagents);
+  }
+  if (sources.project) {
+    // A Claude Code plugin is a BUNDLE, and its `agents/` is what it exists to contribute. Read
+    // after the project's own, so a project can shadow an agent a plugin ships without editing the
+    // plugin.
+    for (const bundle of await pluginBundleDirs(cwd, compatSources)) {
+      await readSubagentsFrom(join(bundle, "agents"), subagents);
+    }
   }
   return subagents;
 }

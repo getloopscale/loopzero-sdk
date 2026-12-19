@@ -4988,7 +4988,7 @@
       },
       "SubagentSource": {
         "tier": "stable",
-        "declaration": "type SubagentSource = \"project\";"
+        "declaration": "type SubagentSource = \"project\" | \"user\";"
       },
       "discoverSubagents": {
         "tier": "stable",
@@ -5014,7 +5014,7 @@
       },
       "SubagentSource": {
         "tier": "stable",
-        "declaration": "type SubagentSource = \"project\";"
+        "declaration": "type SubagentSource = \"project\" | \"user\";"
       },
       "discoverSubagents": {
         "tier": "stable",

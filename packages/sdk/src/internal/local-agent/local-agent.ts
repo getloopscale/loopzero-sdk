@@ -284,7 +284,7 @@ export class LocalAgent implements SDKAgent {
     await this.pluginManagerCode.initialize([...codePlugins, ...manifestPlugins]);
     this.resolvedSubagents = await loadSubagents(
       this.workspaceCwd,
-      this.settingSourcesIncludeProject,
+      { project: this.settingSourcesIncludeProject, user: includesSetting(this.options, "user") },
       this.options.agents,
       resolveCompatSources(this.options, this.workspaceCwd),
     );

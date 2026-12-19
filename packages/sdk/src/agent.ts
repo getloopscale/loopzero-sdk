@@ -663,7 +663,13 @@ export class Agent {
     const settingSources = agent.options.local?.settingSources;
     const subagents = await loadSubagents(
       agent.cwd ?? process.cwd(),
-      settingSources === undefined || settingSources.includes("project"),
+      {
+        project: settingSources === undefined || settingSources.includes("project"),
+        // The user level is read only when asked for, as the runtime reads it.
+        user:
+          settingSources !== undefined &&
+          (settingSources.includes("user") || settingSources.includes("all")),
+      },
       agent.options.agents,
     );
     return {
