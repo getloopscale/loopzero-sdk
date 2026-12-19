@@ -7133,7 +7133,7 @@
       },
       "ProviderProfile": {
         "tier": "stable",
-        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n    replayReasoningContent?: boolean;\n}"
+        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n    reasoningSummaries?: boolean;\n    replayReasoningContent?: boolean;\n}"
       },
       "ProviderRoute": {
         "tier": "stable",
@@ -9356,7 +9356,7 @@
       },
       "ProviderProfile": {
         "tier": "stable",
-        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n    replayReasoningContent?: boolean;\n}"
+        "declaration": "interface ProviderProfile {\n    name: string;\n    apiMode: ApiMode;\n    aliases?: ReadonlyArray<string>;\n    displayName?: string;\n    description?: string;\n    signupUrl?: string;\n    envVars: ReadonlyArray<string>;\n    authType: AuthType;\n    baseUrl: string;\n    modelsUrl?: string;\n    hostname?: string;\n    fallbackModels: ReadonlyArray<string>;\n    extraHeaders?: Record<string, string>;\n    chatCompletionsPath?: string;\n    bodyOverrides?: Record<string, unknown>;\n    transform?: ProviderTransform;\n    extractToolCallsFromContent?: boolean;\n    encryptedReasoning?: boolean;\n    reasoningSummaries?: boolean;\n    replayReasoningContent?: boolean;\n}"
       },
       "ProviderRoute": {
         "tier": "stable",

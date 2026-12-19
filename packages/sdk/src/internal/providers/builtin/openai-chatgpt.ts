@@ -175,6 +175,9 @@ export const OPENAI_CHATGPT: ProviderProfile = {
   // The issue's measurement — a third of our bytes, 2.8x our tokens — is what this closes together
   // with `prompt_cache_key`.
   encryptedReasoning: true,
+  // getloopscale/loopzero-sdk#181 — without `reasoning.summary` the backend streams no reasoning, so a
+  // run on this profile showed no thinking at any effort. Codex asks for `"auto"` on the same endpoint.
+  reasoningSummaries: true,
   transform: {
     // Only `fetch` (async) can await the credential refresh; `headers` is sync and cannot.
     fetch: () => codexFetch(),

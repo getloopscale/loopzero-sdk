@@ -594,6 +594,8 @@ function selectTransport(
       // getloopscale/loopzero-sdk#383 — forwarded only when the profile declares it, so a provider that
       // has not been measured against `reasoning.context` keeps the request it had.
       ...(profile.encryptedReasoning === true ? { encryptedReasoning: true } : {}),
+      // getloopscale/loopzero-sdk#181 — same rule: only a profile that declares summaries asks for them.
+      ...(profile.reasoningSummaries === true ? { reasoningSummaries: true } : {}),
       providerName: profile.name,
     });
   }
