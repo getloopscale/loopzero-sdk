@@ -18,13 +18,13 @@ describe("a delegated child inherits the parent's configuration surfaces", () =>
   it("carries compatSources from the parent's options into the credentials", () => {
     const parent = { local: { compatSources: ["claude-code"] } } as AgentOptions;
 
-    expect(resolveInheritedCredentials(parent).compatSources).toEqual(["claude-code"]);
+    expect(resolveInheritedCredentials(parent, undefined).compatSources).toEqual(["claude-code"]);
   });
 
   it("carries settingSources the same way", () => {
     const parent = { local: { settingSources: ["project"] } } as AgentOptions;
 
-    expect(resolveInheritedCredentials(parent).settingSources).toEqual(["project"]);
+    expect(resolveInheritedCredentials(parent, undefined).settingSources).toEqual(["project"]);
   });
 
   it("puts both onto the child's local options", () => {

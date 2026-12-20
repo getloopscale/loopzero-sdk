@@ -162,7 +162,7 @@ describe("a delegated child keeps the parent's subagentSources", () => {
   it("carries it from the parent's options into the inherited credentials", () => {
     const parent = { local: { subagentSources: [] } } as AgentOptions;
 
-    expect(resolveInheritedCredentials(parent).subagentSources).toEqual([]);
+    expect(resolveInheritedCredentials(parent, undefined).subagentSources).toEqual([]);
   });
 
   it("puts it onto the child's local options", () => {

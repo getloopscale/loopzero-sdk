@@ -22,23 +22,24 @@ describe("withheld builtins survive delegation", () => {
   it("a child of a parent that withheld shell also withholds it", () => {
     const parent = { withheldBuiltinTools: ["shell"] } as AgentOptions;
 
-    const child = buildChildCreateOptions(SPEC, resolveInheritedCredentials(parent));
+    const child = buildChildCreateOptions(SPEC, resolveInheritedCredentials(parent, undefined));
 
     expect(child.withheldBuiltinTools).toEqual(["shell"]);
   });
 
   it("a child inherits the parent's shell opt-in, and the parent's withholding still wins", () => {
     const opted = { builtinTools: ["shell"] } as AgentOptions;
-    expect(buildChildCreateOptions(SPEC, resolveInheritedCredentials(opted)).builtinTools).toEqual([
-      "shell",
-    ]);
     expect(
-      buildChildCreateOptions(SPEC, resolveInheritedCredentials({} as AgentOptions)),
+      buildChildCreateOptions(SPEC, resolveInheritedCredentials(opted, undefined)).builtinTools,
+    ).toEqual(["shell"]);
+    expect(
+      buildChildCreateOptions(SPEC, resolveInheritedCredentials({} as AgentOptions, undefined)),
     ).not.toHaveProperty("builtinTools");
 
     const both = { builtinTools: ["shell"], withheldBuiltinTools: ["shell"] } as AgentOptions;
     expect(
-      buildChildCreateOptions(SPEC, resolveInheritedCredentials(both)).withheldBuiltinTools,
+      buildChildCreateOptions(SPEC, resolveInheritedCredentials(both, undefined))
+        .withheldBuiltinTools,
     ).toEqual(["shell"]);
   });
 

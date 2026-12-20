@@ -30,7 +30,7 @@ describe("filterMemoryPlugins", () => {
 
 describe("resolveInheritedCredentials plugins", () => {
   const inherit = (plugins: unknown) =>
-    resolveInheritedCredentials({ plugins } as unknown as AgentOptions).plugins;
+    resolveInheritedCredentials({ plugins } as unknown as AgentOptions, undefined).plugins;
   it("hands settings.code to the child", () => {
     expect(inherit({ code: [general] })).toEqual([general]);
   });
