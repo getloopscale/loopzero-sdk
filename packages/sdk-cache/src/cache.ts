@@ -54,29 +54,51 @@ import type {
   CacheTTLConfig,
 } from "./types/cache.js";
 
-const CacheSemanticOptionsSchema = z.object({
-  embedder: z.unknown().refine(
-    (v) => {
-      if (v === null || typeof v !== "object") return false;
-      const o = v as { id?: unknown; embed?: unknown; dimension?: unknown };
-      return (
-        typeof o.id === "string" && typeof o.embed === "function" && typeof o.dimension === "number"
-      );
-    },
-    { message: "embedder must be a CacheEmbedderRuntime with { id, dimension, embed }" },
-  ),
-  threshold: z.number().min(0).max(2).optional(),
-  ttl: z
-    .object({
-      default: z.union([z.string(), z.number()]),
-      exclude: z.instanceof(RegExp).optional(),
-    })
-    .optional(),
-  namespace: z.string().min(1).max(64).optional(),
-  modelId: z.string().min(1).max(128).optional(),
-  maxEntries: z.number().int().min(1).max(1_000_000).optional(),
-  persistence: PersistenceSchema,
-});
+const CacheSemanticOptionsSchema = z
+  .object({
+    embedder: z.unknown().refine(
+      (v) => {
+        if (v === null || typeof v !== "object") return false;
+        const o = v as { id?: unknown; embed?: unknown; dimension?: unknown };
+        return (
+          typeof o.id === "string" &&
+          typeof o.embed === "function" &&
+          typeof o.dimension === "number"
+        );
+      },
+      { message: "embedder must be a CacheEmbedderRuntime with { id, dimension, embed }" },
+    ),
+    threshold: z.number().min(0).max(2).optional(),
+    ttl: z
+      .object({
+        default: z.union([z.string(), z.number()]),
+        exclude: z.instanceof(RegExp).optional(),
+      })
+      .optional(),
+    namespace: z.string().min(1).max(64).optional(),
+    modelId: z.string().min(1).max(128).optional(),
+    maxEntries: z.number().int().min(1).max(1_000_000).optional(),
+    persistence: PersistenceSchema,
+  })
+  .superRefine((options, ctx) => {
+    // Under "json" the namespace is the file name in `dir`. A name the path layer rewrites aliased
+    // another namespace (`./support` and `support` both wrote support.json, #185) or left
+    // `dir` (`../x`), so only a plain file name is accepted there.
+    const namespace = options.namespace;
+    if (options.persistence?.backend !== "json" || namespace === undefined) return;
+    if (!JSON_FILE_NAMESPACE.test(namespace)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["namespace"],
+        message:
+          `namespace ${JSON.stringify(namespace)} is the json backend's file name, so it must be a ` +
+          "plain file name: letters, digits, '.', '-' and '_', not starting with '.'",
+      });
+    }
+  });
+
+/** A namespace the json backend can use as `<namespace>.json` without the path layer rewriting it. */
+const JSON_FILE_NAMESPACE = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
 
 const DEFAULT_THRESHOLD = 0.85;
 const DEFAULT_TTL: CacheTTLConfig = { default: "1h" };
@@ -144,7 +166,8 @@ export class Cache {
   /**
    * Build a cache. Validates `options` with Zod and THROWS `ZodError` on a bad shape — an
    * `embedder` missing `{ id, dimension, embed }`, a `threshold` outside `0..2`, a `namespace`
-   * longer than 64 chars, or `persistence: { backend: "json" }` without a `dir`.
+   * longer than 64 chars, `persistence: { backend: "json" }` without a `dir`, or a `"json"`
+   * namespace that is not a plain file name.
    *
    * Defaults: `threshold` 0.85, `ttl` `{ default: "1h" }`, `namespace` `"global"`, `maxEntries`
    * 1000 (LRU), `persistence` in-memory. `modelId` defaults to the literal string `"unknown"`,
