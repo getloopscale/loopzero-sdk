@@ -1,0 +1,35 @@
+# Writes the owner's ChatGPT login (the CHATGPT_AUTH_JSON organization secret) for one job, without
+# its refresh token, and names the directory to point LOOPZERO_AUTH_HOME at. Only the scheduled
+# renewer in getloopscale/loopzero holds the refresh token (see
+# packages/sdk/tests/integration/real-llm/_helpers/chatgpt-login.ts). The directory is under
+# RUNNER_TEMP, which GitHub empties at the start and end of every hosted job.
+#
+# Needs the workspace installed: the script runs on tsx and imports the SDK's own credential store.
+name: ChatGPT login
+description: Write the ChatGPT login for this job and output its LOOPZERO_AUTH_HOME directory
+inputs:
+  auth-json:
+    description: The CHATGPT_AUTH_JSON secret
+    required: true
+outputs:
+  dir:
+    description: The directory holding auth.json, for LOOPZERO_AUTH_HOME
+    value: ${{ steps.write.outputs.dir }}
+runs:
+  using: composite
+  steps:
+    - id: write
+      shell: bash
+      env:
+        CHATGPT_AUTH_JSON: ${{ inputs.auth-json }}
+      run: |
+        if [ -z "$CHATGPT_AUTH_JSON" ]; then
+          echo "::error::CHATGPT_AUTH_JSON is empty: sign in with 'loopzero auth login openai' and store the file in the organization secret"
+          exit 1
+        fi
+        umask 077
+        dir="$RUNNER_TEMP/chatgpt"
+        mkdir -p "$dir"
+        printf '%s' "$CHATGPT_AUTH_JSON" > "$dir/auth.json"
+        pnpm exec tsx packages/sdk/tests/integration/real-llm/_helpers/chatgpt-login.ts for-job "$dir"
+        echo "dir=$dir" >> "$GITHUB_OUTPUT"

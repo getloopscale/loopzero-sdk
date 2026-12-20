@@ -19,13 +19,22 @@
 /** Provider keys this matrix knows how to consume. */
 type RealLlmProvider = "openai" | "anthropic" | "openrouter";
 
+/**
+ * The route that runs on the owner's ChatGPT login instead of a provider key. A job selects it with
+ * `LIVE_MODEL=openai-chatgpt/<model>` and points `LOOPZERO_AUTH_HOME` at the directory holding the
+ * login's `auth.json`; the SDK then takes the keyless placeholder as its key.
+ */
+const SUBSCRIPTION_PREFIX = "openai-chatgpt/";
+const LOGIN_HOME_VARIABLE = "LOOPZERO_AUTH_HOME";
+const KEYLESS_API_KEY = "local";
+
 interface RealLlmHandle {
   /** Vitest `skipIf` boolean — true means SKIP. */
   readonly shouldSkip: boolean;
   /** Reason the suite was skipped (empty when shouldSkip === false). */
   readonly skipReason: string;
   /** Provider routing label this handle resolved to. */
-  readonly provider: RealLlmProvider;
+  readonly provider: RealLlmProvider | "openai-chatgpt";
   /** Default model identifier for the resolved provider. */
   readonly model: string;
   /** Resolved API key (empty when shouldSkip === true). */
@@ -76,6 +85,8 @@ export function resolveRealLlmEnv(
   provider: RealLlmProvider,
   options: { nativeOnly?: boolean; model?: string } = {},
 ): RealLlmHandle {
+  const subscription = subscriptionHandle(options);
+  if (subscription !== undefined) return subscription;
   const providerKey = process.env[KEYS[provider]];
   if (providerKey !== undefined && providerKey.length > 0) {
     return {
@@ -126,4 +137,24 @@ export function resolveRealLlmEnv(
  */
 function openrouterRoutedModel(model: string): string {
   return model.startsWith(OPENROUTER_ROUTE_PREFIX) ? model : `${OPENROUTER_ROUTE_PREFIX}${model}`;
+}
+
+/**
+ * The handle for a job that selected the ChatGPT login, or undefined when it did not. The job's
+ * choice wins over any provider key it also holds, so one `LIVE_MODEL` is one model in every suite.
+ * A native-only scenario tests one provider's own API, so it keeps to that provider's key.
+ */
+function subscriptionHandle(options: { nativeOnly?: boolean }): RealLlmHandle | undefined {
+  const model = (process.env.LIVE_MODEL ?? "").trim();
+  if (!model.startsWith(SUBSCRIPTION_PREFIX) || options.nativeOnly === true) return undefined;
+  const loginHome = (process.env[LOGIN_HOME_VARIABLE] ?? "").trim();
+  return {
+    shouldSkip: loginHome === "",
+    skipReason:
+      loginHome === "" ? `LIVE_MODEL is ${model} but ${LOGIN_HOME_VARIABLE} is not set` : "",
+    provider: "openai-chatgpt",
+    model,
+    apiKey: loginHome === "" ? "" : KEYLESS_API_KEY,
+    baseUrl: "",
+  };
 }
