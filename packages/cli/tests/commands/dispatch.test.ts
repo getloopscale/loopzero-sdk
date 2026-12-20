@@ -58,14 +58,14 @@ describe("commander dispatch (T1.1)", () => {
 
   it("dispatches `dev` and resolves entry from --entry flag (exits 2 when missing)", async () => {
     // scratch is empty → entry_not_found → exit 2. Proves dispatch reached
-    // dev handler + entry-resolver logic without actually spawning tsx.
+    // dev handler + entry-resolver logic without actually spawning node.
     const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const code = await main(["node", "loopzero-sdk", "dev", "--entry", "missing-bot.ts"]);
     expect(code).toBe(2);
     stderrSpy.mockRestore();
   });
 
-  // Real `dev` semantics (spawning tsx, env loading) are covered in
+  // Real `dev` semantics (spawning node, env loading) are covered in
   // tests/dev/runner.test.ts which uses watch:false. The dispatch test
   // above (exits 2 with missing entry) is enough to prove the command
   // reaches the handler.

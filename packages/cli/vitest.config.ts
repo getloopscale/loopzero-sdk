@@ -23,7 +23,7 @@ export default defineConfig({
     maxWorkers: Math.max(2, cpus().length - 4),
     include: ["tests/**/*.test.ts"],
     environment: "node",
-    // CLI tests spawn tsx subprocesses, run pnpm exec, and exercise file
+    // CLI tests spawn node subprocesses, run pnpm exec, and exercise file
     // IO under parallel workspace load. The default 5s timeout flakes
     // when SDK tests (1700+) share the CPU. 30s is generous for any
     // CLI surface without masking genuine hangs.

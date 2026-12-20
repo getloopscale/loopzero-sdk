@@ -1,8 +1,8 @@
 /**
- * `loopzero-sdk dev` — run the project's entry under `tsx --watch` with stdio
+ * `loopzero-sdk dev` — run the project's entry under `node --watch` with stdio
  * forwarding and graceful shutdown (T4.1, ADR D197).
  *
- * Exit codes: `2` when no entry file can be resolved; `1` when `tsx` cannot be spawned; otherwise
+ * Exit codes: `2` when no entry file can be resolved; `1` when the runner cannot start; otherwise
  * the CHILD process's exit code, so a crashing agent makes `loopzero-sdk dev` exit non-zero for reasons
  * that have nothing to do with the CLI.
  *
@@ -19,7 +19,7 @@ export interface DevOptions {
   /** Entry file. Default: `package.json` `main`, then `src/index.ts` and siblings. */
   entry?: string;
   /**
-   * Env file passed to `tsx --env-file`, relative to cwd. Default `.env`.
+   * Env file passed to `node --env-file`, relative to cwd. Default `.env`.
    *
    * Silently skipped when the file does not exist — including a `--env` you named yourself, so a
    * typo looks exactly like "my variables are not loading".
@@ -28,11 +28,12 @@ export interface DevOptions {
 }
 
 /**
- * Resolve the entry, spawn `tsx --watch` on it, and block until that child exits.
+ * Resolve the entry, spawn `node --watch` on it, and block until that child exits.
  *
  * The child inherits this process's stdio and environment, and `SIGINT`/`SIGTERM` are forwarded to
- * it as `SIGTERM` with a 5s grace period before `SIGKILL`. `tsx` comes from THIS package's
- * `node_modules`, not the project's, so the version is fixed regardless of the consumer's lockfile.
+ * it as `SIGTERM` with a 5s grace period before `SIGKILL`. The TypeScript transform comes from THIS
+ * package's `esbuild-wasm`, not the project's, so its version is fixed regardless of the consumer's
+ * lockfile.
  *
  * @returns 2 for an unresolvable entry, 1 when the spawn fails, otherwise the child's exit code
  * (130 when it died from a signal).
@@ -59,7 +60,7 @@ export async function runDev(opts: DevOptions): Promise<number> {
     });
   } catch (err) {
     process.stderr.write(
-      `${pc.red("error:")} could not spawn tsx — ${err instanceof Error ? err.message : String(err)}\n` +
+      `${pc.red("error:")} could not start the TypeScript runner — ${err instanceof Error ? err.message : String(err)}\n` +
         `  ${pc.gray("Hint: try `pnpm install` to repair loopzero-cli.")}\n`,
     );
     return 1;

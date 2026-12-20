@@ -38,7 +38,10 @@ loopzero-sdk init my-bot-tg --template telegram-bot
 
 ## `loopzero-sdk dev`
 
-Run your agent's entry point under `tsx --watch`.
+Run your agent's entry point under `node --watch`, with TypeScript, TSX and decorators
+transformed by `esbuild-wasm` and your `tsconfig.json`. A relative import ending in `.js` loads the
+`.ts` file beside it, and `compilerOptions.paths` aliases resolve. Nothing in the install runs a
+build script, so `pnpm add -D loopzero-cli` works with pnpm 11's default `strictDepBuilds`.
 
 ```bash
 loopzero-sdk dev                      # auto-detects src/index.ts or package.main
@@ -114,7 +117,7 @@ See ADRs D193-D201 in `.claude/knowledge-base/adrs/`:
 - D194: commander routing
 - D195: bin name `loopzero-sdk`
 - D196: bundled templates (offline-friendly)
-- D197: `dev` via `tsx --watch`
+- D197: `dev` via `node --watch` plus TypeScript hooks (tsx until #67)
 - D198: `inspect` is read-only
 - D199: `eval` v1 wraps `Agent.batch`
 - D200: 3 initial templates
