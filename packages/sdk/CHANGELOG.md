@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.18.1
+
+### Patch Changes
+
+- [`f5ebff0`](https://github.com/getloopscale/loopzero-sdk/commit/f5ebff087b09b0b3add4ecd9fcaf1d75803d171f) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Type declarations are now emitted by tsup's `dts` option: each entry point ships one bundled `.d.ts` and one `.d.cts`, in place of the per-module declaration tree the build wrote before. Every subpath and condition in `exports` still resolves to its types. A deep import into a declaration file under `dist/` that is not an `exports` entry no longer resolves.
+  
+  `loopzero-sdk` no longer ships the `docs/` directory, so `node_modules/loopzero-sdk/docs/harness-capability-map.md` and `docs/error-codes.md` are gone, and the package READMEs no longer point at them.
+
+- [`ca4a742`](https://github.com/getloopscale/loopzero-sdk/commit/ca4a742d79204d9a104f36174be95bb90d0d66ab) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A sign-in started before the cookie secret rotated finishes after it. When `getCookieSecret()` returns a rotation array, the OAuth transaction cookie is encrypted with the first secret and read with any of them; only the first was tried, so the callback failed with `oauth_transaction_expired` even with the old secret still listed. `readTransactionCookie` also takes the array. ([#184](https://github.com/getloopscale/loopzero-sdk/issues/184))
+
+- [`d6d95ef`](https://github.com/getloopscale/loopzero-sdk/commit/d6d95ef16d926166fde79806b1eb1c8c55e0594c) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `Agent.create` refuses a key in `providers.apiKeys` whose shape does not match the provider it is filed under, with `malformed_api_key`. An OpenRouter key in the `anthropic` pool passed the check, because it was judged by its own prefix, and the run then sent it to Anthropic. The top-level `apiKey` still routes by its prefix, so an OpenRouter key there keeps reaching OpenRouter. ([#183](https://github.com/getloopscale/loopzero-sdk/issues/183))
+
+- [`5c0aede`](https://github.com/getloopscale/loopzero-sdk/commit/5c0aede6d1cec3b013b6e0a7420f773af4fe5221) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The subscription SSE encoder treats a carriage return as a line ending, as the client's parser does. A tracked id or an event name with a CR now throws `TypeError` before the event is sent; the id used to reach the client cut at the CR, so a reconnect resumed from the wrong cursor. Data and comment lines also split at a CR, so a comment can no longer add an `id:` field to its event. ([#186](https://github.com/getloopscale/loopzero-sdk/issues/186))
+
+- [`bd2487c`](https://github.com/getloopscale/loopzero-sdk/commit/bd2487cda0e6ea6c3aeacdbadca34d929270c5ba) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A message sent with `queueMode: "steer"` while a turn's setup is running still gets answered when that setup throws, for example in an input processor. It runs as a followup turn and the steering send resolves to that turn. Before, both sends rejected with the setup error and the steered message was dropped. ([#187](https://github.com/getloopscale/loopzero-sdk/issues/187))
+
 ## 0.18.0
 
 ### Minor Changes

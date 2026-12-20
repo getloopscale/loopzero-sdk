@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.1
+
+### Patch Changes
+
+- [`f5ebff0`](https://github.com/getloopscale/loopzero-sdk/commit/f5ebff087b09b0b3add4ecd9fcaf1d75803d171f) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Type declarations are now emitted by tsup's `dts` option: each entry point ships one bundled `.d.ts` and one `.d.cts`, in place of the per-module declaration tree the build wrote before. Every subpath and condition in `exports` still resolves to its types. A deep import into a declaration file under `dist/` that is not an `exports` entry no longer resolves.
+  
+  `loopzero-sdk` no longer ships the `docs/` directory, so `node_modules/loopzero-sdk/docs/harness-capability-map.md` and `docs/error-codes.md` are gone, and the package READMEs no longer point at them.
+
+- [`bac045c`](https://github.com/getloopscale/loopzero-sdk/commit/bac045c9f4c963e482617dae12831816a72de3c7) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A media generation failure keeps what the provider said about it. `MediaGenerationFailure.detail` carries the scalar fields of the provider's error object, and of the objects one level inside it, as `provider_<field>`, and `provider_message` reads `detail.message` when `detail` is an object. An ElevenLabs refusal of a prompt now reaches the caller with `provider_status`, `provider_reason` and `provider_prompt_suggestion`; before, the detail held 300 characters of raw JSON cut inside a key. ([#188](https://github.com/getloopscale/loopzero-sdk/issues/188))
+
 ## 0.7.0
 
 ### Minor Changes
