@@ -104,6 +104,8 @@ async function startStubAnthropic(initial: StubOptions): Promise<{ server: Serve
 describe("real-runtime callbacks (SendOptions.onStep / onDelta)", () => {
   let cwd: string | undefined;
   let server: Server | undefined;
+  /** Disposed before the setup file removes the test home, so no write lands after the test. */
+  const agents: Awaited<ReturnType<typeof Agent.create>>[] = [];
 
   beforeEach(async () => {
     cwd = await mkdtemp(join(tmpdir(), "loopzero-callbacks-"));
@@ -114,6 +116,10 @@ describe("real-runtime callbacks (SendOptions.onStep / onDelta)", () => {
   });
 
   afterEach(async () => {
+    // dispose() flushes the session and registry writes a turn leaves behind. Without it they
+    // landed in the per-test home while vitest.setup.ts removed it, and rmdir failed with
+    // ENOTEMPTY under a full run.
+    await Promise.all(agents.splice(0).map((agent) => agent.dispose()));
     cwd = undefined;
     if (server !== undefined) {
       await new Promise<void>((r) => server?.close(() => r()));
@@ -139,6 +145,7 @@ describe("real-runtime callbacks (SendOptions.onStep / onDelta)", () => {
       model: { id: "claude-sonnet-4-6" },
       local: { cwd },
     });
+    agents.push(agent);
     const run = await agent.send("hi", {
       onDelta: ({ update }) => {
         deltas.push(update);
@@ -165,6 +172,7 @@ describe("real-runtime callbacks (SendOptions.onStep / onDelta)", () => {
       model: { id: "claude-sonnet-4-6" },
       local: { cwd },
     });
+    agents.push(agent);
     const run = await agent.send("run it", {
       onDelta: ({ update }) => {
         deltas.push(update);
@@ -195,6 +203,7 @@ describe("real-runtime callbacks (SendOptions.onStep / onDelta)", () => {
       model: { id: "claude-sonnet-4-6" },
       local: { cwd },
     });
+    agents.push(agent);
     const run = await agent.send("question", {
       onStep: ({ step }) => {
         steps.push(step);
@@ -221,6 +230,7 @@ describe("real-runtime callbacks (SendOptions.onStep / onDelta)", () => {
       model: { id: "claude-sonnet-4-6" },
       local: { cwd },
     });
+    agents.push(agent);
     const run = await agent.send("run a command", {
       onStep: ({ step }) => {
         steps.push(step);
@@ -250,6 +260,7 @@ describe("real-runtime callbacks (SendOptions.onStep / onDelta)", () => {
       model: { id: "claude-sonnet-4-6" },
       local: { cwd },
     });
+    agents.push(agent);
     const run = await agent.send("hi", {
       onDelta: () => {
         throw new Error("callback boom");
@@ -269,6 +280,7 @@ describe("real-runtime callbacks (SendOptions.onStep / onDelta)", () => {
       model: { id: "claude-sonnet-4-6" },
       local: { cwd },
     });
+    agents.push(agent);
     const run = await agent.send("hi");
     const result = await run.wait();
     expect(result.status).toBe("finished");
