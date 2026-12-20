@@ -78,8 +78,8 @@ export async function openMemoryDb(opts: OpenDbOptions): Promise<MemoryDb> {
  * point at the directory the Claude Code CLI manages, and that CLI has no index format — putting a
  * binary artefact it does not understand inside a directory it owns is a different decision from
  * putting the facts there, and it was made deliberately. The facts are what a user would lose; the
- * index is derived and rebuildable from them. See `docs/memory-decisions.md` § 1 before relocating
- * this, and `IndexManager.openSqliteInternal` for the caller that keeps the two apart.
+ * index is derived and rebuildable from them. See `IndexManager.openSqliteInternal` for the caller
+ * that keeps the two apart.
  */
 export function defaultIndexPath(root: MemoryRoot): string {
   return join(root, ".index", "memory.sqlite");

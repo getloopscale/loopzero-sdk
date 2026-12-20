@@ -52,16 +52,3 @@ files (use distinct, disposable paths). Results: `{ confined: true }`, or `confi
 `detail` holds the message). A passing probe holds for this host at this moment only; if the
 sandbox is unavailable `interactiveWrapCommand` wraps nothing, which the probe reports as
 `wrote_outside`.
-
-## API reference
-
-Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `loopzero-sdk`:
-
-```
-node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
-```
-
-Both are generated from the built type declarations, so they describe the version you installed
-rather than the version someone wrote a page about.

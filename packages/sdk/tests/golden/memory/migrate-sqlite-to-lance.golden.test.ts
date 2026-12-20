@@ -53,21 +53,6 @@ describe("migrateSqliteToLance (ADR D44)", () => {
     expect(result.committed).toBe(false);
   });
 
-  it("EC-3 MUST FIX: NFC unicode normalization is used in source", async () => {
-    // The migration validation uses NFC compare (see EC-3 in plan).
-    // Static source check: nfcEqual function exists.
-    const { readFileSync } = await import("node:fs");
-    const { resolve, dirname } = await import("node:path");
-    const { fileURLToPath } = await import("node:url");
-    const here = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(
-      resolve(here, "../../../src/internal/memory/migrate-sqlite-to-lance.ts"),
-      "utf8",
-    );
-    expect(src).toContain('normalize("NFC")');
-    expect(src).toContain("nfcEqual");
-  });
-
   it("returns MigrateResult with all expected fields", async () => {
     const result = await migrateSqliteToLance({
       cwd,

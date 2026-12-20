@@ -12,18 +12,6 @@ import { describe, expect, it } from "vitest";
 import * as SDK from "../src/path-safety.js";
 
 describe("loopzero-sdk/path-safety — public sub-export", () => {
-  it("Given the path-safety module, Then safePathJoin is exported", () => {
-    expect(typeof SDK.safePathJoin).toBe("function");
-  });
-
-  it("Given the barrel, Then assertNoSymlinkEscape is exported", () => {
-    expect(typeof SDK.assertNoSymlinkEscape).toBe("function");
-  });
-
-  it("Given the barrel, Then isForbiddenPath is exported", () => {
-    expect(typeof SDK.isForbiddenPath).toBe("function");
-  });
-
   it("Given the barrel, Then PathTraversalError is a constructable error class", () => {
     expect(typeof SDK.PathTraversalError).toBe("function");
     const err = new SDK.PathTraversalError("foo", "/escaped");

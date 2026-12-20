@@ -1,7 +1,7 @@
 /**
  * Real ffmpeg for the media tests: synthetic inputs made with lavfi, and the decoded samples of
  * whatever the code under test wrote. These suites need `ffmpeg` and `ffprobe` on PATH, which CI
- * installs (`.github/scripts/install-ffmpeg.sh`); a missing binary fails the run, never skips it.
+ * installs; a missing binary fails the run, never skips it.
  */
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";

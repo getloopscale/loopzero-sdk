@@ -48,10 +48,9 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/declaration-emit/emit.mjs",
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
+    "test": "vitest run"
   },
   "publishConfig": {
     "provenance": true,

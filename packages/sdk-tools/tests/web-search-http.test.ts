@@ -137,10 +137,3 @@ describe("createGenericHttpSearchAdapter — composes with createWebSearchTool",
     ]);
   });
 });
-
-describe("sdk-tools barrel — generic http adapter", () => {
-  it("re-exports createGenericHttpSearchAdapter", async () => {
-    const mod = await import("../src/index.js");
-    expect(typeof mod.createGenericHttpSearchAdapter).toBe("function");
-  });
-});

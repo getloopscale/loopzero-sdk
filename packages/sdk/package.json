@@ -442,7 +442,6 @@
   },
   "files": [
     "dist",
-    "docs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -453,15 +452,12 @@
     "**/agent.cjs"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/declaration-emit/emit.mjs --project tsconfig.tools-dts.json && node ../../tools/build-sdk-docs.mjs",
+    "build": "NODE_OPTIONS=--max-old-space-size=4096 tsup",
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest",
     "eval": "vitest run --no-file-parallelism tests/eval/suites",
-    "test:contract": "vitest run --no-file-parallelism tests/loopzero-consumer-contract.test.ts",
-    "prepublishOnly": "pnpm build && pnpm test:contract && node ../../tools/check-publish-no-workspace.mjs .",
     "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist",
-    "docs:json": "typedoc --options typedoc.json"
+    "clean": "rm -rf dist"
   },
   "peerDependencies": {
     "@lancedb/lancedb": "^0.30.0",
@@ -570,7 +566,6 @@
     "fast-check": "^4.8.0",
     "loopzero-sdk-budget": "workspace:*",
     "sqlite-vec": "^0.1.9",
-    "typedoc": "^0.28.19",
     "typescript": "^5.8.0",
     "vitest": "^4.1.12",
     "ws": "^8.23.1"

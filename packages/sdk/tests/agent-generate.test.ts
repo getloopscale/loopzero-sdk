@@ -219,8 +219,8 @@ describe("structurableAnswerOrThrow — one code per cause", () => {
   /**
    * Three genuinely different upstream conditions used to throw the byte-identical oracle
    * `{ name: "GenerateObjectError", code: "no_tool_call" }`, so swapping any two setups left all
-   * three tests green. Only the free-text message differed, and `docs/error-codes.md` states this
-   * SDK's codes are contract without qualification.
+   * three tests green. Only the free-text message differed, and this SDK's codes are
+   * contract without qualification.
    *
    * Driven directly so each guard is pinned on its own; the integration test above reaches the
    * cancelled guard through a pre-aborted signal.

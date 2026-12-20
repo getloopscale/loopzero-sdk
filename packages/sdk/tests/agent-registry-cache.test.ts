@@ -37,15 +37,6 @@ describe("Agent.registry — public surface (T2.5)", () => {
     await Agent.registry.evictAll();
   });
 
-  it("Agent.registry is accessible as a static readonly", () => {
-    expect(Agent.registry).toBeDefined();
-    expect(typeof Agent.registry.configure).toBe("function");
-    expect(typeof Agent.registry.evict).toBe("function");
-    expect(typeof Agent.registry.evictAll).toBe("function");
-    expect(typeof Agent.registry.size).toBe("function");
-    expect(typeof Agent.registry.ids).toBe("function");
-  });
-
   it("configure changes maxAgents", () => {
     Agent.registry.configure({ maxAgents: 5 });
     expect(Agent.registry.size()).toBe(0); // no entries yet

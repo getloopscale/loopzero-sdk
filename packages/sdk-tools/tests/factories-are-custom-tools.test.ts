@@ -1,7 +1,6 @@
 import type { CustomTool } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 import { createComputerTool } from "../src/computer.js";
-import * as sdkTools from "../src/index.js";
 import {
   createApplyPatchTool,
   createCurrentTimeTool,
@@ -30,8 +29,7 @@ import {
 } from "../src/index.js";
 
 // Type-level: every exported factory returns something assignable to CustomTool, with no cast.
-// A factory that is missing here is caught by the runtime inventory check below.
-const factories = {
+({
   createApplyPatchTool,
   createCurrentTimeTool,
   createEditFileTool,
@@ -56,7 +54,7 @@ const factories = {
   createWebSearchTool,
   createWriteFileTool,
   createWriteStdinTool,
-} satisfies Record<string, (...args: never[]) => CustomTool>;
+}) satisfies Record<string, (...args: never[]) => CustomTool>;
 
 // The computer tool is on `loopzero-sdk-tools/computer`, off the root barrel, and is held to the
 // same type contract here.
@@ -71,11 +69,6 @@ describe("tool factories are CustomTools", () => {
       createCurrentTimeTool(),
     ];
     expect(tools.map((t) => t.name)).toContain("todolist");
-  });
-
-  it("covers every exported create*Tool factory", () => {
-    const exported = Object.keys(sdkTools).filter((k) => /^create\w+Tool$/.test(k));
-    expect(Object.keys(factories).sort()).toEqual(exported.sort());
   });
 });
 

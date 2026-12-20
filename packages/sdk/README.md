@@ -39,17 +39,8 @@ Members built from an `AgentDefinition` are always disposed after the run. Pass 
 
 New here? The exported TypeScript types are the discovery front-door and the canonical contract — every harness primitive with its import path, signature and JSDoc example (`compactTranscript`, `buildRepoMap`, `isTransientError`, `loopzero-sdk/persistence`, ...), surfaced by your editor.
 
-Two references ship inside the package — no network, pinned to the version you installed, and both
-produced by the package build (not committed), so they cannot drift from what you actually got:
-
-```
-node_modules/loopzero-sdk/docs/harness-capability-map.md   # every public symbol + its exact import specifier
-node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry, and where it is raised
-```
-
-If you are an agent: read the capability map before writing an import. Several symbols are reachable
-from more than one specifier, and a class emitted into a subpath entry is a DISTINCT nominal type
-from the one in the root bundle — import a symbol and everything you pass it to from the same
+Several symbols are reachable from more than one specifier, and a class emitted into a subpath
+entry is a DISTINCT nominal type from the one in the root bundle — import a symbol and everything you pass it to from the same
 specifier, or the call fails on a private field.
 
 Agents that consume documentation should prefer the machine-readable corpora on the docs site ([llmstxt.org](https://llmstxt.org) convention): [`llms.txt`](https://docs.getloopscale.com/llms.txt) (curated index) and [`llms-full.txt`](https://docs.getloopscale.com/llms-full.txt) (every page inlined).
@@ -1292,7 +1283,7 @@ try {
 
 ## Experimental exports
 
-Every export is stable unless its declaration carries `@experimental`; experimental names may change in any release. The list below is checked against the committed surface baseline (`tools/api-surface/sdk.json`).
+Every export is stable unless its declaration carries `@experimental`; experimental names may change in any release.
 
 ### `loopzero-sdk/a2a`
 

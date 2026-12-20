@@ -4,8 +4,7 @@ export default defineConfig({
   // `spend` is its own entry because it loads the optional peer `loopzero-sdk-budget` at runtime.
   entry: { index: "src/index.ts", spend: "src/spend.ts" },
   format: ["esm", "cjs"],
-  // Declarations come from TypeScript 7 (tools/declaration-emit/emit.mjs), not from tsup.
-  dts: false,
+  dts: true,
   sourcemap: true,
   clean: true,
   treeshake: true,

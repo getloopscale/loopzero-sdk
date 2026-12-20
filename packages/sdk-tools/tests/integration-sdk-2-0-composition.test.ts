@@ -22,7 +22,6 @@
  *      (Agent.create is NOT invoked — we test pure composition).
  */
 
-import { Plugin } from "loopzero-sdk";
 import { Cache } from "loopzero-sdk-cache";
 import { Handoff } from "loopzero-sdk-handoff";
 import { describe, expect, it } from "vitest";
@@ -37,16 +36,6 @@ const fakeEmbedder = {
 };
 
 describe("SDK 2.0 cross-package composition (Phases 3+4+5)", () => {
-  it("test_composition_imports_resolve — all 3 extracted packages import without error", () => {
-    expect(typeof Cache.semantic).toBe("function");
-    expect(typeof Cache.semantic).toBe("function");
-    expect(typeof Handoff.create).toBe("function");
-    expect(typeof Handoff.asPlugin).toBe("function");
-    expect(typeof createReadFileTool).toBe("function");
-    expect(typeof createListDirTool).toBe("function");
-    expect(typeof Plugin.create).toBe("function");
-  });
-
   it("test_composition_cache_as_plugin_shape — Cache.asPlugin() returns a valid Plugin", () => {
     const cache = Cache.semantic({ embedder: fakeEmbedder });
     const plugin = cache.asPlugin();

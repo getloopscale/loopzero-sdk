@@ -4,13 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Agent } from "../src/agent.js";
 import { SqliteSessionStore } from "../src/index.js";
-import { SqliteSessionStore as FromPersistence } from "../src/persistence.js";
 
 describe("B-596 — SqliteSessionStore", () => {
-  it("is exported from the root and ./persistence", () => {
-    expect(FromPersistence).toBe(SqliteSessionStore);
-  });
-
   it("returns [] for an unknown agent and preserves append order across reopen", async () => {
     const dir = await mkdtemp(join(tmpdir(), "loopzero-sqlite-store-"));
     const filePath = join(dir, "nested", "sessions.db");

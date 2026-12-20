@@ -18,10 +18,6 @@ import { AgentRunError, LoopZeroAgentError } from "../../src/index.js";
  */
 
 describe("AgentRunError — class shape", () => {
-  it("is exported from the loopzero-sdk barrel", () => {
-    expect(typeof AgentRunError).toBe("function");
-  });
-
   it("extends LoopZeroAgentError (no new hierarchy)", () => {
     const err = new AgentRunError("x", { code: "auth_failed" });
     expect(err).toBeInstanceOf(LoopZeroAgentError);

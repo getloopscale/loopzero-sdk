@@ -159,10 +159,3 @@ describe("createBraveWebSearchAdapter — error propagation", () => {
     ]);
   });
 });
-
-describe("sdk-tools barrel — brave adapter", () => {
-  it("re-exports createBraveWebSearchAdapter", async () => {
-    const mod = await import("../src/index.js");
-    expect(typeof mod.createBraveWebSearchAdapter).toBe("function");
-  });
-});

@@ -122,7 +122,7 @@ describe("a fact written into a configured memory directory", () => {
   });
 
   // The DATABASE follows the store into a plain directory, and stops only at the Claude Code CLI's
-  // own — see the sibling case below and `docs/memory-decisions.md` § 1.
+  // own — see the sibling case below.
   //
   // This assertion used to be the reverse, with `dir` a plain tmpdir, which pinned the § 1
   // behaviour for EVERY directory when § 1's argument reaches exactly one. The index holds

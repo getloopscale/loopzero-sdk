@@ -12,8 +12,7 @@
  * Several of these were extracted FROM a real consumer (loopcode's SWE-bench
  * harness — see the `reference:` comments in `internal/persistence/jsonl.ts`);
  * this sub-path lets that consumer adopt its own contributed pattern back from a
- * stable home. DTS is generated via tsc (this barrel reaches `internal/`, like
- * `retry`/`compaction` — see `tsconfig.tools-dts.json`).
+ * stable home.
  */
 
 // Named isolated profiles: name -> directories + environment overrides (#1052).

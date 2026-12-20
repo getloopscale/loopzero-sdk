@@ -48,10 +48,9 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/declaration-emit/emit.mjs",
+    "build": "tsup",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "loopzero-sdk": "workspace:^",

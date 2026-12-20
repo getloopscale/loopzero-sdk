@@ -6,8 +6,7 @@ export default defineConfig({
     "internal/tool-injector": "src/internal/tool-injector.ts",
   },
   format: ["esm", "cjs"],
-  // Declarations come from TypeScript 7 (tools/declaration-emit/emit.mjs), not from tsup.
-  dts: false,
+  dts: true,
   sourcemap: true,
   clean: true,
   treeshake: true,

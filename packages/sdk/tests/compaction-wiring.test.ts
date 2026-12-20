@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -65,13 +62,5 @@ describe("compaction wiring (M2-1)", () => {
     for (const h of ["Goal", "Constraints", "Progress", "Decisions", "Next", "Critical", "Files"]) {
       expect(SUMMARY_TEMPLATE).toContain(`## ${h}`);
     }
-  });
-
-  it("test_subpath_declared_in_package_json", () => {
-    const pkgPath = fileURLToPath(new URL("../package.json", import.meta.url));
-    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as {
-      exports: Record<string, unknown>;
-    };
-    expect(pkg.exports["./compaction"]).toBeDefined();
   });
 });

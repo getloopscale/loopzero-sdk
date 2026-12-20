@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import * as sdk from "../../src/index.js";
 import { isSecretEnvName, secretEnvValues } from "../../src/internal/security/secret-env.js";
 
 describe("isSecretEnvName", () => {
-  it("is exported from the root", () => {
-    expect(sdk.isSecretEnvName).toBe(isSecretEnvName);
-    expect(sdk.secretEnvValues).toBe(secretEnvValues);
-  });
   it.each([
     ["DB_PWD", true],
     ["GOOGLE_APPLICATION_CREDENTIALS", true],

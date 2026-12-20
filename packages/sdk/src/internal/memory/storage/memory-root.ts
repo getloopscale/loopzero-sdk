@@ -249,7 +249,7 @@ function claudeProjectMemoryDirFor(root: string): string {
  * untracked and readable with `strings`.
  *
  * So the index follows the store — EXCEPT into the Claude Code CLI's own directory, which is the
- * case `docs/memory-decisions.md` § 1 reasons about and settles: that CLI has no index format, so
+ * one case kept apart on purpose: that CLI has no index format, so
  * a binary there is an artefact the partner does not understand inside a directory it manages. The
  * decision keeps exactly the scope its own argument covers, and no more; every other directory is
  * a plain directory this SDK is free to own.

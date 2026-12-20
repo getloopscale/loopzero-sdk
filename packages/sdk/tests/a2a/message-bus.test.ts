@@ -88,8 +88,8 @@ describe("MessageBus", () => {
 });
 
 describe("MessageBus — an unregistered peer is a typed failure (#380 sibling)", () => {
-  // The timeout branch of these same two methods got A2ARequestTimeoutError, with a docstring quoting
-  // docs/error-codes.md — "branch on `code`, never on the message". The FIRST branch of both kept
+  // The timeout branch of these same two methods got A2ARequestTimeoutError, with a docstring saying
+  // "branch on `code`, never on the message". The FIRST branch of both kept
   // throwing a bare Error whose message embedded the address, which is the exact shape that quote
   // rejects, so a caller had no way to distinguish "nobody is listening" from any other failure.
 

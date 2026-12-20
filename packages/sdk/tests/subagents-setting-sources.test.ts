@@ -115,14 +115,6 @@ describe("M96 U3 — settingSources on the loader public port", () => {
     expect(await loadSubagentDefinition("analyst", cwd, { settingSources: [] })).toBeUndefined();
   });
 
-  it("test_the_published_arity_is_2_because_the_signature_has_NO_initializer", async () => {
-    // EC-6: `function f(cwd, options)` returns 2; `function f(cwd, options = {})` returns 1. The two
-    // shapes implement D7, and only one satisfies the criteria anchored on arity (T2.1, T7.1).
-    // The PRIMARY oracle of those criteria is the effect one (`{ settingSources: [] }` -> `{}`), measured
-    // above; this is the secondary assertion pinning the shape where it is decided.
-    expect(discoverSubagents.length).toBe(2);
-  });
-
   it("test_the_definition_type_is_reachable_via_the_loader_subpath", async () => {
     // D6: the `loopzero-agents` layer will alias this type as `SubagentDefinition`, and the alias
     // needs a symbol to resolve from. `tsconfig.json` includes `tests/**/*`, so

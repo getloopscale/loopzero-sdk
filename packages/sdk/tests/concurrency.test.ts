@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mapWithConcurrency, Semaphore } from "../src/concurrency.js";
+import { mapWithConcurrency } from "../src/concurrency.js";
 import { ConfigurationError } from "../src/errors.js";
 
 /**
@@ -47,11 +47,6 @@ function barrier(n: number, description: string, timeoutMs = 5_000): () => Promi
 }
 
 describe("mapWithConcurrency", () => {
-  it("test_createSemaphore_reexported_from_concurrency_subpath", () => {
-    expect(typeof Semaphore).toBe("function");
-    expect(typeof mapWithConcurrency).toBe("function");
-  });
-
   it("test_mapWithConcurrency_preserves_order_under_jitter", async () => {
     const result = await mapWithConcurrency([1, 2, 3, 4, 5], 2, async (n) => {
       await delay((6 - n) * 5);

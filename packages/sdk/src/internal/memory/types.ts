@@ -41,7 +41,7 @@ export interface MemoryConfig {
  * confident about the wrong thing — so a fact whose author did not say stays untyped.
  *
  * Four, not more, and deliberately: a wider vocabulary exists to drive differentiated retention, and
- * there is no retention here to differentiate. See `packages/sdk/docs/memory-decisions.md` § 2.
+ * there is no retention here to differentiate.
  */
 export type MemoryKind = "user" | "feedback" | "project" | "reference";
 

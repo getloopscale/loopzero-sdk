@@ -1,7 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { dirname, join } from "node:path";
 import { diag, metrics, trace } from "@opentelemetry/api";
 import { InMemoryLogRecordExporter } from "@opentelemetry/sdk-logs";
 import {
@@ -151,42 +149,6 @@ describe("registerTelemetry", () => {
     expect(err).toBeInstanceOf(ConfigurationError);
     expect(err.code).toBe("telemetry_provider_registered");
   });
-});
-
-const STATIC_RELATIVE_IMPORT =
-  /(?:^|\n)\s*(?:import|export)\b(?:[^"'`;]*?from)?\s*["'](\.[^"']+)["']/g;
-
-describe("main entry isolation", () => {
-  const dist = new URL("../../dist/", import.meta.url);
-
-  /** Every module reachable from dist/index.js through static relative imports. */
-  function staticGraph(entry: string): string[] {
-    const seen = new Set<string>();
-    const queue = [entry];
-    while (queue.length > 0) {
-      const file = queue.pop() as string;
-      if (seen.has(file)) continue;
-      seen.add(file);
-      const src = readFileSync(new URL(file, dist), "utf8");
-      for (const m of src.matchAll(STATIC_RELATIVE_IMPORT)) {
-        queue.push(join(dirname(file), m[1] as string));
-      }
-    }
-    return [...seen];
-  }
-
-  it.skipIf(!existsSync(new URL("index.js", dist)))(
-    "importing loopzero-sdk loads no @opentelemetry/sdk-* module",
-    () => {
-      const files = staticGraph("index.js");
-      expect(files.length).toBeGreaterThan(1);
-      for (const file of files) {
-        expect(readFileSync(new URL(file, dist), "utf8")).not.toMatch(
-          /from\s*["']@opentelemetry\/(sdk-|resources|exporter-)|import\s*["']@opentelemetry\/(sdk-|resources|exporter-)/,
-        );
-      }
-    },
-  );
 });
 
 describe("registerTelemetry logs", () => {

@@ -274,19 +274,6 @@ Audio is mono 16-bit PCM at 24 kHz both ways. An agent's hooks, permissions and 
 these tools, so pass only what the speaker may do. The connection is not reopened when it drops, and
 OpenAI ends it after 60 minutes: `closed` says so.
 
-## API reference
-
-Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `loopzero-sdk`:
-
-```
-node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
-```
-
-Both are generated from the built type declarations, so they describe the version you installed
-rather than the version someone wrote a page about.
-
 ## License
 
 Apache-2.0.

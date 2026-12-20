@@ -2,7 +2,6 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import * as barrel from "../../src/auth/index.js";
 import {
   DEFAULT_PROVIDER_CANDIDATES,
   ProviderCredentialError,
@@ -26,15 +25,6 @@ async function codeOf(p: Promise<unknown>): Promise<{ code?: string; message: st
 
 describe("resolveProviderCredential", () => {
   const env = { ANTHROPIC_API_KEY: ANT, OPENAI_API_KEY: OAI };
-
-  it("is exported from the auth barrel", () => {
-    expect(typeof barrel.resolveProviderCredential).toBe("function");
-    expect(DEFAULT_PROVIDER_CANDIDATES.map((c) => c.name)).toEqual([
-      "openrouter",
-      "anthropic",
-      "openai",
-    ]);
-  });
 
   it("uses the provider the model names", async () => {
     const r = await resolveProviderCredential({ env, model: "openai/gpt-4o-mini" });

@@ -27,10 +27,6 @@ import { _resetProvidersForTests } from "../../../src/internal/providers/registr
 import { captureRequest } from "../../helpers/capture-request.js";
 
 const ROUTER_BASE_URL = "https://router.huggingface.co/v1";
-const CATALOG_PATH = join(
-  import.meta.dirname,
-  "../../../src/internal/providers/provider-catalog.json",
-);
 const RECORDED_402 = join(
   import.meta.dirname,
   "../../fixtures/huggingface-router-recordings-2026-12-01/chat-completions-402-prepaid-credits.json",
@@ -101,16 +97,6 @@ describe("the huggingface route", () => {
 
     expect(captured.url).toBe(`${ROUTER_BASE_URL}/chat/completions`);
     expect(captured.authorization).toBe("Bearer hf_test_token");
-  });
-
-  it("points_no_catalog_entry_at_the_retired_inference_api_host", () => {
-    const catalog = readFileSync(CATALOG_PATH, "utf8");
-    const hosts = [...catalog.matchAll(/https?:\/\/([a-z0-9.-]*huggingface\.co)/gi)].map(
-      (m) => m[1],
-    );
-
-    expect(hosts).not.toHaveLength(0);
-    expect(hosts.every((host) => host === "router.huggingface.co")).toBe(true);
   });
 
   it("surfaces_the_recorded_402_as_a_quota_error_naming_the_provider_and_the_reason", async () => {

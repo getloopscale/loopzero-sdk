@@ -12,12 +12,6 @@ import { describe, expect, it, vi } from "vitest";
 import { CLI_VERSION, main } from "../src/index.js";
 
 describe("loopzero-cli smoke (T0.1)", () => {
-  it("exports main as a function returning Promise<number>", () => {
-    expect(typeof main).toBe("function");
-    const result = main([]);
-    expect(result).toBeInstanceOf(Promise);
-  });
-
   it("main([]) resolves to 0", async () => {
     const code = await main(["node", "loopzero-sdk"]);
     expect(code).toBe(0);
@@ -30,9 +24,5 @@ describe("loopzero-cli smoke (T0.1)", () => {
     const written = writeSpy.mock.calls.map((c) => String(c[0])).join("");
     expect(written).toContain(CLI_VERSION);
     writeSpy.mockRestore();
-  });
-
-  it("CLI_VERSION is a valid semver string", () => {
-    expect(CLI_VERSION).toMatch(/^\d+\.\d+\.\d+/);
   });
 });

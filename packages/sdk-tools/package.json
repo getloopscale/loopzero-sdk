@@ -200,8 +200,7 @@
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "@mozilla/readability": "^0.6.0",

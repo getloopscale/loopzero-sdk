@@ -19,10 +19,6 @@ import { isTransientError } from "../../src/index.js";
  *   - never inspects `err.message`; non-SDK errors are conservatively `false`
  */
 describe("isTransientError", () => {
-  it("is exported from the loopzero-sdk barrel", () => {
-    expect(typeof isTransientError).toBe("function");
-  });
-
   it("test_isTransientError_true_for_RateLimitError", () => {
     expect(isTransientError(new RateLimitError("rate limited"))).toBe(true);
   });

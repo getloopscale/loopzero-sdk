@@ -1,13 +1,7 @@
 /**
  * Vitest autouse setup (T6.1, ADR D60; secret-redaction-discipline EC-3 fix).
  *
- * Four responsibilities:
- *
- * 0. **Top-level (once per worker):** Run native bindings preflight
- *    (`dogfood-regressions-fix-plan` T1.1). Detects NODE_MODULE_VERSION
- *    mismatch on better-sqlite3 + auto-rebuilds before any test loads it.
- *    See: ../../tools/preflight-native-bindings.mjs + CLAUDE.md > "Native
- *    bindings discipline".
+ * Responsibilities:
  *
  * 1. (beforeEach) Isolates `LOOPZERO_HOME` per-test in a fresh tmpdir.
  *    Prevents tests from writing into the developer's real `~/.loopzero/`
@@ -41,11 +35,6 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, beforeEach } from "vitest";
-// dogfood-regressions-fix-plan v1.1 T1.1 — top-level preflight.
-// Top-level await is supported in vitest setupFiles (ESM context). If it
-// fails (e.g., rebuild blew up), it `process.exit(1)` with an actionable
-// message before any test loads.
-import { ensureNativeBindings } from "../../tools/preflight-native-bindings.mjs";
 // Import directly from the canonical module (not via the `_test-reset.ts`
 // re-export shim) to avoid any possibility of a separate module instance
 // between setup and tests when path-resolvers normalize differently.
@@ -73,8 +62,6 @@ import { removeTempDirRobustSync } from "./tests/helpers/temp-workspace.js";
 // leftover `.tmp` file — while passing in isolation on every other
 // configuration. Calling `import()` only once `beforeEach` actually runs defers
 // the chain until after the test file's own mock hoisting has been registered.
-
-await ensureNativeBindings();
 
 // loopzero-sdk-biome-cleanup 2026-05-30 — fix HOME-race root cause.
 //

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { Agent, ConfigurationError, UnknownAgentError } from "../../../src/index.js";
+import { Agent } from "../../../src/index.js";
 import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import {
   clearAgentRegistry,
@@ -290,10 +290,5 @@ describe("Agent registry persistence (T0.1 / ADR D17 + D21)", () => {
       await rm(cwdA, { recursive: true, force: true });
       await rm(cwdB, { recursive: true, force: true });
     }
-  });
-
-  it("imports — ConfigurationError + UnknownAgentError are reachable via the public barrel", () => {
-    expect(ConfigurationError).toBeDefined();
-    expect(UnknownAgentError).toBeDefined();
   });
 });

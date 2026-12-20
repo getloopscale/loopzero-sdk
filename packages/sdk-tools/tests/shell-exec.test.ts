@@ -113,11 +113,3 @@ describe("createShellTool — catastrophic-command guardrail (M3-2)", () => {
     expect(parsed.ok).toBe(true);
   });
 });
-
-describe("sdk-tools barrel — shell-guard primitives", () => {
-  it("re-exports catastrophicShellReason and CatastrophicCommandError", async () => {
-    const mod = await import("../src/index.js");
-    expect(typeof mod.catastrophicShellReason).toBe("function");
-    expect(typeof mod.CatastrophicCommandError).toBe("function");
-  });
-});

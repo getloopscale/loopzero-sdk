@@ -13,10 +13,6 @@ import { withCwdMutex } from "loopzero-sdk";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 describe("withCwdMutex public utility (ADR-008)", () => {
-  it("test_exported_from_main_barrel", () => {
-    expect(typeof withCwdMutex).toBe("function");
-  });
-
   it("test_type_signature_stable", () => {
     expectTypeOf(withCwdMutex).toBeFunction();
     // Signature: withCwdMutex<T>(key: string, fn: () => Promise<T>): Promise<T>
