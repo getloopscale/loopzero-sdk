@@ -181,6 +181,10 @@ function keyWillFlowToProvider(apiKey: string, provider: string | undefined): bo
  * The provider the run will hand `apiKey` to. The key's own vendor can outrank the model's prefix, so
  * judging the key against the prefix refused an OpenRouter key for `anthropic/...`, which OpenRouter
  * serves. An explicit route to another provider still wins over the key.
+ *
+ * Only the top-level key is read that way, because `resolveRunProvider` reads only that one. A key
+ * from `providers.apiKeys` goes to the provider it is filed under, so it is judged against that
+ * provider: an OpenRouter key in the `anthropic` pool reached Anthropic unchecked (loopzero-sdk#183).
  */
 function keyDestination(
   options: AgentOptions,
@@ -188,6 +192,7 @@ function keyDestination(
   modelProvider: string | undefined,
 ): string | undefined {
   if (modelProvider === undefined) return undefined;
+  if (apiKey !== resolveApiKey(options.apiKey)) return modelProvider;
   const owner = keyProviderForModel(apiKey, modelProvider);
   const route = options.providers?.routes?.[0]?.provider;
   return owner !== undefined && (route === undefined || route === owner) ? owner : modelProvider;
