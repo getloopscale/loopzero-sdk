@@ -96,16 +96,15 @@ export async function* subscribe<TInput, TOutput>(
   while (true) {
     if (opts.signal?.aborted) return;
     try {
-      const inputWithCursor = mergeLastEventId(input, lastEventId);
       const chosen = await selectTransport(transport, name, opts);
       if (chosen === "ws") {
-        for await (const out of openWs<TOutput>(name, inputWithCursor, opts)) {
+        for await (const out of openWs<TOutput>(name, input, lastEventId, opts)) {
           if (out.lastEventId !== undefined) lastEventId = out.lastEventId;
           attempt = 0; // reset backoff on successful frame
           yield out.value;
         }
       } else {
-        for await (const out of openSse<TOutput>(name, inputWithCursor, opts)) {
+        for await (const out of openSse<TOutput>(name, input, lastEventId, opts)) {
           if (out.lastEventId !== undefined) lastEventId = out.lastEventId;
           attempt = 0;
           yield out.value;
@@ -140,6 +139,7 @@ interface FrameOut<T> {
 async function* openSse<T>(
   name: string,
   input: unknown,
+  lastEventId: string | undefined,
   opts: SubscribeOptions,
 ): AsyncIterable<FrameOut<T>> {
   const url = `${stripTrailingSlash(opts.baseUrl)}/api/subscriptions/${encodeURIComponent(name)}?input=${encodeURIComponent(JSON.stringify(input))}`;
@@ -149,6 +149,8 @@ async function* openSse<T>(
     headers: {
       accept: "text/event-stream",
       ...(opts.headers ?? {}),
+      // The resume token travels where the server reads `ctx.lastEventId` from, as EventSource does.
+      ...(lastEventId !== undefined ? { "last-event-id": lastEventId } : {}),
     },
     ...(opts.signal !== undefined ? { signal: opts.signal } : {}),
   });
@@ -181,6 +183,7 @@ async function* openSse<T>(
 async function* openWs<T>(
   name: string,
   input: unknown,
+  lastEventId: string | undefined,
   opts: SubscribeOptions,
 ): AsyncIterable<FrameOut<T>> {
   const baseUrl = stripTrailingSlash(opts.baseUrl);
@@ -238,7 +241,14 @@ async function* openWs<T>(
   });
 
   // Send subscribe request after handshake.
-  ws.send(JSON.stringify({ kind: "subscribe", name, input }));
+  ws.send(
+    JSON.stringify({
+      kind: "subscribe",
+      name,
+      input,
+      ...(lastEventId !== undefined ? { lastEventId } : {}),
+    }),
+  );
 
   if (opts.signal !== undefined) {
     opts.signal.addEventListener("abort", () => ws.close(), { once: true });
@@ -297,15 +307,6 @@ async function selectTransport(
     return "ws";
   }
   return "sse";
-}
-
-function mergeLastEventId(input: unknown, lastEventId: string | undefined): unknown {
-  if (lastEventId === undefined) return input;
-  if (input === null || typeof input !== "object" || Array.isArray(input)) {
-    // Cannot merge into primitive — return as-is.
-    return input;
-  }
-  return { ...(input as object), lastEventId };
 }
 
 function stripTrailingSlash(s: string): string {
