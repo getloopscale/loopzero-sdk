@@ -437,15 +437,7 @@ export class LocalAgent implements SDKAgent {
     try {
       run = await this.sendLocked(message, options);
     } catch (err) {
-      turn.sendSpan.recordException(err);
-      turn.sendSpan.setStatus({
-        code: 2,
-        message: err instanceof Error ? err.message : String(err),
-      });
-      turn.sendSpan.end();
-      this.activeTurn = undefined;
-      this.activeSendSpan = undefined;
-      rej(err);
+      this.#failTurnSetup(err, turn.sendSpan, steer, { resolve: res, reject: rej });
       reject(err);
       return;
     }
@@ -488,6 +480,28 @@ export class LocalAgent implements SDKAgent {
       this.activeSendSpan = undefined;
       followUpUnsteered((text) => this.send(text), steer.closeAndTake());
     }
+  }
+
+  /**
+   * Ends a turn whose setup threw. A message steered in while setup ran was never picked up, so it
+   * runs as a followup turn and its callers get that turn, as `queueMode: "steer"` promises; with
+   * nothing steered they get the setup error (loopzero-sdk#187).
+   */
+  #failTurnSetup(
+    err: unknown,
+    sendSpan: OTelSpan,
+    steer: TurnSteerQueue,
+    steering: { resolve: (run: Run) => void; reject: (err: unknown) => void },
+  ): void {
+    sendSpan.recordException(err);
+    sendSpan.setStatus({ code: 2, message: err instanceof Error ? err.message : String(err) });
+    sendSpan.end();
+    this.activeTurn = undefined;
+    this.activeSendSpan = undefined;
+    const leftover = steer.closeAndTake();
+    if (leftover.length > 0)
+      this.send(leftover.join("\n\n")).then(steering.resolve, steering.reject);
+    else steering.reject(err);
   }
 
   private async sendLocked(message: string | SDKUserMessage, options: SendOptions): Promise<Run> {
