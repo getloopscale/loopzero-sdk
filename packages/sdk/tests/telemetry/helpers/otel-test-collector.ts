@@ -108,8 +108,12 @@ export function findSpanOrThrow(name: string): CapturedSpan {
  * shows up as soon as that microtask runs — polling waits exactly that long instead
  * of betting on a magic constant. A genuinely never-emitted span still fails (the
  * poll times out), so this tolerates scheduling jitter without masking a real bug.
+ *
+ * The deadline is the suite's usual wait bound (10 s, as in the workflow tests). A found span
+ * returns at once, so the bound only matters on a loaded machine: at 1 s, a full suite run under
+ * swap missed a span that a lone run found every time (#190).
  */
-export async function findSpanEventually(name: string, timeoutMs = 1000): Promise<CapturedSpan> {
+export async function findSpanEventually(name: string, timeoutMs = 10_000): Promise<CapturedSpan> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const spans = exporter === undefined ? [] : getEmittedSpans();
