@@ -177,17 +177,36 @@ export async function mountSubscriptions(opts: MountOptions): Promise<MountedSub
     loaded.push(name);
   }
   const wsAdapter = createNodeWsAdapter();
+  const lifecycle: MountLifecycle = {
+    closed: false,
+    sseRequests: new Set(),
+    wsConnections: new Map(),
+  };
   return {
     loaded,
-    handleSseRequest: (req, res) => handleSseRequest(runtime, req, res),
+    handleSseRequest: (req, res) => handleSseRequest(runtime, lifecycle, req, res),
     handleWsUpgrade: async (req, socket, head) => {
+      if (lifecycle.closed) {
+        (socket as { destroy: () => void }).destroy();
+        return;
+      }
       const ctx = nodeRequestToUpgradeContext(req);
       const handle = await wsAdapter.upgrade(ctx, { req, socket, head });
       if (handle === null) {
         (socket as { destroy: () => void }).destroy();
         return;
       }
-      wireWsConnection(runtime, handle);
+      wireWsConnection(runtime, lifecycle, handle);
+    },
+    close: () => {
+      lifecycle.closed = true;
+      for (const request of lifecycle.sseRequests) request.abort();
+      lifecycle.sseRequests.clear();
+      for (const [handle, cancelSubscriptions] of lifecycle.wsConnections) {
+        cancelSubscriptions();
+        handle.close(1001, "server shutting down");
+      }
+      lifecycle.wsConnections.clear();
     },
   };
 }
@@ -205,6 +224,20 @@ export interface MountedSubscriptions {
   handleSseRequest: (req: unknown, res: unknown) => Promise<void>;
   /** Wire as http server `upgrade` listener. */
   handleWsUpgrade: (req: unknown, socket: unknown, head: unknown) => Promise<void>;
+  /**
+   * Cancel every active subscription for a server shutdown: each handler's `ctx.signal` aborts, each
+   * SSE response ends and each WebSocket closes with code 1001. Later requests get HTTP 503 and later
+   * upgrades are refused. Call it before `server.close()`, which waits for open connections.
+   */
+  close: () => void;
+}
+
+/** What {@link MountedSubscriptions.close} cancels, and whether it has run. */
+interface MountLifecycle {
+  closed: boolean;
+  readonly sseRequests: Set<AbortController>;
+  /** Each open WebSocket, with the function that cancels the subscriptions it carries. */
+  readonly wsConnections: Map<import("./types.js").WebSocketHandle, () => void>;
 }
 
 async function readManifest(opts: MountOptions): Promise<SubscriptionManifest | undefined> {
@@ -261,6 +294,7 @@ function isSubscriptionDescriptor(value: unknown): boolean {
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: handleSseRequest orchestrates parse + auth + framing + cleanup — refactor candidate
 async function handleSseRequest(
   runtime: SubscriptionRuntime,
+  lifecycle: MountLifecycle,
   reqRaw: unknown,
   resRaw: unknown,
 ): Promise<void> {
@@ -274,6 +308,12 @@ async function handleSseRequest(
     write(chunk: string | Uint8Array): boolean;
     end(): void;
   };
+  if (lifecycle.closed) {
+    res.writeHead(503, { "content-type": "text/plain" });
+    res.write("subscriptions are shutting down");
+    res.end();
+    return;
+  }
   if (typeof req.url !== "string") {
     res.writeHead(400, { "content-type": "text/plain" });
     res.write("missing url");
@@ -312,15 +352,18 @@ async function handleSseRequest(
     disconnect: (_code, _reason) => ac.abort(),
   };
   let result: ReturnType<SubscriptionRuntime["dispatch"]>;
+  lifecycle.sseRequests.add(ac);
   try {
     result = runtime.dispatch(dispatchOpts);
   } catch (cause) {
+    lifecycle.sseRequests.delete(ac);
     res.writeHead(400, { "content-type": "text/plain" });
     res.write((cause as Error).message);
     res.end();
     return;
   }
   if (result.transport !== "sse") {
+    lifecycle.sseRequests.delete(ac);
     res.writeHead(500, { "content-type": "text/plain" });
     res.write("dispatch returned non-SSE result for SSE request");
     res.end();
@@ -333,6 +376,15 @@ async function handleSseRequest(
     "x-accel-buffering": "no",
   });
   const reader = result.stream.getReader();
+  // A cancelled subscription (`ctx.disconnect()`, `close()`, the client leaving) ends the response
+  // now, even while the handler is still awaiting: cancelling the reader settles the pending read.
+  const stop = () => {
+    reader.cancel().catch((cause: unknown) => {
+      process.emitWarning(`SSE subscription "${name}" did not cancel cleanly: ${String(cause)}`);
+    });
+  };
+  if (ac.signal.aborted) stop();
+  else ac.signal.addEventListener("abort", stop, { once: true });
   try {
     while (true) {
       const { done, value } = await reader.read();
@@ -340,6 +392,8 @@ async function handleSseRequest(
       if (value !== undefined) res.write(value);
     }
   } finally {
+    ac.signal.removeEventListener("abort", stop);
+    lifecycle.sseRequests.delete(ac);
     reader.releaseLock();
     res.end();
   }
@@ -347,9 +401,15 @@ async function handleSseRequest(
 
 function wireWsConnection(
   runtime: SubscriptionRuntime,
+  lifecycle: MountLifecycle,
   handle: import("./types.js").WebSocketHandle,
 ): void {
   const subs: Map<string, { ac: AbortController; iterable: AsyncIterable<WireFrame> }> = new Map();
+  const cancelSubscriptions = () => {
+    for (const { ac } of subs.values()) ac.abort();
+    subs.clear();
+  };
+  lifecycle.wsConnections.set(handle, cancelSubscriptions);
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: onMessage callback multiplexes subscribe/abort/resume kinds + per-sub lifecycle — refactor candidate
   handle.onMessage((data) => {
     const text = typeof data === "string" ? data : new TextDecoder().decode(data);
@@ -407,8 +467,8 @@ function wireWsConnection(
     }
   });
   handle.onClose(() => {
-    for (const { ac } of subs.values()) ac.abort();
-    subs.clear();
+    lifecycle.wsConnections.delete(handle);
+    cancelSubscriptions();
   });
 }
 
