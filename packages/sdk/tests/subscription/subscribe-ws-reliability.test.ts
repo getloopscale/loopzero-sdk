@@ -86,6 +86,27 @@ for (const code of [1000, undefined]) {
   });
 }
 
+it("ends without reconnecting when the server closes with an application code (4001)", async () => {
+  const t = await startServer();
+  let connections = 0;
+  accept(t, (peer) => {
+    connections += 1;
+    const first = connections === 1;
+    peer.once("message", () => {
+      // A reconnect would be answered with an end frame, so a wrong reconnect shows in the count.
+      if (!first) return peer.send(JSON.stringify({ type: "end" }));
+      peer.send(JSON.stringify({ type: "data", data: 100 }), () => peer.close(4001, "revoked"));
+    });
+  });
+
+  const values = await collect(
+    subscribe("feed", {}, { baseUrl: t.baseUrl, transport: "ws", retryDelayMs: () => 0 }),
+  );
+
+  expect(values).toEqual([100]);
+  expect(connections).toBe(1);
+});
+
 it("treats a server going away (1001) as a disconnect to reconnect from", async () => {
   const t = await startServer();
   let connections = 0;

@@ -272,11 +272,13 @@ async function* openWs<T>(
       if (incoming.length === 0) {
         if (closed) {
           if (closeError !== undefined) throw closeError;
-          // The server ends a stream with an `end` frame. A close without one is a deliberate end
-          // only with 1000, or with 1005 (a close frame with no code, which `ctx.disconnect()`
-          // sends by default). Anything else, such as 1006 for a dropped socket or 1001 for a
-          // server going away, is a disconnect, which `subscribe` reconnects from.
-          if (closeEvent.code !== undefined && DELIBERATE_CLOSE_CODES.has(closeEvent.code)) return;
+          // The server ends a stream with an `end` frame. A close without one is still a
+          // deliberate end with 1000, with 1005 (a close frame with no code, which
+          // `ctx.disconnect()` sends by default), or with an application code (4000 to 4999),
+          // which only the server's own `ctx.disconnect(code)` sends. Anything else, such as 1006
+          // for a dropped socket or 1001 for a server going away, is a disconnect, which
+          // `subscribe` reconnects from.
+          if (isDeliberateClose(closeEvent.code)) return;
           throw new SubscriptionDisconnectError(
             `WebSocket closed with code ${closeEvent.code ?? "(none)"} before the stream ended`,
             {
@@ -317,8 +319,11 @@ async function* openWs<T>(
   }
 }
 
-/** Normal closure (1000) and a close frame that carried no code (1005). */
-const DELIBERATE_CLOSE_CODES: ReadonlySet<number> = new Set([1000, 1005]);
+/** Normal closure (1000), a close frame that carried no code (1005), or an application code. */
+function isDeliberateClose(code: number | undefined): boolean {
+  if (code === undefined) return false;
+  return code === 1000 || code === 1005 || (code >= 4000 && code <= 4999);
+}
 
 /**
  * The WebSocket handshake failed: the upgrade was refused or the socket closed before it opened.
