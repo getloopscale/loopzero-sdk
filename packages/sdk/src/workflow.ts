@@ -25,11 +25,13 @@
 
 import type { ZodType } from "zod";
 import { z } from "zod";
+import type { Classifier, ClassifierQuestions, ClassifierResult } from "./classifier.js";
 import { ConfigurationError } from "./errors.js";
 import { persistenceSchemaFor } from "./internal/persistence/persistence-schema.js";
 import { sanitizeIdentifier } from "./internal/security/path-guard.js";
 import { createEventStream } from "./internal/workflow/event-stream.js";
 import type { SDKAgent } from "./types/agent.js";
+import type { DecisionContext } from "./types/decision.js";
 import type { MessageOrigin } from "./types/run.js";
 import type {
   AgentStep,
@@ -716,6 +718,42 @@ export function fn<I = unknown, O = unknown>(
     ...(opts?.retry !== undefined ? { retry: opts.retry } : {}),
     ...(opts?.compensate !== undefined ? { compensate: opts.compensate } : {}),
   };
+}
+
+/**
+ * A step that runs a {@link Classifier} over its input and outputs the {@link ClassifierResult}, so
+ * a following `.branch()` can route on `answers`. `state` picks what is classified from the step
+ * input; default: the input itself. The step's signal cancels the call, and a failed call fails the
+ * step with the classifier's error, so the step's `retry` policy applies to it.
+ *
+ * ```ts
+ * Workflow.create({ name: "triage" })
+ *   .then(classifierStep(triage))
+ *   .branch(
+ *     [[(r) => routeOf(r) === "billing", [billingStep]]],
+ *     { fallback: [supportStep] },
+ *   )
+ * ```
+ *
+ * @public
+ */
+export function classifierStep<QS extends ClassifierQuestions, I = DecisionContext>(
+  classifier: Classifier<QS>,
+  opts?: {
+    /** Step id. Default `classify_<classifier id>`, sanitized to the step id alphabet. */
+    id?: string;
+    /** What to classify from the step input. Default: the input. */
+    state?: (input: I) => DecisionContext;
+    retry?: RetryPolicy;
+  },
+): FnStep {
+  const id = opts?.id ?? `classify_${classifier.id.toLowerCase().replace(/[^a-z0-9_-]/g, "_")}`;
+  const pick = opts?.state ?? ((input: I) => input as DecisionContext);
+  return fn<I, ClassifierResult<QS>>(
+    id,
+    (input, ctx) => classifier.decide({ state: pick(input), signal: ctx.signal }),
+    opts?.retry !== undefined ? { retry: opts.retry } : undefined,
+  );
 }
 
 /**

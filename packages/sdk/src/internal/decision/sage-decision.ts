@@ -24,7 +24,10 @@ import type { SystemOneAnswer } from "./system-one-run.js";
 import { systemOneFailure } from "./system-one-transport.js";
 
 /** Check `question` as Levanto's System One limits and Sage's image limits do, before any request. */
-function checkQuestion(question: DecisionQuestion, dialect: SystemOneDialect): void {
+function checkQuestion(
+  question: DecisionQuestion,
+  dialect: SystemOneDialect,
+): asserts question is Exclude<DecisionQuestion, { kind: "box" }> {
   const problem = decisionRequestProblem(question);
   if (problem !== undefined) throw new DecisionRequestError(problem);
   const plan = planSystemOneQuestion(question, dialect);

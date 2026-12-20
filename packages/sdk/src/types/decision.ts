@@ -67,18 +67,45 @@ export interface ScoreDecisionQuestion extends DecisionQuestionBase {
   integer?: boolean;
 }
 
+/**
+ * Where something is in an image: ask with `question` naming the target ("The signature"), and the
+ * answer is a {@link DecisionBox}. Only a decision model that reads images answers it, with the image
+ * passed in the backend's options: TypeSafe (`provider: "typesafe"`) or Liquid. Every other backend
+ * refuses it before any request. A model that cannot find the target refuses that question.
+ *
+ * @public
+ */
+export interface BoxDecisionQuestion extends DecisionQuestionBase {
+  kind: "box";
+}
+
+/**
+ * A rectangle in an image, as fractions of its size measured from the top-left corner: `top` and
+ * `bottom` of the height, `left` and `right` of the width. Each is from 0 to 1, with `left < right`
+ * and `top < bottom`.
+ *
+ * @public
+ */
+export interface DecisionBox {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
 /** Any decision question. @public */
 export type DecisionQuestion =
   | BooleanDecisionQuestion
   | ChoiceDecisionQuestion<string>
-  | ScoreDecisionQuestion;
+  | ScoreDecisionQuestion
+  | BoxDecisionQuestion;
 
 /** The answer kinds a decision question can declare. @public */
 export type DecisionKind = DecisionQuestion["kind"];
 
 /**
- * The type of the answer value for question `Q`: `boolean`, the union of its option labels, or
- * `number`.
+ * The type of the answer value for question `Q`: `boolean`, the union of its option labels, a
+ * `number`, or a {@link DecisionBox}.
  *
  * @public
  */
@@ -86,11 +113,13 @@ export type DecisionValue<Q extends DecisionQuestion> = Q extends { kind: "boole
   ? boolean
   : Q extends { kind: "score" }
     ? number
-    : Q extends { options: readonly (infer L extends string)[] }
-      ? L
-      : Q extends { options: infer R }
-        ? Extract<keyof R, string>
-        : never;
+    : Q extends { kind: "box" }
+      ? DecisionBox
+      : Q extends { options: readonly (infer L extends string)[] }
+        ? L
+        : Q extends { options: infer R }
+          ? Extract<keyof R, string>
+          : never;
 
 /** Token usage summed over every attempt of one decision. @public */
 export interface DecisionUsage {

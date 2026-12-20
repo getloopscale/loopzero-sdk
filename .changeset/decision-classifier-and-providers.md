@@ -1,0 +1,9 @@
+---
+"loopzero-sdk": minor
+---
+
+`loopzero-sdk/decision` gains `Classifier`, a named set of decision questions asked about one state and answered by a chat model (`ClassifierBackend.chat`), a native decision model (`ClassifierBackend.native`) or Liquid (`ClassifierBackend.liquid`). `decide({ state })` returns one typed answer per question, with a refusal as that question's answer, and throws `ClassifierError` naming each question that got no answer. Three things are built on it: `ClassifierProcessor.create` turns a classifier into an input or output guardrail that blocks, rewrites or lets the text through and fails closed unless `errorStrategy: "warn"`; `classifierStep` runs one as a workflow step; and `Scorers.classifier` scores one question of it in an eval.
+
+`evaluateNativeDecision` reaches ten more providers: `typesafe`, `baseten`, `perplexity`, `heygen`, `parallel`, `scaledown`, `openai` (OpenAI Decisions), `gateway` (the Vercel AI Gateway), `google` (Gemini Decisions) and `vertex` (Gemini Decisions on Vertex AI, with the new `project` and `location` options and an OAuth access token as the key). TypeSafe also takes `longContext`. Each one reads its key from the variable its docs name, and sends images the way its docs ask.
+
+A decision question has a fourth kind, `box`: where something is in an image, answered as `{ top, bottom, left, right }`, each a fraction of the image. TypeSafe answers it over any images and Liquid over exactly one; Liquid's `box: null` is a refusal. Every other backend refuses a box before any request, a native provider with `NativeUnsupportedQuestionError` reason `box_not_supported`, and a chat model or a reranker with `DecisionRequestError`. Code that switches on a question's `kind` or a result's `estimate.kind` now has a `box` case to handle.
