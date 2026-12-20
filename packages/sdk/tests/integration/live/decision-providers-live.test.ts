@@ -4,7 +4,8 @@
  * Each provider's block is skipped unless `LOOPZERO_LIVE_<PROVIDER>=1` and one of its key variables
  * are set (`LOOPZERO_LIVE_TYPESAFE` and `TYPESAFE_AI_API_KEY`, `LOOPZERO_LIVE_OPENAI` and
  * `OPENAI_API_KEY`, and so on; Vertex also needs `GOOGLE_VERTEX_PROJECT`). Each run is billed by the
- * provider.
+ * provider. On 2026-12-20 TypeSafe (`jev-latest`) passed all three tests, the box included; the
+ * other providers have not run, for want of a key.
  *
  *   LOOPZERO_LIVE_TYPESAFE=1 TYPESAFE_AI_API_KEY=... \
  *     pnpm --filter=loopzero-sdk exec vitest run tests/integration/live/decision-providers-live.test.ts
@@ -47,9 +48,12 @@ function enabled(provider: NativeDecisionProvider): boolean {
   return flag && key;
 }
 
-/** A 64x64 white PNG with a red square from (16, 8) to (40, 32), as a data URL. */
+/**
+ * A 512x512 white PNG with a red square from (128, 64) to (320, 256), as a data URL. TypeSafe refuses
+ * a 64x64 image with "Invalid image dimensions" (observed 2026-12-20).
+ */
 function redSquarePng(): string {
-  const size = 64;
+  const size = 512;
   const crc = (bytes: Buffer): number => {
     let c = ~0;
     for (const byte of bytes) {
@@ -74,7 +78,7 @@ function redSquarePng(): string {
   for (let y = 0; y < size; y++) {
     rows.push(0);
     for (let x = 0; x < size; x++) {
-      const red = x >= 16 && x < 40 && y >= 8 && y < 32;
+      const red = x >= 128 && x < 320 && y >= 64 && y < 256;
       rows.push(255, red ? 0 : 255, red ? 0 : 255);
     }
   }
