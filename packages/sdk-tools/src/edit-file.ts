@@ -2,7 +2,8 @@
  * `edit_file` — built-in tool for coding agents.
  *
  * Replaces a string in a project-relative file. Tries exact match first,
- * then whitespace-normalized match. Creates a `.bak` backup before editing.
+ * then whitespace-normalized match. Creates a `.bak` backup before editing unless the caller
+ * passes `backup: false`.
  *
  * Return shape (always a JSON string):
  *   - `{ ok: true, replacements: 1 }` on success
@@ -55,6 +56,15 @@ export interface CreateEditFileToolOptions {
   /** Optional injected filesystem (`loopzero-sdk/filesystem`) — when provided, the read + `.bak` backup +
    *  write go through the backend (surface-agnostic); omitted ⇒ the local `fs` path (byte-identical). */
   filesystem?: FilesystemProvider;
+  /**
+   * Copy the file's previous content to `<path>.bak` before each successful edit. Default: `true`.
+   *
+   * Pass `false` when the workspace has its own history (a git checkout, a sandbox snapshot) and a
+   * `.bak` next to every edited file is clutter. With `false` the tool writes only the edited file,
+   * on the local disk and through `filesystem` alike, and the description sent to the model drops
+   * the backup sentence. A pre-existing `<path>.bak` is then left as it is, symlink or not.
+   */
+  backup?: boolean;
 }
 
 type EditOutcome = { ok: true; result: string } | { ok: false; error: "no_match" };
@@ -96,6 +106,7 @@ async function editViaBackend(
   path: string,
   old_string: string,
   new_string: string,
+  backup: boolean,
 ): Promise<string> {
   const backend = await resolveFilesystem(filesystem, ctx ?? {});
   let content: string;
@@ -111,7 +122,7 @@ async function editViaBackend(
   }
   const outcome = computeEdit(content, old_string, new_string);
   if (!outcome.ok) return JSON.stringify({ ok: false, error: "no_match", path });
-  await backend.writeFile(`${path}.bak`, content);
+  if (backup) await backend.writeFile(`${path}.bak`, content);
   await backend.writeFile(path, outcome.result);
   return JSON.stringify({ ok: true, replacements: 1 });
 }
@@ -123,6 +134,7 @@ async function editViaLocal(
   path: string,
   old_string: string,
   new_string: string,
+  backup: boolean,
 ): Promise<string> {
   const absolutePath = safePathJoin(projectRoot, anchorPath(baseDir, path));
   let content: string;
@@ -137,6 +149,21 @@ async function editViaLocal(
   }
   const outcome = computeEdit(content, old_string, new_string);
   if (!outcome.ok) return JSON.stringify({ ok: false, error: "no_match", path });
+  if (backup) {
+    const backupError = await writeLocalBackup(absolutePath, content, path);
+    if (backupError !== null) return backupError;
+  }
+  await writeFile(absolutePath, outcome.result, "utf-8");
+  return JSON.stringify({ ok: true, replacements: 1 });
+}
+
+/** Write `<absolutePath>.bak` without following a symlink there. Returns an error JSON string when
+ *  the backup path is unsafe, or null once the backup is written. */
+async function writeLocalBackup(
+  absolutePath: string,
+  content: string,
+  path: string,
+): Promise<string | null> {
   // The backup path is predictable, and the project-root guard above validated `path` — not
   // `<path>.bak`. Planting a symlink there made `copyFile` follow it and write outside the root:
   // an arbitrary write from a tool the caller only authorised to edit one file (CodeQL
@@ -161,8 +188,7 @@ async function editViaLocal(
     }
     throw err;
   }
-  await writeFile(absolutePath, outcome.result, "utf-8");
-  return JSON.stringify({ ok: true, replacements: 1 });
+  return null;
 }
 
 /** Shared path-scope guard for both fs paths — returns an error JSON string, or null when the path is safe. */
@@ -183,7 +209,7 @@ function editScopeError(path: string, projectRoot: string, baseDir: string): str
 
 /**
  * Build the `edit_file` tool: replace one occurrence of `old_string` with `new_string` in place,
- * after copying the previous content to `<path>.bak`.
+ * after copying the previous content to `<path>.bak` (skipped with `backup: false`).
  *
  * Three matching attempts run in order and the first hit wins — the exact substring, then the same
  * text with runs of whitespace collapsed, then a line-based ladder tolerating trailing whitespace and
@@ -198,6 +224,7 @@ function editScopeError(path: string, projectRoot: string, baseDir: string): str
  */
 export function createEditFileTool(opts: CreateEditFileToolOptions): CustomTool {
   const { projectRoot, filesystem } = opts;
+  const backup = opts.backup ?? true;
   const baseDir = resolveBaseDir("createEditFileTool", projectRoot, opts.baseDir);
 
   return Tool.create({
@@ -206,7 +233,9 @@ export function createEditFileTool(opts: CreateEditFileToolOptions): CustomTool 
       opts.description ??
       "Make an exact string replacement in a project-relative file. Replaces the FIRST occurrence " +
         "of old_string with new_string (a whitespace-normalized fallback is attempted if the exact " +
-        "match fails) and writes a .bak backup first. Read the file first so old_string matches the " +
+        "match fails)" +
+        (backup ? " and writes a .bak backup first" : "") +
+        ". Read the file first so old_string matches the " +
         "on-disk text exactly; include enough surrounding context to make it unique — only the first " +
         "match is replaced, so a too-short old_string can edit the wrong location. old_string must be " +
         "non-empty and differ from new_string; to change every occurrence, call edit_file repeatedly. " +
@@ -229,8 +258,8 @@ export function createEditFileTool(opts: CreateEditFileToolOptions): CustomTool 
 
       // Injected filesystem (surface-agnostic) ⇒ read/backup/write via the backend; absent ⇒ local `fs`.
       return filesystem !== undefined
-        ? editViaBackend(filesystem, ctx, path, old_string, new_string)
-        : editViaLocal(projectRoot, baseDir, path, old_string, new_string);
+        ? editViaBackend(filesystem, ctx, path, old_string, new_string, backup)
+        : editViaLocal(projectRoot, baseDir, path, old_string, new_string, backup);
     },
   });
 }
