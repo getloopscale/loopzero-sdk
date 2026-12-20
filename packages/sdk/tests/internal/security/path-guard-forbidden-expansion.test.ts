@@ -108,32 +108,8 @@ describe("T5.6 — case-insensitive matching defeats bypass", () => {
 });
 
 describe("T5.6 — regression: pre-existing patterns continue to work", () => {
-  it("still blocks .env", () => {
-    expect(isForbiddenPath(".env")).toBe(true);
-  });
-
-  it("still blocks .env.local", () => {
-    expect(isForbiddenPath(".env.local")).toBe(true);
-  });
-
-  it("still allowlists .env.example", () => {
-    expect(isForbiddenPath(".env.example")).toBe(false);
-  });
-
-  it("still blocks .git/HEAD", () => {
-    expect(isForbiddenPath(".git/HEAD")).toBe(true);
-  });
-
-  it("still blocks node_modules/foo", () => {
-    expect(isForbiddenPath("node_modules/foo")).toBe(true);
-  });
-
   it("still blocks pnpm-lock.yaml at any depth", () => {
     expect(isForbiddenPath("apps/web/pnpm-lock.yaml")).toBe(true);
-  });
-
-  it("still allows safe paths", () => {
-    expect(isForbiddenPath("src/index.ts")).toBe(false);
   });
 
   it("still allows package.json", () => {

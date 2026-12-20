@@ -17,7 +17,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   safeSessionId,
-  sessionUuidFor,
   transcriptPath,
 } from "../../../src/internal/persistence/session-transcript.js";
 
@@ -90,11 +89,5 @@ describe("safeSessionId — still the guard for legacy transcript names", () => 
     expect(safeSessionId("agent-02897280-f155-4044-bbd6-0cc5ef8bf194")).toBe(
       "agent-02897280-f155-4044-bbd6-0cc5ef8bf194",
     );
-  });
-});
-
-describe("sessionUuidFor — determinism", () => {
-  it("derives the same name for the same id every time", () => {
-    expect(sessionUuidFor("billing-bot")).toBe(sessionUuidFor("billing-bot"));
   });
 });

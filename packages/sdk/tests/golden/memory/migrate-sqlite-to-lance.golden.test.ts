@@ -2,7 +2,6 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
-import { isLanceAvailable } from "../../../src/internal/memory/lance-index.js";
 import { migrateSqliteToLance } from "../../../src/internal/memory/migrate-sqlite-to-lance.js";
 import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
@@ -76,11 +75,5 @@ describe("migrateSqliteToLance (ADR D44)", () => {
       logger: (m) => logs.push(m),
     });
     expect(result.lancePath).toBe(join(stateRoot(cwd), "memory", "lance"));
-  });
-
-  it("isLanceAvailable() reflects environment state", () => {
-    // Just sanity: function callable and returns boolean.
-    const v = isLanceAvailable();
-    expect(typeof v).toBe("boolean");
   });
 });

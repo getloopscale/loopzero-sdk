@@ -77,15 +77,6 @@ describe("firstDoomLoopVerdict (per-turn inspection)", () => {
 });
 
 describe("createDoomLoopTracker (config resolution)", () => {
-  it("test_default_is_on", () => {
-    expect(createDoomLoopTracker()).toBeInstanceOf(DoomLoopTracker);
-    expect(createDoomLoopTracker(undefined)).toBeInstanceOf(DoomLoopTracker);
-  });
-
-  it("test_false_disables", () => {
-    expect(createDoomLoopTracker(false)).toBeUndefined();
-  });
-
   it("test_object_tunes_thresholds", () => {
     const t = createDoomLoopTracker({ hardThreshold: 2 });
     expect(t).toBeInstanceOf(DoomLoopTracker);

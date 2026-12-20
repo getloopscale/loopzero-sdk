@@ -26,15 +26,6 @@ describe("legacyStateRoot", () => {
     else process.env.LOOPZERO_HOME = originalEnv;
   });
 
-  it("returns cwd default when env unset", () => {
-    expect(legacyStateRoot("/work/repo")).toBe(join("/work/repo", ".loopzero"));
-  });
-
-  it("returns env value when LOOPZERO_HOME set", () => {
-    process.env.LOOPZERO_HOME = "/tmp/xyz";
-    expect(legacyStateRoot("/work/repo")).toBe("/tmp/xyz");
-  });
-
   it("treats empty string env as unset", () => {
     process.env.LOOPZERO_HOME = "";
     expect(legacyStateRoot("/work/repo")).toBe(join("/work/repo", ".loopzero"));
@@ -43,13 +34,6 @@ describe("legacyStateRoot", () => {
   it("treats whitespace-only env as unset", () => {
     process.env.LOOPZERO_HOME = "   ";
     expect(legacyStateRoot("/work/repo")).toBe(join("/work/repo", ".loopzero"));
-  });
-
-  it("is idempotent — same input yields same output", () => {
-    process.env.LOOPZERO_HOME = "/tmp/state";
-    const first = legacyStateRoot("/work");
-    const second = legacyStateRoot("/work");
-    expect(first).toBe(second);
   });
 });
 

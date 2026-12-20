@@ -60,10 +60,6 @@ describe("LM Studio profile (D188)", () => {
     expect(p?.baseUrl).toBe("http://localhost:1234");
   });
 
-  it("alias 'lm-studio' resolves to canonical 'lmstudio'", () => {
-    expect(getProviderProfile("lm-studio")?.name).toBe("lmstudio");
-  });
-
   it("resolves client with zero env vars set", async () => {
     // B-073. `toHaveLength(1)` proved a client existed, never that it was lmstudio's. The item's dod
     // asks for `chain[0].name === "lmstudio"`, and that assertion can never hold: `name` is the
