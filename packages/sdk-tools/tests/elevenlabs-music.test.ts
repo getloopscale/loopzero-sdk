@@ -127,6 +127,40 @@ describe("createElevenLabsMusicGenerator", () => {
     expect(error.message).not.toContain(KEY);
   });
 
+  // loopzero-sdk#188: a refusal's structured detail was cut to 300 characters of raw JSON, ending
+  // inside a key, so the prompt the provider would accept never reached the caller.
+  it("keeps the structured fields of a refused prompt", async () => {
+    const suggestion = "An uplifting orchestral score with soaring strings and warm brass.";
+    const message =
+      "Your prompt violated our Terms of Service because it references copyrighted material. " +
+      "Please revise the prompt and try again with a description that does not name artists, " +
+      "songs or albums.";
+    const { fetchImpl } = fake(() =>
+      Response.json(
+        {
+          detail: {
+            status: "bad_prompt",
+            message,
+            data: { reason: "copyrighted_material_detected", prompt_suggestion: suggestion },
+          },
+        },
+        { status: 400 },
+      ),
+    );
+
+    const error = await failureOf(
+      createElevenLabsMusicGenerator({ apiKey: KEY, fetchImpl })({ prompt: "x" }),
+    );
+
+    expect(error.code).toBe("invalid_request");
+    expect(error.detail).toMatchObject({
+      provider_message: message,
+      provider_status: "bad_prompt",
+      provider_reason: "copyrighted_material_detected",
+      provider_prompt_suggestion: suggestion,
+    });
+  });
+
   it("refuses a track larger than maxAudioBytes", async () => {
     const { fetchImpl } = fake(() => track());
     const error = await failureOf(

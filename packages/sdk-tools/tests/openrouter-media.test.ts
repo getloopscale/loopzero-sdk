@@ -139,6 +139,7 @@ describe("createOpenRouterVideoGenerator", () => {
     expect(failure.code).toBe("unauthorized");
     expect(failure.detail).toEqual({
       status: 401,
+      provider_code: 401,
       provider_message: "Missing Authentication header",
     });
   });

@@ -38,8 +38,9 @@ export type MediaGenerationOperation = "video" | "music";
 
 /**
  * A typed failure of one video or music generation. `operation` says which kind failed, `code`
- * why, and `detail` holds the HTTP status, the provider's own message (cut to 300 characters), the
- * job id once one exists and any limit that was crossed.
+ * why, and `detail` holds the HTTP status, the provider's own message (cut to 300 characters) and
+ * the other scalar fields of its error as `provider_<field>`, the job id once one exists and any
+ * limit that was crossed.
  */
 export class MediaGenerationFailure extends Error {
   override readonly name = "MediaGenerationFailure";
@@ -254,45 +255,109 @@ async function refuseUnsuccessful(
     throw new MediaGenerationFailure(operation, "redirect_blocked", { status: response.status });
   }
   if (response.ok) return;
-  const message = await readErrorMessage(response);
+  const provider = await readErrorDetail(response);
   throw new MediaGenerationFailure(operation, STATUS_CODES[response.status] ?? "upstream_error", {
     status: response.status,
-    ...(message === "" ? {} : { provider_message: message }),
+    ...provider,
   });
 }
 
 /**
- * The provider's own message from an error body: OpenRouter answers `{ error: { message } }`, fal
- * answers `{ detail }`; a plain-text body is kept as is. Cut to 300 characters. A body over the
- * cap is dropped, since the status alone still classifies the failure.
+ * What a provider said in an error body: its message as `provider_message`, and the other scalar
+ * fields of its error object as `provider_<field>`. A body over the cap is dropped, since the status
+ * alone still classifies the failure.
  */
-async function readErrorMessage(response: Response): Promise<string> {
+async function readErrorDetail(response: Response): Promise<MediaGenerationFailureDetail> {
   let text: string;
   try {
     const bytes = await readBodyWithinLimit(response, ERROR_BODY_BYTES, () => new RangeError());
     text = new TextDecoder().decode(bytes);
   } catch (err) {
-    if (err instanceof RangeError) return "";
+    if (err instanceof RangeError) return {};
     throw err;
   }
-  return providerMessage(text);
+  const message = providerMessage(text);
+  return { ...providerFields(text), ...(message === "" ? {} : { provider_message: message }) };
 }
 
-/** The message inside a provider's error text, cut to 300 characters. */
+/** A JSON object, or undefined for anything else. */
+function asObject(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
+
+/**
+ * The message inside a provider's error text, cut to 300 characters. OpenRouter answers
+ * `{ error: { message } }`, fal `{ detail }` and ElevenLabs `{ detail: { message } }`; a plain-text
+ * body is kept as is.
+ */
 export function providerMessage(text: string): string {
   try {
-    const body = JSON.parse(text) as {
-      error?: { message?: unknown } | string;
-      detail?: unknown;
-    } | null;
-    const error = body?.error;
-    if (typeof error === "string") return error.slice(0, ERROR_TEXT_CHARS);
-    if (typeof error?.message === "string") return error.message.slice(0, ERROR_TEXT_CHARS);
-    if (typeof body?.detail === "string") return body.detail.slice(0, ERROR_TEXT_CHARS);
+    const body = asObject(JSON.parse(text));
+    for (const value of [body?.error, body?.detail]) {
+      if (typeof value === "string") return value.slice(0, ERROR_TEXT_CHARS);
+      const message = asObject(value)?.message;
+      if (typeof message === "string") return message.slice(0, ERROR_TEXT_CHARS);
+    }
   } catch {
     // Not JSON: the text itself is the message.
   }
   return text.trim().slice(0, ERROR_TEXT_CHARS);
+}
+
+/** Longest provider field kept, and how many are kept. */
+const PROVIDER_FIELD_CHARS = 1000;
+const PROVIDER_FIELDS = 12;
+const PROVIDER_FIELD_NAME = /^[A-Za-z0-9_]{1,40}$/;
+
+/**
+ * The scalar fields of a provider's error object (`error` or `detail`) and of the objects one level
+ * inside it, as `provider_<field>`, the first of a repeated name kept. A refusal can say how to
+ * recover: ElevenLabs answers a refused prompt with `data.prompt_suggestion`, which the message cut
+ * to 300 characters of raw JSON had lost (loopzero-sdk#188). The message itself is left to
+ * {@link providerMessage}.
+ */
+function providerFields(text: string): MediaGenerationFailureDetail {
+  let body: Record<string, unknown> | undefined;
+  try {
+    body = asObject(JSON.parse(text));
+  } catch {
+    return {};
+  }
+  const source = asObject(body?.error) ?? asObject(body?.detail);
+  if (source === undefined) return {};
+  const nested = Object.values(source)
+    .map(asObject)
+    .filter((level): level is Record<string, unknown> => level !== undefined);
+  const fields: Record<string, string | number | boolean> = {};
+  for (const level of [source, ...nested]) addScalarFields(fields, level);
+  return fields;
+}
+
+/** A provider field worth keeping: a valid name, not the message, not seen yet, a scalar value. */
+function scalarField(
+  fields: Record<string, string | number | boolean>,
+  name: string,
+  value: unknown,
+): string | number | boolean | undefined {
+  if (name === "message" || !PROVIDER_FIELD_NAME.test(name) || `provider_${name}` in fields) {
+    return undefined;
+  }
+  if (typeof value === "string") return value.slice(0, PROVIDER_FIELD_CHARS);
+  return typeof value === "number" || typeof value === "boolean" ? value : undefined;
+}
+
+/** Adds `level`'s scalar fields to `fields` as `provider_<name>`, up to {@link PROVIDER_FIELDS}. */
+function addScalarFields(
+  fields: Record<string, string | number | boolean>,
+  level: Record<string, unknown>,
+): void {
+  for (const [name, value] of Object.entries(level)) {
+    if (Object.keys(fields).length >= PROVIDER_FIELDS) return;
+    const kept = scalarField(fields, name, value);
+    if (kept !== undefined) fields[`provider_${name}`] = kept;
+  }
 }
 
 /** The whole body as bytes, refused as `too_large` past `limit`. */
