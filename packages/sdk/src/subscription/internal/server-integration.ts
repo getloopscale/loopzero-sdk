@@ -66,6 +66,8 @@ export interface ScanOptions {
 
 /**
  * Scan `appDir/app/subscriptions/**\/*.ts` for subscription descriptors.
+ * Imports each file to read the descriptor's declared `name`, and derives the
+ * name from the file path only when the descriptor declares none.
  * Writes manifest to `outFile`. Returns manifest + count.
  *
  * @experimental
@@ -89,11 +91,14 @@ export async function scanSubscriptions(
     }
   }
 
-  const entries: SubscriptionManifestEntry[] = files.map((file) => {
+  const entries: SubscriptionManifestEntry[] = [];
+  for (const file of files) {
     const rel = path.relative(appDir, file);
-    const name = deriveName(file, subscriptionsDir);
-    return { name, path: rel, exportName: "default" };
-  });
+    // The descriptor's own `name` wins; the file path is only the fallback.
+    const descriptor = await loadDescriptor(file, rel, "default");
+    const name = descriptor.name ?? deriveName(file, subscriptionsDir);
+    entries.push({ name, path: rel, exportName: "default" });
+  }
 
   const manifest: SubscriptionManifest = { version: 1, subscriptions: entries };
 
@@ -165,16 +170,11 @@ export async function mountSubscriptions(opts: MountOptions): Promise<MountedSub
   const manifest = await readManifest(opts);
   for (const entry of manifest?.subscriptions ?? []) {
     const full = path.join(opts.appDir as string, entry.path);
-    const mod = (await import(pathToFileURL(full).href)) as Record<string, unknown>;
-    const descriptor = mod[entry.exportName];
-    if (descriptor === undefined || !isSubscriptionDescriptor(descriptor)) {
-      throw new SubscriptionError(
-        `Subscription file ${entry.path} does not export "${entry.exportName}" as a SubscriptionDescriptor`,
-        { code: "subscription_descriptor_invalid" },
-      );
-    }
-    runtime.register(entry.name, descriptor as SubscriptionDescriptor<unknown, unknown>);
-    loaded.push(entry.name);
+    const descriptor = await loadDescriptor(full, entry.path, entry.exportName);
+    // A name the descriptor declares is the one clients ask for, even when the manifest disagrees.
+    const name = descriptor.name ?? entry.name;
+    runtime.register(name, descriptor);
+    loaded.push(name);
   }
   const wsAdapter = createNodeWsAdapter();
   return {
@@ -219,6 +219,29 @@ async function readManifest(opts: MountOptions): Promise<SubscriptionManifest | 
   }
   if (typeof opts.manifest !== "string") return opts.manifest;
   return JSON.parse(await fs.readFile(opts.manifest, "utf-8")) as SubscriptionManifest;
+}
+
+async function loadDescriptor(
+  file: string,
+  displayPath: string,
+  exportName: string,
+): Promise<SubscriptionDescriptor<unknown, unknown>> {
+  const mod = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
+  const descriptor = mod[exportName];
+  if (descriptor === undefined || !isSubscriptionDescriptor(descriptor)) {
+    throw new SubscriptionError(
+      `Subscription file ${displayPath} does not export "${exportName}" as a SubscriptionDescriptor`,
+      { code: "subscription_descriptor_invalid" },
+    );
+  }
+  const declared = (descriptor as { name?: unknown }).name;
+  if (declared !== undefined && (typeof declared !== "string" || declared.length === 0)) {
+    throw new SubscriptionError(
+      `Subscription file ${displayPath} declares a name that is not a non-empty string`,
+      { code: "subscription_descriptor_invalid" },
+    );
+  }
+  return descriptor as SubscriptionDescriptor<unknown, unknown>;
 }
 
 function isSubscriptionDescriptor(value: unknown): boolean {
