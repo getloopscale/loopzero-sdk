@@ -71,6 +71,27 @@ describe("startRunner (T4.1)", () => {
     expect(await runOnce(entry)).toBe(0);
   });
 
+  it("hands arguments after the entry to the child as process.argv[2] onward", async () => {
+    write("package.json", ESM_PACKAGE);
+    write("report.ts", REPORT);
+    const entry = write(
+      "main.ts",
+      'import { report } from "./report.js";\nreport(process.argv.slice(2));\n',
+    );
+    const code = await startRunner({
+      entry,
+      cwd: workDir,
+      watch: false,
+      stdio: "ignore",
+      args: ["one", "two words"],
+    }).exited;
+    expect(code).toBe(0);
+    expect(JSON.parse(readFileSync(join(workDir, "result.json"), "utf8"))).toEqual([
+      "one",
+      "two words",
+    ]);
+  });
+
   it("EC-J: exits non-zero on a syntax error in the entry", async () => {
     // `stdio: "ignore"`: this case asserts the EXIT CODE, and with the default `inherit` the
     // transform error lands on the worker's stderr, which CI reads as a failed run even though the

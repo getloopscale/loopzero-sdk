@@ -25,10 +25,32 @@ export interface DevOptions {
    * typo looks exactly like "my variables are not loading".
    */
   env?: string;
+  /**
+   * `false` runs the entry once with no file watcher, which is what a project's `start` script
+   * wants. Commander sets it from `--no-watch`. Default true.
+   */
+  watch?: boolean;
+  /** Arguments for the entry, which reads them from `process.argv[2]` onward. */
+  args?: readonly string[];
 }
 
 /**
- * Resolve the entry, spawn `node --watch` on it, and block until that child exits.
+ * The runner options for `entry`. Flags that were not given are left out, not set to `undefined`,
+ * so the runner's own defaults stay in force.
+ */
+function runnerOptions(entry: string, opts: DevOptions): Parameters<typeof startRunner>[0] {
+  return {
+    entry,
+    cwd: process.cwd(),
+    ...(opts.env !== undefined ? { envFile: opts.env } : {}),
+    ...(opts.watch === false ? { watch: false } : {}),
+    ...(opts.args !== undefined && opts.args.length > 0 ? { args: opts.args } : {}),
+  };
+}
+
+/**
+ * Resolve the entry, spawn `node --watch` on it (plain `node` with `watch: false`), and block until
+ * that child exits.
  *
  * The child inherits this process's stdio and environment, and `SIGINT`/`SIGTERM` are forwarded to
  * it as `SIGTERM` with a 5s grace period before `SIGKILL`. The TypeScript transform comes from THIS
@@ -49,15 +71,15 @@ export async function runDev(opts: DevOptions): Promise<number> {
     return code === "entry_not_found" ? 2 : 1;
   }
 
-  process.stdout.write(`${pc.cyan("[dev]")} watching ${pc.bold(entry)} — Ctrl+C to stop.\n`);
+  process.stdout.write(
+    opts.watch === false
+      ? `${pc.cyan("[dev]")} running ${pc.bold(entry)}\n`
+      : `${pc.cyan("[dev]")} watching ${pc.bold(entry)} — Ctrl+C to stop.\n`,
+  );
 
   let handle: ReturnType<typeof startRunner>;
   try {
-    handle = startRunner({
-      entry,
-      cwd: process.cwd(),
-      ...(opts.env !== undefined ? { envFile: opts.env } : {}),
-    });
+    handle = startRunner(runnerOptions(entry, opts));
   } catch (err) {
     process.stderr.write(
       `${pc.red("error:")} could not start the TypeScript runner — ${err instanceof Error ? err.message : String(err)}\n` +

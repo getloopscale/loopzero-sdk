@@ -117,6 +117,28 @@ describe("runDev — the watch path", () => {
   });
 });
 
+describe("runDev — --no-watch and entry arguments", () => {
+  it("asks the runner for a single run and says so instead of 'watching'", async () => {
+    mocks.resolveEntry.mockReturnValue("/proj/src/index.ts");
+    mocks.startRunner.mockReturnValue({ exited: Promise.resolve(0) });
+
+    await runDev({ watch: false });
+
+    expect(mocks.startRunner.mock.calls[0]?.[0]).toMatchObject({ watch: false });
+    expect(plain(out)).toContain("[dev] running /proj/src/index.ts");
+    expect(plain(out)).not.toContain("watching");
+  });
+
+  it("passes entry arguments through to the runner", async () => {
+    mocks.resolveEntry.mockReturnValue("/proj/src/index.ts");
+    mocks.startRunner.mockReturnValue({ exited: Promise.resolve(0) });
+
+    await runDev({ args: ["Translate: hi"] });
+
+    expect(mocks.startRunner.mock.calls[0]?.[0]).toMatchObject({ args: ["Translate: hi"] });
+  });
+});
+
 describe("runDev — the --env flag", () => {
   it("passes the given env file through to the runner", async () => {
     mocks.resolveEntry.mockReturnValue("/proj/src/index.ts");

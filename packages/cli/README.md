@@ -47,7 +47,11 @@ build script, so `pnpm add -D loopzero-cli` works with pnpm 11's default `strict
 loopzero-sdk dev                      # auto-detects src/index.ts or package.main
 loopzero-sdk dev --entry src/bot.ts   # explicit entry
 loopzero-sdk dev --env .env.local     # custom env file (default: .env)
+loopzero-sdk dev --no-watch "hello"   # run once; "hello" is process.argv[2] in the entry
 ```
+
+Projects made by `loopzero-sdk init` list `loopzero-cli` as a dev dependency and use these as
+their scripts: `dev` is `loopzero-sdk dev`, `start` is `loopzero-sdk dev --no-watch`.
 
 ## `loopzero-sdk inspect`
 

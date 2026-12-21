@@ -4,7 +4,7 @@
  * Seven templates ship: `minimal`, `ollama-local`, `chatbot`, `multi-agent`,
  * `rag-agent`, `workflow-automation`, `telegram-bot`.
  * Each is a literal directory copied to `<dest>/` at scaffold time, with
- * `{{projectName}}` and `{{sdkVersion}}` substituted in text files.
+ * `{{projectName}}`, `{{sdkVersion}}` and `{{cliVersion}}` substituted in text files.
  *
  * @internal
  */

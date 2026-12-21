@@ -18,6 +18,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { scaffold } from "../../src/init/scaffold.js";
+import { TEMPLATES } from "../../src/init/templates.js";
+import { CLI_VERSION } from "../../src/version.js";
 
 let workDir: string;
 beforeEach(() => {
@@ -56,6 +58,23 @@ describe("scaffold (T2.1)", () => {
     expect(sdkDep).not.toContain("workspace");
     // Match `^X.Y.Z` or `^X.Y.Z-prerelease`.
     expect(sdkDep).toMatch(/^\^\d+\.\d+\.\d+/);
+  });
+
+  it.each(
+    TEMPLATES.map((t) => t.name),
+  )("%s: runs its scripts through this CLI's version of loopzero-cli, with no tsx (#67)", async (template) => {
+    await scaffold({ projectName: "p", template, cwd: workDir });
+    const pkg = JSON.parse(readFileSync(join(workDir, "p", "package.json"), "utf8")) as {
+      scripts: Record<string, string>;
+      dependencies?: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    expect(pkg.devDependencies["loopzero-cli"]).toBe(`^${CLI_VERSION}`);
+    expect(pkg.scripts).toMatchObject({
+      dev: "loopzero-sdk dev",
+      start: "loopzero-sdk dev --no-watch",
+    });
+    expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty("tsx");
   });
 
   it("EC-A: rejects npm-invalid names (uppercase, spaces, special chars)", async () => {

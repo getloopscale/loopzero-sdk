@@ -23,6 +23,8 @@ interface RunnerOptions {
    * name) is skipped silently, so the child starts without those variables and nothing says so.
    */
   envFile?: string;
+  /** Arguments after the entry, so the child reads them from `process.argv[2]` onward. */
+  args?: readonly string[];
   /** Pass `--watch` to node. Default true (production). Tests use false. */
   watch?: boolean;
   /**
@@ -85,16 +87,16 @@ function resolveHooksModule(): string {
  */
 export function startRunner(opts: RunnerOptions): RunnerHandle {
   const hooks = pathToFileURL(resolveHooksModule()).href;
-  const args: string[] = ["--enable-source-maps", "--import", hooks];
-  if (opts.watch !== false) args.push("--watch");
+  const nodeArgs: string[] = ["--enable-source-maps", "--import", hooks];
+  if (opts.watch !== false) nodeArgs.push("--watch");
   const envFile = opts.envFile ?? ".env";
   const envFileAbs = join(opts.cwd, envFile);
   if (existsSync(envFileAbs)) {
-    args.push("--env-file", envFile);
+    nodeArgs.push("--env-file", envFile);
   }
-  args.push(opts.entry);
+  nodeArgs.push(opts.entry, ...(opts.args ?? []));
 
-  const child = spawn(process.execPath, args, {
+  const child = spawn(process.execPath, nodeArgs, {
     cwd: opts.cwd,
     stdio: opts.stdio ?? "inherit",
     env: process.env,
