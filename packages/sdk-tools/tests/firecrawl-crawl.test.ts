@@ -234,7 +234,7 @@ describe("createFirecrawlCrawlTool polling", () => {
 
     const { result } = await crawl({ fetchImpl }, { url: "https://example.com" });
 
-    expect(calls.some((c) => c.url.startsWith("https://evil.example"))).toBe(false);
+    expect(calls.some((c) => new URL(c.url).hostname === "evil.example")).toBe(false);
     expect(result).toMatchObject({ ok: true, partial: true, page_count: 1 });
     expect(result.partial_reason).toContain("origin");
   });
