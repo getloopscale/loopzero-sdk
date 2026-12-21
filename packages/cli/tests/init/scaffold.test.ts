@@ -77,6 +77,22 @@ describe("scaffold (T2.1)", () => {
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty("tsx");
   });
 
+  it.each(
+    TEMPLATES.map((t) => t.name),
+  )("%s: ships Node's type definitions for the Node 22 floor, and its tsconfig loads them", async (template) => {
+    await scaffold({ projectName: "types", template, cwd: workDir });
+    const pkg = JSON.parse(readFileSync(join(workDir, "types", "package.json"), "utf8")) as {
+      devDependencies: Record<string, string>;
+      engines: { node: string };
+    };
+    const tsconfig = JSON.parse(readFileSync(join(workDir, "types", "tsconfig.json"), "utf8")) as {
+      compilerOptions: { types?: string[] };
+    };
+    expect(pkg.engines.node).toBe(">=22.19.0");
+    expect(pkg.devDependencies["@types/node"]).toBe("^22.19.0");
+    expect(tsconfig.compilerOptions.types).toContain("node");
+  });
+
   it("EC-A: rejects npm-invalid names (uppercase, spaces, special chars)", async () => {
     const bads = ["My App", "UpperCase", "scoped/name", " leading-space", "name?", "@scope-only"];
     for (const bad of bads) {

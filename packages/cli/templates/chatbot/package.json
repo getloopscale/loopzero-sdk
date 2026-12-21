@@ -11,6 +11,7 @@
     "loopzero-sdk": "^{{sdkVersion}}"
   },
   "devDependencies": {
+    "@types/node": "^22.19.0",
     "loopzero-cli": "^{{cliVersion}}",
     "typescript": "^5.8.0"
   },
