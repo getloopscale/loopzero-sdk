@@ -52,6 +52,12 @@ export interface OpenSqliteResilientOptions<T extends ResilientSqliteDb> {
    * returned. Apply PRAGMA/SCHEMA statements here. Errors propagate.
    */
   onOpen?: (db: T) => void | Promise<void>;
+  /**
+   * How long a statement waits for another connection's lock, set before WAL is applied, since
+   * switching the journal mode takes a lock too. Default: the driver's own (`node:sqlite` waits
+   * for none, `better-sqlite3` five seconds).
+   */
+  busyTimeoutMs?: number;
   /** Label used in the WAL-fallback warning and corruption-recovery log. Default "sqlite". */
   label?: string;
   /** When true (default) a corruption error renames the file aside and rebuilds. */
@@ -83,6 +89,9 @@ async function openConcrete<T extends ResilientSqliteDb>(
   options: OpenSqliteResilientOptions<T>,
 ): Promise<T> {
   const db = await loadDriver<T>(options.filePath);
+  if (options.busyTimeoutMs !== undefined) {
+    db.exec(`PRAGMA busy_timeout = ${String(Math.trunc(options.busyTimeoutMs))};`);
+  }
   // Apply WAL with NFS/SMB/FUSE fallback BEFORE schema so the journal mode is
   // set for the whole session.
   applyWalWithFallback(db, options.label ?? "sqlite");

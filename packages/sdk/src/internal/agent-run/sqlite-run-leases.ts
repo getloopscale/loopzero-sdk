@@ -42,10 +42,10 @@ export class SqliteAgentRunLeases implements AgentRunLeases {
       filePath: this.filePath,
       label: "agent-run-leases",
       recoverCorrupt: false,
+      busyTimeoutMs: 5000,
       onOpen: (db) => {
         db.exec(
-          "PRAGMA busy_timeout = 5000;" +
-            "CREATE TABLE IF NOT EXISTS agent_run_leases (agent_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, until INTEGER NOT NULL);",
+          "CREATE TABLE IF NOT EXISTS agent_run_leases (agent_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, until INTEGER NOT NULL);",
         );
       },
     });

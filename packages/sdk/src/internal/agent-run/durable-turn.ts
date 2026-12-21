@@ -7,7 +7,7 @@
 
 import { ConfigurationError } from "../../errors.js";
 import type { AgentOptions } from "../../types/agent.js";
-import type { SendOptions } from "../../types/run.js";
+import type { Run, RunResult, SendOptions } from "../../types/run.js";
 import type { SessionStore } from "../../types/session-store.js";
 import { diag } from "../diagnostics.js";
 import { flushSessionWrites } from "../session/agent-session.js";
@@ -29,6 +29,30 @@ export interface DurableTurn {
    * lease ends by itself.
    */
   finish(): Promise<void>;
+  /** Resolves once {@link DurableTurn.finish} has run. */
+  readonly settled: Promise<void>;
+}
+
+/**
+ * The run the caller of a durable turn holds: `wait()` resolves once the turn's last step is
+ * written and its lease given up, so a process that exits right after it leaves nothing for
+ * `recoverAgentRuns` to continue.
+ */
+export function waitForDurableTurn(run: Run, settled: Promise<void>): Run {
+  let result: Promise<RunResult> | undefined;
+  const wait: Run["wait"] = () => {
+    result ??= run.wait().then(async (value) => {
+      await settled;
+      return value;
+    });
+    return result;
+  };
+  return new Proxy(run, {
+    get(target, prop, receiver) {
+      if (prop === "wait") return wait;
+      return Reflect.get(target, prop, receiver);
+    },
+  });
 }
 
 /**
@@ -63,13 +87,10 @@ export async function beginDurableTurn(args: {
     takeOver: recovering,
   });
   let settle: () => void = () => undefined;
-  trackDurableTurn(
-    args.loc.agentId,
-    lease,
-    new Promise<void>((done) => {
-      settle = done;
-    }),
-  );
+  const settled = new Promise<void>((done) => {
+    settle = done;
+  });
+  trackDurableTurn(args.loc.agentId, lease, settled);
   const checkpoint = new TurnCheckpoint({
     store: args.store,
     loc: args.loc,
@@ -90,5 +111,5 @@ export async function beginDurableTurn(args: {
       settle();
     }
   };
-  return { checkpoint, lease, finish };
+  return { checkpoint, lease, finish, settled };
 }

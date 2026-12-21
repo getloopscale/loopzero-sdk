@@ -28,6 +28,7 @@ interface ProperLockfileOptions {
     factor?: number;
     minTimeout?: number;
     maxTimeout?: number;
+    randomize?: boolean;
   };
 }
 
@@ -177,6 +178,11 @@ export interface FileLockOptions {
   retries?: number;
   /** Backoff factor between retries. Default 1.5. */
   retryFactor?: number;
+  /**
+   * Spread each wait at random (1 to 2 times the backoff), so processes that all found the lock
+   * busy at once do not all retry at once. Default false.
+   */
+  randomize?: boolean;
 }
 
 /**
@@ -225,6 +231,7 @@ export async function withFileLock<T>(
         factor: options?.retryFactor ?? 1.5,
         minTimeout: 100,
         maxTimeout: 5_000,
+        randomize: options?.randomize ?? false,
       },
     });
 

@@ -39,9 +39,15 @@ function errorOf(err: unknown): { message: string; code?: string } {
   return code !== undefined ? { message, code } : { message };
 }
 
-/** A recovery that found nothing to do: another process took the turn over first. */
+/**
+ * A recovery that found nothing to do: another process took the turn over first, or still writes
+ * its session (`session_busy` from opening the agent), so the turn is not this process's to continue.
+ */
 function takenElsewhere(err: unknown): boolean {
-  return err instanceof LoopZeroAgentError && err.code === "agent_run_not_interrupted";
+  return (
+    err instanceof LoopZeroAgentError &&
+    (err.code === "agent_run_not_interrupted" || err.code === "session_busy")
+  );
 }
 
 async function recoverOne(

@@ -25,6 +25,9 @@ const storesModule = pathToFileURL(
 const sqliteModule = pathToFileURL(
   resolve(here, "../src/internal/agent-run/sqlite-run-leases.ts"),
 ).href;
+const sqliteOpenModule = pathToFileURL(
+  resolve(here, "../src/internal/persistence/sqlite-open.ts"),
+).href;
 const run = promisify(execFile);
 
 let dir = "";
@@ -117,16 +120,29 @@ const sharedStores: Array<[string, (dir: string) => string, (dir: string) => Age
     (d) => `new SqliteAgentRunLeases({ filePath: ${JSON.stringify(join(d, "leases.db"))} })`,
     (d) => new SqliteAgentRunLeases({ filePath: join(d, "leases.db") }),
   ],
+  [
+    // node:sqlite waits for no lock by default, where better-sqlite3 waits five seconds.
+    "a SQLite file opened through node:sqlite",
+    (d) =>
+      `(await (async () => {
+        const { _setDriverLoadersForTests } = await import(${JSON.stringify(sqliteOpenModule)});
+        _setDriverLoadersForTests({ betterSqlite3: () => Promise.reject(new Error("not installed")) });
+        return new SqliteAgentRunLeases({ filePath: ${JSON.stringify(join(d, "leases.db"))} });
+      })())`,
+    (d) => new SqliteAgentRunLeases({ filePath: join(d, "leases.db") }),
+  ],
 ];
 
 describe.each(
   sharedStores,
 )("agent run leases in %s shared by several processes", (_name, source, make) => {
-  it("gives an ended lease to exactly one of four processes, 10 rounds in a row", async () => {
+  it("gives an ended lease to exactly one of eight processes, 10 rounds in a row", async () => {
     const script = `
       const { createFileAgentRunLeases } = await import(${JSON.stringify(storesModule)});
       const { SqliteAgentRunLeases } = await import(${JSON.stringify(sqliteModule)});
-      const [agentId, runId] = process.argv.slice(-2);
+      const [agentId, runId, startAt] = process.argv.slice(-3);
+      // Every process opens the store at the same instant, as recoverers woken by one timer do.
+      while (Date.now() < Number(startAt)) await new Promise((r) => setImmediate(r));
       const won = await ${source(dir)}.takeOver(agentId, runId, 60000);
       process.stdout.write(won ? "won" : "lost");
     `;
@@ -135,8 +151,9 @@ describe.each(
       const agentId = `agent-${String(round)}`;
       await endedLease(leases, agentId);
 
+      const startAt = String(Date.now() + 3_000);
       const outputs = await Promise.all(
-        Array.from({ length: 4 }, (_, i) =>
+        Array.from({ length: 8 }, (_, i) =>
           run(process.execPath, [
             "--import",
             tsxLoader,
@@ -145,6 +162,7 @@ describe.each(
             script,
             agentId,
             `process-${String(i)}`,
+            startAt,
           ]),
         ),
       );

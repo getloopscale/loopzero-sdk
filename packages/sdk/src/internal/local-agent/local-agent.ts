@@ -14,7 +14,11 @@ import type {
 import type { Run, SDKUserMessage, SendOptions } from "../../types/run.js";
 import type { AgentOperation } from "../../types/sdk-agent.js";
 import type { SessionStore } from "../../types/session-store.js";
-import { beginDurableTurn, type DurableTurn } from "../agent-run/durable-turn.js";
+import {
+  beginDurableTurn,
+  type DurableTurn,
+  waitForDurableTurn,
+} from "../agent-run/durable-turn.js";
 import { generateLocalAgentId } from "../ids.js";
 import type { MemoryMirror } from "../memory/mirror.js";
 import type { TurnReviewQueue } from "../memory/review/turn-review.js";
@@ -451,7 +455,7 @@ export class LocalAgent implements SDKAgent {
     }
     // T3.2: opt-in Task wrapping (ADRs D363/D374).
     if (options.task !== undefined) registerRunAsTask(run, this.agentId, options.task, userText);
-    const view = callerView(run, this.options.throwOnError);
+    const view = durableView(callerView(run, this.options.throwOnError), durable);
     // #109: registered before the caller holds the run, so a search another agent starts once the
     // turn has ended waits for the transcript the lifecycle below writes.
     const transcriptSettled = trackTurnTranscript(run, this.workspaceCwd, this.options.memory);
@@ -794,4 +798,9 @@ export class LocalAgent implements SDKAgent {
  */
 function callerView(run: Run, throwOnError: boolean | undefined): Run {
   return throwOnError === true ? wrapRunWithThrowOnError(run) : run;
+}
+
+/** With `runLeases`, the caller's `wait()` also waits for the turn's last write and its lease. */
+function durableView(run: Run, durable: DurableTurn | undefined): Run {
+  return durable === undefined ? run : waitForDurableTurn(run, durable.settled);
 }

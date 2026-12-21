@@ -74,6 +74,18 @@ describe("a durable turn", () => {
     expect(await leases.expired()).toEqual([]);
   });
 
+  it("has given the lease up by the time wait() resolves", async () => {
+    const leases = createInMemoryAgentRunLeases();
+    const agent = await create("agent-exits", leases);
+
+    await (await agent.send("hello")).wait();
+    // A process may exit right here: the lease must not be left for a recoverer to take.
+    const free = await leases.claim("agent-exits", "next-run", 60_000);
+    await agent.dispose();
+
+    expect(free).toBe(true);
+  });
+
   it("refuses to recover a turn whose lease is still held", async () => {
     const leases = createInMemoryAgentRunLeases();
     const agent = await create("agent-live", leases);
