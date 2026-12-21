@@ -284,9 +284,37 @@ Apache-2.0.
 
 Precedence (blank values count as unset):
 
-1. `LOOPZERO_SEARCH` — `brave`, `tavily`, `searxng:<http(s) url>`, `generic` or `off`. Wins over everything below.
+1. `LOOPZERO_SEARCH`: `brave`, `tavily`, `firecrawl`, `searxng:<http(s) url>`, `generic` or `off`. Wins over everything below.
 2. `BRAVE_API_KEY` → Brave.
 3. `TAVILY_API_KEY` → Tavily.
 4. `LOOPZERO_SEARCH_API_URL` + `LOOPZERO_SEARCH_API_KEY` → generic HTTP.
+5. `FIRECRAWL_API_KEY` → Firecrawl. It comes last, so a setup that already picks a provider keeps it when this key is added; set `LOOPZERO_SEARCH=firecrawl` to prefer Firecrawl.
 
 With none set, `adapter` is undefined and `offReason` names the variables that would turn search on. A half-configured generic pair, an explicit choice missing its key, an invalid `searxng:` URL or an unknown `LOOPZERO_SEARCH` value throws `ConfigurationError` naming the variable, never its value.
+
+## Firecrawl
+
+[Firecrawl](https://firecrawl.dev) searches the web, reads a page as markdown after rendering its JavaScript, and crawls a site. All three read the key from `FIRECRAWL_API_KEY` unless you pass `apiKey`, and take `baseUrl` for a self-hosted Firecrawl (default `https://api.firecrawl.dev/v2`).
+
+```typescript
+import { createWebSearchTool } from "loopzero-sdk-tools";
+import { createFirecrawlCrawlTool, createFirecrawlScrapeTool } from "loopzero-sdk-tools/firecrawl";
+import { createFirecrawlWebSearchAdapter } from "loopzero-sdk-tools/web-search-adapters";
+
+const tools = [
+  createWebSearchTool({ search: createFirecrawlWebSearchAdapter() }),
+  createFirecrawlScrapeTool(), // firecrawl_scrape
+  createFirecrawlCrawlTool({ defaultLimit: 10 }), // firecrawl_crawl
+];
+```
+
+| Tool | Input | Returns |
+| --- | --- | --- |
+| `firecrawl_scrape` | `url`, optional `only_main_content` (default `true`), `max_chars` | the page as markdown with `title`, `final_url` and `status_code`, cut at `maxChars` (default 20 000) with a truncation marker |
+| `firecrawl_crawl` | `url`, optional `limit`, `include_paths`, `exclude_paths` (regexes on the URL path), `max_chars_per_page` | `pages` (URL, title, markdown cut at `maxCharsPerPage`, default 3 000), `page_count`, and `total`, `completed` and `credits_used` when Firecrawl reports them |
+
+Firecrawl charges one credit per crawled page, so `firecrawl_crawl` always sends a `limit`: 25 by default (`defaultLimit`), never more than 100. `maxLimit` lowers that ceiling, and the factory throws for a value above 100. The tool polls the crawl every `pollIntervalMs` (default 2 000) until it completes or `timeoutMs` (default 180 000) passes. A timed-out crawl is cancelled on Firecrawl and answers `crawl_timeout` with `cancelled` and the pages scraped so far; a failed one answers `crawl_failed`; a completed crawl with no page answers `empty_crawl`; a completed one that missed pages has `partial: true` and `partial_reason`.
+
+Both tools refuse a URL before calling Firecrawl when it is not http or https, carries credentials, or resolves to a loopback, private, link-local, CGNAT, cloud metadata or reserved address (`invalid_url`, `ssrf_blocked`). Firecrawl resolves the name again and follows redirects on its own side, which this check cannot see.
+
+A failed request answers a stable `error` code: `unauthorized` (401, check the key), `payment_required` (402, out of credits), `rate_limited` (429, with `retry_after_seconds` when Firecrawl sends `Retry-After`), `server_error` (5xx), `request_failed`, `invalid_response`, `timeout` or `fetch_failed`. The search adapter rejects with a `FirecrawlApiError` carrying the same `code`, which `web_search` reports as `search_failed` with the message; `isFirecrawlApiError` recognizes it. Nothing is retried, and no message carries the key.

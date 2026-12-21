@@ -11,6 +11,7 @@ const entry = {
   "screenshot-logbook": "src/screenshot-logbook-entry.ts",
   "structured-output": "src/structured-output-entry.ts",
   "web-search-adapters": "src/web-search-adapters.ts",
+  firecrawl: "src/firecrawl.ts",
   goal: "src/goal-entry.ts",
   secrets: "src/secrets-entry.ts",
   "xai-code-execution": "src/xai-code-execution.ts",

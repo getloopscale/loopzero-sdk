@@ -109,6 +109,16 @@
         "default": "./dist/web-search-adapters.cjs"
       }
     },
+    "./firecrawl": {
+      "import": {
+        "types": "./dist/firecrawl.d.ts",
+        "default": "./dist/firecrawl.js"
+      },
+      "require": {
+        "types": "./dist/firecrawl.d.cts",
+        "default": "./dist/firecrawl.cjs"
+      }
+    },
     "./goal": {
       "import": {
         "types": "./dist/goal.d.ts",
