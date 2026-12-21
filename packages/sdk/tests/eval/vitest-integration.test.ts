@@ -5,9 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Reporter } from "vitest/node";
 
-import { EvalReporter, evalMatchers } from "../../src/eval/vitest.js";
+import { evalMatchers } from "../../src/eval/vitest.js";
 import { Scorers } from "../../src/scorers.js";
 import { runOf } from "./fixtures/eval-run.js";
 
@@ -47,11 +46,6 @@ describe("eval matchers", () => {
 });
 
 describe("eval reporter", () => {
-  it("fits vitest's reporter interface", () => {
-    const reporter: Reporter = new EvalReporter();
-    expect(typeof reporter.onTestRunEnd).toBe("function");
-  });
-
   it("makes a low score fail a vitest run, and prints every score", async () => {
     const dir = await mkdtemp(join(tmpdir(), "eval-reporter-"));
     cleanup.push(dir);

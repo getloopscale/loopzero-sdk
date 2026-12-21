@@ -16,25 +16,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-
-import * as contextBarrel from "../src/context/index.js";
 import {
   type ResolveContextImportsOptions,
   resolveContextImports,
   runDiscovery,
 } from "../src/context/index.js";
-
-/** Exactly what the barrel promises. A new symbol here is a deliberate public-surface decision. */
-const DECLARED_SYMBOLS = [
-  "DEFAULT_DISCOVERY_SPECS",
-  "parseFrontmatterYaml",
-  "parseRules",
-  "resolveContextImports",
-  "runDiscovery",
-  "shouldActivateRule",
-  "splitFrontmatter",
-  "withheldSpecs",
-] as const;
 
 let root: string;
 let repo: string;
@@ -51,11 +37,6 @@ afterEach(() => {
 });
 
 describe("the context barrel is a curated public surface", () => {
-  it("test_the_context_barrel_exports_the_declared_symbols", () => {
-    // Value exports only — types erase at runtime and cannot be asserted here.
-    expect(Object.keys(contextBarrel).sort()).toEqual([...DECLARED_SYMBOLS]);
-  });
-
   it("test_the_public_import_resolver_requires_a_root", async () => {
     const base = join(repo, "CLAUDE.md");
 

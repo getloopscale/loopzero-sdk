@@ -18,8 +18,9 @@
 import { z } from "zod";
 import { LoopZeroAgentError } from "../errors.js";
 import {
-  currentDelegationDepth,
-  withDelegationDepth,
+  currentDelegationChain,
+  type DelegationChain,
+  withDelegationChain,
 } from "../internal/concurrency/delegation-depth.js";
 import {
   currentInheritedSubAgentCredentials,
@@ -313,6 +314,9 @@ function buildChildLocalOptions(
   if (sandbox !== undefined) local.sandboxOptions = { enabled: sandbox };
   if (inherited?.settingSources !== undefined) local.settingSources = [...inherited.settingSources];
   if (inherited?.compatSources !== undefined) local.compatSources = [...inherited.compatSources];
+  if (inherited?.subagentSources !== undefined) {
+    local.subagentSources = [...inherited.subagentSources];
+  }
   return Object.keys(local).length > 0 ? local : undefined;
 }
 
@@ -393,12 +397,12 @@ async function runChildAgent(
   signal: AbortSignal | undefined,
   maxSteps: number | undefined,
   inherited: InheritedCredentials | undefined,
-  depth: number,
+  chain: DelegationChain,
 ): Promise<string> {
   // #364 — publish THIS delegation's depth for the whole child run. The child's loop, and every
   // tool it dispatches, runs inside this scope, so a nested subagent reads the real chain length
-  // instead of the 0 every construction-time check saw.
-  return withDelegationDepth(depth, () =>
+  // instead of the 0 every construction-time check saw. The chain's limit goes with it (#119).
+  return withDelegationChain(chain, () =>
     runChildAgentInScope(spec, input, signal, maxSteps, inherited),
   );
 }
@@ -550,9 +554,13 @@ function defineSubAgent(spec: SubAgentSpec, _parentDepth = 0): CustomTool {
       // #364 — the real bound. `currentDelegationDepth()` is the length of the chain that led here,
       // published by each ancestor's `runChildAgent`; a caller-threaded `_parentDepth` still adds to
       // it, so the pre-#364 hand-threaded behaviour is unchanged when the ambient depth is 0.
-      const currentDepth = _parentDepth + currentDelegationDepth() + 1;
-      if (currentDepth > maxDepth) {
-        throw new MaxDelegationDepthError(currentDepth, maxDepth);
+      // #119 — the bound is the lowest limit on the chain, not only this tool's own: an ancestor
+      // that allowed a shorter chain still bounds a descendant that kept the default.
+      const ancestors = currentDelegationChain();
+      const currentDepth = _parentDepth + ancestors.depth + 1;
+      const chainMaxDepth = Math.min(maxDepth, ancestors.maxDepth);
+      if (currentDepth > chainMaxDepth) {
+        throw new MaxDelegationDepthError(currentDepth, chainMaxDepth);
       }
       iteration += 1; // SE15 — before onDelegationStart; a rejected delegation still counts.
       // Pin THIS invocation's iteration before any await so a concurrent invocation
@@ -568,14 +576,10 @@ function defineSubAgent(spec: SubAgentSpec, _parentDepth = 0): CustomTool {
       let result: string;
       try {
         // SE13 — apply the optional onDelegationStart maxSteps cap on the child send.
-        result = await runChildAgent(
-          spec,
-          input,
-          ctx?.signal,
-          start.maxSteps,
-          inherited,
-          currentDepth,
-        );
+        result = await runChildAgent(spec, input, ctx?.signal, start.maxSteps, inherited, {
+          depth: currentDepth,
+          maxDepth: chainMaxDepth,
+        });
       } catch (error) {
         // SE11 — notify the completion hook of the failure (best-effort observer),
         // then re-throw the ORIGINAL error (Rule 8: never swallow the delegation's
@@ -683,7 +687,10 @@ export interface SubagentParent {
   /** The parent's builtin opt-in (`shell`). */
   builtinTools?: readonly "shell"[];
   plugins?: readonly Plugin[];
-  local?: Pick<LocalOptions, "cwd" | "settingSources" | "compatSources" | "sandboxOptions">;
+  local?: Pick<
+    LocalOptions,
+    "cwd" | "settingSources" | "subagentSources" | "compatSources" | "sandboxOptions"
+  >;
 }
 
 /** Builtins a scoped definition did not list: a whitelist also covers what the SDK registers itself. */
@@ -707,6 +714,9 @@ function inheritedFromParent(parent: SubagentParent): InheritedCredentials {
       : {}),
     ...(parent.local?.compatSources !== undefined
       ? { compatSources: parent.local.compatSources }
+      : {}),
+    ...(parent.local?.subagentSources !== undefined
+      ? { subagentSources: parent.local.subagentSources }
       : {}),
     ...(parent.withheldBuiltinTools !== undefined
       ? { withheldBuiltinTools: parent.withheldBuiltinTools }

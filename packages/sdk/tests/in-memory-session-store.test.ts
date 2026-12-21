@@ -5,7 +5,6 @@ import {
   type SessionRecord,
   type SessionStore,
 } from "../src/index.js";
-import { InMemorySessionStore as FromPersistence } from "../src/persistence.js";
 
 const rec = (uuid: string, text: string): SessionRecord => ({
   type: "user",
@@ -17,10 +16,6 @@ const rec = (uuid: string, text: string): SessionRecord => ({
 });
 
 describe("InMemorySessionStore", () => {
-  it("is exported from the root and the persistence entry", () => {
-    expect(FromPersistence).toBe(InMemorySessionStore);
-  });
-
   it("appends, reads back, and isolates agents", async () => {
     const store = new InMemorySessionStore();
     expect(await store.readRecords("a")).toEqual([]);

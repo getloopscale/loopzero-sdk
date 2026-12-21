@@ -140,3 +140,36 @@ describe("Web orchestrator", () => {
     ).rejects.toMatchObject({ code: "session_web_unsupported" });
   });
 });
+
+// loopzero-sdk#184: the first secret encrypts and the rest verify, so a sign-in started before a
+// rotation still finishes after it.
+describe("a rotated cookie secret", () => {
+  const OLD = "older-secret-32-chars-abcdefghijK";
+  const NEW = "newer-secret-32-chars-abcdefghijK";
+  const withSecrets = (secrets: string[]) =>
+    auth(undefined, { ...session(), getCookieSecret: () => secrets });
+
+  it("test_a_sign_in_started_before_the_rotation_finishes_after_it", async () => {
+    const { state, pair } = await start(withSecrets([OLD]));
+
+    const out = await withSecrets([NEW, OLD]).finishSignInWeb(
+      "fake",
+      callback(`code=c&state=${state}`, pair),
+      new Headers(),
+    );
+
+    expect(out.session).toEqual({ id: "u1" });
+  });
+
+  it("test_a_sign_in_whose_secret_was_dropped_is_refused", async () => {
+    const { state, pair } = await start(withSecrets([OLD]));
+
+    await expect(
+      withSecrets([NEW]).finishSignInWeb(
+        "fake",
+        callback(`code=c&state=${state}`, pair),
+        new Headers(),
+      ),
+    ).rejects.toMatchObject({ code: "oauth_transaction_expired" });
+  });
+});

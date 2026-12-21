@@ -16,13 +16,14 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import type { SessionRecord, TranscriptBlock } from "../../types/session-record.js";
 import { diag } from "../diagnostics.js";
 import type { LlmContentPart, LlmMessage, LlmToolResultPart } from "../llm/types.js";
 import { redactSecrets } from "../security/redact.js";
 import { replaceFileAtomic } from "./atomic-write.js";
+import { encodeProjectDir, stateRoot, userRoot } from "./paths.js";
 
 // The `SessionRecord` contract now lives in the domain `types/` layer (SE46 DIP
 // direction). Re-exported here so existing importers of this DAG-core module
@@ -50,10 +51,9 @@ export interface AssistantTurn {
   toolCalls?: Array<{ id: string; name: string; input: Record<string, unknown> }>;
 }
 
-/** Claude Code path convention: cwd with every non-alphanumeric replaced by `-`. */
-export function encodeProjectDir(cwd: string): string {
-  return cwd.replace(/[^a-zA-Z0-9]/g, "-");
-}
+// The encoder lives with the resolver that keys runtime state by it; re-exported so existing
+// importers of this module keep resolving the same name.
+export { encodeProjectDir } from "./paths.js";
 
 /** Make a caller-supplied session id safe as a path component (no traversal). */
 export function safeSessionId(id: string): string {
@@ -381,20 +381,28 @@ export function reconstructMessages(records: readonly SessionRecord[]): LlmMessa
 // ─── File I/O (the on-disk Claude layout) ─────────────────────────────────────────────────────────
 
 /**
- * Root of the transcript state.
+ * Root of the transcript state: {@link userRoot}, `LOOPZERO_HOME` when set and `~/.loopzero`
+ * otherwise.
  *
- * `LOOPZERO_HOME` wins; the fallback is `~/.loopzero`. Home-anchored on purpose, and NOT
- * `paths.ts`'s `getLoopZeroHome(cwd)`: that one falls back to `<cwd>/.loopzero`, and switching
- * by it would move the transcript of everyone who does **not** set the variable. The sibling with the
- * right shape is `catalog-source-models-dev.ts` (M94 ADR-2).
- *
- * Before M94 this function ignored the env var, so whoever set it had their state split in
- * two silently — sessions stayed in `~/.loopzero` while the rest of the SDK migrated.
+ * Home-anchored, as it has always been; a transcript's directory under it is
+ * `projects/<encoded cwd>`, which is `stateRoot(cwd)`. With `LOOPZERO_STATE_DIR` set, a transcript
+ * written under this default root goes to that directory instead (see {@link sessionProjectDir}).
  */
 export function transcriptRoot(): string {
-  const override = process.env.LOOPZERO_HOME?.trim();
-  if (override !== undefined && override.length > 0) return override;
-  return join(homedir(), ".loopzero");
+  return userRoot();
+}
+
+/**
+ * The directory holding one project's transcripts under `baseDir`.
+ *
+ * `<baseDir>/projects/<encoded cwd>`, the Claude Code layout, for any `baseDir` a caller names. For
+ * the default root it is `stateRoot(cwd)`, which is the same path unless `LOOPZERO_STATE_DIR` is
+ * set, and then that directory. Comparing against the default is what lets one variable relocate
+ * the transcripts of a server without moving a `~/.claude` a caller chose on purpose.
+ */
+export function sessionProjectDir(baseDir: string, cwd: string): string {
+  if (resolve(baseDir) === resolve(userRoot())) return stateRoot(cwd);
+  return join(baseDir, "projects", encodeProjectDir(cwd));
 }
 
 /** @deprecated Use {@link transcriptRoot}. Kept as an alias — same value. */
@@ -470,9 +478,13 @@ export function sessionUuidFor(id: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-/** The `.jsonl` path for a session: `<baseDir>/projects/<encoded-cwd>/<session-uuid>.jsonl`. */
+/**
+ * The `.jsonl` path for a session: `<baseDir>/projects/<encoded-cwd>/<session-uuid>.jsonl`, or
+ * `<LOOPZERO_STATE_DIR>/<session-uuid>.jsonl` when that variable is set and `baseDir` is the default
+ * {@link transcriptRoot}.
+ */
 export function transcriptPath(baseDir: string, cwd: string, sessionId: string): string {
-  return join(baseDir, "projects", encodeProjectDir(cwd), `${sessionUuidFor(sessionId)}.jsonl`);
+  return join(sessionProjectDir(baseDir, cwd), `${sessionUuidFor(sessionId)}.jsonl`);
 }
 
 /**
@@ -483,7 +495,7 @@ export function transcriptPath(baseDir: string, cwd: string, sessionId: string):
  * being silently abandoned for a fresh one under the new name.
  */
 export function legacyTranscriptPath(baseDir: string, cwd: string, sessionId: string): string {
-  return join(baseDir, "projects", encodeProjectDir(cwd), `${safeSessionId(sessionId)}.jsonl`);
+  return join(sessionProjectDir(baseDir, cwd), `${safeSessionId(sessionId)}.jsonl`);
 }
 
 /** Write records as one JSONL line each (atomic; parent dir created). Returns the path. */

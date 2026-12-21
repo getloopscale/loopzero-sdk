@@ -1,6 +1,6 @@
 {
   "name": "loopzero-acp",
-  "version": "0.1.11",
+  "version": "0.1.21",
   "description": "Agent Client Protocol (ACP) server adapter for loopzero-sdk. Exposes an SDKAgent over stdio JSON-RPC so any ACP-compatible host can drive it. ADRs D349-D360.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -49,10 +49,9 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/declaration-emit/emit.mjs",
+    "build": "tsup && node -e \"const fs=require('node:fs');const f='dist/client.d.cts';const from=\\\"import * as acp from '@agentclientprotocol/sdk';\\\";const s=fs.readFileSync(f,'utf8');if(!s.includes(from))throw new Error(f+': expected the ACP namespace import');fs.writeFileSync(f,s.replace(from,\\\"import type * as acp from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };\\\"))\"",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
+    "test": "vitest run"
   },
   "publishConfig": {
     "provenance": true,

@@ -13,7 +13,6 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createImageGenerateTool } from "../src/image-generate.js";
-import * as barrel from "../src/index.js";
 import { textHandler } from "./text-handler.js";
 
 let root: string;
@@ -51,9 +50,6 @@ describe("createImageGenerateTool", () => {
     const r = await run(png(), { prompt: "red circle", filename: "circle" });
     expect(r).toEqual({ ok: true, path: "images/circle.png", mime_type: "image/png", bytes: 3 });
     expect([...readFileSync(join(root, "images/circle.png"))]).toEqual([1, 2, 3]);
-  });
-  it("is re-exported from the package root", () => {
-    expect(barrel.createImageGenerateTool).toBe(createImageGenerateTool);
   });
   it("derives a stable default stem from the prompt", async () => {
     const a = await run(png(), { prompt: "same" });

@@ -114,3 +114,27 @@ it("a single un-nested delegation is never blocked by the default depth", async 
   await expect(solo.handler({ input: "start" })).resolves.toBe("done");
   expect(delegations()).toBe(1);
 });
+
+it("an ancestor's lower limit bounds a descendant that keeps the default", async () => {
+  // getloopscale/loopzero-sdk#119.
+  // `child` allows a chain of 1, so its own delegation to `grandchild` (depth 2) must be refused
+  // before the grandchild starts, even though the grandchild's own default limit (3) would allow it.
+  const { delegations } = installRecursingFacade();
+
+  const grandchild = SubAgent.create({ name: "grandchild", description: "d", instructions: "i" });
+  const child = SubAgent.create({
+    name: "child",
+    description: "d",
+    instructions: "i",
+    tools: [grandchild],
+    maxDelegationDepth: 1,
+  });
+
+  const rejection = await Promise.resolve(child.handler({ input: "start" })).catch(
+    (error: unknown) => error,
+  );
+  expect(rejection).toBeInstanceOf(MaxDelegationDepthError);
+  expect(rejection).toMatchObject({ currentDepth: 2, maxDepth: 1 });
+  // Only the child ran; the grandchild never sent.
+  expect(delegations()).toBe(1);
+});

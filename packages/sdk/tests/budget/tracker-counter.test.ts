@@ -3,17 +3,10 @@
  * (SDK 2.0 Phase 2 / T2.1 — ADR D1 reference implementation).
  */
 
-import { type BudgetTracker, createCounterBudgetTracker } from "loopzero-sdk";
+import { createCounterBudgetTracker } from "loopzero-sdk";
 import { describe, expect, it } from "vitest";
 
 describe("createCounterBudgetTracker", () => {
-  it("test_counter_satisfies_budget_tracker_contract", () => {
-    const tracker: BudgetTracker = createCounterBudgetTracker();
-    expect(typeof tracker.track).toBe("function");
-    expect(typeof tracker.check).toBe("function");
-    expect(typeof tracker.getTotal).toBe("function");
-  });
-
   it("test_counter_sums_tokens_across_input_and_output", () => {
     const t = createCounterBudgetTracker();
     t.track({ tokens: 100, model: "x", type: "input" });

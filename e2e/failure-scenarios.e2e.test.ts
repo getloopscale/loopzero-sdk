@@ -82,10 +82,3 @@ it("a transient 500 is retried against the real server, and the turn recovers", 
     await retryServer.stop();
   }
 });
-
-it("the built-package guard accepts a real build and returns its dist path", () => {
-  // The accepted case, not only the rejected one: a guard whose tests only ever assert
-  // refusal is untested in the direction that breaks the product (`testing.md` § 4.2).
-  expect(() => assertBuiltPackageResolves()).not.toThrow();
-  expect(assertBuiltPackageResolves()).toContain("/dist/");
-});

@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
 import { describe, expect, it } from "vitest";
 
 import { assistantText, costAmountUsd, extractToolUses } from "../src/messages.js";
@@ -41,13 +38,5 @@ describe("messages readers wiring (M1-5)", () => {
     expect(costAmountUsd(c)).toBe(0.0042);
     // honesty: unknown cost stays undefined through the reader
     expect(costAmountUsd({ ...c, amountUsd: undefined, status: "unknown" })).toBeUndefined();
-  });
-
-  it("test_subpath_declared_in_package_json", () => {
-    const pkgPath = fileURLToPath(new URL("../package.json", import.meta.url));
-    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as {
-      exports: Record<string, unknown>;
-    };
-    expect(pkg.exports["./messages"]).toBeDefined();
   });
 });

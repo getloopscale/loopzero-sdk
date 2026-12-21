@@ -18,6 +18,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 
 import { listMemoryFacts, removeMemoryFact } from "../../src/index.js";
 import { appendFactToMarkdown } from "../../src/internal/memory/storage/markdown-store.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import { removeTempDirRobustSync } from "../helpers/temp-workspace.js";
 
 let cwd: string;
@@ -43,7 +44,7 @@ afterEach(() => {
 it("a failure between the index rewrite and the unlink is finished by retrying the same id", async () => {
   const [entry] = await listMemoryFacts(cwd);
   const id = entry?.id as string;
-  const dir = join(cwd, ".loopzero", "memory");
+  const dir = join(stateRoot(cwd), "memory");
   await expect(removeMemoryFact(cwd, id)).rejects.toThrow("injected");
   // Interrupted: the file is still there and still listed, so nothing is lost or orphaned.
   expect(existsSync(join(dir, id))).toBe(true);

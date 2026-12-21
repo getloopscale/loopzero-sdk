@@ -12,7 +12,6 @@ import type {
   LiquidUnsupportedReason,
 } from "./types/liquid-decision.js";
 
-// Each code as a `code:` literal so tools/generate-error-codes.mjs lists it in docs/error-codes.md.
 const FAILURE_CODES: Record<LiquidDecisionFailureReason, { code: string }> = {
   http_status: { code: "liquid_decision_http_error" },
   timeout: { code: "liquid_decision_timeout" },

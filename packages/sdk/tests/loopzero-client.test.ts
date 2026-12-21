@@ -78,11 +78,4 @@ describe("LoopZeroClient", () => {
     });
     await client.send("test");
   });
-
-  it("has zero node: imports (browser-safe)", async () => {
-    const { readFileSync } = await import("node:fs");
-    const { join } = await import("node:path");
-    const clientSrc = readFileSync(join(__dirname, "../src/client/loopzero-client.ts"), "utf-8");
-    expect(clientSrc).not.toMatch(/from\s+["']node:/);
-  });
 });

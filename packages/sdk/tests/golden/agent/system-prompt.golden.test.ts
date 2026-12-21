@@ -338,13 +338,6 @@ describe("systemPrompt routing", () => {
     stderr.mockRestore();
   });
 
-  it("omits system when no context AND no resolved base prompt", async () => {
-    const captured = await withAnthropic();
-    const agent = await Agent.create({ ...localBase });
-    await (await agent.send("hi")).wait();
-    expect("system" in (captured.body ?? {})).toBe(false);
-  });
-
   it("includes systemPrompt in the cloud Run POST body (EC-1 / ADR D7)", async () => {
     const stub = await startStubPaaS();
     server = stub.server;

@@ -68,7 +68,8 @@ export interface SubscriptionCtx {
  * to advertise the resume token associated with the payload.
  *
  * The encoder writes the `id` as an SSE `id:` field or WS payload metadata
- * so the client can echo it back on reconnect (`input.lastEventId`).
+ * so the client can send it back on reconnect, where the handler reads it as
+ * `ctx.lastEventId`.
  *
  * Per ADR D423.
  *

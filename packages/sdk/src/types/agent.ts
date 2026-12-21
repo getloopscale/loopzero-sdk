@@ -188,23 +188,34 @@ export type BuiltinToolName = "shell" | "memory_search" | "memory_get";
  *    catalog, so the model may attempt it and be refused; to keep it out of the catalog entirely,
  *    pass `withheldBuiltinTools: ["shell"]` on {@link AgentOptions} (getloopscale/loopzero-sdk#381).
  *
- * 2. **Finished runs write a transcript to disk**, at `.loopzero/memory/sessions/<runId>.md` under
- *    the workspace `cwd`, with the full prompt and reply. This happens with no `memory` config and
- *    with `settingSources: []` — it is what `memory_search({ corpus: "sessions" })` reads. Opt out
- *    with `memory: { enabled: false }`, which suppresses the write entirely
- *    (getloopscale/loopzero-sdk#382). Leaving `memory`
- *    unset still writes, so if the workspace is a git repository, add `.loopzero/` to `.gitignore`:
- *    one report describes a transcript reaching a public repo before it was noticed.
+ * 2. **Finished runs write a transcript to disk**, at `memory/sessions/<runId>.md` under the
+ *    project's runtime state directory (`stateRoot(cwd)` from `loopzero-sdk/persistence`,
+ *    `~/.loopzero/projects/<encoded cwd>/` by default), with the full prompt and reply. This happens
+ *    with no `memory` config and with `settingSources: []`; it is what
+ *    `memory_search({ corpus: "sessions" })` reads. Opt out with `memory: { enabled: false }`, which
+ *    suppresses the write entirely (getloopscale/loopzero-sdk#382). The transcript no longer lands
+ *    in the workspace, so it cannot reach the repository by accident.
  *
  * @public
  */
 export interface LocalOptions {
   /**
    * Workspace root(s). Also the reach of the always-present `shell` tool — see the note on
-   * {@link LocalOptions}, and the transcript written under `.loopzero/memory/sessions/` here.
+   * {@link LocalOptions}, and the run transcript written for it under `stateRoot(cwd)`.
    */
   cwd?: string | string[];
   settingSources?: SettingSource[];
+  /**
+   * The levels the runtime reads subagent definitions (`agents/*.md`) from. Default: every level
+   * `settingSources` grants, which is `"project"` and `"user"` at most.
+   *
+   * This only narrows: a level `settingSources` does not grant stays unread whatever this says.
+   * It exists for a host that discovers its roles itself and passes them as `agents`
+   * (getloopscale/loopzero#159). Granting `"user"` for `mcp.json` used to make the runtime merge
+   * every user-level role file into that set, so a role the host had refused came back from disk.
+   * `[]` keeps the runtime to the inline `agents`. Delegated children inherit it.
+   */
+  subagentSources?: Array<"project" | "user">;
   /**
    * Foreign configuration dialects to import. Default: none — `.loopzero/` only.
    *
@@ -537,7 +548,7 @@ export type { MemoryMirrorOptions, MemoryReviewOptions } from "./memory-options.
 /**
  * Memory configuration accepted by `Agent.create()` via {@link AgentOptions.memory}.
  *
- * Persists durable facts as markdown files under `<cwd>/.loopzero/memory/` (or `directory`), with the
+ * Persists durable facts as markdown files under `<stateRoot(cwd)>/memory/` (or `directory`), with the
  * search index and `sessions/` summaries in the same root.
  *
  * `userId` partitions that layout: when set, facts, index and session summaries live under
@@ -577,7 +588,7 @@ export interface MemorySettings {
   scope?: "agent" | "user" | "team";
   storePath?: string;
   /**
-   * Where this agent's memory lives. Default `<cwd>/.loopzero/memory`.
+   * Where this agent's memory lives. Default `<stateRoot(cwd)>/memory`.
    *
    * Must be an absolute path or start with `~/` — a relative value is refused rather than
    * resolved, because the two plausible bases put the store in two different places.
@@ -856,15 +867,32 @@ export interface AgentOptions {
    */
   skills?: SkillsSettings | SkillsResolver;
   /**
-   * SE24 — guardrail processors. `inputProcessors` run in order before the LLM
-   * (normalize / validate / block / rewrite the user message); `outputProcessors`
-   * run on the model's final text before it reaches the caller (redact / block).
-   * An input processor with `processRequest` also shapes each model call's messages.
-   * A processor that `abort()`s stops the run with a {@link RunResult.tripwire}
-   * (+ a `tripwire` run-event). Empty/absent ⇒ unchanged behavior. See
+   * SE24: guardrail processors that run in order before the LLM (normalize / validate / block /
+   * rewrite the user message). A processor with `processRequest` also shapes each model call's
+   * messages. A processor that `abort()`s stops the run with a {@link RunResult.tripwire} (and a
+   * `tripwire` run event) before the model is called. Empty or absent: no change. See
    * {@link Processor}.
    */
   inputProcessors?: readonly import("./processors.js").Processor[];
+  /**
+   * Guardrail processors over the text the model writes (redact / rewrite / block). They run on the
+   * text of each model round, the text before a tool call included, after the `transform_llm_output`
+   * plugin hook, and before that text reaches any surface: `run.stream()`, `run.events()`,
+   * `SendOptions.onDelta`, `run.wait()`, `run.conversation()` and the stored history the next turn
+   * sends to the model. A processor therefore runs once per round that has text, and sees that
+   * round's text whole.
+   *
+   * With output processors configured, `onDelta` does not stream a round's text token by token: the
+   * round's `text-delta`s are held, and one `text-delta` with the processed text arrives when the
+   * round ends. Reasoning deltas still stream live; processors do not see reasoning.
+   *
+   * A processor that `abort()`s ends the run `cancelled` with a {@link RunResult.tripwire} and a
+   * `tripwire` run event, keeping `usage` and `cost`. The blocked text reaches no surface and the
+   * history, and the tools the model called in that round do not run. Text from earlier rounds that
+   * passed stays. When a round fails mid-stream, its partial text is shown only after the
+   * processors let it through, and the run still ends in `error`. Empty or absent: no change, and
+   * text deltas stream as the model writes them.
+   */
   outputProcessors?: readonly import("./processors.js").Processor[];
   /** Memory configuration. Persists durable facts; auto-recalled on send. */
   memory?: MemorySettings;

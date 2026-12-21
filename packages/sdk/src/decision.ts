@@ -7,10 +7,38 @@
  * and Levanto's Sage. They live here and not on the root entry because they are most of the root
  * bundle's size and only a decision caller needs them (getloopscale/loopzero-sdk#10).
  *
+ * `Classifier` asks a named set of these questions about one state, answered by a chat model, a native
+ * decision model or Liquid, and
+ * `ClassifierProcessor` turns one into an input or output guardrail.
+ *
  * `AgentOptions.decisions`, which adds `decision_evaluate` to an agent, stays on the root entry, and
  * so does its settings type `DecisionModelSettings`.
  */
 
+export {
+  Classifier,
+  type ClassifierAnswer,
+  type ClassifierAnswers,
+  ClassifierBackend,
+  type ClassifierBackendOutcome,
+  type ClassifierDecideOptions,
+  ClassifierError,
+  type ClassifierFailure,
+  type ClassifierOptions,
+  type ClassifierQuestion,
+  type ClassifierQuestions,
+  type ClassifierResult,
+  type ClassifierUsage,
+  type ClassifierValue,
+} from "./classifier.js";
+export {
+  ClassifierProcessor,
+  type ClassifierProcessorContext,
+  type ClassifierProcessorDecision,
+  type ClassifierProcessorOptions,
+  type ClassifierProcessorOutcome,
+  type ClassifierProcessorPhase,
+} from "./classifier-processor.js";
 export {
   type DecideOptions,
   type Decision,

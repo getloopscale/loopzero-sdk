@@ -14,8 +14,9 @@ const MODEL = process.env.AGENT_MODEL ?? "anthropic/claude-3-5-sonnet-latest";
 const SCHEDULE = process.env.WORKFLOW_CRON ?? "*/5 * * * *";
 
 async function main(): Promise<void> {
+  // No `agentId`: agents persist under `.loopzero/`, and `create` refuses an id that already
+  // exists, so a fixed one would fail when the project is started again.
   const analyst = await Agent.create({
-    agentId: "workflow-analyst",
     apiKey: API_KEY,
     model: { id: MODEL },
     systemPrompt:

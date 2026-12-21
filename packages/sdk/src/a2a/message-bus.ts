@@ -37,9 +37,9 @@ export class A2ARemoteRequestUnsupportedError extends LoopZeroAgentError {
  * Thrown by {@link MessageBus.send} and {@link MessageBus.request} when `to` has no registered
  * handler.
  *
- * The sibling below records why a typed error was introduced for the TIMEOUT, quoting
- * `docs/error-codes.md`: "Branch on `code`, never on the message: messages carry context (an id, a
- * path, a limit) and change with it, while a code is the contract." This failure had exactly the
+ * The sibling below records why a typed error was introduced for the TIMEOUT: branch on `code`,
+ * never on the message, because messages carry context (an id, a path, a limit) and change with
+ * it, while a code is the contract. This failure had exactly the
  * shape that reasoning rejects — a bare `Error` whose message embeds the address — in the FIRST
  * branch of the same two methods whose second branch was fixed.
  *
@@ -66,11 +66,9 @@ export class A2APeerNotRegisteredError extends LoopZeroAgentError {
  * A peer did not answer a {@link MessageBus.request} within its timeout.
  *
  * Carries `code: "a2a_request_timeout"`, the peer's address and the limit as FIELDS, so a caller
- * branches on the contract rather than on prose — `docs/error-codes.md`: "Branch on `code`, never
- * on the message: messages carry context (an id, a path, a limit) and change with it, while a code
- * is the contract." Until #380 this rejection was a plain `Error` with neither, and the message it
- * carried embeds both the address and the limit, so matching on it changed with context exactly as
- * that document warns.
+ * branches on the contract rather than on prose. Until #380 this rejection was a plain `Error`
+ * with neither, and the message it carried embeds both the address and the limit, so matching on
+ * it changed with context.
  *
  * The distinction it restores is what a retry policy is built on. A peer that did not answer in
  * time is transient and worth retrying; a peer whose handler threw is likely deterministic and

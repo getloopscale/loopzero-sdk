@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { Agent, UnknownAgentError } from "../../../src/index.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import {
   clearAgentRegistry,
   invalidateRegistryHydration,
@@ -89,7 +90,7 @@ describe("Agent.resume regressions (live-demo bugs locked in)", () => {
     // After dispose, the registry must STILL hold the original settingSources
     // + sandboxOptions. If the spread-overwrite bug regressed, settingSources
     // would be undefined here.
-    const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+    const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
     // Post-D62: versioned envelope `{ _schemaVersion: 1, data: {...} }`.
     const reg = JSON.parse(raw) as {
       _schemaVersion: number;
@@ -136,7 +137,7 @@ describe("Agent.resume regressions (live-demo bugs locked in)", () => {
     invalidateRegistryHydration();
 
     // Read disk directly — verify the 3 fields persist (they vanished before this fix).
-    const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+    const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
     // Post-D62: versioned envelope `{ _schemaVersion: 1, data: {...} }`.
     const reg = JSON.parse(raw) as {
       _schemaVersion: number;
@@ -252,7 +253,7 @@ describe("Agent.resume regressions (live-demo bugs locked in)", () => {
     const a3 = await Agent.resume(id, { local: { cwd } });
     await a3.dispose();
 
-    const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+    const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
     // Post-D62: versioned envelope `{ _schemaVersion: 1, data: {...} }`.
     const reg = JSON.parse(raw) as {
       _schemaVersion: number;

@@ -105,3 +105,26 @@ it("hydration ignores a corrupt snapshot instead of taking the process down", as
   await expect(cache.ready()).resolves.toBeUndefined();
   expect((await cache.stats()).entries).toBe(0);
 });
+
+// loopzero-sdk#185: under "json" the namespace is the file name. `./support` was accepted beside
+// `support` and both wrote support.json, so the last flush erased the other's entries; `../x`
+// wrote outside `dir`.
+it.each([
+  "./support",
+  "../outside",
+  "nested/ns",
+  "nested\\ns",
+  ".hidden",
+  ".",
+  "..",
+])("a json cache refuses the namespace %j, which is not a plain file name", (namespace) => {
+  expect(() => semantic(namespace)).toThrow(/namespace/);
+});
+
+it("a json cache accepts a plain file name with dots, dashes and underscores", () => {
+  expect(() => semantic("support.v2-en_US")).not.toThrow();
+});
+
+it("an in-memory cache keeps accepting any namespace up to 64 chars", () => {
+  expect(() => Cache.semantic({ embedder, namespace: "./support" })).not.toThrow();
+});

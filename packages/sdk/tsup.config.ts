@@ -6,34 +6,34 @@ export default defineConfig({
     errors: "src/errors.ts",
     "subagents-loader": "src/subagents-loader.ts",
     cron: "src/cron.ts",
-    // The decision API (#10): off the root so `dist/index.js` fits its gzip budget; DTS via tsc.
+    // The decision API (#10): off the root so `dist/index.js` stays small.
     decision: "src/decision.ts",
-    // M1-5: SDKMessage readers — leaf-type-only deps; DTS via tsc (tsconfig.tools-dts.json).
+    // M1-5: SDKMessage readers — leaf-type-only deps.
     messages: "src/messages.ts",
-    // M2-1: compaction helpers reach internal/runtime/compression → DTS via tsc (like retry/concurrency).
+    // M2-1: compaction helpers reach internal/runtime/compression.
     compaction: "src/compaction.ts",
     // Hook allowlists (#1053): fingerprint, gate, lister — a sub-entry to keep the root barrel small.
     "hooks-approval": "src/hooks-approval.ts",
-    // M2-4: model-capabilities catalog — leaf module; DTS via tsc (tsconfig.tools-dts.json).
+    // M2-4: model-capabilities catalog — leaf module.
     models: "src/models.ts",
     // The provider registry as public API — a sub-entry so the barrel's module graph is untouched
     // (adding it there changed load order and broke an unrelated cron test).
     providers: "src/providers.ts",
-    // Bounded subprocess runner (process-group kill + output cap); DTS via tsc.
+    // Bounded subprocess runner (process-group kill + output cap).
     process: "src/process.ts",
-    // M4-1: skills discovery + <skills> block — reaches internal/runtime/skills; DTS via tsc.
+    // M4-1: skills discovery + <skills> block — reaches internal/runtime/skills.
     skills: "src/skills.ts",
-    // M4-2: project-instruction reader/writer — reaches internal/runtime/context; DTS via tsc.
+    // M4-2: project-instruction reader/writer — reaches internal/runtime/context.
     project: "src/project.ts",
-    // M4-6: subagent tool scoping — reaches internal/runtime/skills+concurrency; DTS via tsc.
+    // M4-6: subagent tool scoping — reaches internal/runtime/skills+concurrency.
     subagents: "src/subagents.ts",
     // tools — EXTRACTED to loopzero-sdk-tools (SDK 2.0 split, Phase 5).
     "path-safety": "src/path-safety.ts",
     // M0-2: concurrency reaches into internal/runtime.
     concurrency: "src/concurrency.ts",
-    // M0-3: retry reaches into internal/runtime, DTS via tsc (see concurrency).
+    // M0-3: retry reaches into internal/runtime (see concurrency).
     retry: "src/retry.ts",
-    // V2-3: persistence helpers re-export internal/persistence; DTS via tsc (see concurrency/retry).
+    // V2-3: persistence helpers re-export internal/persistence (see concurrency/retry).
     persistence: "src/persistence.ts",
     // Node-only OTLP provider registration; the OpenTelemetry SDK packages are optional peers (external).
     "telemetry-node": "src/telemetry-node.ts",
@@ -46,7 +46,7 @@ export default defineConfig({
     "subscription/index": "src/subscription/index.ts",
     "subscription/server": "src/subscription/server.ts",
     // Public tool-input sanitization primitive — leaf module (zod type-only + node:module +
-    // lazy jsonrepair); DTS via tsc (tsconfig.tools-dts.json), mirrors the subscription pattern.
+    // lazy jsonrepair), mirrors the subscription pattern.
     "sanitize/index": "src/sanitize/index.ts",
     // M42 — auth subsystem sub-entry.
     "auth/index": "src/auth/index.ts",
@@ -67,7 +67,7 @@ export default defineConfig({
     // new `internal/*` sub-path: that convention is being retired (`internal/persistence` was removed in the
     // next major in favour of the public barrel), so a new one would extend a shape the package is
     // withdrawing.
-    // #1088: credential-free fake model server for agent tests; DTS via tsc.
+    // #1088: credential-free fake model server for agent tests.
     "testing/index": "src/testing/index.ts",
     mcp: "src/mcp.ts",
     "mcp-auth": "src/mcp-auth.ts",
@@ -82,14 +82,7 @@ export default defineConfig({
     "internal/memory/storage/index": "src/internal/memory/storage/index.ts",
   },
   format: ["esm", "cjs"],
-  // Every declaration comes from one `tsc` pass, file-per-module: the `build` script runs
-  // tools/declaration-emit/emit.mjs over tsconfig.tools-dts.json, which also writes the `.d.cts` tree
-  // the CJS condition of `exports` reaches. Until 2026-12-12
-  // eight entries (index, errors, subagents-loader, cron, workflow, persistence and the two server
-  // entries) went through tsup's rollup-plugin-dts instead, which bundled them and took about 60 s
-  // of this package's 77 s build. One producer also ends the double-emit this split risked, where
-  // an entry on both paths had its `.d.ts` written twice and the later writer won.
-  dts: false,
+  dts: true,
   sourcemap: true,
   clean: true,
   treeshake: true,
@@ -113,8 +106,7 @@ export default defineConfig({
   // import from source, where there is only one class. Only running against the PUBLISHED packages revealed it.
   //
   // Welcome side effect: `dist/index.js` dropped from 207,514 to 20,447 bytes, because what used to be
-  // duplicated code became a shared chunk. The 215,000 budget became too loose and deserves to be
-  // tightened in a change of its own — lowering it here would mix two decisions.
+  // duplicated code became a shared chunk.
   // Keep `node:` on builtins (#960): esbuild does not resolve a bare `readline/promises` as a builtin.
   removeNodeProtocol: false,
   splitting: true,

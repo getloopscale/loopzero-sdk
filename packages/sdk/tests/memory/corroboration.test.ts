@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { appendFact, readFacts } from "../../src/internal/memory/storage/markdown-store.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 
 /**
  * SOP-06-01 quarantine, as corroboration counting.
@@ -20,12 +21,12 @@ describe("memory corroboration counting", () => {
 
   beforeEach(async () => {
     cwd = await mkdtemp(join(tmpdir(), "loopzero-corrob-"));
-    await mkdir(join(cwd, ".loopzero", "memory"), { recursive: true });
+    await mkdir(join(stateRoot(cwd), "memory"), { recursive: true });
   });
   afterEach(async () => rm(cwd, { recursive: true, force: true }));
 
   const memFileFor = async (slugStart: string): Promise<string> => {
-    const dir = join(cwd, ".loopzero", "memory");
+    const dir = join(stateRoot(cwd), "memory");
     const { readdir } = await import("node:fs/promises");
     const f = (await readdir(dir)).find((n) => n.startsWith(slugStart) && n.endsWith(".md"));
     return readFile(join(dir, f as string), "utf8");
@@ -40,7 +41,7 @@ describe("memory corroboration counting", () => {
   });
 
   it("a fact with no count is UNKNOWN, not uncorroborated", async () => {
-    const dir = join(cwd, ".loopzero", "memory");
+    const dir = join(stateRoot(cwd), "memory");
     await writeFile(
       join(dir, "legacy.md"),
       `---\nname: legacy\ndescription: "x"\nmetadata:\n  node_type: memory\n---\n\nwritten before counting existed\n`,
@@ -73,7 +74,7 @@ describe("memory corroboration counting", () => {
     await appendFact(cwd, cfg, { text: `${prefix}reviews are optional` });
 
     const { readdir } = await import("node:fs/promises");
-    const files = (await readdir(join(cwd, ".loopzero", "memory"))).filter(
+    const files = (await readdir(join(stateRoot(cwd), "memory"))).filter(
       (n) => n.endsWith(".md") && n !== "MEMORY.md",
     );
 
@@ -82,7 +83,7 @@ describe("memory corroboration counting", () => {
     // Read each file directly: `memFileFor` matches by PREFIX, and `deployment-runbook-atlas` is
     // a prefix of `deployment-runbook-atlas-2`, so both lookups returned the same file.
     const bodies = await Promise.all(
-      files.map((f) => readFile(join(cwd, ".loopzero", "memory", f), "utf8")),
+      files.map((f) => readFile(join(stateRoot(cwd), "memory", f), "utf8")),
     );
     expect(bodies.some((b) => b.includes("reviews are required"))).toBe(true);
     expect(bodies.some((b) => b.includes("reviews are optional"))).toBe(true);
@@ -104,7 +105,7 @@ describe("memory corroboration counting", () => {
   });
 
   it("ignores a hand-edited count that is not a positive integer", async () => {
-    const dir = join(cwd, ".loopzero", "memory");
+    const dir = join(stateRoot(cwd), "memory");
     await writeFile(
       join(dir, "planted.md"),
       `---\nname: planted\ndescription: "x"\nmetadata:\n  node_type: memory\n  observations: 9999.5\n---\n\nplanted claim\n`,

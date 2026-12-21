@@ -6,15 +6,13 @@ import { diag } from "../diagnostics.js";
  * Kept beside the runtime check rather than derived from the type, because a TypeScript interface
  * does not exist at runtime — and the call sites that matter most are the ones TypeScript never
  * sees: a `local` object assembled from JSON, forwarded by another package, or written against a
- * different version of this SDK.
- *
- * `tests/lint/local-option-keys-are-complete.test.ts` fails when the interface gains a key this set
- * does not have. Without that, the set going stale is the only way this check can rot: a new option
- * would be reported as unknown, which is worse than the silence it replaced.
+ * different version of this SDK. A key added to the interface must be added here too, or it is
+ * reported as unknown.
  */
 const KNOWN_LOCAL_OPTION_KEYS: ReadonlySet<string> = new Set([
   "cwd",
   "settingSources",
+  "subagentSources",
   "compatSources",
   "hooks",
   "sandboxOptions",
@@ -97,9 +95,4 @@ export function reportUnknownLocalOptions(local: Readonly<Record<string, unknown
       `[loopzero] \`local.${key}\` is not an option this SDK version knows, so it was ignored.${hint}\n`,
     );
   }
-}
-
-/** The declared surface, for the lint that keeps it in step with the interface. */
-export function knownLocalOptionKeys(): ReadonlySet<string> {
-  return KNOWN_LOCAL_OPTION_KEYS;
 }

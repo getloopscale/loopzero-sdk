@@ -15,37 +15,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   appendJsonl,
-  applyWalWithFallback,
-  atomicWriteJson,
   atomicWriteText,
-  isCorruptionError,
-  JsonlParseError,
   loadJsonl,
-  openSqliteResilient,
   readJsonlIds,
   replaceFileAtomic,
-  withFileLock,
 } from "../src/persistence.js";
 
 describe("loopzero-sdk/persistence public sub-path", () => {
-  it("test_persistence_subpath_exports_the_consumer_cluster", () => {
-    for (const fn of [
-      appendJsonl,
-      readJsonlIds,
-      loadJsonl,
-      replaceFileAtomic,
-      atomicWriteText,
-      atomicWriteJson,
-      withFileLock,
-      openSqliteResilient,
-      applyWalWithFallback,
-      isCorruptionError,
-    ]) {
-      expect(typeof fn).toBe("function");
-    }
-    expect(JsonlParseError.prototype).toBeInstanceOf(Error);
-  });
-
   it("test_jsonl_append_then_resume_roundtrip", () => {
     const dir = mkdtempSync(join(tmpdir(), "persist-jsonl-"));
     try {

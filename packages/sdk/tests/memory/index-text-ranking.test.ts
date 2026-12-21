@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 
 import { IndexManager } from "../../src/internal/memory/index-manager.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import { removeTempDirRobust } from "../helpers/temp-workspace.js";
 
 let manager: IndexManager | undefined;
@@ -24,7 +25,7 @@ afterEach(() => {
 async function corpus(): Promise<string> {
   const cwd = await mkdtemp(join(tmpdir(), "loopzero-index-ranking-"));
   onTestFinished(() => removeTempDirRobust(cwd));
-  const root = join(cwd, ".loopzero", "memory");
+  const root = join(stateRoot(cwd), "memory");
   await mkdir(root, { recursive: true });
   await writeFile(
     join(root, "deploys.md"),

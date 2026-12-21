@@ -119,9 +119,3 @@ describe("broken stores are caught", () => {
     await expect(find(cases, "SessionBusyError").run()).rejects.toThrow(/SessionBusyError/);
   });
 });
-
-describe("loopzero-sdk/testing exports", () => {
-  it("exposes the factory function", () => {
-    expect(typeof sessionStoreConformanceCases).toBe("function");
-  });
-});

@@ -6,6 +6,7 @@ import type { EmbeddingRuntime } from "../../../src/internal/memory/embedding-ad
 import { IndexManager } from "../../../src/internal/memory/index-manager.js";
 import { memoryMdPath } from "../../../src/internal/memory/storage/markdown-store.js";
 import { resolveMemoryRoot } from "../../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
 
 /**
@@ -48,7 +49,7 @@ describe("vector index + hybrid search", () => {
     onTestFinished(async () => {
       await removeTempDirRobust(__cwdCleanup1);
     });
-    await mkdir(join(cwd, ".loopzero", "memory"), { recursive: true });
+    await mkdir(join(stateRoot(cwd), "memory"), { recursive: true });
   });
 
   afterEach(() => {

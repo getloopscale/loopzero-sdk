@@ -5,7 +5,7 @@ import type { MemoryRoot } from "./memory-root.js";
 /**
  * Wiki supplement discovery (ADR Phase 10 of memory-system-peer-project-parity).
  *
- * Wiki files live under `.loopzero/memory/wiki/*.md`. They are READ-ONLY —
+ * Wiki files live under `<memory root>/wiki/*.md`. They are READ-ONLY:
  * the SDK never writes here. Each indexed chunk carries `source="wiki"` so
  * `memory_search { corpus: "wiki" }` and `corpus: "all"` can scope hits.
  *

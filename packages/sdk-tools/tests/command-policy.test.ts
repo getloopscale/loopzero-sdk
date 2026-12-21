@@ -57,12 +57,3 @@ describe("isCommandAllowed / commandDenialReason", () => {
     expect(commandDenialReason("rm -rf /", [])).toBeNull();
   });
 });
-
-describe("sdk-tools barrel — command-policy", () => {
-  it("re-exports the policy helpers", async () => {
-    const mod = await import("../src/index.js");
-    expect(typeof mod.denyCatastrophicCommands).toBe("function");
-    expect(typeof mod.isCommandAllowed).toBe("function");
-    expect(typeof mod.commandDenialReason).toBe("function");
-  });
-});

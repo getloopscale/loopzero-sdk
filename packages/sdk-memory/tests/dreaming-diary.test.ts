@@ -18,7 +18,7 @@
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import {
   appendDiaryEntry,
   type DiaryEntry,
@@ -60,7 +60,7 @@ describe("sdk-memory dreaming-diary (iter 59)", () => {
   describe("diaryPath", () => {
     it("test_resolves_to_dot_loopzero_memory_dream_diary_md", () => {
       expect(diaryPath(resolveMemoryRoot(cwd))).toBe(
-        join(cwd, ".loopzero", "memory", "dream-diary.md"),
+        join(stateRoot(cwd), "memory", "dream-diary.md"),
       );
     });
   });

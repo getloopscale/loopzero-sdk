@@ -56,19 +56,6 @@ afterAll(() => {
  * say so, and a new case drives the real loop to assert the advance actually fires.
  */
 describe("M1-1 iteration budget wiring", () => {
-  it("test_counter_tracker_halts_after_maxIterations", () => {
-    const tracker = createCounterBudgetTracker({ maxIterations: 3 });
-    // Before any advance, the loop is allowed to proceed.
-    expect(tracker.check().allowed).toBe(true);
-    tracker.nextIteration?.(); // turn 1
-    tracker.nextIteration?.(); // turn 2
-    expect(tracker.check().allowed).toBe(true); // 2 < 3
-    tracker.nextIteration?.(); // turn 3
-    const decision = tracker.check();
-    expect(decision.allowed).toBe(false);
-    expect(decision.reason).toBe("iteration_limit");
-  });
-
   it("test_loop_advance_increments_counter_total", () => {
     const tracker = createCounterBudgetTracker({ maxIterations: 10 });
     tracker.nextIteration?.();

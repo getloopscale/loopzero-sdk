@@ -4,10 +4,9 @@ import { A2ARequestTimeoutError, MessageBus } from "../../src/a2a/message-bus.js
 /*
  * #380 — `MessageBus.request` rejected a timeout with a plain `Error` and no `code`.
  *
- * `docs/error-codes.md` states this SDK's contract without qualification: "Branch on `code`, never
- * on the message: messages carry context (an id, a path, a limit) and change with it, while a code
- * is the contract." The timeout rejection carried neither, so the only way to identify it was to
- * match the message — the practice that same document tells consumers never to rely on. And the
+ * This SDK's contract is to branch on `code`, never on the message: messages carry context (an id,
+ * a path, a limit) and change with it, while a code is the contract. The timeout rejection carried
+ * neither, so the only way to identify it was to match the message. And the
  * message embeds `<to>` and `<n>ms`, so it changes with context exactly as the doc warns.
  *
  * It matters beyond tidiness because an unattended agent decides BY ITSELF whether to retry, and

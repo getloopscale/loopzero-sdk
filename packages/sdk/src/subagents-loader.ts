@@ -44,14 +44,21 @@ export type { AgentDefinition } from "./types/agent.js";
  * Where subagent definitions may be read from. A closed union rather than a boolean: a third
  * source can join it without breaking the signature, and the call site reads as what it means.
  */
-export type SubagentSource = "project";
+export type SubagentSource = "project" | "user";
 
-const ACCEPTED_SOURCES: readonly SubagentSource[] = ["project"];
+const ACCEPTED_SOURCES: readonly SubagentSource[] = ["project", "user"];
+
+/** The sources read when a caller names none: the project only, as before the user level existed. */
+const DEFAULT_SOURCES: readonly SubagentSource[] = ["project"];
 
 /** Options for {@link discoverSubagents} / {@link loadSubagentDefinition}. */
 export interface DiscoverSubagentsOptions {
   /**
    * Which sources to read. Defaults to `["project"]` — `<cwd>/.loopzero/agents/*.md`.
+   *
+   * `"user"` adds `agents/*.md` under the user root (`userRoot()` from `loopzero-sdk/persistence`:
+   * `LOOPZERO_HOME` when set, `~/.loopzero` otherwise). A project definition shadows a user
+   * definition of the same name.
    *
    * An empty list reads NOTHING: the directory is never opened, so a caller that has not yet
    * established trust in `cwd` can decline the read rather than filter its result.
@@ -90,7 +97,7 @@ export interface DiscoverSubagentsOptions {
 // Dropping it silently would read as "no subagents found", which is the same shape as success.
 function resolveSources(options: DiscoverSubagentsOptions | undefined): readonly SubagentSource[] {
   const declared = options?.settingSources;
-  if (declared === undefined) return ACCEPTED_SOURCES;
+  if (declared === undefined) return DEFAULT_SOURCES;
   for (const source of declared) {
     if (!ACCEPTED_SOURCES.includes(source)) {
       throw new ConfigurationError(
@@ -103,7 +110,8 @@ function resolveSources(options: DiscoverSubagentsOptions | undefined): readonly
 }
 
 /**
- * Discover the subagents defined under `<cwd>/.loopzero/agents/*.md`.
+ * Discover the subagents defined under `<cwd>/.loopzero/agents/*.md`, and under the user root's
+ * `agents/*.md` when `settingSources` names `"user"`.
  *
  * An absent directory yields `{}` — a project without subagents is the common case, not an error.
  */
@@ -112,7 +120,12 @@ export async function discoverSubagents(
   options?: DiscoverSubagentsOptions,
 ): Promise<Record<string, AgentDefinition>> {
   const sources = resolveSources(options);
-  return loadSubagents(cwd, sources.includes("project"), undefined, options?.compatSources ?? []);
+  return loadSubagents(
+    cwd,
+    { project: sources.includes("project"), user: sources.includes("user") },
+    undefined,
+    options?.compatSources ?? [],
+  );
 }
 
 /**

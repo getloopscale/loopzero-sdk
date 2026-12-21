@@ -25,7 +25,11 @@ import { buildMcpMap, runOwnsMcpClients } from "./real-local-run-mcp.js";
 export type { CreateRealLocalRunOptions } from "./real-local-run-options.js";
 
 import type { CreateRealLocalRunOptions } from "./real-local-run-options.js";
-import { mergeExplicitApiKey, resolveRunProvider } from "./real-local-run-provider.js";
+import {
+  callerApiKey,
+  mergeExplicitApiKey,
+  resolveRunProvider,
+} from "./real-local-run-provider.js";
 import { buildRunToolCatalogInput, resolveInheritedCredentials } from "./real-local-run-tools.js";
 
 export function createRealLocalRun(options: CreateRealLocalRunOptions): Run {
@@ -114,7 +118,7 @@ function buildLoopInputs(
   const apiKeys = mergeExplicitApiKey(
     options.agentOptions.providers?.apiKeys,
     primary,
-    options.agentOptions.apiKey,
+    callerApiKey(options.agentOptions),
   );
   const credentialPoolStrategy = options.agentOptions.providers?.credentialPoolStrategy;
   // loopzero#58 follow-up: the chat route may opt into leaked-dialect recovery.
@@ -176,6 +180,9 @@ function buildLoopInputs(
     ...(options.systemPrompt !== undefined ? { systemPrompt: options.systemPrompt } : {}),
     ...(options.agentOptions.inputProcessors !== undefined
       ? { requestProcessors: options.agentOptions.inputProcessors }
+      : {}),
+    ...(options.agentOptions.outputProcessors !== undefined
+      ? { outputProcessors: options.agentOptions.outputProcessors }
       : {}),
     ...(options.onStep !== undefined ? { onStep: options.onStep } : {}),
     ...(options.onDelta !== undefined ? { onDelta: options.onDelta } : {}),
@@ -396,14 +403,22 @@ class RealLocalRun extends FixtureRunBase {
     // caller's own `onDelta`, which is why a consumer had to fuse two surfaces to see tokens and
     // tool calls in one order. The caller's callback is preserved and still fires first: this wraps
     // it, never replaces it.
+    //
+    // #120 — the caller's callback may return a promise, and the loop awaits what this wrapper
+    // returns. Returning it is what makes each async callback settle before the next delta and
+    // before wait() resolves; dropping it let them overlap and outlive the run. The timeline still
+    // gets the delta when the callback throws, and the rejection still reaches the loop's safeCall.
     const callerOnDelta = inputs.onDelta;
-    inputs.onDelta = (delta) => {
+    inputs.onDelta = async (delta) => {
       // B-495 — a record already parsed when cancel() ran still travels up after the abort; a
       // terminal run hands no more deltas to the caller's onDelta or to the timeline.
       if (this.terminated) return;
-      callerOnDelta?.(delta);
-      if (delta.update.type === "text-delta") textStreamedSinceLastMessage = true;
-      this.pushTimeline({ kind: "delta", update: delta.update });
+      try {
+        await callerOnDelta?.(delta);
+      } finally {
+        if (delta.update.type === "text-delta") textStreamedSinceLastMessage = true;
+        this.pushTimeline({ kind: "delta", update: delta.update });
+      }
     };
     try {
       // B-495 — cancelled while MCP servers initialized: start no turn. Inside the `try`, so the
@@ -459,6 +474,7 @@ class RealLocalRun extends FixtureRunBase {
     if (output.stoppedAtIterationLimit === true) this.script.stoppedAtIterationLimit = true;
     // Doom-loop guard: surface the identical-repeat stop signal onto the RunResult.
     if (output.stoppedByDoomLoop === true) this.script.stoppedByDoomLoop = true;
+    if (output.tripwire !== undefined) this.script.tripwire = output.tripwire;
     if (output.error !== undefined && this.script.errorDetail === undefined) {
       this.script.errorDetail = {
         message: output.error.message,

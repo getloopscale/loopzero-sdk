@@ -5,7 +5,7 @@
  * passes parsed flags through.
  */
 
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -58,17 +58,29 @@ describe("commander dispatch (T1.1)", () => {
 
   it("dispatches `dev` and resolves entry from --entry flag (exits 2 when missing)", async () => {
     // scratch is empty → entry_not_found → exit 2. Proves dispatch reached
-    // dev handler + entry-resolver logic without actually spawning tsx.
+    // dev handler + entry-resolver logic without actually spawning node.
     const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const code = await main(["node", "loopzero-sdk", "dev", "--entry", "missing-bot.ts"]);
     expect(code).toBe(2);
     stderrSpy.mockRestore();
   });
 
-  // Real `dev` semantics (spawning tsx, env loading) are covered in
-  // tests/dev/runner.test.ts which uses watch:false. The dispatch test
-  // above (exits 2 with missing entry) is enough to prove the command
-  // reaches the handler.
+  it("dispatches `dev --no-watch` with trailing arguments, as a scaffold's `start` script does", async () => {
+    // `pnpm start "some input"` runs `loopzero-sdk dev --no-watch "some input"`: the child must run
+    // once, exit, and see the input at process.argv[2]. With watch on, this call would not return.
+    writeFileSync(
+      join(scratch, "index.ts"),
+      'import { writeFileSync } from "node:fs";\nconst input: string = process.argv[2] ?? "none";\nwriteFileSync("argv.txt", input);\n',
+    );
+    captureStdout();
+    const code = await main(["node", "loopzero-sdk", "dev", "--no-watch", "Translate: hi"]);
+    vi.restoreAllMocks();
+    expect(code).toBe(0);
+    expect(readFileSync(join(scratch, "argv.txt"), "utf8")).toBe("Translate: hi");
+  });
+
+  // Further `dev` semantics (TypeScript, env loading, watch) are covered in
+  // tests/dev/runner.test.ts.
 
   it("dispatches `inspect` with --json flag", async () => {
     const out = captureStdout();

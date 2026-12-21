@@ -43,7 +43,7 @@ export interface SdkMemoryModule {
   /** Mirrors loopzero-sdk-memory's runDreamingSweep entrypoint. */
   runDreamingSweep(opts: {
     cwd: string;
-    /** The resolved memory root: facts, notes and diary live here (B-442). Absent means `<cwd>/.loopzero/memory`. */
+    /** The resolved memory root: facts, notes and diary live here (B-442). Absent means `<stateRoot(cwd)>/memory`. */
     memoryRoot?: string;
     // biome-ignore lint/suspicious/noExplicitAny: structural mirror
     embedding: any;

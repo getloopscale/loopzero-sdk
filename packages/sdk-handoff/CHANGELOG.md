@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.3
+
+### Patch Changes
+
+- [`f5ebff0`](https://github.com/getloopscale/loopzero-sdk/commit/f5ebff087b09b0b3add4ecd9fcaf1d75803d171f) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Type declarations are now emitted by tsup's `dts` option: each entry point ships one bundled `.d.ts` and one `.d.cts`, in place of the per-module declaration tree the build wrote before. Every subpath and condition in `exports` still resolves to its types. A deep import into a declaration file under `dist/` that is not an `exports` entry no longer resolves.
+  
+  `loopzero-sdk` no longer ships the `docs/` directory, so `node_modules/loopzero-sdk/docs/harness-capability-map.md` and `docs/error-codes.md` are gone, and the package READMEs no longer point at them.
+
+## 0.3.2
+
+### Patch Changes
+
+- [`5d3206f`](https://github.com/getloopscale/loopzero-sdk/commit/5d3206f955cd75deb90e89607cd374b277c69f2c) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A transfer back to the agent that started a handoff chain is now refused with `HandoffPairLoopError` even when that agent's `parentAgentId` differs from its `agentId`. The pair guard used to compare the receiver's `agentId` only against the `parentAgentId` name, so the return hop was let through, the receiver waited on a send queued behind the original run, and neither run ever finished ([#168](https://github.com/getloopscale/loopzero-sdk/issues/168)).
+
 ## 0.3.1
 
 ### Patch Changes

@@ -26,7 +26,8 @@ export function runUsageAndCost(
 ): { usage?: TokenUsage; cost?: CostBreakdown } {
   if (ctx === undefined || !ctx.usage.hasAny()) return {};
   const usage = ctx.usage.toTokenUsage();
-  const cost = reportedUsageCost(ctx.usage.reportedCostUsd()) ?? computeUsageCost(inputs, usage);
+  const reported = reportedUsageCost(ctx.usage.reportedCostUsd(), ctx.usage.reportedCostKind());
+  const cost = reported ?? computeUsageCost(inputs, usage);
   return cost !== undefined ? { usage, cost } : { usage };
 }
 
@@ -151,5 +152,6 @@ export async function finalizeLoopOutput(
     ...(ctx.stoppedAtIterationLimit === true ? { stoppedAtIterationLimit: true } : {}),
     ...(ctx.stoppedByDoomLoop === true ? { stoppedByDoomLoop: true } : {}),
     ...(ctx.deferredToolCalls !== undefined ? { deferredToolCalls: ctx.deferredToolCalls } : {}),
+    ...(ctx.tripwire !== undefined ? { tripwire: ctx.tripwire } : {}),
   };
 }

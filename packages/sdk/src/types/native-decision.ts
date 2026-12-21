@@ -15,7 +15,7 @@
  * https://docs.subq.ai/markdown/endpoints/decisions-api.md.
  */
 
-import type { DecisionQuestion, DecisionValue } from "./decision.js";
+import type { DecisionBox, DecisionQuestion, DecisionValue } from "./decision.js";
 
 /**
  * A provider of native decision models:
@@ -23,11 +23,42 @@ import type { DecisionQuestion, DecisionValue } from "./decision.js";
  * - `fastino`: GLiDE (`fastino/GLiDE` or a GLiDE model you deployed), key `FASTINO_API_KEY`;
  * - `levanto`: Sage (`levanto-sage-2`, `sage-latest`), key `LEVANTO_API_KEY`;
  * - `nace`: Drex (`drex-max-v1.2`, `drex-max-finance`, `drex-latest`), key `NACE_API_KEY`;
- * - `subq`: Snap (`subq-snap-1.3`, `subq-snap-latest`), key `SUBQ_API_KEY`.
+ * - `subq`: Snap (`subq-snap-1.3`, `subq-snap-latest`), key `SUBQ_API_KEY`;
+ * - `typesafe`: Jev (`jev-latest`, `jev-1.16.0`, ...), key `TYPESAFE_AI_API_KEY`; answers `box`;
+ * - `baseten`: `decision-models/baseten-bison-latest` and the other Baseten decision models, key
+ *   `BASETEN_API_KEY`;
+ * - `perplexity`: `pplx-decider-latest`, `pplx-decider-flash-latest`, ..., key `PERPLEXITY_API_KEY`;
+ * - `heygen`: `heygen-decision-1-turbo`, `heygen-decision-1`, key `HEYGEN_API_KEY`;
+ * - `parallel`: `fast`, web-grounded, key `PARALLEL_API_KEY`;
+ * - `scaledown`: `classify-1`, key `SCALEDOWN_API_KEY`;
+ * - `openai`: the OpenAI Decisions API, `gpt-6-luna`, key `OPENAI_API_KEY`;
+ * - `gateway`: the Vercel AI Gateway's Decisions API, any decision model by slug
+ *   (`openai/gpt-6-luna-decisions`, `liquid/d1.2`, ...), key `AI_GATEWAY_API_KEY`;
+ * - `google`: the Gemini API's Decisions, `gemini-decision-2`, key `GOOGLE_GENERATIVE_AI_API_KEY`
+ *   or `GEMINI_API_KEY`;
+ * - `vertex`: the same models on Vertex AI, with `project` and `location`, and an OAuth access
+ *   token as the key (`GOOGLE_VERTEX_ACCESS_TOKEN`); API keys are refused there.
+ *
+ * Liquid has its own front, `evaluateLiquidDecision`.
  *
  * @public
  */
-export type NativeDecisionProvider = "celeris" | "fastino" | "levanto" | "nace" | "subq";
+export type NativeDecisionProvider =
+  | "celeris"
+  | "fastino"
+  | "levanto"
+  | "nace"
+  | "subq"
+  | "typesafe"
+  | "baseten"
+  | "perplexity"
+  | "heygen"
+  | "parallel"
+  | "scaledown"
+  | "openai"
+  | "gateway"
+  | "google"
+  | "vertex";
 
 /** Options for `evaluateNativeDecision` and `evaluateNativeDecisions`. @public */
 export interface NativeDecisionOptions {
@@ -66,6 +97,15 @@ export interface NativeDecisionOptions {
   store?: boolean;
   /** Levanto only: Sage's reasoning pass, `off` (Levanto's default), `auto` or `on`. */
   reasoning?: "off" | "auto" | "on";
+  /**
+   * TypeSafe only: raise the context limits to 262k tokens (`TypeSafe-Danger-Zone-Long-Context`).
+   * TypeSafe says this mode is slower and less accurate.
+   */
+  longContext?: boolean;
+  /** Vertex only: the Google Cloud project. Default `GOOGLE_VERTEX_PROJECT`. Required. */
+  project?: string;
+  /** Vertex only: `global` (default, or `GOOGLE_VERTEX_LOCATION`), `us` or `eu`. */
+  location?: "global" | "us" | "eu";
   /** Milliseconds before a request is abandoned with `native_decision_timeout`. Default 30000, max 600000. */
   timeoutMs?: number;
   /** Cancels the request; the promise rejects with `NativeDecisionError` (`native_decision_cancelled`). */
@@ -113,11 +153,20 @@ export interface NativeScoreEstimate {
   confidence?: number;
 }
 
+/** The rectangle behind a box answer. @public */
+export interface NativeBoxEstimate {
+  kind: "box";
+  box: DecisionBox;
+  /** How sure the provider is of the rectangle, from 0 to 1, when it reports it. */
+  confidence?: number;
+}
+
 /** The provider's estimate behind an answer. @public */
 export type NativeDecisionEstimate =
   | NativeBooleanEstimate
   | NativeChoiceEstimate
-  | NativeScoreEstimate;
+  | NativeScoreEstimate
+  | NativeBoxEstimate;
 
 /**
  * A native decision model's answer to one decision question. `kind`, `value`, `reason` and
@@ -149,12 +198,17 @@ export interface NativeDecisionResult<Q extends DecisionQuestion = DecisionQuest
  *   needs `integer: true` and at least two whole numbers between `min` and `max`;
  * - `too_many_options`: more options than the provider accepts (Fastino and Nace 255, Levanto
  *   256, Celeris 512, SubQ 2500, or 255 on its retired `subq-snap-1.1` and `subq-snap-preview`);
+ * - `box_not_supported`: a `box` question, which of these providers only TypeSafe answers;
  * - `too_many_levels`: more whole numbers from `min` to `max` than the provider's rubric holds
  *   (SubQ 10, Levanto 26, Celeris 64, Fastino and Nace 255).
  *
  * @public
  */
-export type NativeUnsupportedReason = "score_not_integer" | "too_many_options" | "too_many_levels";
+export type NativeUnsupportedReason =
+  | "score_not_integer"
+  | "too_many_options"
+  | "too_many_levels"
+  | "box_not_supported";
 
 /**
  * Why a native decision request failed:

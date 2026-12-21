@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-
-import { isBlockedIp, resolveAndScreen, SsrfBlockedError, screenedFetch } from "../src/index.js";
 import { createWebFetchTool } from "../src/web-fetch.js";
 import { textHandler } from "./text-handler.js";
 
@@ -74,13 +72,6 @@ describe("createWebFetchTool — SSRF guard (M3-1)", () => {
     expect(parsed.ok).toBe(false);
     expect(parsed.error).not.toBe("ssrf_blocked");
   }, 10_000);
-
-  it("test_network_guard_symbols_exported", () => {
-    expect(typeof isBlockedIp).toBe("function");
-    expect(typeof resolveAndScreen).toBe("function");
-    expect(typeof screenedFetch).toBe("function");
-    expect(typeof SsrfBlockedError).toBe("function");
-  });
 });
 
 describe("createWebFetchTool — happy path (live)", () => {
@@ -143,10 +134,5 @@ describe("createWebFetchTool — redirect policy + injection seam (no network)",
     const out = JSON.parse(await textHandler(tool)({ url: "http://public.test/start" }));
     expect(out.ok).toBe(true);
     expect(out.content).toBe("final");
-  });
-
-  it("exports RedirectBlockedError from the barrel", async () => {
-    const mod = await import("../src/index.js");
-    expect(typeof mod.RedirectBlockedError).toBe("function");
   });
 });

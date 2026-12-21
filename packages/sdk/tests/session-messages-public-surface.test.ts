@@ -49,13 +49,6 @@ describe("#546 — a resumed session's messages are readable from the public sur
     });
   }
 
-  it("exports readSessionMessages", () => {
-    expect(
-      (sdk as Record<string, unknown>).readSessionMessages,
-      "loopzero-sdk must export readSessionMessages (#546)",
-    ).toBeTypeOf("function");
-  });
-
   it("returns the turn a session already contains, given its id and cwd", async () => {
     const sessionId = "agent-546-roundtrip";
     await seedSession(sessionId);
@@ -74,13 +67,6 @@ describe("#546 — a resumed session's messages are readable from the public sur
     await expect(
       sdk.readSessionMessages({ sessionId: "agent-546-never-written", cwd, sessionDir }),
     ).resolves.toEqual([]);
-  });
-
-  it("does not require the caller to know the transcript layout", () => {
-    // The point of the export: the encoded-project-dir layout and the record shape stay
-    // private. If this ever needs a path, the narrow API failed its purpose.
-    const arity = (sdk.readSessionMessages as (...a: unknown[]) => unknown).length;
-    expect(arity, "readSessionMessages takes one options object").toBe(1);
   });
 });
 

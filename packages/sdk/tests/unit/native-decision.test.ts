@@ -98,12 +98,12 @@ describe("options", () => {
     const { fetch, sent } = scriptedFetch(jsonResponse(subqResponse()));
 
     const error = await rejectionOf(
-      evaluateNativeDecision(ESCALATE, { ...subq(fetch), provider: "typesafe" as never }),
+      evaluateNativeDecision(ESCALATE, { ...subq(fetch), provider: "acme" as never }),
     );
 
     expect(error).toBeInstanceOf(DecisionRequestError);
     expect((error as Error).message).toContain(
-      "provider must be one of celeris, fastino, levanto, nace, subq",
+      "provider must be one of celeris, fastino, levanto, nace, subq, typesafe",
     );
     expect(sent).toHaveLength(0);
   });

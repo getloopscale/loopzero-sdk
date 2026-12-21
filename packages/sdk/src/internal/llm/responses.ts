@@ -21,6 +21,7 @@ import { netOfCache } from "../budget/normalize-usage.js";
 import { mapOpenAICompatibleError } from "../error-mappers/openai-compatible.js";
 import { boundFetch } from "../runtime-fetch.js";
 import { collapseSystemText, makeLlmFinish, parseToolArguments } from "./finish.js";
+import { EffortSubstitutes, readErrorBody } from "./responses-effort.js";
 import {
   type ResponsesErrorFields,
   type ResponsesEventError,
@@ -59,6 +60,11 @@ export interface ResponsesApiClientOptions {
    * opt-in rather than universal.
    */
   encryptedReasoning?: boolean;
+  /**
+   * getloopscale/loopzero-sdk#181 — ask for reasoning summaries. Forwarded from
+   * `ProviderProfile.reasoningSummaries`; default off. See {@link ResponsesBodyOptions.reasoningSummaries}.
+   */
+  reasoningSummaries?: boolean;
 }
 
 /**
@@ -106,6 +112,13 @@ export interface ResponsesBodyOptions {
    * history is simply never emitted.
    */
   reasoningByCallId?: ReadonlyMap<string, readonly ResponsesReasoningItem[]>;
+  /**
+   * getloopscale/loopzero-sdk#181 — when `true` and the request carries an effort, add
+   * `reasoning.summary: "auto"`. A Responses provider streams reasoning summaries only when asked,
+   * and the stream already turns them into thinking events. Opt-in per profile because on the OpenAI
+   * API a summary can require a verified organization, which would turn a working request into a 400.
+   */
+  reasoningSummaries?: boolean;
 }
 
 /** Translate an `LlmMessage` into the Responses-API `input[]` items it contributes. */
@@ -241,6 +254,7 @@ function applyPromptCachingFields(
   if (request.reasoning !== undefined) {
     body.reasoning = {
       effort: request.reasoning.effort,
+      ...(options.reasoningSummaries === true ? { summary: "auto" } : {}),
       ...(carryReasoning ? { context: "all_turns" } : {}),
     };
   }
@@ -491,6 +505,11 @@ export class ResponsesApiClient implements LlmClient {
    * order is the eviction order (see {@link MAX_REMEMBERED_REASONING_CALLS}).
    */
   private readonly reasoningByCallId = new Map<string, ResponsesReasoningItem[]>();
+  /**
+   * getloopscale/loopzero-sdk#180 — the effort sent in place of one the model refused, keyed by model
+   * and requested effort, so only the first round of a client pays for the refusal.
+   */
+  private readonly effortSubstitutes = new EffortSubstitutes(() => this.name);
 
   constructor(private readonly options: ResponsesApiClientOptions) {
     this.name = options.providerName ?? "openai-responses";
@@ -537,12 +556,12 @@ export class ResponsesApiClient implements LlmClient {
         // Both options ride the SAME flag on purpose: a provider that never declared support gets
         // the byte-identical pre-#383 body, even in the impossible case where it returned ciphertext
         // nobody asked for.
-        buildResponsesBody(
-          request,
-          this.options.encryptedReasoning === true
+        buildResponsesBody(request, {
+          ...(this.options.encryptedReasoning === true
             ? { encryptedReasoning: true, reasoningByCallId: this.reasoningByCallId }
-            : {},
-        ),
+            : {}),
+          ...(this.options.reasoningSummaries === true ? { reasoningSummaries: true } : {}),
+        }),
       ),
     });
   }
@@ -550,13 +569,10 @@ export class ResponsesApiClient implements LlmClient {
   /** Maps a non-2xx response to a typed error. Returns it rather than throwing, so the caller's
    * control flow stays visible at the call site. */
   private async errorFor(response: Response, providerId: string): Promise<Error> {
-    const text = await response.text().catch(() => "");
-    let body: unknown = text;
-    try {
-      body = JSON.parse(text);
-    } catch {
-      /* not JSON */
-    }
+    return this.errorFromBody(response, await readErrorBody(response), providerId);
+  }
+
+  private errorFromBody(response: Response, body: unknown, providerId: string): Error {
     return mapOpenAICompatibleError({
       providerId,
       status: response.status,
@@ -596,7 +612,11 @@ export class ResponsesApiClient implements LlmClient {
   ): AsyncGenerator<LlmEvent, LlmFinish, void> {
     const providerId = this.options.providerName ?? "openai";
     refuseUnsupportedServiceTier(request, providerId);
-    const response = await this.post(request, signal);
+    const response = await this.effortSubstitutes.post(
+      request,
+      (sent) => this.post(sent, signal),
+      (refused, body) => this.errorFromBody(refused, body, providerId),
+    );
     if (!response.ok) throw await this.errorFor(response, providerId);
 
     const acc = new ResponsesStreamAccumulator((callId, items) =>

@@ -15,7 +15,7 @@ import {
 /**
  * Workspace-level memory store. Storage migrated from JSON-array to
  * markdown-first per memory-system-peer-project-parity-plan ADR D1: facts live in
- * `.loopzero/memory/MEMORY.md` under a `## Facts` section. On first read the
+ * `<memory root>/MEMORY.md` under a `## Facts` section. On first read the
  * legacy JSON file is migrated and deleted (ADR D8).
  *
  * Public surface (`readMemoryFacts` + `appendMemoryFact`) is unchanged.

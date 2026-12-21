@@ -180,4 +180,37 @@ describe("Agent.send queueMode", () => {
     await vi.waitFor(() => expect(sends).toBe(2));
     expect(texts).toEqual(["first", "steer me"]);
   });
+
+  // loopzero-sdk#187: a setup failure rejected the steering caller with the setup error and dropped
+  // its message, though the contract says an undrained steer runs as a followup.
+  it("steer during a turn whose setup throws still runs as a followup", async () => {
+    let agent: Awaited<ReturnType<typeof Agent.create>> | undefined;
+    let steered: Promise<Run> | undefined;
+    const cwd = await mkdtemp(join(tmpdir(), "loopzero-qm-cwd-"));
+    const sessionDir = await mkdtemp(join(tmpdir(), "loopzero-qm-home-"));
+    texts = [];
+    agent = await Agent.create({
+      apiKey: "loopzero_test_queue_modes",
+      model: { id: "claude-sonnet-4-6" },
+      local: { cwd, sessionDir },
+      inputProcessors: [
+        {
+          id: "guard",
+          processInput: (ctx) => {
+            texts.push(ctx.message);
+            if (ctx.message !== "first") return;
+            steered = agent?.send("steer me", { queueMode: "steer" });
+            throw new Error("setup failed");
+          },
+        },
+      ],
+    });
+
+    await expect(agent.send("first")).rejects.toThrow("setup failed");
+    const followup = await steered;
+
+    expect(followup).toBeDefined();
+    await followup?.wait();
+    expect(texts).toEqual(["first", "steer me"]);
+  });
 });

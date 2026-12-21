@@ -85,7 +85,7 @@ export type MemoryBackend = "sqlite-vec" | "lance";
 export interface OpenIndexOptions {
   cwd: string;
   /**
-   * The memory root to index and to place the database under. Defaults to `<cwd>/.loopzero/memory`.
+   * The memory root to index and to place the database under. Defaults to `<stateRoot(cwd)>/memory`.
    *
    * Optional HERE and required everywhere below, deliberately. This is a public entry point whose
    * caller may legitimately have only a workspace; inside an agent the root is resolved once from

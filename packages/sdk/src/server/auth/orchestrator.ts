@@ -72,6 +72,19 @@ function throwOnProviderError(url: URL): void {
   );
 }
 
+/**
+ * Every secret that may have written a transaction cookie still in flight: the first encrypts, the
+ * rest only decrypt. A rotation array kept its older entries for this, and reading only the first
+ * made every sign-in started before a rotation fail its callback (loopzero-sdk#184).
+ */
+function txCookieSecrets<TSession>(opts: DefineAuthOptions<TSession>): readonly string[] {
+  const fromManager = opts.session.getCookieSecret?.();
+  if (Array.isArray(fromManager) && fromManager[0] !== undefined && fromManager[0] !== "") {
+    return fromManager.filter((secret) => secret !== "");
+  }
+  return [txCookieSecret(opts)];
+}
+
 function txCookieSecret<TSession>(opts: DefineAuthOptions<TSession>): string {
   // Read through the PORT. This was `opts.session as unknown as { secret?: string | string[] }` —
   // and `as unknown as` is the tell: TypeScript would have refused the property access, so the code
@@ -138,7 +151,9 @@ function defineAuth<TSession>(opts: DefineAuthOptions<TSession>): AuthOrchestrat
     providersMap.set(provider.name, provider);
   }
 
-  const txSecret = txCookieSecret(opts);
+  const txSecrets = txCookieSecrets(opts);
+  // The non-null assertion holds: txCookieSecrets returns at least one entry or throws.
+  const txSecret = txSecrets[0]!;
 
   function requireProvider(name: string): AuthProvider<unknown, string> {
     const p = providersMap.get(name);
@@ -150,10 +165,12 @@ function defineAuth<TSession>(opts: DefineAuthOptions<TSession>): AuthOrchestrat
   function beginTransaction(baseUrl: URL, returnTo: string | undefined): OAuthTransaction {
     // EC-2 (v1.1) — validate returnTo same-origin
     const safeReturnTo = validateReturnTo(returnTo, baseUrl);
-    // Always include a PKCE verifier — PKCE-aware providers consume it; others discard it.
+    // Always include a PKCE verifier and a nonce: providers that use them consume them; others discard them.
     return newTransaction({
       state: randomState(),
       pkceVerifier: generatePkceVerifier(),
+      // Its own random value, never the state: the state travels in the URL, the nonce in the ID token.
+      nonce: randomState(),
       returnTo: safeReturnTo === "/" ? undefined : safeReturnTo,
     });
   }
@@ -229,7 +246,7 @@ function defineAuth<TSession>(opts: DefineAuthOptions<TSession>): AuthOrchestrat
     const provider = requireProvider(providerName);
     const url = new URL(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`);
     throwOnProviderError(url);
-    const tx = verifyCallback(url, await getTransaction(req, txSecret));
+    const tx = verifyCallback(url, await getTransaction(req, txSecrets));
 
     const result = await provider.handleCallback(req, tx);
     const sessionData = await deriveSession(result);
@@ -254,7 +271,7 @@ function defineAuth<TSession>(opts: DefineAuthOptions<TSession>): AuthOrchestrat
     const provider = requireProvider(providerName);
     const url = new URL(request.url);
     throwOnProviderError(url);
-    const tx = verifyCallback(url, await readTransactionCookie(request, txSecret));
+    const tx = verifyCallback(url, await readTransactionCookie(request, txSecrets));
 
     const result = await provider.handleCallback(request, tx);
     const sessionData = await deriveSession(result);

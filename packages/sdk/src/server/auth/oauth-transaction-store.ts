@@ -219,17 +219,22 @@ void _setTransaction;
 
 export async function getTransaction(
   req: IncomingMessage,
-  secret: string,
+  secret: string | readonly string[],
 ): Promise<OAuthTransaction | null> {
   return decodeLiveTransaction(getCookie(req, COOKIE_NAME), secret);
 }
 
 async function decodeLiveTransaction(
   raw: string | null,
-  secret: string,
+  secret: string | readonly string[],
 ): Promise<OAuthTransaction | null> {
   if (!raw) return null;
-  const tx = await decodeTransaction(raw, secret);
+  let tx: OAuthTransaction | null = null;
+  // The newest secret first; an older one opens a cookie written before the last rotation.
+  for (const candidate of typeof secret === "string" ? [secret] : secret) {
+    tx = await decodeTransaction(raw, candidate);
+    if (tx) break;
+  }
   if (!tx) return null;
   // Check expiry
   if (tx.expiresAt < Date.now()) return null;
@@ -253,11 +258,12 @@ export async function writeTransactionCookie(
 
 /**
  * Reads the transaction from a Web `Request`. Resolves `null` when the cookie is absent, expired,
- * or cannot be decrypted (tampered, or written with another secret).
+ * or cannot be decrypted (tampered, or written with another secret). Pass the rotation list to
+ * accept a cookie written with any of its secrets.
  */
 export async function readTransactionCookie(
   request: Request,
-  secret: string,
+  secret: string | readonly string[],
 ): Promise<OAuthTransaction | null> {
   return decodeLiveTransaction(
     parseCookieHeader(request.headers.get("cookie"), COOKIE_NAME),
@@ -283,12 +289,14 @@ export function clearTransaction(res: ServerResponse): void {
 export function newTransaction(opts: {
   state: string;
   pkceVerifier?: string;
+  nonce?: string;
   returnTo?: string;
 }): OAuthTransaction {
   const now = Date.now();
   return {
     state: opts.state,
     pkceVerifier: opts.pkceVerifier,
+    nonce: opts.nonce,
     returnTo: opts.returnTo,
     createdAt: now,
     expiresAt: now + TX_LIFETIME_MS,

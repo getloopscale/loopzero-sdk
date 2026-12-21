@@ -20,7 +20,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import {
   type EmbeddingRuntime,
   isLanceAvailable,
@@ -46,7 +46,9 @@ function stubEmbedding(
 describe("sdk-memory lance-index (iter 68)", () => {
   describe("pure helpers — always run", () => {
     it("test_lanceStoragePath_resolves_under_the_default_memory_root", () => {
-      expect(lanceStoragePath(resolveMemoryRoot("/tmp/x"))).toBe("/tmp/x/.loopzero/memory/lance");
+      expect(lanceStoragePath(resolveMemoryRoot("/tmp/x"))).toBe(
+        join(stateRoot("/tmp/x"), "memory", "lance"),
+      );
     });
 
     // The half the default hides: with `memory.directory` set the Lance store follows the root

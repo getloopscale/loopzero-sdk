@@ -15,6 +15,7 @@ import {
   type SystemOneEstimate,
   type SystemOneQuestionPlan,
   type SystemOneRead,
+  type SystemOneValue,
   systemOneAnswer,
 } from "./system-one-codec.js";
 import { concurrencyProblem, DEFAULT_CONCURRENCY } from "./system-one-options.js";
@@ -29,7 +30,7 @@ import {
 /** One answered question, before the front maps it onto its public result. */
 export interface SystemOneAnswer {
   kind: DecisionQuestion["kind"];
-  value: boolean | string | number;
+  value: SystemOneValue;
   reason: string;
   model: string;
   estimate: SystemOneEstimate;

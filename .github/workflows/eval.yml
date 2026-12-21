@@ -2,11 +2,11 @@ name: eval
 
 # Runs the SE41 eval suites (tests/eval/suites/**) against a REAL LLM to gate
 # agent-quality regressions. The DETERMINISTIC suite already runs on every
-# `pnpm test` in ci.yml (zero tokens); THIS workflow adds the OpenRouter-gated
-# suites (assertEval thresholds fail the job on regression).
+# `pnpm test` in ci.yml (zero tokens); THIS workflow adds the real-LLM suites
+# (assertEval thresholds fail the job on regression).
 #
-# Requires the repo/org secret OPENROUTER_API_KEY (the QA set uses a cheap
-# model). Without it, the run is skipped so forks/untrusted PRs never hard-fail.
+# Runs on the owner's ChatGPT login (the CHATGPT_AUTH_JSON organization secret),
+# renewed by the scheduled chatgpt-ci-login workflow in getloopscale/loopzero.
 
 on:
   # No push trigger (2026-12-11): the weekly schedule below and a manual run cover the scorers,
@@ -18,7 +18,7 @@ on:
 permissions:
   contents: read
 
-# Every run costs tokens against a real provider, so two runs of the same ref are
+# Every run spends the subscription's quota, so two runs of the same ref are
 # never both worth paying for.
 concurrency:
   group: eval-${{ github.ref }}
@@ -45,28 +45,24 @@ jobs:
       - name: Rebuild native bindings (better-sqlite3 ABI guard)
         run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed — preflight will surface details at test time"
 
-      - name: Guard — OPENROUTER_API_KEY present
-        id: guard
-        env:
-          # zizmor: ignore[secrets-outside-env] -- an environment cannot help here. This workflow runs on
-          # push to BOTH main and develop, so a deployment branch policy narrow enough to be worth adding
-          # would block one of them. The secret already travels the safe way, through `env:`, and the
-          # guard step handles its absence by skipping the real-LLM suites rather than failing.
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: |
-          if [ -z "$OPENROUTER_API_KEY" ]; then
-            echo "::warning::OPENROUTER_API_KEY not set — skipping real-LLM eval suites."
-            echo "have_key=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "have_key=true" >> "$GITHUB_OUTPUT"
-          fi
+      # The owner's ChatGPT login, without its refresh token (.github/actions/chatgpt-login). The
+      # OpenRouter key these suites ran on reached its monthly limit on 2026-12-19. A missing login
+      # fails the job: it only runs on the schedule and by hand, where the secret is always present,
+      # and a skipped real-LLM suite would pass green.
+      - name: Write the ChatGPT login for this job
+        id: chatgpt
+        uses: ./.github/actions/chatgpt-login
+        with:
+          # zizmor: ignore[secrets-outside-env] -- an environment cannot help here: the job runs on the
+          # schedule from main and by hand from any branch, and the secret travels through the
+          # action's `env:`, never a command line.
+          auth-json: ${{ secrets.CHATGPT_AUTH_JSON }}
 
       - name: Run eval suites (assertEval gates)
-        if: steps.guard.outputs.have_key == 'true'
         env:
-          # zizmor: ignore[secrets-outside-env] -- an environment cannot help here. This workflow runs on
-          # push to BOTH main and develop, so a deployment branch policy narrow enough to be worth adding
-          # would block one of them. The secret already travels the safe way, through `env:`, and the
-          # guard step handles its absence by skipping the real-LLM suites rather than failing.
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # The subscription route (tests/integration/real-llm/_helpers/real-llm-env.ts). gpt-5.4 and
+          # gpt-5.5 answer model_not_found on this account; gpt-5.6-luna answers (measured 2026-12-19
+          # in getloopscale/loopzero).
+          LIVE_MODEL: openai-chatgpt/gpt-5.6-luna
+          LOOPZERO_AUTH_HOME: ${{ steps.chatgpt.outputs.dir }}
         run: pnpm eval

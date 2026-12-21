@@ -15,7 +15,6 @@
       "!**/.changeset",
       "!**/tests/golden/**/*.json",
       "!referencia",
-      "!scripts",
       "!examples",
       "!docs",
       "!**/.loopzero",

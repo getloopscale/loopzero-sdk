@@ -11,7 +11,12 @@
  * Source: https://docs.liquid.ai/lfm/models/d1.md, read 2026-12-03.
  */
 
-import type { DecisionQuestion, DecisionQuestionBase, DecisionValue } from "./decision.js";
+import type {
+  DecisionBox,
+  DecisionQuestion,
+  DecisionQuestionBase,
+  DecisionValue,
+} from "./decision.js";
 
 /** Options for `evaluateLiquidDecision` and `evaluateLiquidDecisions`. @public */
 export interface LiquidDecisionOptions {
@@ -83,10 +88,21 @@ export interface LiquidScoreEstimate {
 }
 
 /** Liquid's estimate behind an answer. @public */
+/** Liquid's rectangle behind a box answer. @public */
+export interface LiquidBoxEstimate {
+  kind: "box";
+  box: DecisionBox;
+  /** How sure Liquid is of the rectangle, from 0 to 1. */
+  confidence?: number;
+  /** Liquid's probability that the target is in the image at all. */
+  found?: number;
+}
+
 export type LiquidDecisionEstimate =
   | LiquidBooleanEstimate
   | LiquidChoiceEstimate
-  | LiquidScoreEstimate;
+  | LiquidScoreEstimate
+  | LiquidBoxEstimate;
 
 /**
  * Liquid's answer to one decision question. `kind`, `value`, `reason` and `model` mean what they

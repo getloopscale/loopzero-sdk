@@ -14,10 +14,14 @@
  */
 
 import type { ZodType, z } from "zod";
+import type { ClassifierQuestions } from "./classifier.js";
 import { rememberOptions } from "./internal/eval/scorer-version.js";
-
 import { openRouterMemoryEmbeddingProviderAdapter } from "./internal/memory/adapters/openrouter-embedding.js";
 import type { EmbeddingRuntime } from "./internal/memory/embedding-adapter.js";
+import {
+  type ClassifierScorerOptions,
+  classifierScorer,
+} from "./internal/scorers/classifier-scorer.js";
 import { type FaithfulnessOptions, scoreFaithfulness } from "./internal/scorers/faithfulness.js";
 import {
   type JudgedConversationOptions,
@@ -354,6 +358,16 @@ export const Scorers = {
    * **EC-8 (parser robustness):** the regex accepts JSON inside markdown
    * code fences and prose-wrapped JSON — common LLM output shapes.
    */
+  /**
+   * One question of a `Classifier`, scored from 0 to 1: a boolean scores 1 when the answer is
+   * `true`, a choice scores 1 when the answer is one of `passing`, a score is placed on its range
+   * (`(value - min) / (max - min)`). A refusal scores 0 with the refusal as the reason. A failed
+   * classifier call rejects, so the row fails rather than scoring a guess.
+   */
+  classifier<QS extends ClassifierQuestions>(opts: ClassifierScorerOptions<QS>): NamedScorer {
+    return classifierScorer(opts);
+  },
+
   llmJudge(opts: LlmJudgeOptions): NamedScorer {
     return {
       name: "llm-judge",

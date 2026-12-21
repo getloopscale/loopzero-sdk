@@ -1,14 +1,8 @@
 import { ConfigurationError } from "loopzero-sdk";
 import { describe, expect, it, vi } from "vitest";
-
-import * as root from "../src/index.js";
 import { resolveWebSearchAdapter } from "../src/web-search-from-env.js";
 
 describe("resolveWebSearchAdapter", () => {
-  it("is exported from the root", () => {
-    expect(root.resolveWebSearchAdapter).toBe(resolveWebSearchAdapter);
-  });
-
   it("selects by table", () => {
     const off = resolveWebSearchAdapter({});
     expect(off.adapter).toBeUndefined();

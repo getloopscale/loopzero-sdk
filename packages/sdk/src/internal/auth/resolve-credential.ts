@@ -55,6 +55,11 @@ export interface ResolveCredentialOptions {
   oauth?: OAuthProviderConfig;
   /** Injected HTTP + clock for deterministic tests; default globals. */
   deps?: { fetch?: typeof fetch; now?: () => number };
+  /**
+   * An access token the provider answered 401 to. A stored oauth credential holding this token is
+   * refreshed even when its expiry is still ahead, because the provider can revoke a token early.
+   */
+  rejectedAccess?: string;
 }
 
 /** Resolve (and, when a config is supplied, refresh) the oauth variant for the requested provider. */
@@ -78,7 +83,16 @@ async function resolveOAuth(
     fetch: boundFetch(opts.deps?.fetch),
     now: opts.deps?.now ?? (() => Date.now()),
   };
-  return ensureFreshCredential(base, { config: opts.oauth, store: opts.store, env }, deps);
+  return ensureFreshCredential(
+    base,
+    {
+      config: opts.oauth,
+      store: opts.store,
+      env,
+      ...(opts.rejectedAccess !== undefined ? { rejectedAccess: opts.rejectedAccess } : {}),
+    },
+    deps,
+  );
 }
 
 /**

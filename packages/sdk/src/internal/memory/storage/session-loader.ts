@@ -6,7 +6,7 @@ import { sessionsDir } from "./session-summary-writer.js";
  * Session summary discovery (ADR D20).
  *
  * Mirrors `wiki-loader.ts:discoverWikiFiles`: scans
- * `.loopzero/memory/sessions/*.md` and returns `SessionFile` records —
+ * `<memory root>/sessions/*.md` and returns `SessionFile` records:
  * `{ absolutePath, relPath }`. IndexManager tags each chunk with
  * `source="sessions"` so `memory_search({ corpus: "sessions" })` filters
  * them in.

@@ -336,7 +336,8 @@ export interface SDKAgent {
    * active preset. Returns the resolved preset (or `null` when cleared).
    *
    * Persistence: pass `{ save: true }` to persist across process
-   * restarts (stored under `$LOOPZERO_HOME/personality.json`).
+   * restarts (stored as `personality.json` under the project's runtime state
+   * directory, `stateRoot(cwd)` from `loopzero-sdk/persistence`).
    *
    * History: by default the conversation history is preserved across
    * the switch. Pass `{ reset: true }` to also clear the session.

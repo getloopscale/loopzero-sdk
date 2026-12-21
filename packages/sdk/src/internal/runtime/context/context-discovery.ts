@@ -396,21 +396,40 @@ export function isSafePattern(pattern: string): boolean {
 }
 
 /**
+ * The directories `GIT_CEILING_DIRECTORIES` names: a colon-separated list of absolute paths that
+ * git does not move up into while it looks for a repository. Empty and relative entries are
+ * ignored, as git ignores them.
+ */
+function gitCeilingDirectories(): ReadonlySet<string> {
+  const raw = process.env.GIT_CEILING_DIRECTORIES ?? "";
+  return new Set(
+    raw
+      .split(":")
+      .filter((entry) => entry.length > 0 && isAbsolute(entry))
+      .map((entry) => resolve(entry)),
+  );
+}
+
+/**
  * Walk upward from `cwd` looking for the closest directory containing
  * a `.git` entry (file OR directory — worktrees use a `.git` FILE,
  * EC-N). Returns the absolute path of that directory, or `undefined`
  * when no git root exists at or above `cwd`.
  *
+ * Like git, the walk does not move up into a directory `GIT_CEILING_DIRECTORIES` names
+ * (getloopscale/loopzero-sdk#25).
+ *
  * @internal
  */
 export function findGitRoot(cwd: string): string | undefined {
   if (typeof cwd !== "string" || cwd.length === 0) return undefined;
+  const ceilings = gitCeilingDirectories();
   let current = resolve(cwd);
   // Guard against infinite loops on weird filesystems.
   for (let i = 0; i < 64; i += 1) {
     if (existsSync(join(current, ".git"))) return current;
     const parent = dirname(current);
-    if (parent === current) return undefined;
+    if (parent === current || ceilings.has(parent)) return undefined;
     current = parent;
   }
   return undefined;

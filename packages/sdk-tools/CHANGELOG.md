@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.8.0
+
+### Minor Changes
+
+- [`19abfc9`](https://github.com/getloopscale/loopzero-sdk/commit/19abfc954cd4da5613cc268a4e3bfb200e93db02) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `createEditFileTool` takes `backup?: boolean`. It defaults to `true`, which keeps today's behaviour: every successful edit first copies the old content to `<path>.bak`. With `backup: false` the tool writes only the edited file, on the local disk and through an injected `filesystem` alike, and the description sent to the model no longer mentions a `.bak`. A coding agent whose workspace is under version control can turn the copy off so edits stop leaving `.bak` files next to the sources. (getloopscale/loopzero#162)
+
+## 0.7.1
+
+### Patch Changes
+
+- [`f5ebff0`](https://github.com/getloopscale/loopzero-sdk/commit/f5ebff087b09b0b3add4ecd9fcaf1d75803d171f) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Type declarations are now emitted by tsup's `dts` option: each entry point ships one bundled `.d.ts` and one `.d.cts`, in place of the per-module declaration tree the build wrote before. Every subpath and condition in `exports` still resolves to its types. A deep import into a declaration file under `dist/` that is not an `exports` entry no longer resolves.
+  
+  `loopzero-sdk` no longer ships the `docs/` directory, so `node_modules/loopzero-sdk/docs/harness-capability-map.md` and `docs/error-codes.md` are gone, and the package READMEs no longer point at them.
+
+- [`bac045c`](https://github.com/getloopscale/loopzero-sdk/commit/bac045c9f4c963e482617dae12831816a72de3c7) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A media generation failure keeps what the provider said about it. `MediaGenerationFailure.detail` carries the scalar fields of the provider's error object, and of the objects one level inside it, as `provider_<field>`, and `provider_message` reads `detail.message` when `detail` is an object. An ElevenLabs refusal of a prompt now reaches the caller with `provider_status`, `provider_reason` and `provider_prompt_suggestion`; before, the detail held 300 characters of raw JSON cut inside a key. ([#188](https://github.com/getloopscale/loopzero-sdk/issues/188))
+
+## 0.7.0
+
+### Minor Changes
+
+- [`d67a346`](https://github.com/getloopscale/loopzero-sdk/commit/d67a346d4ee40d926b710fd2b34e74c54386ef1c) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - New `loopzero-sdk-tools/media` entry with two ffmpeg-based building blocks for finished video.
+  
+  `assembleDelivery` muxes a delivery MP4: the H.264 picture copied as it is, any number of audio tracks encoded to AAC 256 kb/s at 48 kHz stereo with exactly one marked default, optional mov_text subtitles that stay off until the viewer turns them on, chapters, a title and a comment. Each track carries the ISO 639-2 language and the name the caller gives it. The file is built in a temporary folder beside the output and only renamed into place once `probeDelivery` finds nothing wrong, so a failed run leaves no partial file. Failures throw `MediaDeliveryError` with a stable `code` and either the end of ffmpeg's stderr or the list of problems. `probeDelivery` returns that list on its own for any file, and `disableSubtitleTrack` clears the enabled flag that FFmpeg 6.1 leaves set on the subtitle track.
+  
+  `mixNarration` mixes narration takes over a music bed into a stereo 48 kHz float WAV, with an optional voice stem. ffmpeg only decodes the inputs; the processing runs in TypeScript and gives byte-identical output for the same input. Each take goes through a high-pass filter, a four-band EQ, a de-esser and a leveler at fixed settings, then lands at its start time. The music is ducked under the voice with an optional level curve, a short seeded room is added to the voice (2.4% of the voice convolved with the unscaled noise burst, about 14 dB under the dry voice), and a look-ahead limiter holds the sum under -1.8 dBFS. Overlapping takes and takes that run past the end throw `NarrationMixError`.
+
+## 0.6.0
+
+### Minor Changes
+
+- [`4d42589`](https://github.com/getloopscale/loopzero-sdk/commit/4d42589abdaece7e2c96daeba1417bd60d333dba) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk-tools/voice` gets speech with the time of each word, and a cache so the same line is paid for once.
+  
+  - `createElevenLabsTimedSpeechSynthesizer` calls ElevenLabs' `with-timestamps` endpoint and returns the audio with `words` (`word`, `startSeconds`, `endSeconds`) and `durationSeconds`. An answer without an alignment rejects with `VoiceProviderFailure` code `invalid_response`, reason `no_alignment`. `wordsFromCharacterAlignment` does the same conversion on an alignment you already have.
+  - `createCachedSpeech` speaks a batch of lines through a `SpeechCacheStore`. It reserves the price of the lines the cache lacks in one `spend.reserve` call, speaks nothing when that returns `null` (`status: "over_cap"`), gives the reservation back when the first line fails and keeps it once a line was paid for.
+  - `createMemorySpeechCache` and `createFileSpeechCache` are the two stores. The file store writes each file under a temporary name and renames it. `speechCacheKey` hashes the parts a cached clip depends on.
+  
+  `loopzero-sdk-tools/media-generation` gets `createElevenLabsMusicGenerator`, a `MusicGenerator` over ElevenLabs' `/v1/music`. `instrumental` becomes `force_instrumental` and `durationSeconds` becomes `music_length_ms`. A length outside 3 to 600 seconds, lyrics with `instrumental`, or a format other than mp3 is refused before any call.
+
 ## 0.5.0
 
 ### Minor Changes

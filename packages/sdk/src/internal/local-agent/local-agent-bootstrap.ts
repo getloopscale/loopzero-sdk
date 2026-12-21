@@ -8,6 +8,7 @@
  * Internal module, not part of the public API.
  */
 
+import { ConfigurationError } from "../../errors.js";
 import type { AgentOptions, ModelSelection } from "../../types/agent.js";
 import { asPluginsSettings, enabledPluginNames } from "../plugins/enabled-names.js";
 import { resolveCompatSources } from "../runtime/compat/compat-config-file.js";
@@ -66,7 +67,12 @@ function buildContext(args: BootstrapArgs, out: BootstrappedSubmanagers): void {
   out.context = new FileContextManager(
     args.workspaceCwd,
     args.options.context,
-    args.settingSourcesIncludeProject,
+    {
+      project: args.settingSourcesIncludeProject,
+      // The user level (`LOOPZERO.md` and `rules/` under `userRoot()`), on the grant the user
+      // `mcp.json` already takes.
+      user: includesSetting(args.options, "user"),
+    },
     // #652 — the same declaration `buildSkills` and `buildPlugins` already pass. Omitting it here
     // is what let a foreign root's instructions into the system prompt while its skills, subagents,
     // hooks and plugins were correctly withheld: four surfaces failing closed and a fifth nobody
@@ -149,6 +155,38 @@ export function bootstrapSubmanagers(args: BootstrapArgs): BootstrappedSubmanage
 /** The first working directory of `local.cwd`, else the process cwd. @internal */
 export function resolveCwd(cwd: string | string[] | undefined): string {
   return (Array.isArray(cwd) ? cwd[0] : cwd) ?? process.cwd();
+}
+
+const SUBAGENT_LEVELS: readonly string[] = ["project", "user"];
+
+/**
+ * The levels of `agents/*.md` the runtime reads: those granted (`projectGranted`, and `user` through
+ * `settingSources`), narrowed by `local.subagentSources` when declared (getloopscale/loopzero#159).
+ *
+ * @throws ConfigurationError `subagent_unknown_source` when `subagentSources` names no level. The
+ *   union is erased at runtime, and a misspelled level dropped in silence would read as "no roles
+ *   on disk", the same shape as the narrowing working.
+ * @internal
+ */
+export function subagentLevels(
+  options: AgentOptions,
+  projectGranted: boolean,
+): { project: boolean; user: boolean } {
+  const granted = { project: projectGranted, user: includesSetting(options, "user") };
+  const narrowed = options.local?.subagentSources;
+  if (narrowed === undefined) return granted;
+  for (const level of narrowed as readonly unknown[]) {
+    if (typeof level !== "string" || !SUBAGENT_LEVELS.includes(level)) {
+      throw new ConfigurationError(
+        `local.subagentSources: "${String(level)}" is not a level of agents/*.md (accepted: ${SUBAGENT_LEVELS.join(", ")})`,
+        { code: "subagent_unknown_source" },
+      );
+    }
+  }
+  return {
+    project: granted.project && narrowed.includes("project"),
+    user: granted.user && narrowed.includes("user"),
+  };
 }
 
 /** Whether `local.settingSources` names `source` or `all`. @internal */

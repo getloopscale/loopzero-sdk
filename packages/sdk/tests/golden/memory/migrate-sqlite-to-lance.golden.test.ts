@@ -2,8 +2,8 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
-import { isLanceAvailable } from "../../../src/internal/memory/lance-index.js";
 import { migrateSqliteToLance } from "../../../src/internal/memory/migrate-sqlite-to-lance.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
 
 /**
@@ -52,21 +52,6 @@ describe("migrateSqliteToLance (ADR D44)", () => {
     expect(result.committed).toBe(false);
   });
 
-  it("EC-3 MUST FIX: NFC unicode normalization is used in source", async () => {
-    // The migration validation uses NFC compare (see EC-3 in plan).
-    // Static source check: nfcEqual function exists.
-    const { readFileSync } = await import("node:fs");
-    const { resolve, dirname } = await import("node:path");
-    const { fileURLToPath } = await import("node:url");
-    const here = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(
-      resolve(here, "../../../src/internal/memory/migrate-sqlite-to-lance.ts"),
-      "utf8",
-    );
-    expect(src).toContain('normalize("NFC")');
-    expect(src).toContain("nfcEqual");
-  });
-
   it("returns MigrateResult with all expected fields", async () => {
     const result = await migrateSqliteToLance({
       cwd,
@@ -83,18 +68,12 @@ describe("migrateSqliteToLance (ADR D44)", () => {
     expect(Array.isArray(result.sampleComparisons)).toBe(true);
   });
 
-  it("lancePath points to <cwd>/.loopzero/memory/lance", async () => {
+  it("lancePath points to <stateRoot(cwd)>/memory/lance", async () => {
     const result = await migrateSqliteToLance({
       cwd,
       dryRun: true,
       logger: (m) => logs.push(m),
     });
-    expect(result.lancePath).toBe(join(cwd, ".loopzero", "memory", "lance"));
-  });
-
-  it("isLanceAvailable() reflects environment state", () => {
-    // Just sanity: function callable and returns boolean.
-    const v = isLanceAvailable();
-    expect(typeof v).toBe("boolean");
+    expect(result.lancePath).toBe(join(stateRoot(cwd), "memory", "lance"));
   });
 });

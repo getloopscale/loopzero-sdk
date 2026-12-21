@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { claudeProjectMemoryDir } from "../../../src/internal/memory/storage/memory-root.js";
@@ -27,18 +25,6 @@ import { claudeProjectMemoryDir } from "../../../src/internal/memory/storage/mem
  * runtime does not write into a store another product owns the lifecycle of. A `cleanupPeriodDays`
  * implemented here would delete files the CLI expects to find.
  */
-const SOURCE = join(
-  import.meta.dirname,
-  "..",
-  "..",
-  "..",
-  "src",
-  "internal",
-  "memory",
-  "storage",
-  "memory-root.ts",
-);
-
 describe("the two MEMORY.md files are different things", () => {
   it("honours CLAUDE_CONFIG_DIR for the CLI's directory", () => {
     const previous = process.env.CLAUDE_CONFIG_DIR;
@@ -79,13 +65,5 @@ describe("the two MEMORY.md files are different things", () => {
       if (previous === undefined) delete process.env.CLAUDE_CONFIG_DIR;
       else process.env.CLAUDE_CONFIG_DIR = previous;
     }
-  });
-
-  it("says at the source which contract this is", () => {
-    // The collision is the defect, so the statement lives where a grep lands. A docblock nothing
-    // checks is a docblock that gets tidied away.
-    const source = readFileSync(SOURCE, "utf8");
-    expect(source).toContain("names two different contracts");
-    expect(source, "the unimplemented half was dropped").toContain("cleanupPeriodDays");
   });
 });

@@ -17,7 +17,7 @@ export interface MemoryConfig {
   scope?: "agent" | "user" | "team";
   storePath?: string;
   /**
-   * Absolute path (or `~/`-prefixed) of the memory root. Defaults to `<cwd>/.loopzero/memory`.
+   * Absolute path (or `~/`-prefixed) of the memory root. Defaults to `<stateRoot(cwd)>/memory`.
    * See `storage/memory-root.ts` for why a relative value is refused rather than resolved.
    */
   directory?: string;
@@ -41,7 +41,7 @@ export interface MemoryConfig {
  * confident about the wrong thing — so a fact whose author did not say stays untyped.
  *
  * Four, not more, and deliberately: a wider vocabulary exists to drive differentiated retention, and
- * there is no retention here to differentiate. See `packages/sdk/docs/memory-decisions.md` § 2.
+ * there is no retention here to differentiate.
  */
 export type MemoryKind = "user" | "feedback" | "project" | "reference";
 

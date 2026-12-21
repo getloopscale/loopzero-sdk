@@ -52,6 +52,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { Agent } from "../src/index.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 import {
   clearAgentRegistry,
   invalidateRegistryHydration,
@@ -75,7 +76,7 @@ afterEach(() => {
 });
 
 function persisted(): Record<string, unknown> {
-  const raw = readFileSync(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+  const raw = readFileSync(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
   return (JSON.parse(raw) as { data: Record<string, unknown> }).data;
 }
 

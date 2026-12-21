@@ -1,6 +1,6 @@
 {
   "name": "loopzero-sdk-tools",
-  "version": "0.5.0",
+  "version": "0.8.0",
   "description": "Built-in tools for loopzero-sdk agents — file system, git, subprocess, search-text, vitest runner.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -179,6 +179,16 @@
         "default": "./dist/media-generation.cjs"
       }
     },
+    "./media": {
+      "import": {
+        "types": "./dist/media.d.ts",
+        "default": "./dist/media.js"
+      },
+      "require": {
+        "types": "./dist/media.d.cts",
+        "default": "./dist/media.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -190,8 +200,7 @@
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "@mozilla/readability": "^0.6.0",

@@ -1,11 +1,10 @@
 /**
  * {{projectName}} — a Telegram bot powered by loopzero-sdk + loopzero-gateway.
  *
- * Boots a grammy bot, routes every inbound message through Agent.send,
- * streams the reply back to Telegram.
+ * Long-polls Telegram through loopzero-gateway-telegram, routes every inbound message through
+ * Agent.send and streams the reply back to Telegram.
  */
 
-import { Bot } from "grammy";
 import { GatewayRunner } from "loopzero-gateway";
 import { TelegramAdapter } from "loopzero-gateway-telegram";
 import { AgentFactory } from "loopzero-sdk";
@@ -28,8 +27,7 @@ const factory = AgentFactory.create({
   systemPrompt: "You are a concise Telegram assistant. Reply in one or two sentences.",
 });
 
-const bot = new Bot(TELEGRAM_BOT_TOKEN);
-const adapter = new TelegramAdapter({ bot });
+const adapter = new TelegramAdapter({ token: TELEGRAM_BOT_TOKEN });
 
 async function collectReply(
   run: Awaited<ReturnType<Awaited<ReturnType<typeof factory.getOrCreate>>["send"]>>,

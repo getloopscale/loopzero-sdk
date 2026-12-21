@@ -20,7 +20,7 @@ import type {
   RerankProtocol,
   RerankUnsupportedReason,
 } from "../../types/rerank-decision.js";
-import { choiceLabels, contextText } from "./decision-contract.js";
+import { choiceLabels, contextText, textOnlyProblem } from "./decision-contract.js";
 
 /** One `/rerank` call, and the option label behind each document (`null` for a boolean). */
 export interface RerankPlan {
@@ -37,7 +37,9 @@ export type RerankPlanOutcome =
 
 /** Map `question` onto one rerank call, or say why it cannot be. */
 export function planRerankCall(question: DecisionQuestion): RerankPlanOutcome {
-  if (question.kind === "score") {
+  const textOnly = textOnlyProblem(question);
+  if (textOnly !== undefined) return { ok: false, unsupported: null, detail: textOnly };
+  if (question.kind === "box" || question.kind === "score") {
     return {
       ok: false,
       unsupported: "score_question",
@@ -45,23 +47,30 @@ export function planRerankCall(question: DecisionQuestion): RerankPlanOutcome {
     };
   }
   const context = contextText(question.context);
-  if (question.kind === "boolean") {
-    if (context === undefined || context.trim().length === 0) {
-      return {
-        ok: false,
-        unsupported: null,
-        detail: "a boolean rerank decision needs a non-empty context to use as the query",
-      };
-    }
+  return question.kind === "boolean"
+    ? planBoolean(question, context)
+    : planChoice(question, context);
+}
+
+function planBoolean(
+  question: Extract<DecisionQuestion, { kind: "boolean" }>,
+  context: string | undefined,
+): RerankPlanOutcome {
+  if (context === undefined || context.trim().length === 0) {
     return {
-      ok: true,
-      plan: {
-        query: context,
-        documents: [question.instructions ?? question.question],
-        labels: null,
-      },
+      ok: false,
+      unsupported: null,
+      detail: "a boolean rerank decision needs a non-empty context to use as the query",
     };
   }
+  const documents = [question.instructions ?? question.question];
+  return { ok: true, plan: { query: context, documents, labels: null } };
+}
+
+function planChoice(
+  question: Extract<DecisionQuestion, { kind: "choice" }>,
+  context: string | undefined,
+): RerankPlanOutcome {
   if (question.instructions !== undefined) {
     return {
       ok: false,

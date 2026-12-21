@@ -87,6 +87,7 @@ describe("MarkdownMemoryStore", () => {
     // a single file: the migrated fact lives in its own `x.md`, so overwriting `MEMORY.md` alone
     // would leave it behind and the assertion would be testing the fixture rather than migration.
     await rm(join(cwd, ".loopzero", "memory"), { recursive: true, force: true });
+    await rm(resolveMemoryRoot(cwd, cfg), { recursive: true, force: true });
     await mkdir(resolveMemoryRoot(cwd, cfg), { recursive: true });
     await writeFile(
       memoryMdPath(resolveMemoryRoot(cwd, cfg)),
@@ -132,7 +133,7 @@ describe("MarkdownMemoryStore", () => {
     // EC-5's guarantee is that an append PRESERVES free-form content someone put in this file —
     // the header invites editing it by hand. That half is unchanged. What changed is the shape the
     // append adds: an index entry pointing at the memory's own file, not a `## Facts` bullet.
-    await mkdir(join(cwd, ".loopzero", "memory"), { recursive: true });
+    await mkdir(resolveMemoryRoot(cwd), { recursive: true });
     const path = memoryMdPath(resolveMemoryRoot(cwd));
     await writeFile(path, "# Memory\n\nSome free-form content the user wrote.\n", "utf8");
     await appendFactToMarkdown(cwd, { text: "new fact" });

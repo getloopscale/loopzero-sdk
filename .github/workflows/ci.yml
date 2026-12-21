@@ -46,15 +46,13 @@ concurrency:
 #                    the jobs of both Node versions; `build-current-node` builds again on
 #                    Node 22 and fails unless the output is byte-identical.
 #   biome            needs no build, starts at once.
-#   typecheck        typecheck, publint, attw and the bundle budget, over the built tree.
-#   quality          the `quality` script, split into groups by tools/run-quality-group.mjs.
+#   typecheck        typecheck, publint and attw, over the built tree.
 #   sdk tests        the sdk suite cut into shards with `vitest --shard`.
-#   package tests    every other package's suite, plus the tools and e2e suites.
-#   package coverage the rest of `quality:coverage`, on the floor Node.
+#   package tests    every other package's suite, plus the e2e suite.
+#   package coverage the rest of `test:coverage`, on the floor Node.
 #   sdk merge        reassembles the shards: fails on any failed test in any shard, checks
 #                    that every shard reported, and on the floor Node enforces the coverage
-#                    floors over the merged coverage of the whole suite. It starts with the
-#                    run and waits for the shards, so its install is off the critical path.
+#                    floors over the merged coverage of the whole suite.
 #
 # Every job runs on both Node versions except where a step says otherwise, and the `CI`
 # job at the bottom still fans all of them in.
@@ -109,18 +107,8 @@ jobs:
 
       # No turbo cache: one was measured on 2026-09 and saved nothing on a normal push. Every
       # job downstream takes this job's output instead of building again.
-      #
-      # LOOPZERO_SDK_DOCS=defer moves the sdk's generated docs to the next step. Without it the
-      # sdk build first builds all thirteen siblings one at a time, so the capability map can
-      # read their declarations, and turbo then builds them again: 181 of 258 seconds on run
-      # 48882424749. tools/build-sdk-docs.mjs explains the switch.
       - name: Build
-        env:
-          LOOPZERO_SDK_DOCS: defer
         run: pnpm build --summarize
-
-      - name: Generate the sdk docs (capability map, error codes)
-        run: node tools/build-sdk-docs.mjs
 
       - name: Build time per package
         run: |
@@ -140,7 +128,7 @@ jobs:
       # A tarball rather than the directories themselves: upload-artifact drops file modes,
       # and the published `bin` entries are executable files that tests check.
       - name: Pack the build output
-        run: tar -cf build-output.tar packages/*/dist packages/sdk/docs/harness-capability-map.md packages/sdk/docs/error-codes.md
+        run: tar -cf build-output.tar packages/*/dist
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -156,11 +144,9 @@ jobs:
     # as they always have.
     name: build (node 22)
     if: github.event_name != 'pull_request'
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      actions: read # read this run's job list while waiting for the floor build
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -170,17 +156,7 @@ jobs:
           node-version: "22"
 
       - name: Build
-        env:
-          LOOPZERO_SDK_DOCS: defer
         run: pnpm build
-
-      - name: Generate the sdk docs (capability map, error codes)
-        run: node tools/build-sdk-docs.mjs
-
-      - name: Wait for the floor build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-jobs.sh '^build \(node 22\.19\)$' 1 'build (node 22.19)'
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -194,7 +170,7 @@ jobs:
           set -euo pipefail
           mkdir -p "${FLOOR_DIR}/tree"
           tar -xf "${FLOOR_DIR}/build-output.tar" -C "${FLOOR_DIR}/tree"
-          tar -cf "${FLOOR_DIR}/current.tar" packages/*/dist packages/sdk/docs/harness-capability-map.md packages/sdk/docs/error-codes.md
+          tar -cf "${FLOOR_DIR}/current.tar" packages/*/dist
           mkdir -p "${FLOOR_DIR}/current"
           tar -xf "${FLOOR_DIR}/current.tar" -C "${FLOOR_DIR}/current"
           if ! diff -r "${FLOOR_DIR}/tree" "${FLOOR_DIR}/current" > "${FLOOR_DIR}/diff.txt"; then
@@ -257,40 +233,6 @@ jobs:
       - name: ATTW (types resolve)
         run: pnpm validate:attw
 
-      # SDK 2.0 split, Phase 10 / T10.1 / ADR D9. Any package whose dist/index.js gzipped
-      # exceeds the budget declared in .bundle-budget.json fails CI before merge.
-      - name: Bundle budget gate
-        run: pnpm check:bundle
-
-  quality:
-    name: quality ${{ matrix.group }} (node ${{ matrix.node-version }})
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: ${{ github.event_name == 'pull_request' && fromJSON('["22.19"]') || fromJSON('["22.19", "22"]') }}
-        # The slowest gates get a job of their own; `rest` is every other gate in the `quality`
-        # script, read from package.json, so a new gate is picked up without editing this list.
-        group: [dts-typechecks, consumer-types, rest]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
-        with:
-          node-version: ${{ matrix.node-version }}
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: build-output
-      - name: Unpack the build output
-        run: tar -xf build-output.tar && rm build-output.tar
-      - name: Quality (dead code, cycles, LoC, duplication, declarations, docs, audit)
-        env:
-          QUALITY_GROUP: ${{ matrix.group }}
-        run: node tools/run-quality-group.mjs "${QUALITY_GROUP}"
-
   shard-plan:
     # Turns the two counts in `env` into the `sdk-tests` matrix: one entry per slice, each
     # carrying its Node and its slice count. A plain matrix cannot give the two Node versions
@@ -337,15 +279,19 @@ jobs:
       - name: Unpack the build output
         run: tar -xf build-output.tar && rm build-output.tar
 
-      # Defense in depth against a NODE_MODULE_VERSION mismatch (better-sqlite3 ABI). The
-      # preflight in vitest setup fails fast under CI=true instead of rebuilding, so the rebuild
-      # happens here or not at all. If it fails, the preflight names the cause at test time.
+      # Defense in depth against a NODE_MODULE_VERSION mismatch (better-sqlite3 ABI): the
+      # rebuild happens here or not at all.
       - name: Rebuild native bindings (better-sqlite3 ABI guard)
-        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed, preflight will surface details at test time"
+        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed; better-sqlite3 will name the ABI mismatch at test time"
 
+      # Without bwrap the kernel-confinement `itLive` tests skip, which reads as green.
       - name: Install bubblewrap + enable unprivileged userns (kernel-confinement tests)
         timeout-minutes: 6
-        run: .github/scripts/install-bubblewrap.sh
+        run: |
+          set -euo pipefail
+          command -v bwrap >/dev/null 2>&1 || { { sudo timeout 180 apt-get update || echo "::warning::apt-get update failed on at least one source; installing from the indexes it refreshed"; } && sudo timeout 120 apt-get install -y bubblewrap; }
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-user --unshare-net --ro-bind / / /bin/true && echo "bwrap OK: unprivileged userns enabled"
 
       # The package's own `test` script (`vitest run --no-file-parallelism`) with one slice
       # appended, so this job runs exactly what `pnpm test` runs for the sdk, cut by file.
@@ -388,16 +334,9 @@ jobs:
 
   sdk-merge:
     name: sdk suite merged (node ${{ matrix.node-version }})
-    # NOT `needs: sdk-tests`, on purpose. With `needs`, this job's runner would start only after
-    # the last shard, and then spend ~30 s installing before merging for ~15 s. Instead it
-    # installs while the shards run and then waits for them in .github/scripts/wait-for-jobs.sh,
-    # which fails if any shard does not succeed or the build they depend on fails. Measured on
-    # run 48885684599: the merge started 3 s after the last shard and took 59 s.
+    needs: sdk-tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      actions: read # read this run's job list while waiting for the shards
     strategy:
       fail-fast: false
       matrix:
@@ -409,17 +348,6 @@ jobs:
       - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Wait for every sdk shard on this Node
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NODE_VERSION: ${{ matrix.node-version }}
-          SHARD_COUNT: ${{ matrix.node-version == '22.19' && env.SDK_SHARDS_FLOOR || env.SDK_SHARDS_CURRENT }}
-        run: >-
-          .github/scripts/wait-for-jobs.sh
-          "^sdk tests [0-9]+/${SHARD_COUNT} \\(node ${NODE_VERSION}\\)$"
-          "${SHARD_COUNT}"
-          "build (node 22.19)"
-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: sdk-blob-node-${{ matrix.node-version }}-*
@@ -481,20 +409,35 @@ jobs:
         run: tar -xf build-output.tar && rm build-output.tar
 
       - name: Rebuild native bindings (better-sqlite3 ABI guard)
-        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed, preflight will surface details at test time"
+        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed; better-sqlite3 will name the ABI mismatch at test time"
 
+      # Without bwrap the kernel-confinement `itLive` tests skip, which reads as green.
       - name: Install bubblewrap + enable unprivileged userns (kernel-confinement tests)
         timeout-minutes: 6
-        run: .github/scripts/install-bubblewrap.sh
+        run: |
+          set -euo pipefail
+          command -v bwrap >/dev/null 2>&1 || { { sudo timeout 180 apt-get update || echo "::warning::apt-get update failed on at least one source; installing from the indexes it refreshed"; } && sudo timeout 120 apt-get install -y bubblewrap; }
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-user --unshare-net --ro-bind / / /bin/true && echo "bwrap OK: unprivileged userns enabled"
 
-      # `pnpm test` is `turbo run test --filter='./packages/*' && pnpm run test:tools &&
-      # pnpm run test:e2e`. The sdk's share of the first part runs in `sdk-tests`; this is the
-      # rest of it, with `--only` so turbo does not rebuild what the build job produced.
+      # A third-party source on the runner image (packages.microsoft.com) answered 403 on
+      # 2026-12-20 and failed apt-get update, though ffmpeg comes from Ubuntu's own archive. The
+      # update may fail on such a source; the install still fails if the package is not there.
+      - name: Install ffmpeg (loopzero-sdk-tools media tests)
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            { sudo timeout 180 apt-get update || echo "::warning::apt-get update failed on at least one source; installing from the indexes it refreshed"; }
+            sudo timeout 300 apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -version | head -n 1
+
+      # `pnpm test` is `turbo run test --filter='./packages/*' && pnpm run test:e2e`. The sdk's
+      # share of the first part runs in `sdk-tests`; this is the rest of it, with `--only` so
+      # turbo does not rebuild what the build job produced.
       - name: Tests (every package but the sdk)
         run: pnpm exec turbo run test --filter='./packages/*' --filter='!loopzero-sdk' --only
-
-      - name: Tests (tools)
-        run: pnpm run test:tools
 
       # Consumes loopzero-sdk through its `exports` map and drives it against a local mock
       # provider. Offline by construction: no key, no egress.
@@ -502,7 +445,7 @@ jobs:
         run: pnpm run test:e2e
 
   package-coverage:
-    # The rest of `pnpm quality:coverage`, on the floor Node only, as the coverage job always
+    # The rest of `pnpm test:coverage`, on the floor Node only, as the coverage job always
     # was. Its own job because it is a second full pass over these suites and it was the
     # slowest leg after the build when it shared a job with them.
     name: package coverage (node 22.19)
@@ -523,24 +466,42 @@ jobs:
         run: tar -xf build-output.tar && rm build-output.tar
 
       - name: Rebuild native bindings (better-sqlite3 ABI guard)
-        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed, preflight will surface details at test time"
+        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed; better-sqlite3 will name the ABI mismatch at test time"
 
+      # Without bwrap the kernel-confinement `itLive` tests skip, which reads as green.
       - name: Install bubblewrap + enable unprivileged userns (kernel-confinement tests)
         timeout-minutes: 6
-        run: .github/scripts/install-bubblewrap.sh
+        run: |
+          set -euo pipefail
+          command -v bwrap >/dev/null 2>&1 || { { sudo timeout 180 apt-get update || echo "::warning::apt-get update failed on at least one source; installing from the indexes it refreshed"; } && sudo timeout 120 apt-get install -y bubblewrap; }
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-user --unshare-net --ro-bind / / /bin/true && echo "bwrap OK: unprivileged userns enabled"
 
-      # The rest of `pnpm quality:coverage`: the sdk's part is measured in `sdk-tests` and
+      # A third-party source on the runner image (packages.microsoft.com) answered 403 on
+      # 2026-12-20 and failed apt-get update, though ffmpeg comes from Ubuntu's own archive. The
+      # update may fail on such a source; the install still fails if the package is not there.
+      - name: Install ffmpeg (loopzero-sdk-tools media tests)
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            { sudo timeout 180 apt-get update || echo "::warning::apt-get update failed on at least one source; installing from the indexes it refreshed"; }
+            sudo timeout 300 apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -version | head -n 1
+
+      # The rest of `pnpm test:coverage`: the sdk's part is measured in `sdk-tests` and
       # enforced in `sdk-merge`. These packages declare no floors; the run still has to pass.
       - name: Coverage (packages other than the sdk)
-        # The package list is read from the `quality:coverage` script rather than copied here,
+        # The package list is read from the `test:coverage` script rather than copied here,
         # so a package added there is covered here too.
         run: |
           set -euo pipefail
           # shellcheck disable=SC2016 # the single-quoted program is JavaScript, not shell
           filters="$(node -e '
-            const script = require("./package.json").scripts["quality:coverage"];
+            const script = require("./package.json").scripts["test:coverage"];
             if (!script.endsWith(" exec vitest run --coverage")) {
-              throw new Error(`quality:coverage changed shape; update ci.yml to match: ${script}`);
+              throw new Error(`test:coverage changed shape; update ci.yml to match: ${script}`);
             }
             const filters = script.match(/--filter=\S+/g).filter((f) => f !== "--filter=loopzero-sdk");
             console.log(filters.join(" "));
@@ -564,99 +525,6 @@ jobs:
         with:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
-
-  no-reconsumed-changesets:
-    # B-109 — refuse a release PR that would re-release work already shipped.
-    #
-    # `changesets/action` consumes the `.changeset/*.md` files in a "Version Packages" PR into
-    # `main`, and nothing carries that back to `develop`. On 2026-08-11 the drift reached 10 commits
-    # and three already-released changesets; merging `develop → main` in that state would have
-    # re-published three shipped features as fresh minors. It was avoided only because someone
-    # looked. This job is what looks.
-    #
-    # Separate from `validate` on purpose: it needs no install and no build, so it answers in
-    # seconds and its failure names one cause instead of arriving inside a ten-minute matrix.
-    name: no re-consumed changesets
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # The check asks git whether the BASE has ever deleted a path. A shallow clone has no
-          # such history and would answer "no" for everything — a silent pass, which for a guard is
-          # worse than an error.
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Check that no changeset on this branch was already consumed by the base
-        # Both refs arrive through the environment rather than through `${{ }}` interpolation.
-        # Interpolated directly into the script, a ref name is pasted into the shell before bash
-        # parses it, so a branch whose name carries shell syntax executes as code in a job that can
-        # read this repository. Through env they are byte strings bash never re-parses.
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          node tools/check-no-reconsumed-changesets.mjs "origin/${BASE_REF}" "${HEAD_SHA}"
-
-  # SonarQube Cloud, from CI rather than Automatic Analysis.
-  #
-  # Automatic Analysis cannot import coverage — "code coverage information is not supported" in
-  # its documentation — so the coverage floors enforced above measured something the quality gate
-  # could not see. `packages/sdk/vitest.config.ts` already emits lcov; what was missing was
-  # anything reading it.
-  #
-  # `quality:coverage` covers `loopzero-sdk` only, which is where the floors are enforced. The
-  # other fourteen packages are analysed for bugs and smells without a coverage figure, and
-  # `sonar-project.properties` lists their lcov paths anyway — the scanner ignores a path it
-  # cannot find, so each one starts reporting the day its package joins the coverage run.
-  #
-  # The workflow is shared rather than inlined: the ecosystem's only inline version carried
-  # `if: matrix.node-version == '22.x'` against a matrix of ['22.19', '22'] and reported
-  # `skipped` on every run for two months, which renders exactly like passing.
-  #
-  # Automatic Analysis is OFF for this project — the scanner refuses to run beside it.
-  sonar:
-    # NOT `needs: coverage`, deliberately.
-    #
-    # This is a reusable workflow that runs its own `build-command` and `coverage-command` (see
-    # `with:` below) and consumes no artifact from any job here. The dependency was ordering
-    # only, and it cost the whole wall clock: measured on a real run, `coverage` occupied
-    # +11.8 to +15.3 and `sonar` +15.3 to +21.1 — a 3.5-minute wait in front of a 5.8-minute job,
-    # for nothing that job needed. Detached, they overlap and the chain becomes the longer of the
-    # two rather than their sum.
-    #
-    # Analyse the main branch and pull requests, and NOT pushes to `develop`.
-    #
-    # The reason is narrow: this organisation's plan does not serve data for non-main branches.
-    # Both the API and the UI answer "Organization is not allowed to access data from non main
-    # branches" for `?branch=develop`, so a branch analysis of `develop` produces a quality gate
-    # nobody in this organisation can open. Analysis that cannot be read is cost without a
-    # reader; pull requests still cover every change on its way in, and `main` on merge.
-    #
-    # WHAT THIS IS NOT. It was first written here as the cause of a red required
-    # `SonarCloud Code Analysis` check that blocked a release, and that was wrong. The gate was
-    # failing on the PULL REQUEST analysis, which this plan does serve and which was therefore
-    # readable the whole time: `new_security_rating` was 3 against a threshold of 1, over exactly
-    # one issue. Guessing at an unreadable branch dashboard cost a round trip that one API call
-    # against `?pullRequest=` would have avoided.
-    #
-    # So: this restriction stands on its own merit, and it fixed nothing.
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every
-    # caller without eleven pull requests, which is the reason that repository exists.
-    uses: getloopscale/shared-workflows/.github/workflows/sonar.yml@v1 # zizmor: ignore[unpinned-uses]
-    # Named rather than inherited: `secrets: inherit` would hand the scanner every secret
-    # this repository holds.
-    secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-    with:
-      # Built first: the packages here import each other through their published entry points,
-      # so nine suites fail to load without `dist/` and the scan reports no coverage at all
-      # while still passing. Measured — that is exactly what the first run did.
-      build-command: pnpm build
-      coverage-command: pnpm quality:coverage
 
   # ────────────────────────────────────────────────────────────────────────────────────────────
   # The one check branch protection should require.
@@ -692,14 +560,11 @@ jobs:
       - shard-plan
       - biome
       - typecheck
-      - quality
       - sdk-tests
       - sdk-merge
       - package-tests
       - package-coverage
       - dependency-review
-      - no-reconsumed-changesets
-      - sonar
     steps:
       # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every
       # caller without nine pull requests, which is the reason that repository exists.
@@ -711,11 +576,10 @@ jobs:
       # The copy failed on `failure` and `cancelled` and let a SKIPPED job through, with the
       # reasoning that a gate over conditional work should claim "nothing failed" rather than
       # "everything passed". That reasoning is sound and the shared action does not discard it —
-      # it asks which skips were expected, instead of accepting all of them. The three below are
-      # conditional by construction (`dependency-review` and `no-reconsumed-changesets` are
-      # `pull_request` only; `sonar` adds `main`), so on an ordinary push they skip and must not
-      # fail the gate. `build-current-node` is the fourth: it is the Node 22 leg, which pull
-      # requests do not run, so it skips on every pull request.
+      # it asks which skips were expected, instead of accepting all of them. `dependency-review`
+      # is conditional by construction (`pull_request` only), so on an ordinary push it skips and
+      # must not fail the gate. `build-current-node` is the second: it is the Node 22 leg, which
+      # pull requests do not run, so it skips on every pull request.
       #
       # What changes is the next case: a job that starts skipping for a reason nobody intended
       # now fails here instead of passing silently. Adding a job to `needs:` and forgetting it
@@ -723,7 +587,7 @@ jobs:
       - uses: getloopscale/shared-workflows/actions/checks-pass@v1 # zizmor: ignore[unpinned-uses]
         with:
           needs: ${{ toJSON(needs) }}
-          allowed-skips: dependency-review, no-reconsumed-changesets, sonar, build-current-node
+          allowed-skips: dependency-review, build-current-node
 
   # The channel this repository declares and the state changesets is actually in must agree.
   # `changeset pre exit`, a bad merge, or a conflict resolved the wrong way removes

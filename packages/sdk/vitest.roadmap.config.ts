@@ -17,8 +17,7 @@ import { ROADMAP_ONLY_SUITES, SHARED_TEST_OPTIONS } from "./vitest.config.js";
 //     imports the exclusion list itself, which makes drift structurally impossible.
 //
 //  2. It declared no `setupFiles`, so these suites ran without the per-test LOOPZERO_HOME
-//     isolation (ADR D60) and without the native-bindings preflight that every other run
-//     gets. Failures caused by the missing setup were indistinguishable from real
+//     isolation that every other run gets. Failures caused by the missing setup were indistinguishable from real
 //     outstanding work. It now shares `SHARED_TEST_OPTIONS` with the default gate, so the
 //     only difference between the two runs is WHICH files run.
 //

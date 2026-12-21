@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { Agent } from "../src/agent.js";
 import { ConfigurationError } from "../src/errors.js";
 import { FsSessionStore } from "../src/internal/persistence/fs-session-store.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 import { resolveSessionDir } from "../src/internal/persistence/session-dir.js";
 import { readSessionMessages } from "../src/internal/session/agent-session-store.js";
 import { removeTempDirRobust, useTempCwd } from "./helpers/temp-workspace.js";
@@ -44,7 +45,9 @@ describe("Agent.usePersonality (T3.2)", () => {
       loopzeroHome: process.env.LOOPZERO_HOME,
     };
     process.env.HOME = "/var/empty";
-    delete process.env.LOOPZERO_HOME;
+    // LOOPZERO_HOME keeps the per-test temp root `vitest.setup.ts` installs. The active
+    // personality is runtime state under `stateRoot(cwd)`, below that root, and with HOME pointed
+    // at an unwritable directory it is the only writable place for it to land.
   });
   afterEach(() => {
     if (envBackup.home !== undefined) process.env.HOME = envBackup.home;
@@ -131,7 +134,7 @@ describe("Agent.usePersonality (T3.2)", () => {
     await agent.dispose();
   });
 
-  it("save:true persists to disk under LOOPZERO_HOME", async () => {
+  it("save:true persists to disk under stateRoot", async () => {
     const cwd = await buildWorkspace({ poet: "Be poetic" });
     const agent = await Agent.create({
       apiKey: "loopzero_test_x",
@@ -143,7 +146,7 @@ describe("Agent.usePersonality (T3.2)", () => {
     await agent.dispose();
 
     // Verify persistent JSON wrote the slug under the right agentId.
-    const file = join(cwd, ".loopzero", "personality.json");
+    const file = join(stateRoot(cwd), "personality.json");
     const json = JSON.parse(await readFile(file, "utf8")) as {
       version: number;
       agents: Record<string, string>;
@@ -204,7 +207,7 @@ describe("Agent.usePersonality (T3.2)", () => {
     await agent.usePersonality?.("none", { save: true });
     await agent.dispose();
 
-    const file = join(cwd, ".loopzero", "personality.json");
+    const file = join(stateRoot(cwd), "personality.json");
     const raw = await readFile(file, "utf8");
     const json = JSON.parse(raw) as { agents: Record<string, string | null> };
     expect(json.agents).not.toHaveProperty("agent-ec-j");

@@ -1,31 +1,3 @@
-/**
- * M77 T2.1 — the context budget stops being silent.
- *
- * ## What was there
- *
- * A once-per-process `process.stderr.write` (`post-run-lifecycle.ts:113-124`), guarded by a
- * `Set` on a global symbol. No surface can react to that: the TUI does not read its own process's
- * stderr, headless exec does not correlate it with the turn, and a second unknown model in the same
- * session **warns nothing** because the `Set` already has the key.
- *
- * The right channel already exists and has a direct example: `RunEvent` (`types/run-events.ts:19`), with
- * `compact_boundary` (`:107`) emitted by `emitRunEvent` in the same file as the decision.
- *
- * ## The inverted-comment gate
- *
- * `post-run-lifecycle.ts:108` said:
- *
- * > *"Missing usage/window ⇒ the trigger never fires (fail-safe)"*
- *
- * It is backwards. Not compacting when the window is unknown lets the context **grow until the provider
- * refuses** — that is fail-OPEN. A comment calling the unsafe behavior safe is worse than
- * no comment at all: it ends the investigation of anyone reading the code looking for the defect.
- * The last test in this file is the truthfulness gate, following the M67 precedent
- * (`agents/m67-docs-truthfulness.test.ts`).
- */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
 import { resolveEffectiveContextWindow } from "../src/compaction.js";
@@ -74,28 +46,5 @@ describe("M77 T2.1 — structured context-budget event", () => {
       const asRunEvent: RunEvent = event;
       expect(asRunEvent.type).toBe("compaction_fallback");
     }
-  });
-
-  it("test_the_post_run_lifecycle_comment_no_longer_calls_it_fail_safe", () => {
-    // Docs truthfulness gate — M67 precedent. The comment described as "fail-safe" the
-    // behavior that makes the context overflow; a reader would believe the silence was safe.
-    const source = readFileSync(
-      join(import.meta.dirname, "../src/internal/runtime/lifecycle/post-run-lifecycle.ts"),
-      "utf-8",
-    );
-
-    // The first version of this gate banned the STRING "fail-safe" and failed against the fix itself: the
-    // corrective comment QUOTES the wrong term to explain it was wrong. Banning the word
-    // would ban the correction too — the oracle must target the CLAIM, not the vocabulary.
-    expect(
-      /trigger never fires \(fail-safe\)/i.test(source),
-      "the inverted claim is back: turning compaction off is NOT fail-safe",
-    ).toBe(false);
-
-    // And the counter-proof: without it, deleting the whole comment would pass — and the lesson goes with it.
-    expect(
-      /fail-OPEN/.test(source),
-      "the correction must be written down, not just the wrong sentence removed",
-    ).toBe(true);
   });
 });

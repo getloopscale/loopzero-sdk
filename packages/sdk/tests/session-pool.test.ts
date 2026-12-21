@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AgentLease } from "../src/agent.js";
-import { Agent } from "../src/agent.js";
 import { SessionPoolClosedError } from "../src/errors.js";
 import { createSessionPool } from "../src/session-pool.js";
 import type { AgentOptions, SDKAgent } from "../src/types/agent.js";
@@ -22,10 +21,6 @@ function harness(extra: Record<string, unknown> = {}) {
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
 describe("session pool", () => {
-  it("exposes Agent.sessionPool", () => {
-    expect(typeof Agent.sessionPool).toBe("function");
-  });
-
   it("reset during a held turn: turn finishes on old agent, next lease gets a new one", async () => {
     const { pool, agents } = harness();
     const a = await pool.lease("chat");

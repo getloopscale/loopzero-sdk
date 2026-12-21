@@ -4,11 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { ConfigurationError } from "../../src/errors.js";
-import {
-  type DockerRunner,
-  DockerSandbox,
-  defaultDockerRunner,
-} from "../../src/sandbox/docker-sandbox.js";
+import { type DockerRunner, DockerSandbox } from "../../src/sandbox/docker-sandbox.js";
 import { SandboxNotAvailableError, SandboxSecurityError } from "../../src/sandbox/types.js";
 
 function recorder(code = 0, timedOut = false) {
@@ -212,10 +208,6 @@ describe("DockerSandbox read-only workspace and labels", () => {
     }
     expect(bad({ ok: "a\nb" })).toThrow(/ok/);
     expect(bad({ ok: "a\rb" })).toThrow(ConfigurationError);
-  });
-
-  it("exports the default runner", () => {
-    expect(typeof defaultDockerRunner()).toBe("function");
   });
 });
 

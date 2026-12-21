@@ -1,3 +1,4 @@
+import { AgentRunError } from "../../errors.js";
 import type { SDKMessage } from "../../types/messages.js";
 import type { DeferredToolCall } from "../../types/run.js";
 import { IterationBudget } from "../budget/tracker/budget.js";
@@ -9,7 +10,7 @@ import { evaluateBudgetGate } from "./budget-gate.js";
 import { firstDoomLoopVerdict } from "./doom-loop-tracker.js";
 import { initLoopContext, type LoopContext } from "./loop-context-init.js";
 import { finalizeLoopOutput, runUsageAndCost, type SendSpan } from "./loop-finalize.js";
-import { type LlmTurnOutput, streamLlmTurn } from "./loop-llm-stream.js";
+import { type LlmTurnOutput, registerLoopError, streamLlmTurn } from "./loop-llm-stream.js";
 import { applyResume } from "./loop-resume.js";
 import { recordThinkingOnSilentToolRound, thinkingStep } from "./loop-thinking-steps.js";
 import {
@@ -20,6 +21,7 @@ import {
   terminalToolReply,
 } from "./loop-tool-steps.js";
 import { buildAssistantEvent, buildAssistantTurn } from "./message-builders.js";
+import { processOutputText, showErroredRoundText } from "./output-processing.js";
 import { dispatchTools, type ResolvedTool } from "./tool-dispatch.js";
 import type { AgentLoopInputs, AgentLoopOutput } from "./types.js";
 import { accumulateUsage, trackTurnUsage } from "./usage-and-cost.js";
@@ -95,6 +97,8 @@ export async function runAgentLoop(inputs: AgentLoopInputs): Promise<AgentLoopOu
       const decision = await runIteration(inputs, ctx);
       lastTurnDecision = decision;
       if (decision === "done") {
+        // #160 - an output processor blocked a text: the run is over, a steered message included.
+        if (ctx.tripwire !== undefined) break;
         // A steered message that landed during the final call keeps the run going; otherwise the
         // queue closes in the same tick, so nothing can slip in between.
         const late = inputs.steerQueue?.drainOrClose() ?? [];
@@ -226,11 +230,31 @@ function handleToolErrorContinuation(
   if (hasError) {
     ctx._consecutiveToolErrors = (ctx._consecutiveToolErrors ?? 0) + 1;
     const cap = (inputs as { maxConsecutiveToolErrors?: number }).maxConsecutiveToolErrors ?? 3;
-    if (ctx._consecutiveToolErrors >= cap) return "error";
-    return "continue";
+    if (ctx._consecutiveToolErrors < cap) return "continue";
+    // The run ends as an error, so it says why: `RunResult.error` is promised for every error run,
+    // and `throwOnError` rejects only with the typed cause.
+    const last = lastToolErrorText(toolResults);
+    registerLoopError(
+      ctx,
+      new AgentRunError(
+        `Run stopped after ${cap} consecutive rounds of failed tool calls. Last failure: ${last}`,
+        { code: "tool_runtime_error" },
+      ),
+    );
+    return "error";
   }
   ctx._consecutiveToolErrors = 0;
   return "continue";
+}
+
+function lastToolErrorText(toolResults: LlmContentPart[]): string {
+  const failed = toolResults.findLast(
+    (part) => part.type === "tool_result" && part.isError === true,
+  );
+  const content = failed?.type === "tool_result" ? failed.content : undefined;
+  if (typeof content === "string") return content;
+  const text = (content ?? []).flatMap((block) => (block.type === "text" ? [block.text] : []));
+  return text.length > 0 ? text.join("\n") : "(no message)";
 }
 
 function shouldNudgeAndContinue(ctx: LoopContext, llmOutput: LlmTurnOutput): boolean {
@@ -320,7 +344,9 @@ export async function endRunOnTerminalTool(
   reply: string,
 ): Promise<"continue" | "done"> {
   if (await reflectAfterStop(inputs, ctx)) return "continue";
-  ctx.finalText = reply;
+  const shown = await processOutputText(inputs, ctx, reply, { releaseDelta: false });
+  if (shown === undefined) return "done";
+  ctx.finalText = shown;
   ctx.finalStatus = "finished";
   return "done";
 }
@@ -391,17 +417,25 @@ export async function continueOrTerminate(
   ctx: LoopContext,
   llmOutput: LlmTurnOutput,
 ): Promise<"continue" | "done" | "error"> {
-  if (llmOutput.errored) return "error";
+  if (llmOutput.errored) {
+    await showErroredRoundText(inputs, ctx, llmOutput.text);
+    return "error";
+  }
   const tCtx = { agentId: inputs.agentId, runId: inputs.runId };
   // #65 — apply `transform_llm_output` ONCE, up front, so the transformed text
   // reaches the user-visible step + finalText + the message history, on final
   // text turns as well as tool-call turns (previously it ran only in the
   // tool_use branch and only into message history, never touching what the
   // caller actually receives).
-  const text =
+  const transformed =
     llmOutput.text.length > 0
       ? await transformLlmOutputText(inputs, llmOutput.text, tCtx)
       : llmOutput.text;
+  // #160 - the output processors run after the hook, so a guardrail judges the text as it would be
+  // shown. Narration before a tool call passes through them too. A blocked text ends the run here,
+  // before any tool of the round runs, and reaches no surface.
+  const text = await processOutputText(inputs, ctx, transformed, { releaseDelta: true });
+  if (text === undefined) return "done";
   // loopzero#122 — the round's block, consumed exactly once, on whichever path closes this round.
   const thinking = llmOutput.thinking;
   if (text.length > 0) {
@@ -494,13 +528,14 @@ async function inspectDoomLoop(
   );
   if (verdict.kind === "hard") {
     ctx.stoppedByDoomLoop = true;
-    await emitAssistantTextStep(
+    const message = await processOutputText(
       inputs,
       ctx,
       verdict.message ?? "Stopped: repeated identical tool calls made no progress.",
-      // The doom-loop stop message is the SDK's own text, not a model turn — it has no thinking.
-      undefined,
+      { releaseDelta: false },
     );
+    // The doom-loop stop message is the SDK's own text, not a model turn: it has no thinking.
+    if (message !== undefined) await emitAssistantTextStep(inputs, ctx, message, undefined);
     return "stop";
   }
   if (verdict.kind === "soft") {

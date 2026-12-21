@@ -92,20 +92,21 @@ export async function* subscribe<TInput, TOutput>(
 
   let lastEventId: string | undefined;
   let attempt = 0;
+  // Set when an automatic WebSocket upgrade was refused: the rest of this subscription uses SSE.
+  let wsUnavailable = false;
 
   while (true) {
     if (opts.signal?.aborted) return;
     try {
-      const inputWithCursor = mergeLastEventId(input, lastEventId);
-      const chosen = await selectTransport(transport, name, opts);
+      const chosen = wsUnavailable ? "sse" : await selectTransport(transport, name, opts);
       if (chosen === "ws") {
-        for await (const out of openWs<TOutput>(name, inputWithCursor, opts)) {
+        for await (const out of openWs<TOutput>(name, input, lastEventId, opts)) {
           if (out.lastEventId !== undefined) lastEventId = out.lastEventId;
           attempt = 0; // reset backoff on successful frame
           yield out.value;
         }
       } else {
-        for await (const out of openSse<TOutput>(name, inputWithCursor, opts)) {
+        for await (const out of openSse<TOutput>(name, input, lastEventId, opts)) {
           if (out.lastEventId !== undefined) lastEventId = out.lastEventId;
           attempt = 0;
           yield out.value;
@@ -115,6 +116,11 @@ export async function* subscribe<TInput, TOutput>(
       return;
     } catch (cause) {
       if (opts.signal?.aborted) return;
+      if (cause instanceof WsConnectError && transport === "auto" && !wsUnavailable) {
+        // `auto` falls back to SSE when the upgrade fails, at once and without spending an attempt.
+        wsUnavailable = true;
+        continue;
+      }
       // A 4xx refusal answers the request itself: asking again only repeats it.
       if (isFinalHttpRefusal(cause)) throw cause;
       if (maxReconnects === 0 || attempt >= maxReconnects) {
@@ -140,6 +146,7 @@ interface FrameOut<T> {
 async function* openSse<T>(
   name: string,
   input: unknown,
+  lastEventId: string | undefined,
   opts: SubscribeOptions,
 ): AsyncIterable<FrameOut<T>> {
   const url = `${stripTrailingSlash(opts.baseUrl)}/api/subscriptions/${encodeURIComponent(name)}?input=${encodeURIComponent(JSON.stringify(input))}`;
@@ -149,6 +156,8 @@ async function* openSse<T>(
     headers: {
       accept: "text/event-stream",
       ...(opts.headers ?? {}),
+      // The resume token travels where the server reads `ctx.lastEventId` from, as EventSource does.
+      ...(lastEventId !== undefined ? { "last-event-id": lastEventId } : {}),
     },
     ...(opts.signal !== undefined ? { signal: opts.signal } : {}),
   });
@@ -181,6 +190,7 @@ async function* openSse<T>(
 async function* openWs<T>(
   name: string,
   input: unknown,
+  lastEventId: string | undefined,
   opts: SubscribeOptions,
 ): AsyncIterable<FrameOut<T>> {
   const baseUrl = stripTrailingSlash(opts.baseUrl);
@@ -196,7 +206,12 @@ async function* openWs<T>(
       { code: "ws_global_missing" },
     );
   }
+  if (opts.signal?.aborted) return;
   const ws = new WS(wsUrl);
+  // Registered before the handshake, so an abort while connecting closes the socket and nothing is
+  // sent on it afterwards.
+  const onAbort = () => ws.close();
+  opts.signal?.addEventListener("abort", onAbort, { once: true });
 
   // Set up async iterator-like state.
   const incoming: WireFrame[] = [];
@@ -204,6 +219,7 @@ async function* openWs<T>(
   let waiter: ((value: void) => void) | null = null;
   let closed = false;
   let closeError: Error | undefined;
+  let closeEvent: { code?: number; reason?: string } = {};
 
   ws.addEventListener("message", (ev: MessageEvent) => {
     const data = typeof ev.data === "string" ? ev.data : "";
@@ -216,8 +232,9 @@ async function* openWs<T>(
       }
     }
   });
-  ws.addEventListener("close", () => {
+  ws.addEventListener("close", (ev: { code?: number; reason?: string }) => {
     closed = true;
+    closeEvent = { code: ev?.code, reason: ev?.reason };
     if (waiter !== null) {
       waiter();
       waiter = null;
@@ -232,24 +249,43 @@ async function* openWs<T>(
     }
   });
 
-  await new Promise<void>((resolve, reject) => {
-    ws.addEventListener("open", () => resolve(), { once: true });
-    ws.addEventListener("error", () => reject(new Error("WS connect failed")), { once: true });
-  });
-
-  // Send subscribe request after handshake.
-  ws.send(JSON.stringify({ kind: "subscribe", name, input }));
-
-  if (opts.signal !== undefined) {
-    opts.signal.addEventListener("abort", () => ws.close(), { once: true });
-  }
-
   try {
+    await new Promise<void>((resolve, reject) => {
+      const failed = () => reject(new WsConnectError(wsUrl));
+      ws.addEventListener("open", () => resolve(), { once: true });
+      ws.addEventListener("error", failed, { once: true });
+      ws.addEventListener("close", failed, { once: true });
+    });
+    if (opts.signal?.aborted) return;
+
+    // Send subscribe request after handshake.
+    ws.send(
+      JSON.stringify({
+        kind: "subscribe",
+        name,
+        input,
+        ...(lastEventId !== undefined ? { lastEventId } : {}),
+      }),
+    );
+
     while (true) {
       if (incoming.length === 0) {
         if (closed) {
           if (closeError !== undefined) throw closeError;
-          return;
+          // The server ends a stream with an `end` frame. A close without one is still a
+          // deliberate end with 1000, with 1005 (a close frame with no code, which
+          // `ctx.disconnect()` sends by default), or with an application code (4000 to 4999),
+          // which only the server's own `ctx.disconnect(code)` sends. Anything else, such as 1006
+          // for a dropped socket or 1001 for a server going away, is a disconnect, which
+          // `subscribe` reconnects from.
+          if (isDeliberateClose(closeEvent.code)) return;
+          throw new SubscriptionDisconnectError(
+            `WebSocket closed with code ${closeEvent.code ?? "(none)"} before the stream ended`,
+            {
+              ...(closeEvent.code !== undefined ? { closeCode: closeEvent.code } : {}),
+              ...(closeEvent.reason ? { closeReason: closeEvent.reason } : {}),
+            },
+          );
         }
         await new Promise<void>((resolve) => {
           waiter = resolve;
@@ -274,11 +310,29 @@ async function* openWs<T>(
       };
     }
   } finally {
+    opts.signal?.removeEventListener("abort", onAbort);
     try {
       ws.close();
     } catch {
       /* ignore */
     }
+  }
+}
+
+/** Normal closure (1000), a close frame that carried no code (1005), or an application code. */
+function isDeliberateClose(code: number | undefined): boolean {
+  if (code === undefined) return false;
+  return code === 1000 || code === 1005 || (code >= 4000 && code <= 4999);
+}
+
+/**
+ * The WebSocket handshake failed: the upgrade was refused or the socket closed before it opened.
+ * `auto` switches to SSE on it; an explicit `ws` retries it like any other disconnect.
+ */
+class WsConnectError extends Error {
+  override readonly name = "WsConnectError";
+  constructor(url: string) {
+    super(`WS connect failed: ${url}`);
   }
 }
 
@@ -297,15 +351,6 @@ async function selectTransport(
     return "ws";
   }
   return "sse";
-}
-
-function mergeLastEventId(input: unknown, lastEventId: string | undefined): unknown {
-  if (lastEventId === undefined) return input;
-  if (input === null || typeof input !== "object" || Array.isArray(input)) {
-    // Cannot merge into primitive — return as-is.
-    return input;
-  }
-  return { ...(input as object), lastEventId };
 }
 
 function stripTrailingSlash(s: string): string {

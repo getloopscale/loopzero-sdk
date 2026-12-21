@@ -36,7 +36,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -47,6 +47,7 @@ import { IndexManager } from "../../src/internal/memory/index-manager.js";
 import { isLanceAvailable, LanceIndex } from "../../src/internal/memory/lance-index.js";
 import { LanceMemoryAdapter } from "../../src/internal/memory/lance-memory-adapter.js";
 import { resolveMemoryRoot } from "../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 
 const LANCE_ENABLED = isLanceAvailable();
 
@@ -378,18 +379,17 @@ describe.skipIf(!LANCE_ENABLED)("Lance end-to-end (env-gated LANCE_E2E=1)", () =
   // the guard at the IndexManager.open() boundary via `filePath` option
   // (callers cannot escape cwd via the public IndexManager surface).
   // This test documents intent + asserts the IndexManager layer behavior.
-  it("IndexManager.open(lance) keeps storage under cwd (EC-6)", async () => {
+  it("IndexManager.open(lance) keeps storage under the project's state root (EC-6)", async () => {
     const embedder = createMockEmbedder(64);
     const adapter = (await IndexManager.open({
       cwd: tmpRoot,
       embedding: embedder,
       backend: "lance",
     })) as LanceMemoryAdapter;
-    // Verify the storage dir was created UNDER tmpRoot, not escaping.
+    // The storage dir is created under stateRoot(tmpRoot), and nothing lands in the project.
     expect(adapter).toBeInstanceOf(LanceMemoryAdapter);
-    const expectedDir = join(tmpRoot, ".loopzero", "memory", "lance");
-    mkdirSync(expectedDir, { recursive: true }); // already exists if open succeeded
-    expect(expectedDir.startsWith(tmpRoot)).toBe(true);
+    expect(existsSync(join(stateRoot(tmpRoot), "memory", "lance"))).toBe(true);
+    expect(existsSync(join(tmpRoot, ".loopzero"))).toBe(false);
     await adapter.close();
   });
 });
@@ -435,8 +435,8 @@ describe.skipIf(!LANCE_ENABLED)("IndexManager dispatcher (typed errors, no peer 
     await second.close();
 
     for (const user of ["u1", "u2"]) {
-      expect(existsSync(join(cwd, ".loopzero/memory/users", user, "lance"))).toBe(true);
+      expect(existsSync(join(stateRoot(cwd), "memory", "users", user, "lance"))).toBe(true);
     }
-    expect(existsSync(join(cwd, ".loopzero/memory/lance"))).toBe(false);
+    expect(existsSync(join(stateRoot(cwd), "memory", "lance"))).toBe(false);
   });
 });

@@ -39,17 +39,8 @@ Members built from an `AgentDefinition` are always disposed after the run. Pass 
 
 New here? The exported TypeScript types are the discovery front-door and the canonical contract — every harness primitive with its import path, signature and JSDoc example (`compactTranscript`, `buildRepoMap`, `isTransientError`, `loopzero-sdk/persistence`, ...), surfaced by your editor.
 
-Two references ship inside the package — no network, pinned to the version you installed, and both
-produced by the package build (not committed), so they cannot drift from what you actually got:
-
-```
-node_modules/loopzero-sdk/docs/harness-capability-map.md   # every public symbol + its exact import specifier
-node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry, and where it is raised
-```
-
-If you are an agent: read the capability map before writing an import. Several symbols are reachable
-from more than one specifier, and a class emitted into a subpath entry is a DISTINCT nominal type
-from the one in the root bundle — import a symbol and everything you pass it to from the same
+Several symbols are reachable from more than one specifier, and a class emitted into a subpath
+entry is a DISTINCT nominal type from the one in the root bundle — import a symbol and everything you pass it to from the same
 specifier, or the call fails on a private field.
 
 Agents that consume documentation should prefer the machine-readable corpora on the docs site ([llmstxt.org](https://llmstxt.org) convention): [`llms.txt`](https://docs.getloopscale.com/llms.txt) (curated index) and [`llms-full.txt`](https://docs.getloopscale.com/llms-full.txt) (every page inlined).
@@ -308,7 +299,7 @@ const agent = await Agent.create({
 });
 ```
 
-Use a fresh `InMemorySessionStore` per agent; resume works only while you keep the same instance. `registry: false` keeps the agent out of `<cwd>/.loopzero/agents/registry.json`, but it stays visible to `Agent.list` in the current process. Tools, plugins and other features you enable can still write files of their own.
+Use a fresh `InMemorySessionStore` per agent; resume works only while you keep the same instance. `registry: false` keeps the agent out of the persisted registry (`agents/registry.json` under the project's runtime state directory, see below), but it stays visible to `Agent.list` in the current process. Tools, plugins and other features you enable can still write files of their own.
 
 ## Writing your own SessionStore
 
@@ -341,7 +332,9 @@ Each case throws an `Error` naming the violated rule. Set `exclusiveLeases: fals
 
 ## Memory
 
-Durable facts live under `<cwd>/.loopzero/memory/`. To keep several users of one agent app apart, give each agent a `userId`; each user then gets their own partition (`.loopzero/memory/users/<userId>/`) for facts, index and session summaries:
+Durable facts live in `memory/` under the project's runtime state directory, `stateRoot(cwd)` from `loopzero-sdk/persistence`. That is `~/.loopzero/projects/<encoded cwd>/` by default (`LOOPZERO_HOME` moves the `~/.loopzero` part), or `LOOPZERO_STATE_DIR` when set, which suits a server or container whose home does not persist. The agent registry, the credential pool and the active personality live there too, so a run writes nothing into the project; the project's `.loopzero/` holds only what you write. State an earlier version left in `<cwd>/.loopzero/` is still read, with a one-time warning, until `loopzero migrate layout` moves it.
+
+To keep several users of one agent app apart, give each agent a `userId`; each user then gets their own partition (`memory/users/<userId>/`) for facts, index and session summaries:
 
 ```ts
 const alice = await Agent.create({ memory: { enabled: true, userId: "alice" } });
@@ -762,6 +755,20 @@ The proxy replaces `placeholder` in `header` with `value()` and sets the header 
 To see the headers, HTTPS to a credential host is **terminated at the proxy**: it presents a certificate from a per-proxy CA generated in memory at start (the key is never written to disk and is dropped on `close()`), and opens its own verified TLS connection upstream. The sandbox trusts that CA through `SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE` and `GIT_SSL_CAINFO`, pointing at a read-only bundle of the system roots plus the proxy CA. Other hosts keep the plain `CONNECT` tunnel.
 
 Limits: a client that pins certificates or ignores those variables cannot connect to a credential host. A placeholder is not a secret, so a command can copy it, and for a host reached through an opaque `CONNECT` tunnel the proxy cannot see a placeholder sent in its headers. The placeholder is replaced in one header only, not in bodies or URLs. A service that echoes the injected credential back returns it to the command. Credentials in files (`~/.npmrc`, SSH keys) and SSH remotes are not covered, and neither are the Docker and E2B backends.
+
+## `loopzero-sdk/sandbox`: binary files and live output from a hosted sandbox
+
+`readFile` runs `cat` and returns text cut at `maxOutputBytes`, so a video or an image does not come back whole. `HostedSandbox.readFileBytes(path, { maxBytes })` asks the provider's driver for the bytes instead:
+
+```ts
+const film = await sandbox.readFileBytes("out/film.mp4", { maxBytes: 200 * 1024 * 1024 });
+```
+
+A relative path is read from `workDir`. `maxBytes` defaults to 512 MiB, and a larger file throws `SandboxFileTooLargeError` (`sandbox_file_too_large`, with `path`, `maxBytes` and `sizeBytes`). A driver without `read` throws `SandboxNotSupportedError` (`sandbox_not_supported`) and runs nothing in its place.
+
+When the driver has `runStreaming`, `HostedSandbox` has `executeStreaming`: `onStdoutLine` gets each line while the command runs, and the result is the same as `execute`. Aborting `signal` stops the command and answers with the output so far. Without `runStreaming`, `executeStreaming` is `undefined`.
+
+A driver adds them with two optional members, `read(instance, path)` and `runStreaming(instance, command, { cwd, env, timeoutMs, onStdout, signal })`. `loopzero-sandbox-modal` has both.
 
 ## `loopzero-sdk/persistence`: single instance lock
 
@@ -1276,7 +1283,7 @@ try {
 
 ## Experimental exports
 
-Every export is stable unless its declaration carries `@experimental`; experimental names may change in any release. The list below is checked against the committed surface baseline (`tools/api-surface/sdk.json`).
+Every export is stable unless its declaration carries `@experimental`; experimental names may change in any release.
 
 ### `loopzero-sdk/a2a`
 
@@ -1306,9 +1313,10 @@ Apache-2.0 — see [LICENSE](./LICENSE).
 ## Loading a project `.env` safely
 
 `loadProjectEnv()` reads the project's `.env` into `process.env`, then restores every sovereign key
-(`SOVEREIGN_ENV_KEYS`: `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME`, `LOOPZERO_TRUSTED_PROVIDERS`,
-`LOOPZERO_REDACT_SECRETS`, `LOOPZERO_OAUTH_TX_SALT`) to its earlier value, so a cloned repository
-cannot move the credential store or switch off a trust decision.
+(`SOVEREIGN_ENV_KEYS`: `LOOPZERO_HOME`, `LOOPZERO_STATE_DIR`, `LOOPZERO_AUTH_HOME`,
+`LOOPZERO_TRUSTED_PROVIDERS`, `LOOPZERO_REDACT_SECRETS`, `LOOPZERO_OAUTH_TX_SALT`) to its earlier
+value, so a cloned repository cannot move the credential store or the runtime state, or switch off a
+trust decision.
 
 ```ts
 import { loadProjectEnv } from "loopzero-sdk";

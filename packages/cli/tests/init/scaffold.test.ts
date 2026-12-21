@@ -18,6 +18,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { scaffold } from "../../src/init/scaffold.js";
+import { TEMPLATES } from "../../src/init/templates.js";
+import { CLI_VERSION, SDK_VERSION } from "../../src/version.js";
 
 let workDir: string;
 beforeEach(() => {
@@ -46,60 +48,49 @@ describe("scaffold (T2.1)", () => {
     expect(pkg.name).toBe("my-bot");
   });
 
-  it("EC-L: substitutes {{sdkVersion}} to valid semver (NOT workspace:*)", async () => {
-    await scaffold({ projectName: "ver", template: "minimal", cwd: workDir });
+  it.each(
+    TEMPLATES.map((t) => t.name),
+  )("EC-L %s: depends on the loopzero-sdk version this CLI was built against (#192)", async (template) => {
+    await scaffold({ projectName: "ver", template, cwd: workDir });
     const pkg = JSON.parse(readFileSync(join(workDir, "ver", "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
-    const sdkDep = pkg.dependencies["loopzero-sdk"];
-    expect(sdkDep).toBeDefined();
-    expect(sdkDep).not.toContain("workspace");
-    // Match `^X.Y.Z` or `^X.Y.Z-prerelease`.
-    expect(sdkDep).toMatch(/^\^\d+\.\d+\.\d+/);
+    // SDK_VERSION is the sibling package's real semver, never `workspace:*` (EC-L).
+    expect(SDK_VERSION).toMatch(/^\d+\.\d+\.\d+/);
+    expect(pkg.dependencies["loopzero-sdk"]).toBe(`^${SDK_VERSION}`);
   });
 
-  // #116 — every scaffolded template that ships `zod` MUST pin a range whose lower
-  // bound satisfies the zod major the SDK itself requires. The SDK imports the
-  // top-level `toJSONSchema` (zod v4 only); a `^3.25` pin resolves to v3 and crashes
-  // the scaffold on the first `Tool.create`. Derive the required major from the SDK's
-  // own manifest so the templates can never drift below it again.
-  //
-  // Read from `dependencies` OR `peerDependencies`: #399 moved zod from an optional
-  // peer to a real dependency (the package could not be imported from a fresh install
-  // without it), and this guard read only the peer field — so the declaration moving
-  // did not weaken the templates, it broke the test that protects them. What matters
-  // here is the major the SDK requires, not which field states it. Declared in neither
-  // is still a hard failure: a guard with nothing to compare against is not a guard.
-  it("#116: templates carrying zod pin a range satisfying the SDK zod major", async () => {
-    const sdkPkg = JSON.parse(
-      readFileSync(join(__dirname, "..", "..", "..", "sdk", "package.json"), "utf8"),
-    ) as {
+  it.each(
+    TEMPLATES.map((t) => t.name),
+  )("%s: runs its scripts through this CLI's version of loopzero-cli, with no tsx (#67)", async (template) => {
+    await scaffold({ projectName: "p", template, cwd: workDir });
+    const pkg = JSON.parse(readFileSync(join(workDir, "p", "package.json"), "utf8")) as {
+      scripts: Record<string, string>;
       dependencies?: Record<string, string>;
-      peerDependencies?: Record<string, string>;
+      devDependencies: Record<string, string>;
     };
-    const declaredZod = sdkPkg.dependencies?.zod ?? sdkPkg.peerDependencies?.zod;
-    if (!declaredZod) {
-      throw new Error("SDK must declare zod in dependencies or peerDependencies");
-    }
-    // Lowest major the range accepts, e.g. "^4.0.0 || ^4" -> 4.
-    const peerMajor = Number(declaredZod.match(/\d+/)?.[0]);
-    expect(Number.isInteger(peerMajor)).toBe(true);
+    expect(pkg.devDependencies["loopzero-cli"]).toBe(`^${CLI_VERSION}`);
+    expect(pkg.scripts).toMatchObject({
+      dev: "loopzero-sdk dev",
+      start: "loopzero-sdk dev --no-watch",
+    });
+    expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty("tsx");
+  });
 
-    for (const template of ["minimal", "ollama-local", "telegram-bot"] as const) {
-      const proj = `zod-${template}`;
-      await scaffold({ projectName: proj, template, cwd: workDir });
-      const pkg = JSON.parse(readFileSync(join(workDir, proj, "package.json"), "utf8")) as {
-        dependencies?: Record<string, string>;
-      };
-      const zodDep = pkg.dependencies?.zod;
-      if (!zodDep) continue; // a template may legitimately not depend on zod
-      // Extract the lower-bound major from a caret/tilde/plain range.
-      const templateMajor = Number(zodDep.match(/\d+/)?.[0]);
-      expect(
-        templateMajor,
-        `${template} pins zod "${zodDep}" — below the SDK peer major ${peerMajor} (#116)`,
-      ).toBeGreaterThanOrEqual(peerMajor);
-    }
+  it.each(
+    TEMPLATES.map((t) => t.name),
+  )("%s: ships Node's type definitions for the Node 22 floor, and its tsconfig loads them", async (template) => {
+    await scaffold({ projectName: "types", template, cwd: workDir });
+    const pkg = JSON.parse(readFileSync(join(workDir, "types", "package.json"), "utf8")) as {
+      devDependencies: Record<string, string>;
+      engines: { node: string };
+    };
+    const tsconfig = JSON.parse(readFileSync(join(workDir, "types", "tsconfig.json"), "utf8")) as {
+      compilerOptions: { types?: string[] };
+    };
+    expect(pkg.engines.node).toBe(">=22.19.0");
+    expect(pkg.devDependencies["@types/node"]).toBe("^22.19.0");
+    expect(tsconfig.compilerOptions.types).toContain("node");
   });
 
   it("EC-A: rejects npm-invalid names (uppercase, spaces, special chars)", async () => {
@@ -188,7 +179,9 @@ describe("scaffold (T2.1)", () => {
     const pkg = JSON.parse(readFileSync(join(workDir, "tg-demo", "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
-    expect(pkg.dependencies.grammy).toBeDefined();
+    // The adapter takes the bot token itself since loopzero-gateway-telegram 0.5, so the template
+    // no longer builds a grammy Bot (#192).
+    expect(pkg.dependencies).not.toHaveProperty("grammy");
     expect(pkg.dependencies["loopzero-gateway-telegram"]).toBeDefined();
   });
 
