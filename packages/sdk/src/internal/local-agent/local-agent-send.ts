@@ -1,4 +1,8 @@
-import { SUBAGENT_SUSPENSION_KIND, subAgentResumeDataSchema } from "../../a2a/subagent-resume.js";
+import {
+  childToolsOfSchema,
+  SUBAGENT_SUSPENSION_KIND,
+  subAgentResumeDataSchema,
+} from "../../a2a/subagent-resume.js";
 import { AgentDisposedError, ConfigurationError } from "../../errors.js";
 import type { AgentOptions, CustomTool, ModelSelection } from "../../types/agent.js";
 import type { ToolResumeSchema } from "../../types/agent-prims.js";
@@ -204,7 +208,8 @@ async function prepareResume(
 
 /**
  * Check each `resumeData` against the `resumeSchema` of the tool that suspended the call, before the
- * send writes anything, so a bad resume leaves the session as it was.
+ * send writes anything, so a bad resume leaves the session as it was. A paused subagent's decisions
+ * are checked the same way against its child's tools, at every depth.
  */
 async function checkResumeData(
   pending: readonly DeferredToolCall[],
@@ -215,16 +220,42 @@ async function checkResumeData(
     if (decision.behavior !== "allow") continue;
     const call = pending.find((c) => c.toolUseId === decision.toolUseId);
     if (call?.suspended === undefined) continue;
-    const schema = resumeSchemaOf(call, tools);
-    if (schema === undefined) continue;
-    const checked = await schema["~standard"].validate(decision.resumeData);
-    if (checked.issues === undefined) continue;
+    await checkOneResume(call, decision.resumeData, tools);
+  }
+}
+
+async function checkOneResume(
+  call: DeferredToolCall,
+  resumeData: unknown,
+  tools: readonly CustomTool[],
+): Promise<void> {
+  const schema = resumeSchemaOf(call, tools);
+  if (schema === undefined) return;
+  const checked = await schema["~standard"].validate(resumeData);
+  if (checked.issues !== undefined) {
     const reasons = checked.issues.map((i) => i.message).join("; ");
     throw new ConfigurationError(
       `resumeData for "${call.toolName}" (toolUseId "${call.toolUseId}") does not match its resumeSchema: ${reasons}`,
       { code: "tool_resume_data_invalid" },
     );
   }
+  const payload = call.suspended?.payload as
+    | { kind?: unknown; deferredToolCalls?: readonly DeferredToolCall[] }
+    | undefined;
+  if (payload?.kind !== SUBAGENT_SUSPENSION_KIND) return;
+  const childTools = childToolsOf(call, tools);
+  const nested = subAgentResumeDataSchema.parse(resumeData);
+  matchToolDecisions(payload.deferredToolCalls ?? [], nested.toolDecisions);
+  await checkResumeData(payload.deferredToolCalls ?? [], nested.toolDecisions, childTools);
+}
+
+/**
+ * The tools a paused subagent's child runs with: those its `SubAgent.create` tool carries, else the
+ * parent's own, which a declarative subagent narrows from.
+ */
+function childToolsOf(call: DeferredToolCall, tools: readonly CustomTool[]): readonly CustomTool[] {
+  const subagent = tools.find((t) => t.name === call.toolName);
+  return childToolsOfSchema(subagent?.resumeSchema) ?? tools;
 }
 
 /**

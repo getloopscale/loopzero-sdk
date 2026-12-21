@@ -41,7 +41,11 @@ import type {
 } from "../types/agent.js";
 import type { ModelSelection } from "../types/agent-prims.js";
 import type { DeferredToolCall, Run, RunResult, ToolCallDecision } from "../types/run.js";
-import { subAgentResumeDataSchema, suspendedChildSchema } from "./subagent-resume.js";
+import {
+  subAgentResumeDataSchema,
+  subAgentResumeSchemaFor,
+  suspendedChildSchema,
+} from "./subagent-resume.js";
 
 /** Arguments passed to {@link SubAgentSpec.messageFilter} (SE12). */
 export interface MessageFilterArgs {
@@ -719,7 +723,7 @@ function defineSubAgent(spec: SubAgentSpec, _parentDepth = 0): CustomTool {
     name: spec.name,
     description: spec.description,
     inputSchema,
-    resumeSchema: subAgentResumeDataSchema,
+    resumeSchema: subAgentResumeSchemaFor(spec.tools ?? []),
     handler: async (
       rawInput: Record<string, unknown>,
       ctx?: {

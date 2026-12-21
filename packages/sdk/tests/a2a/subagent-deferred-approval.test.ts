@@ -16,10 +16,12 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { SubAgent, type SubAgentSuspension } from "../../src/a2a/index.js";
 import {
   Agent,
   type AgentOptions,
+  type CustomTool,
   PermissionEngine,
   PermissionPlugin,
   type RunResult,
@@ -61,9 +63,10 @@ function textFrames(content: string): string[] {
 
 /**
  * How the child behaves: `single` calls `risky` once, `twice` calls it again after the first
- * result, and `nested` delegates to a grandchild that calls `risky`.
+ * result, and `nested` delegates to a grandchild that calls `risky`. In `suspend`, `risky` needs no
+ * approval: it pauses its own call and asks for a date.
  */
-type ChildMode = "single" | "twice" | "nested" | "loop" | "secret";
+type ChildMode = "single" | "twice" | "nested" | "loop" | "secret" | "suspend";
 
 /** A value the redactor masks (a GitHub token shape). */
 const SECRET = `ghp_${"a1B2c3D4e5".repeat(3)}abcdef`;
@@ -157,17 +160,23 @@ describe("a subagent whose tool call is deferred", () => {
   });
 
   function create(agentId: string, resume = false) {
-    const risky = {
+    const risky: CustomTool = {
       name: "risky",
       description: "risky",
       inputSchema: { type: "object" },
-      handler: () => {
+      ...(mode === "suspend"
+        ? { resumeSchema: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }) }
+        : {}),
+      handler: (_input, ctx) => {
+        if (mode === "suspend" && ctx?.resumeData === undefined) {
+          return ctx?.suspend?.({ question: "which date?" }) ?? "cannot pause";
+        }
         ran.push("risky");
         return "risky ran";
       },
     };
     const engine = new PermissionEngine([
-      { tool: "risky", action: "ask" },
+      { tool: "risky", action: mode === "suspend" ? "allow" : "ask" },
       { tool: childName, action: "allow" },
       { tool: "inner", action: "allow" },
       { tool: "noop", action: "allow" },
@@ -273,6 +282,62 @@ describe("a subagent whose tool call is deferred", () => {
       expect(result.result).toContain("risky ran");
     } finally {
       await restarted.dispose();
+    }
+  });
+
+  it("refuses at the send a resume whose decisions do not match the child's paused calls", async () => {
+    const id = newId();
+    const parent = await create(id);
+    try {
+      const paused = await (await parent.send("go")).wait();
+      const parentCall = paused.deferredToolCalls?.[0];
+
+      const refused = parent.send("", {
+        toolDecisions: [
+          {
+            toolUseId: parentCall?.toolUseId ?? "",
+            behavior: "allow",
+            resumeData: { toolDecisions: [{ toolUseId: "call_nobody", behavior: "allow" }] },
+          },
+        ],
+      });
+
+      await expect(refused).rejects.toMatchObject({ code: "tool_decision_unknown" });
+      expect(ran).toEqual([]);
+    } finally {
+      await parent.dispose();
+    }
+  });
+
+  it("refuses at the send resume data that the child's paused tool rejects, and keeps it paused", async () => {
+    mode = "suspend";
+    const id = newId();
+    const parent = await create(id);
+    try {
+      const paused = await (await parent.send("go")).wait();
+      const parentCall = paused.deferredToolCalls?.[0];
+      const decide = (date: string) =>
+        parent.send("", {
+          toolDecisions: [
+            {
+              toolUseId: parentCall?.toolUseId ?? "",
+              behavior: "allow",
+              resumeData: {
+                toolDecisions: [
+                  { toolUseId: "call_risky", behavior: "allow", resumeData: { date } },
+                ],
+              },
+            },
+          ],
+        });
+
+      await expect(decide("soon")).rejects.toMatchObject({ code: "tool_resume_data_invalid" });
+      const result = await (await decide("2027-01-15")).wait();
+
+      expect(result.status).toBe("finished");
+      expect(ran).toEqual(["risky"]);
+    } finally {
+      await parent.dispose();
     }
   });
 
