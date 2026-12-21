@@ -843,7 +843,7 @@ const recovered = await recoverAgentRuns({
 // [{ agentId, runId, status: "finished" }]
 ```
 
-With `runLeases`, `run.wait()` resolves once the turn's last step is written and its lease given up, so a process may exit right after it. A process that dies leaves its lease to end unreleased. `recoverAgentRuns` takes over each ended lease (exactly one of several recovering processes gets it) and continues the turn from its last written step. Every process that runs the same agents must share the lease store and the session store: `createFileAgentRunLeases(dir)` or `SqliteAgentRunLeases` on one machine, `PostgresAgentRunLeases` (with `PostgresSessionStore`) from `loopzero-storage-postgres` across machines. A send while another process holds the turn rejects with `ConfigurationError` (`agent_run_in_progress`).
+With `runLeases`, `run.wait()` resolves once the turn's last step is written and its lease given up, so a process may exit right after it. A process that dies leaves its lease to end unreleased. `recoverAgentRuns` takes over each ended lease (exactly one of several recovering processes gets it) and continues the turn from its last written step. Every process that runs the same agents must share the lease store and the session store: `createFileAgentRunLeases(dir)` or `SqliteAgentRunLeases` on one machine, `PostgresAgentRunLeases` (with `PostgresSessionStore`) from `loopzero-storage-postgres` across machines. While another process holds the turn, opening the agent rejects with `SessionBusyError` (`session_busy`) when the session store takes a single-writer lock, as the file store and `PostgresSessionStore` do; with a store that takes none, the send rejects with `ConfigurationError` (`agent_run_in_progress`).
 
 What is guaranteed and what is not:
 

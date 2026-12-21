@@ -1179,8 +1179,10 @@ export interface AgentOptions {
    * from its last step. A tool that was running is run again only when it declares
    * `idempotent: true`; otherwise its call gets the error result "interrupted by a restart". Every
    * process that runs the same agent must use the same store, or a second turn could start while
-   * the first one runs. A send while another process holds the turn rejects with
-   * `ConfigurationError` (`agent_run_in_progress`). Use `createFileAgentRunLeases(dir)` on one
+   * the first one runs. A second process that opens the agent while the turn is held is refused
+   * before it sends: with a session store that takes a single-writer lock (the file store and
+   * `PostgresSessionStore` do), opening it rejects with `SessionBusyError` (`session_busy`);
+   * otherwise the send rejects with `ConfigurationError` (`agent_run_in_progress`). Use `createFileAgentRunLeases(dir)` on one
    * machine, or a database-backed store (`PostgresAgentRunLeases` from `loopzero-storage-postgres`)
    * across machines. Omit it and a turn is written once, when it ends.
    */
