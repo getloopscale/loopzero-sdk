@@ -32,6 +32,8 @@ interface Stub {
   server: Server;
   /** The first request after a tool result asks for one more call (`call_more`) before answering. */
   callAgainAfterResume: boolean;
+  /** The first request after a result for `call_risky` asks for `risky` again, reusing that id. */
+  repeatRiskyId: boolean;
   bodies: Array<{ messages: Array<{ role: string; content?: unknown; tool_call_id?: string }> }>;
 }
 
@@ -62,6 +64,10 @@ function textFrames(content: string): string[] {
 function replyFrames(stub: Stub, body: Stub["bodies"][number]): string[] {
   const last = body.messages[body.messages.length - 1];
   if (last?.role === "tool") {
+    const riskyResults = body.messages.filter((m) => m.tool_call_id === "call_risky").length;
+    if (stub.repeatRiskyId && riskyResults === 1) {
+      return callFrames([toolCall(0, "call_risky", "risky")]);
+    }
     const askedForMore = JSON.stringify(body.messages).includes("call_more");
     return stub.callAgainAfterResume && !askedForMore
       ? callFrames([toolCall(0, "call_more", "safe")])
@@ -79,6 +85,7 @@ async function startStub(): Promise<Stub> {
     server: undefined as unknown as Server,
     bodies: [],
     callAgainAfterResume: false,
+    repeatRiskyId: false,
   };
   stub.server = createServer((req, res) => {
     let raw = "";
@@ -202,6 +209,22 @@ describe("agent.send with toolDecisions", () => {
       // The lock is free and the session is not blocked: a later send runs normally.
       const next = await waitOf(await restarted.send("hello again"));
       expect(next.status).toBe("finished");
+    } finally {
+      await restarted.dispose();
+    }
+  });
+
+  it("asks again for a later call that reuses the id of a call approved on resume", async () => {
+    stub.repeatRiskyId = true;
+    const { restarted } = await pauseAndRestart(newId());
+    try {
+      const result = await waitOf(
+        await restarted.send("", { toolDecisions: decide(["call_risky", "allow"]) }),
+      );
+
+      expect(result.status).toBe("deferred");
+      expect(result.deferredToolCalls?.map((c) => c.toolUseId)).toEqual(["call_risky"]);
+      expect(ran).toEqual(["safe", "risky"]);
     } finally {
       await restarted.dispose();
     }

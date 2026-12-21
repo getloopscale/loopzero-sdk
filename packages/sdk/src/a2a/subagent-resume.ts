@@ -26,4 +26,5 @@ export const subAgentResumeDataSchema = z.object({
 export const suspendedChildSchema = z.object({
   kind: z.literal(SUBAGENT_SUSPENSION_KIND),
   childSessionId: z.string().min(1),
+  maxSteps: z.number().int().positive().optional(),
 });

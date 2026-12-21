@@ -29,6 +29,7 @@ import {
 } from "../internal/concurrency/subagent-credentials.js";
 import type { Plugin } from "../internal/plugins/types.js";
 import { getAgentFacade } from "../internal/runtime/registry/agent-factory-registry.js";
+import { redactSecrets } from "../internal/security/redact.js";
 import type {
   AgentDefinition,
   AgentOptions,
@@ -267,9 +268,15 @@ async function openDelegation(
   spec: SubAgentSpec,
   parsed: string,
   iteration: number,
-  ctx: { resumeData?: unknown; messages?: readonly ToolContextMessage[] } | undefined,
+  ctx:
+    | { resumeData?: unknown; suspendedPayload?: unknown; messages?: readonly ToolContextMessage[] }
+    | undefined,
 ): Promise<{ reject: string } | { input: string; maxSteps?: number }> {
-  if (ctx?.resumeData !== undefined) return { input: parsed };
+  if (ctx?.resumeData !== undefined) {
+    const paused = suspendedChildSchema.safeParse(ctx.suspendedPayload);
+    const maxSteps = paused.success ? paused.data.maxSteps : undefined;
+    return { input: parsed, ...(maxSteps !== undefined ? { maxSteps } : {}) };
+  }
   const start = await applyDelegationStart(spec, parsed, iteration);
   if ("reject" in start) return start;
   return { ...start, input: applyMessageFilter(spec, start.input, ctx?.messages) };
@@ -435,7 +442,12 @@ export interface SubAgentSuspension {
   readonly subagent: string;
   /** The child's session, which the resume of this call reopens. */
   readonly childSessionId: string;
-  /** The child's calls that wait for a decision. */
+  /** The step cap `onDelegationStart` set for the child, applied again on resume. */
+  readonly maxSteps?: number;
+  /**
+   * The child's calls that wait for a decision. Their inputs are redacted the way a transcript
+   * redacts tool inputs, since this payload is stored in the parent's transcript as it is.
+   */
   readonly deferredToolCalls: readonly DeferredToolCall[];
 }
 
@@ -534,12 +546,16 @@ async function runChildAgentInScope(request: ChildRunRequest): Promise<string> {
         cause !== undefined ? { cause } : undefined,
       );
     }
-    if (result.status === "deferred") pauseParentOnDeferredChild(spec, result, childId, pause);
+    if (result.status === "deferred") {
+      pauseParentOnDeferredChild(spec, result, childId, pause, request.maxSteps);
+    }
     const text = result.result ?? "(no response)";
     // SE14 — text-only by default; opt-in appends the child's tool results.
     return spec.includeToolResults === true ? text + (await collectChildToolResults(run)) : text;
   } finally {
-    agent.dispose();
+    // Awaited: the child's session is persistent now, and its writes must land before the
+    // delegation returns, or a resume (or a caller cleaning up) races them.
+    await agent.dispose();
   }
 }
 
@@ -592,6 +608,7 @@ function pauseParentOnDeferredChild(
   result: RunResult,
   childId: string | undefined,
   pause: ParentCallPause,
+  maxSteps: number | undefined,
 ): void {
   const calls = result.deferredToolCalls ?? [];
   if (pause.suspend === undefined || childId === undefined) {
@@ -605,9 +622,15 @@ function pauseParentOnDeferredChild(
     kind: "subagent_deferred_tool_calls",
     subagent: spec.name,
     childSessionId: childId,
-    deferredToolCalls: calls,
+    ...(maxSteps !== undefined ? { maxSteps } : {}),
+    deferredToolCalls: calls.map((c) => ({ ...c, input: redactInput(c.input) })),
   };
   pause.suspend(payload);
+}
+
+/** A child call's input with secrets masked, keeping its shape. */
+function redactInput(input: Record<string, unknown>): Record<string, unknown> {
+  return JSON.parse(redactSecrets(JSON.stringify(input))) as Record<string, unknown>;
 }
 
 /**

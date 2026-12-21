@@ -182,8 +182,9 @@ export interface ToolContext {
   suspendedPayload?: unknown;
   /**
    * Pause this call until someone resumes it. The run ends `deferred`, and the call is listed in
-   * `RunResult.deferredToolCalls` with `suspended.payload` set to `payload` (it must survive
-   * `JSON.stringify`, since it is stored in the transcript). An `allow` decision with `resumeData`
+   * `RunResult.deferredToolCalls` with `suspended.payload` set to `payload`. The payload is stored
+   * in the transcript as given, unredacted, so it must survive `JSON.stringify` and must not hold
+   * secrets. An `allow` decision with `resumeData`
    * runs the tool again with the same input; a `deny` answers the call with an error. Never
    * returns. A resumed call may suspend again, and the run then pauses once more. Local runtime,
    * custom tools only.

@@ -6,7 +6,7 @@
  * arrives, echoing it.
  */
 
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -268,7 +268,7 @@ describe("a tool that suspends its own call", () => {
     }
   });
 
-  it("closes the started tool call with a suspended end on the hooks and the live stream", async () => {
+  it("reports a suspended call as deferred, never as an ended or completed call", async () => {
     const ends: unknown[] = [];
     const completed: unknown[] = [];
     const agent = await Agent.create({
@@ -279,21 +279,21 @@ describe("a tool that suspends its own call", () => {
       local: { cwd: process.cwd() },
       tools: [pickDate()],
       onToolEnd: (e) => {
-        ends.push({ result: e.result, suspended: e.suspended });
+        ends.push(e.toolName);
       },
     });
     try {
-      await (
+      const paused = await (
         await agent.send("plan the launch", {
           onDelta: ({ update }) => {
-            if (update.type === "tool-call-completed") completed.push(update.suspended);
+            if (update.type === "tool-call-completed") completed.push(update.toolCall.name);
           },
         })
       ).wait();
 
-      const suspended = { payload: { question: "Which date for launch?" } };
-      expect(ends).toEqual([{ result: undefined, suspended }]);
-      expect(completed).toEqual([suspended]);
+      expect(paused.deferredToolCalls?.map((c) => c.toolName)).toEqual(["pick_date"]);
+      expect(ends).toEqual([]);
+      expect(completed).toEqual([]);
     } finally {
       await agent.dispose();
     }
@@ -325,39 +325,4 @@ describe("a tool that suspends its own call", () => {
       await restarted.dispose();
     }
   });
-
-  it("redacts a secret in the suspension payload it stores", async () => {
-    const secret = `ghp_${"a1B2c3D4e5".repeat(3)}abcdef`;
-    const agent = await Agent.create({
-      agentId: newId(),
-      apiKey: KEY,
-      model: { id: "stub/model" },
-      providers: { routes: [{ capability: "chat", provider: "openrouter" }] },
-      local: { cwd: process.cwd() },
-      tools: [
-        {
-          name: "pick_date",
-          description: "Pick a date",
-          inputSchema: { type: "object" },
-          handler: (_input, ctx) => ctx?.suspend?.({ marker: "stored-payload", secret }) ?? "",
-        },
-      ],
-    });
-    try {
-      await (await agent.send("plan the launch")).wait();
-    } finally {
-      await agent.dispose();
-    }
-
-    const stored = [...(await filesUnder(home)), ...(await filesUnder(process.cwd()))];
-    const texts = await Promise.all(stored.map((f) => readFile(f, "utf8")));
-    expect(texts.some((s) => s.includes("stored-payload"))).toBe(true);
-    expect(texts.some((s) => s.includes(secret))).toBe(false);
-  });
 });
-
-/** Every file below `dir`. */
-async function filesUnder(dir: string): Promise<string[]> {
-  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
-  return entries.filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
-}

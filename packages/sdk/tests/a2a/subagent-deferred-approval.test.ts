@@ -11,7 +11,7 @@
  * system prompt.
  */
 
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -33,6 +33,8 @@ useTempCwd("loopzero-subagent-deferred-");
 const KEY = "sk-or-stub-0000000000";
 const CHILD_PROMPT = "You are the helper child.";
 const GRANDCHILD_PROMPT = "You are the inner grandchild.";
+/** The name the parent's model calls the child by; a test may rename it. */
+const PARENT_TOOL = { name: "helper" };
 const sse = (payload: unknown): string => `data: ${JSON.stringify(payload)}\n\n`;
 
 type Body = { messages: Array<{ role: string; content?: unknown; tool_call_id?: string }> };
@@ -61,7 +63,10 @@ function textFrames(content: string): string[] {
  * How the child behaves: `single` calls `risky` once, `twice` calls it again after the first
  * result, and `nested` delegates to a grandchild that calls `risky`.
  */
-type ChildMode = "single" | "twice" | "nested";
+type ChildMode = "single" | "twice" | "nested" | "loop" | "secret";
+
+/** A value the redactor masks (a GitHub token shape). */
+const SECRET = `ghp_${"a1B2c3D4e5".repeat(3)}abcdef`;
 
 /**
  * The innermost agent asks for `risky` until a tool result arrives; each agent above it delegates,
@@ -77,7 +82,7 @@ function replyFrames(body: Body, mode: ChildMode): string[] {
   }
   if (text.includes(CHILD_PROMPT)) return childFrames(body, mode);
   if (last?.role === "tool") return textFrames(`parent saw: ${JSON.stringify(last.content)}`);
-  return callFrames("call_helper", "helper", { input: "do the risky thing" });
+  return callFrames("call_helper", PARENT_TOOL.name, { input: "do the risky thing" });
 }
 
 /** The child's turn: one or two `risky` calls, or a delegation to the grandchild, then its answer. */
@@ -86,6 +91,12 @@ function childFrames(body: Body, mode: ChildMode): string[] {
   const toolResults = body.messages.filter((m) => m.role === "tool").length;
   if (mode === "twice" && toolResults === 1) {
     return callFrames("call_risky_again", "risky", { round: 2 });
+  }
+  if (mode === "loop" && toolResults >= 1) {
+    return callFrames(`call_noop_${String(toolResults)}`, "noop", {});
+  }
+  if (mode === "secret" && toolResults === 0) {
+    return callFrames("call_risky", "risky", { token: SECRET });
   }
   if (last?.role === "tool") return textFrames(`child saw: ${JSON.stringify(last.content)}`);
   return mode === "nested"
@@ -99,6 +110,9 @@ describe("a subagent whose tool call is deferred", () => {
   let ran: string[];
   let hooks: string[];
   let mode: ChildMode = "single";
+  let childName = "helper";
+  let childMaxSteps: number | undefined;
+  let childRequests = 0;
   let counter = 0;
   const previousHome = process.env.LOOPZERO_HOME;
 
@@ -111,7 +125,9 @@ describe("a subagent whose tool call is deferred", () => {
       req.on("end", () => {
         res.statusCode = 200;
         res.setHeader("content-type", "text/event-stream");
-        for (const frame of replyFrames(JSON.parse(raw) as Body, mode)) res.write(frame);
+        const body = JSON.parse(raw) as Body;
+        if (JSON.stringify(body.messages).includes(CHILD_PROMPT)) childRequests += 1;
+        for (const frame of replyFrames(body, mode)) res.write(frame);
         res.end("data: [DONE]\n\n");
       });
     });
@@ -123,8 +139,12 @@ describe("a subagent whose tool call is deferred", () => {
     home = await mkdtemp(join(tmpdir(), "loopzero-subagent-deferred-home-"));
     process.env.LOOPZERO_HOME = home;
     ran = [];
+    PARENT_TOOL.name = "helper";
     hooks = [];
     mode = "single";
+    childName = "helper";
+    childMaxSteps = undefined;
+    childRequests = 0;
   });
 
   afterEach(async () => {
@@ -148,8 +168,9 @@ describe("a subagent whose tool call is deferred", () => {
     };
     const engine = new PermissionEngine([
       { tool: "risky", action: "ask" },
-      { tool: "helper", action: "allow" },
+      { tool: childName, action: "allow" },
       { tool: "inner", action: "allow" },
+      { tool: "noop", action: "allow" },
     ]);
     const options: Partial<AgentOptions> = {
       apiKey: KEY,
@@ -158,11 +179,12 @@ describe("a subagent whose tool call is deferred", () => {
       local: { cwd: process.cwd() },
       tools: [
         SubAgent.create({
-          name: "helper",
+          name: childName,
           description: "delegates risky work",
           instructions: CHILD_PROMPT,
           onDelegationStart: () => {
             hooks.push("start");
+            return childMaxSteps !== undefined ? { modifiedMaxSteps: childMaxSteps } : undefined;
           },
           onDelegationComplete: () => {
             hooks.push("complete");
@@ -177,7 +199,15 @@ describe("a subagent whose tool call is deferred", () => {
                     tools: [risky],
                   }),
                 ]
-              : [risky],
+              : [
+                  risky,
+                  {
+                    name: "noop",
+                    description: "noop",
+                    inputSchema: { type: "object" },
+                    handler: () => "noop ran",
+                  },
+                ],
         }),
       ],
       plugins: [
@@ -427,4 +457,66 @@ describe("a subagent whose tool call is deferred", () => {
       'subagent "helper" is waiting for a decision on risky, and this call cannot pause',
     );
   });
+
+  it("reopens the child of a subagent whose name the redactor would mask", async () => {
+    childName = "desk-researcher";
+    PARENT_TOOL.name = "desk-researcher";
+    const id = newId();
+    const first = await create(id);
+    const paused = await (await first.send("go")).wait();
+    await first.dispose();
+    invalidateSessionCache(process.cwd(), id);
+    const restarted = await create(id, true);
+    try {
+      const result = await (await restarted.send("", decideChild(paused))).wait();
+
+      expect(result.status).toBe("finished");
+      expect(ran).toEqual(["risky"]);
+    } finally {
+      await restarted.dispose();
+    }
+  });
+
+  it("keeps the step cap onDelegationStart set when the delegation resumes", async () => {
+    mode = "loop";
+    childMaxSteps = 1;
+    const parent = await create(newId());
+    try {
+      const paused = await (await parent.send("go")).wait();
+      const before = childRequests;
+      await (await parent.send("", decideChild(paused))).wait();
+
+      expect(
+        (paused.deferredToolCalls?.[0]?.suspended?.payload as SubAgentSuspension).maxSteps,
+      ).toBe(1);
+      expect(childRequests - before).toBeLessThanOrEqual(2);
+    } finally {
+      await parent.dispose();
+    }
+  });
+
+  it("masks secrets in the child inputs it lists and stores", async () => {
+    mode = "secret";
+    const parent = await create(newId());
+    let listed: unknown;
+    try {
+      const paused = await (await parent.send("go")).wait();
+      listed = (paused.deferredToolCalls?.[0]?.suspended?.payload as SubAgentSuspension)
+        .deferredToolCalls[0]?.input;
+    } finally {
+      await parent.dispose();
+    }
+
+    const stored = [...(await filesUnder(home)), ...(await filesUnder(process.cwd()))];
+    const texts = await Promise.all(stored.map((f) => readFile(f, "utf8")));
+    expect(JSON.stringify(listed)).not.toContain(SECRET);
+    expect(texts.some((s) => s.includes("subagent_deferred_tool_calls"))).toBe(true);
+    expect(texts.some((s) => s.includes(SECRET))).toBe(false);
+  });
 });
+
+/** Every file below `dir`. */
+async function filesUnder(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+  return entries.filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
+}

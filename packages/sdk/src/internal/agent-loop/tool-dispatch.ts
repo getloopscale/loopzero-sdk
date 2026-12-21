@@ -472,34 +472,6 @@ async function vetoFromFileHookPreDecision(
 }
 
 /**
- * Close the started lifecycle of a call its tool suspended: `onToolEnd` and `tool-call-completed`
- * carry `suspended` and no result, so a consumer that opened a row on the start can mark it waiting.
- */
-async function reportSuspension(
-  dc: DispatchContext,
-  suspended: { payload: unknown },
-  durationMs: number,
-): Promise<void> {
-  const { inputs, call, callId } = dc;
-  await emitToolLifecycleDelta(inputs, {
-    type: "tool-call-completed",
-    callId,
-    toolCall: { callId, name: call.name, args: call.input },
-    modelCallId: callId,
-    suspended,
-  });
-  await safeEmitToolHook(inputs.onToolEnd, {
-    toolName: call.name,
-    args: call.input,
-    result: undefined,
-    conversationId: inputs.agentId,
-    callId,
-    durationMs,
-    suspended,
-  });
-}
-
-/**
  * Step 6 — exec + D315-D317 onToolStart/End/Error lifecycle. Fires
  * `onToolError` when stderr/exit signals failure; otherwise `onToolEnd`.
  * The `error` field passed to `onToolError` is ALWAYS an `Error` instance.
@@ -533,11 +505,11 @@ async function runToolWithLifecycle(
     signal: inputs.signal,
     timeoutMs: inputs.perToolTimeoutMs,
   });
+  // A suspended call did not complete: `onToolEnd` and `tool-call-completed` mean a result, and a
+  // consumer would show an empty success. The pause is reported in `RunResult.deferredToolCalls`,
+  // and the `tool_resumed` run event marks the resume that runs the call again.
+  if (result.suspended !== undefined) return result;
   const durationMs = Date.now() - startAt;
-  if (result.suspended !== undefined) {
-    await reportSuspension(dc, result.suspended, durationMs);
-    return result;
-  }
   // #47-followup — the matching live `tool-call-completed`, carrying the rendered result so the
   // consumer shows the output at the correct position (before the answer). Same value the returned
   // `tool_result` content part uses, so the onDelta render matches the run.stream() render it dedups.
@@ -742,10 +714,11 @@ function buildToolUseCompleted(
   };
 }
 
-/** `approvedOnResume` for a call a person approved when resuming it; nothing otherwise. */
+/**
+ * `approvedOnResume` for a call a person approved when resuming it; nothing otherwise. Only the
+ * dispatch that answers the resumed calls carries `resumingCalls`, so a later call that reuses the
+ * id (some providers repeat them) is gated again.
+ */
 function approvalOnResume(inputs: AgentLoopInputs, toolUseId: string): { approvedOnResume?: true } {
-  const approved = inputs.resume?.decisions.some(
-    (d) => d.toolUseId === toolUseId && d.behavior === "allow",
-  );
-  return approved === true ? { approvedOnResume: true } : {};
+  return inputs.resumingCalls?.has(toolUseId) === true ? { approvedOnResume: true } : {};
 }
