@@ -7,6 +7,7 @@ import { LocalAgent } from "../../src/internal/local-agent/local-agent.js";
 import { persistMemoryFactIfWritePrompt } from "../../src/internal/local-agent/local-agent-runtime-extensions.js";
 import { appendFactToMarkdown } from "../../src/internal/memory/storage/markdown-store.js";
 import { projectMemoryDir } from "../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import {
   clearAgentRegistry,
   invalidateRegistryHydration,
@@ -68,7 +69,7 @@ async function resumedMemory(
 }
 
 async function persistedMemory(agentId: string): Promise<Record<string, unknown> | undefined> {
-  const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+  const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
   const registry = JSON.parse(raw) as {
     data: Record<string, { options: { memory?: Record<string, unknown> } }>;
   };

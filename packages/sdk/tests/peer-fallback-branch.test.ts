@@ -25,6 +25,7 @@ import {
   resetSdkMemoryPeerCacheForTests,
   tryLoadSdkMemoryPeer,
 } from "../src/internal/memory/sdk-memory-peer-loader.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 import { Memory } from "../src/memory.js";
 import { migrateSqliteToLance } from "../src/migrate.js";
 
@@ -89,11 +90,11 @@ describe("sdk-core legacy fallback branch (iter 80, Phase 4 #5)", () => {
       expect(result.countLance).toBe(0);
       expect(result.validated).toBe(true);
       expect(result.committed).toBe(false);
-      expect(result.lancePath).toBe(join(cwd, ".loopzero", "memory", "lance"));
+      expect(result.lancePath).toBe(join(stateRoot(cwd), "memory", "lance"));
     });
 
     it("test_destination_exists_throws_via_legacy_path", async () => {
-      const finalPath = join(cwd, ".loopzero", "memory", "lance");
+      const finalPath = join(stateRoot(cwd), "memory", "lance");
       await mkdir(finalPath, { recursive: true });
 
       await expect(migrateSqliteToLance({ cwd, logger: () => undefined })).rejects.toMatchObject({

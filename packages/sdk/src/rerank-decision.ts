@@ -51,7 +51,6 @@ export class RerankUnsupportedQuestionError extends LoopZeroAgentError {
   }
 }
 
-// Each code as a `code:` literal so tools/generate-error-codes.mjs lists it in docs/error-codes.md.
 const FAILURE_CODES: Record<RerankFailureReason, { code: string }> = {
   http_status: { code: "rerank_http_error" },
   timeout: { code: "rerank_timeout" },

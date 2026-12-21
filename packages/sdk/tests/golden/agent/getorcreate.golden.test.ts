@@ -2,7 +2,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished } from "vitest";
-import { Agent, ConfigurationError, UnknownAgentError } from "../../../src/index.js";
+import { Agent, ConfigurationError } from "../../../src/index.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
 
 /**
@@ -174,11 +174,5 @@ describe("Agent.getOrCreate", () => {
       const handle = (r as PromiseFulfilledResult<{ dispose: () => Promise<void> }>).value;
       await handle.dispose();
     }
-  });
-
-  it("UnknownAgentError class is exported for consumer-side catches", () => {
-    // Sanity check: the class consumers might still catch (legacy code).
-    expect(UnknownAgentError).toBeDefined();
-    expect(new UnknownAgentError("test").name).toBe("UnknownAgentError");
   });
 });

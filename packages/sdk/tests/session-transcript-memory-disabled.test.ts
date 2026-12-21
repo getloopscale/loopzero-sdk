@@ -16,6 +16,10 @@
  * lifecycle-level cases then pin the decision itself, including the port path, which the
  * end-to-end case cannot reach without an env flag.
  *
+ * The transcript's home has since moved: it is `<stateRoot(cwd)>/memory/sessions/`, outside the
+ * repository altogether. The cases below search both the project's `.loopzero` and the state root,
+ * so a write to either place is still caught.
+ *
  * Anti-vacuity: every "nothing was written" assertion is paired with the same run under the DEFAULT
  * configuration, which must produce the file. Without that pair, a run that silently failed before
  * reaching the writer would read as a fix.
@@ -27,6 +31,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { Agent } from "../src/agent.js";
 import { FsSessionStore } from "../src/internal/persistence/fs-session-store.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 import { HooksExecutor } from "../src/internal/runtime/hooks/hooks-executor.js";
 import {
   runPostRunLifecycle,
@@ -75,7 +80,7 @@ function buildStubRun(result: RunResult): Run {
 /** True when the sessions directory exists at all — its file is named for a runId nothing fixes. */
 async function sessionsDirExists(cwd: string): Promise<boolean> {
   try {
-    await access(join(cwd, ".loopzero", "memory", "sessions"));
+    await access(join(stateRoot(cwd), "memory", "sessions"));
     return true;
   } catch {
     return false;
@@ -83,22 +88,21 @@ async function sessionsDirExists(cwd: string): Promise<boolean> {
 }
 
 /**
- * Every file under `<cwd>/.loopzero` whose text contains `needle`, as repo-relative paths.
+ * Every file under `root` whose text contains `needle`, as paths relative to `root`.
  *
  * Asserting on one known filename would be vacuous here: the transcript is named for a random
  * runId, so `readFile("run-382.md")` rejects whether or not the fix works. Searching the subtree
- * asks the question the report actually asked — did the prompt reach the consumer's repository at
- * all — and keeps catching it if the write ever moves to a different path under `.loopzero`.
+ * asks the question the report actually asked, whether the prompt reached disk at all, and keeps
+ * catching it if the write ever moves to a different path under the root.
  */
-async function filesUnderLoopZeroContaining(cwd: string, needle: string): Promise<string[]> {
-  const root = join(cwd, ".loopzero");
+async function filesContaining(root: string, needle: string): Promise<string[]> {
   const entries = await readdir(root, { recursive: true, withFileTypes: true }).catch(() => []);
   const hits: string[] = [];
   for (const entry of entries) {
     if (!entry.isFile()) continue;
     const full = join(entry.parentPath, entry.name);
     const text = await readFile(full, "utf8").catch(() => "");
-    if (text.includes(needle)) hits.push(full.slice(cwd.length + 1));
+    if (text.includes(needle)) hits.push(full.slice(root.length + 1));
   }
   return hits;
 }
@@ -156,7 +160,7 @@ describe("session transcript honours `memory.enabled`", () => {
 
     expect(
       await sessionsDirExists(cwd),
-      `memory was disabled and ${join(cwd, ".loopzero/memory/sessions")} was created anyway`,
+      `memory was disabled and ${join(stateRoot(cwd), "memory", "sessions")} was created anyway`,
     ).toBe(false);
   });
 
@@ -165,17 +169,21 @@ describe("session transcript honours `memory.enabled`", () => {
     // the user's own words, inside their repository. It is also the control for the case below.
     await sendOneTurn(undefined);
 
-    const hits = await filesUnderLoopZeroContaining(cwd, PROMPT);
-    expect(hits, "the default agent must write the prompt somewhere under .loopzero").toHaveLength(
+    const hits = await filesContaining(stateRoot(cwd), PROMPT);
+    expect(hits, "the default agent must write the prompt somewhere under stateRoot").toHaveLength(
       1,
     );
-    expect(hits[0]).toMatch(/^\.loopzero[/\\]memory[/\\]sessions[/\\]run-.+\.md$/);
+    expect(hits[0]).toMatch(/^memory[/\\]sessions[/\\]run-.+\.md$/);
+    expect(await filesContaining(join(cwd, ".loopzero"), PROMPT)).toEqual([]);
   });
 
   it("test_the_prompt_never_reaches_disk_when_memory_is_disabled", async () => {
     await sendOneTurn({ enabled: false });
 
-    const hits = await filesUnderLoopZeroContaining(cwd, PROMPT);
+    const hits = [
+      ...(await filesContaining(stateRoot(cwd), PROMPT)),
+      ...(await filesContaining(join(cwd, ".loopzero"), PROMPT)),
+    ];
     expect(
       hits,
       `the prompt was written to ${hits.join(", ")} despite memory being disabled`,

@@ -1,10 +1,10 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { assertSecureModes } from "../auth/credential-store.js";
 import { diag } from "../diagnostics.js";
 import { atomicWriteJson } from "../persistence/atomic-write.js";
+import { userRoot } from "../persistence/paths.js";
 
 /**
  * The OAuth tokens held for one MCP server. See ADR D41.
@@ -116,11 +116,12 @@ const KEYTAR_SERVICE = "loopzero-mcp";
  * variable; this module was the half that disagreed.
  *
  * The resolver adopted is `transcriptRoot()`'s (`internal/persistence/session-transcript.ts`), NOT
- * `paths.ts`'s `getLoopZeroHome(cwd)`. The transcript is the sibling with the right SHAPE: home-anchored
- * default, `LOOPZERO_HOME` override, trimmed, empty-guarded — and its docstring records that before M94
+ * the cwd-anchored resolver `paths.ts` had then (now `legacyStateRoot(cwd)`, read-only). The
+ * transcript is the sibling with the right SHAPE: home-anchored default, `LOOPZERO_HOME` override,
+ * trimmed, empty-guarded. Its docstring records that before M94
  * it ignored the variable, so "whoever set it had their state split in two silently", which is this
  * defect verbatim. M94 ADR-2 already accepted that migration for identically-shaped state.
- * `getLoopZeroHome(cwd)` falls back to `<cwd>/.loopzero`, so adopting IT would move the token file of
+ * That resolver fell back to `<cwd>/.loopzero`, so adopting IT would move the token file of
  * everyone who does not set the variable — and to a DIFFERENT place per working directory, making
  * whether you are logged in a property of which folder you launched from.
  *
@@ -164,16 +165,17 @@ interface StoreLocation {
  * reason.
  */
 function storeLocation(): StoreLocation {
+  // `userRoot()` is the answer this function used to compute by hand, moved there whole: the
+  // trimmed, non-blank `LOOPZERO_HOME`, else `.loopzero` under the per-platform home variable read
+  // per call, with `homedir()` as the fallback. Only `ours` is decided here, because only this
+  // module chmods.
   const override = process.env.LOOPZERO_HOME?.trim();
-  if (override !== undefined && override.length > 0) {
-    return { dir: override, file: join(override, "mcp-tokens.json"), ours: false };
-  }
-  // Mirrors `os.homedir()`'s own per-platform source: USERPROFILE on Windows, HOME elsewhere.
-  const fromEnv =
-    process.platform === "win32" ? process.env.USERPROFILE?.trim() : process.env.HOME?.trim();
-  const home = fromEnv !== undefined && fromEnv.length > 0 ? fromEnv : homedir();
-  const dir = join(home, ".loopzero");
-  return { dir, file: join(dir, "mcp-tokens.json"), ours: true };
+  const dir = userRoot();
+  return {
+    dir,
+    file: join(dir, "mcp-tokens.json"),
+    ours: override === undefined || override.length === 0,
+  };
 }
 
 /**

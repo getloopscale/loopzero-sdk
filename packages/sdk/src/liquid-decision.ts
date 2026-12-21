@@ -73,6 +73,9 @@ const LIQUID_DIALECT: SystemOneDialect = {
   readBooleanConfidence: false,
   maxQuestions: 128,
   bodyLimit: { bytes: 4_500_000, inclusive: false },
+  // d1.2 answers `box` over exactly one image, with `box: null` when the target is not found
+  // (https://docs.liquid.ai/lfm/models/d1.md, read 2026-12-20).
+  box: true,
 };
 
 const IMAGES: MediaSpec = {
@@ -139,9 +142,14 @@ function optionsProblem(options: LiquidDecisionOptions): string | undefined {
   );
 }
 
-function planOrThrow(question: DecisionQuestion): SystemOneQuestionPlan {
+function planOrThrow(question: DecisionQuestion, imageCount = 0): SystemOneQuestionPlan {
   const problem = decisionRequestProblem(question);
   if (problem !== undefined) throw new DecisionRequestError(problem);
+  if (question.kind === "box" && imageCount !== 1) {
+    throw new DecisionRequestError(
+      `Liquid locates a box in exactly one image; pass one image, got ${imageCount}`,
+    );
+  }
   const outcome = planSystemOneQuestion(question, LIQUID_DIALECT);
   if (outcome.ok) return outcome.plan;
   // Liquid documents no option or level limit, so the dialect can only report this one.
@@ -152,7 +160,7 @@ function planOrThrow(question: DecisionQuestion): SystemOneQuestionPlan {
 /** Validate options and resolve what every request of one evaluation shares. */
 function prepare(
   options: LiquidDecisionOptions,
-  plan: (question: DecisionQuestion) => SystemOneQuestionPlan = planOrThrow,
+  plan?: (question: DecisionQuestion) => SystemOneQuestionPlan,
 ): SystemOneRunner<LiquidDecisionErrorKind> {
   const problem = optionsProblem(options);
   if (problem !== undefined) throw new DecisionRequestError(problem);
@@ -179,9 +187,10 @@ function prepare(
     ...callSettings(options),
     fail: (failure) => new LiquidDecisionError(failure),
   };
+  const imageCount = images?.length ?? 0;
   return {
     call,
-    plan,
+    plan: plan ?? ((question) => planOrThrow(question, imageCount)),
     requestError: (detail) => new DecisionRequestError(detail),
     typed: typedOrRethrow,
   };

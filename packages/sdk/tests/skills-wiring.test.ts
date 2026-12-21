@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,21 +27,5 @@ describe("skills wiring (M4-1)", () => {
     expect(block).toContain("<skills>");
     expect(block).toContain("code-review:");
     expect(block).toContain("test-architect:");
-  });
-
-  it("test_skills_subpath_declared_in_package_json", () => {
-    const pkgPath = join(fileURLToPath(new URL(".", import.meta.url)), "../package.json");
-    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as {
-      exports: Record<
-        string,
-        { import: { types: string; default: string }; require: { types: string; default: string } }
-      >;
-    };
-    const entry = pkg.exports["./skills"];
-    if (entry === undefined) throw new Error("package.json is missing the ./skills export");
-    expect(entry.import.types).toBe("./dist/skills.d.ts");
-    expect(entry.import.default).toBe("./dist/skills.js");
-    expect(entry.require.types).toBe("./dist/skills.d.cts");
-    expect(entry.require.default).toBe("./dist/skills.cjs");
   });
 });

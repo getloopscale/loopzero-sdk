@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { runDreamingSweep } from "../src/internal/memory/dreaming/run.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 
 /**
  * Durability, end to end over a real store on disk.
@@ -42,7 +43,7 @@ describe("dreaming sweep durability, end to end", () => {
 
   beforeEach(async () => {
     cwd = await mkdtemp(join(tmpdir(), "loopzero-dream-e2e-"));
-    dir = join(cwd, ".loopzero", "memory");
+    dir = join(stateRoot(cwd), "memory");
     await mkdir(dir, { recursive: true });
   });
   afterEach(async () => rm(cwd, { recursive: true, force: true }));

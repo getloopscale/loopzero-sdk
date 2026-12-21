@@ -7,6 +7,7 @@
 
 import type { Run, SDKUserMessage } from "../../types/run.js";
 import type { SteerQueue } from "../agent-loop/types.js";
+import { diagFailure } from "../diagnostics.js";
 
 /** Steer queue of one turn. Refuses pushes once closed so a late message is never silently lost. */
 export class TurnSteerQueue implements SteerQueue {
@@ -64,4 +65,15 @@ export function joinCollected(
 
 export function hasImages(message: string | SDKUserMessage): boolean {
   return typeof message !== "string" && (message.images?.length ?? 0) > 0;
+}
+
+/** A steered message the loop never picked up (run errored, was cancelled) still gets answered. */
+export function followUpUnsteered(
+  send: (text: string) => Promise<unknown>,
+  leftover: string[],
+): void {
+  if (leftover.length === 0) return;
+  send(leftover.join("\n\n")).catch((err) =>
+    diagFailure(`[loopzero-sdk] steered message followup failed: ${String(err)}`),
+  );
 }

@@ -21,7 +21,7 @@
 import { chmod, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import {
   type ActiveMemoryTranscript,
   persistActiveMemoryTranscript,
@@ -67,8 +67,7 @@ describe("sdk-memory transcript-store (iter 58)", () => {
     await persistActiveMemoryTranscript(resolveMemoryRoot(cwd), tx);
 
     const expectedFile = join(
-      cwd,
-      ".loopzero",
+      stateRoot(cwd),
       "memory",
       "transcripts",
       "active-memory",
@@ -86,7 +85,7 @@ describe("sdk-memory transcript-store (iter 58)", () => {
     // No `.loopzero/memory/transcripts/...` pre-created — the call must
     // mkdir up the chain via atomicWriteJson's parent-dir auto-create.
     await persistActiveMemoryTranscript(resolveMemoryRoot(cwd), sampleTranscript("auto-mk"));
-    const dir = join(cwd, ".loopzero", "memory", "transcripts", "active-memory");
+    const dir = join(stateRoot(cwd), "memory", "transcripts", "active-memory");
     const raw = await readFile(join(dir, "auto-mk.json"), "utf8");
     expect(JSON.parse(raw).runId).toBe("auto-mk");
   });
@@ -102,7 +101,7 @@ describe("sdk-memory transcript-store (iter 58)", () => {
     // log sinks; in a TUI they are the render surface"). This package's copy predated that and
     // wrote raw stderr; the assertion pinned the copy's staleness. Where the report goes is now the
     // SDK's contract, tested there. What this package still guarantees is the swallow.
-    const memoryParent = join(cwd, ".loopzero");
+    const memoryParent = stateRoot(cwd);
     await mkdir(memoryParent, { recursive: true });
     await chmod(memoryParent, 0o555); // r-x only, no write
 
@@ -124,7 +123,7 @@ describe("sdk-memory transcript-store (iter 58)", () => {
     };
     await persistActiveMemoryTranscript(resolveMemoryRoot(cwd), tx);
     const raw = await readFile(
-      join(cwd, ".loopzero", "memory", "transcripts", "active-memory", "round-trip.json"),
+      join(stateRoot(cwd), "memory", "transcripts", "active-memory", "round-trip.json"),
       "utf8",
     );
     const parsed = JSON.parse(raw);

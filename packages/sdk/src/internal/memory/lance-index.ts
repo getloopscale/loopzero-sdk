@@ -90,7 +90,7 @@ export interface LanceFactRecord {
  */
 export interface OpenLanceOptions {
   cwd: string;
-  /** The resolved memory root. Defaults to `<cwd>/.loopzero/memory` (#463). */
+  /** The resolved memory root. Defaults to `<stateRoot(cwd)>/memory` (#463). */
   memoryRoot?: MemoryRoot;
   embedding: EmbeddingRuntime;
   /** Override storage location. Default: `<memory root>/lance/`. */

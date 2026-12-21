@@ -44,6 +44,7 @@ import { buildCancel } from "./cancel.js";
 import { type CancelRequestWatch, createCancelRequestWatch } from "./cancel-request-watch.js";
 import { RingBuffer } from "./ring-buffer.js";
 import { getTaskStoreFor, InMemoryTaskStore, type TaskStore } from "./store.js";
+import { type AdmissionsInFlight, admitSubmission } from "./submit-admission.js";
 import { buildSubscribe } from "./subscribe.js";
 import { isValidTaskId } from "./task-id.js";
 import { taskEventToRunEvent } from "./task-run-event-bridge.js";
@@ -78,6 +79,8 @@ interface InternalState {
   readonly buffers: Map<string, RingBuffer<TaskEvent>>;
   readonly subscribers: Map<string, Set<(e: TaskEvent) => void>>;
   readonly cancelWatch: CancelRequestWatch;
+  /** Concurrent submits of one id are admitted one at a time (D367). */
+  readonly admissions: AdmissionsInFlight;
   retentionMs: number;
   evictTimer?: NodeJS.Timeout;
   firstSubmitSeen: boolean;
@@ -97,6 +100,7 @@ function buildState(opts: TaskRegistryOptions): InternalState {
     aborters,
     cancelWatch: createCancelRequestWatch(store, aborters),
     buffers: new Map(),
+    admissions: new Map(),
     subscribers: new Map(),
     retentionMs: opts.retentionMs ?? DEFAULT_RETENTION_MS,
     firstSubmitSeen: false,
@@ -255,22 +259,20 @@ interface SubmitInternal<T> {
   readonly onRunEvent?: import("../../types/run-events.js").RunEventSink;
 }
 
-async function buildAndInsertQueued(
-  internal: SubmitInternal<unknown>,
-  resolvedId: string,
-): Promise<TaskHandle> {
-  const submittedAt = Date.now();
-  const handle: TaskHandle = {
+function buildQueuedHandle(internal: SubmitInternal<unknown>, resolvedId: string): TaskHandle {
+  return {
     id: resolvedId,
     kind: internal.kind,
     state: "queued",
-    submittedAt,
+    submittedAt: Date.now(),
     ...(internal.meta !== undefined ? { meta: internal.meta } : {}),
   };
-  await state.store.insert(handle);
-  state.buffers.set(resolvedId, new RingBuffer(RING_CAP));
-  emitToSubscribers(resolvedId, buildSubmittedEvent(handle));
-  return handle;
+}
+
+/** The new task's event buffer and its `submitted` event, once the store admitted it. */
+function announceQueued(handle: TaskHandle): void {
+  state.buffers.set(handle.id, new RingBuffer(RING_CAP));
+  emitToSubscribers(handle.id, buildSubmittedEvent(handle));
 }
 
 function resolveIdInternal(internal: SubmitInternal<unknown>): string {
@@ -419,15 +421,15 @@ export async function submit<T>(internal: SubmitInternal<T>): Promise<TaskHandle
   }
   const submitSpan = startTaskSubmitSpan({ taskId: resolvedId, kind: internal.kind });
 
-  // D367 single-flight.
-  const existing = await state.store.get(resolvedId);
-  if (existing !== undefined) {
-    submitSpan.end();
-    return existing;
-  }
-
-  const queuedHandle = await buildAndInsertQueued(internal, resolvedId);
+  const { handle: queuedHandle, created } = await admitSubmission(
+    state.store,
+    state.admissions,
+    resolvedId,
+    () => buildQueuedHandle(internal, resolvedId),
+  );
   submitSpan.end();
+  if (!created) return queuedHandle;
+  announceQueued(queuedHandle);
 
   // EC-4: pre-aborted signal — short-circuit.
   if (internal.signal?.aborted === true) {

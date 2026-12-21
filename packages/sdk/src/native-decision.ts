@@ -1,14 +1,16 @@
 /**
- * The native decision models of Celeris, Fastino (GLiDE), Levanto (Sage), Nace (Drex) and SubQ
- * (Snap) as a backend for the SDK's decision questions: `evaluateNativeDecision` answers one,
- * `evaluateNativeDecisions` answers many, asking every question that shares a context in one
- * request to the chosen provider's `POST <baseUrl>/systemone`.
+ * The native decision models (Celeris, Fastino, Levanto, Nace, SubQ, TypeSafe, Baseten, Perplexity,
+ * HeyGen, Parallel, ScaleDown, OpenAI, the AI Gateway, Google and Vertex AI) as a backend for the
+ * SDK's decision questions: `evaluateNativeDecision` answers one, `evaluateNativeDecisions` answers
+ * many, asking every question that shares a context in one request to the chosen provider.
  *
- * All five serve System One, the wire Liquid AI serves too, so the codec, the transport and the
- * batching are the ones `evaluateLiquidDecision` uses (`internal/decision/system-one-*.ts`). What
- * differs per provider (base URL, key header, default model, limits, how images and its own options
- * go on the wire) is data in `internal/decision/native-providers.ts`. Like Liquid, these are not
- * chat models, so they are a decision backend rather than a provider profile: the same
+ * Most of them serve System One, the wire Liquid AI serves too, so the codec, the transport and the
+ * batching are the ones `evaluateLiquidDecision` uses (`internal/decision/system-one-*.ts`).
+ * OpenAI, the AI Gateway, Google and Vertex AI answer on wires of their own, translated to and from
+ * System One (`internal/decision/decision-wires.ts`), so every answer goes through the same checks.
+ * What differs per provider (endpoint, key header, default model, limits, how images and its own
+ * options go on the wire) is data in `internal/decision/native-providers.ts`. Like Liquid, these are
+ * not chat models, so they are a decision backend rather than a provider profile: the same
  * `DecisionQuestion` in, a result with the same `kind`, `value`, `reason` and `model` out, and the
  * same `DecisionRequestError` for an invalid question.
  */
@@ -20,6 +22,7 @@ import {
   NATIVE_PROVIDERS,
   type NativeProviderSpec,
   nativeSpecFor,
+  nonEmptyEnv,
 } from "./internal/decision/native-providers.js";
 import { answerSageImageQuestion } from "./internal/decision/sage-decision.js";
 import { sageCall, sageImageProblem } from "./internal/decision/sage-run.js";
@@ -84,14 +87,37 @@ function targetProblem(options: NativeDecisionOptions): string | undefined {
 
 /** Options that only one provider reads are refused elsewhere, so a typo never goes unnoticed. */
 function providerOptionProblem(options: NativeDecisionOptions): string | undefined {
-  const { provider, store, reasoning } = options;
+  const { provider, store, reasoning, longContext } = options;
   if (store !== undefined && (provider !== "fastino" || typeof store !== "boolean")) {
     return 'store is a boolean that only provider "fastino" reads';
   }
   if (reasoning !== undefined && (provider !== "levanto" || !REASONING_MODES.has(reasoning))) {
     return 'reasoning is "off", "auto" or "on", and only provider "levanto" reads it';
   }
-  return imagesProblem(options);
+  if (longContext !== undefined && (provider !== "typesafe" || typeof longContext !== "boolean")) {
+    return 'longContext is a boolean that only provider "typesafe" reads';
+  }
+  return vertexProblem(options) ?? imagesProblem(options);
+}
+
+const VERTEX_LOCATIONS = new Set(["global", "us", "eu"]);
+
+/** Vertex needs a project, and serves decisions only in `global`, `us` and `eu`. */
+function vertexProblem(options: NativeDecisionOptions): string | undefined {
+  const { provider, project, location } = options;
+  if (provider !== "vertex") {
+    return project !== undefined || location !== undefined
+      ? 'project and location are read only by provider "vertex"'
+      : undefined;
+  }
+  const chosenProject = project ?? nonEmptyEnv("GOOGLE_VERTEX_PROJECT");
+  if (typeof chosenProject !== "string" || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(chosenProject)) {
+    return "vertex needs a Google Cloud project id: pass project, or set GOOGLE_VERTEX_PROJECT";
+  }
+  const chosenLocation = location ?? nonEmptyEnv("GOOGLE_VERTEX_LOCATION") ?? "global";
+  return VERTEX_LOCATIONS.has(chosenLocation)
+    ? undefined
+    : `vertex serves decisions in global, us or eu, got ${JSON.stringify(chosenLocation)}`;
 }
 
 /** What is wrong with `images` for the chosen provider and model, or `undefined`. */
@@ -147,10 +173,14 @@ function optionsProblem(options: NativeDecisionOptions): string | undefined {
 function planner(
   provider: NativeDecisionProvider,
   spec: NativeProviderSpec,
+  hasImages: boolean,
 ): (question: DecisionQuestion) => SystemOneQuestionPlan {
   return (question) => {
     const problem = decisionRequestProblem(question);
     if (problem !== undefined) throw new DecisionRequestError(problem);
+    if (question.kind === "box" && spec.dialect.box === true && !hasImages) {
+      throw new DecisionRequestError("a box question locates something in an image: pass images");
+    }
     const outcome = planSystemOneQuestion(question, spec.dialect);
     if (outcome.ok) return outcome.plan;
     throw new NativeUnsupportedQuestionError(provider, outcome.unsupported, outcome.detail);
@@ -170,19 +200,28 @@ function prepare(options: NativeDecisionOptions): SystemOneRunner<NativeDecision
     label: `${provider} decision`,
     code: "native_decision_missing_api_key",
   });
+  const decode = spec.decodePayload;
   const call: SystemOneCall = {
     dialect: spec.dialect,
-    endpoint: `${trimTrailingSlashes(options.baseUrl ?? spec.defaultBaseUrl)}/systemone`,
+    endpoint:
+      spec.endpointFor?.(options) ??
+      `${trimTrailingSlashes(options.baseUrl ?? spec.defaultBaseUrl)}${spec.path ?? "/systemone"}`,
     model,
-    headers: spec.authHeaders(apiKey),
+    headers: { ...spec.authHeaders(apiKey), ...spec.extraHeaders?.(options) },
     secret: apiKey,
     encodeBody: (state, questions) => spec.encodeBody({ model, state, questions, options }),
     ...callSettings(options),
+    ...(decode !== undefined
+      ? {
+          decodePayload: (payload: unknown, names: readonly string[]) =>
+            decode(payload, { model, names }),
+        }
+      : {}),
     fail: (failure) => new NativeDecisionError({ ...failure, provider }),
   };
   return {
     call,
-    plan: planner(provider, spec),
+    plan: planner(provider, spec, options.images !== undefined),
     requestError: (detail) => new DecisionRequestError(detail),
     typed: nativeTypedOrRethrow,
   };

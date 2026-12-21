@@ -18,7 +18,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import { discoverWikiFiles, resolveMemoryRoot, type WikiFile, wikiDir } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -33,7 +33,7 @@ describe("sdk-memory wiki-loader (iter 57)", () => {
   });
 
   it("test_wikiDir_returns_loopzero_memory_wiki_layout", () => {
-    expect(wikiDir(resolveMemoryRoot(cwd))).toBe(join(cwd, ".loopzero", "memory", "wiki"));
+    expect(wikiDir(resolveMemoryRoot(cwd))).toBe(join(stateRoot(cwd), "memory", "wiki"));
   });
 
   it("test_returns_empty_when_wiki_dir_absent", async () => {

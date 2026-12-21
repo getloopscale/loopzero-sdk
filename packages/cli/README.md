@@ -28,7 +28,7 @@ loopzero-sdk init my-bot-tg --template telegram-bot
 
 - `minimal` — smallest possible Agent.create + send + stream.
 - `ollama-local` — 100% local via Ollama (no remote API key).
-- `telegram-bot` — Telegram bot via `loopzero-gateway` + grammy.
+- `telegram-bot` — Telegram bot via `loopzero-gateway` + `loopzero-gateway-telegram`.
 
 **Flags:**
 
@@ -38,13 +38,20 @@ loopzero-sdk init my-bot-tg --template telegram-bot
 
 ## `loopzero-sdk dev`
 
-Run your agent's entry point under `tsx --watch`.
+Run your agent's entry point under `node --watch`, with TypeScript, TSX and decorators
+transformed by `esbuild-wasm` and your `tsconfig.json`. A relative import ending in `.js` loads the
+`.ts` file beside it, and `compilerOptions.paths` aliases resolve. Nothing in the install runs a
+build script, so `pnpm add -D loopzero-cli` works with pnpm 11's default `strictDepBuilds`.
 
 ```bash
 loopzero-sdk dev                      # auto-detects src/index.ts or package.main
 loopzero-sdk dev --entry src/bot.ts   # explicit entry
 loopzero-sdk dev --env .env.local     # custom env file (default: .env)
+loopzero-sdk dev --no-watch "hello"   # run once; "hello" is process.argv[2] in the entry
 ```
+
+Projects made by `loopzero-sdk init` list `loopzero-cli` as a dev dependency and use these as
+their scripts: `dev` is `loopzero-sdk dev`, `start` is `loopzero-sdk dev --no-watch`.
 
 ## `loopzero-sdk inspect`
 
@@ -114,7 +121,7 @@ See ADRs D193-D201 in `.claude/knowledge-base/adrs/`:
 - D194: commander routing
 - D195: bin name `loopzero-sdk`
 - D196: bundled templates (offline-friendly)
-- D197: `dev` via `tsx --watch`
+- D197: `dev` via `node --watch` plus TypeScript hooks (tsx until #67)
 - D198: `inspect` is read-only
 - D199: `eval` v1 wraps `Agent.batch`
 - D200: 3 initial templates
@@ -125,16 +132,3 @@ See ADRs D193-D201 in `.claude/knowledge-base/adrs/`:
 - Node 22.19+.
 - pnpm (recommended) or npm. Templates use pnpm scripts; npm/yarn
   users can manually translate.
-
-## API reference
-
-Every symbol this package exports, with the exact specifier to import it from, is in the generated
-capability map that ships inside `loopzero-sdk`:
-
-```
-node_modules/loopzero-sdk/docs/harness-capability-map.md   # symbol -> import specifier
-node_modules/loopzero-sdk/docs/error-codes.md              # every `code` an error can carry
-```
-
-Both are generated from the built type declarations, so they describe the version you installed
-rather than the version someone wrote a page about.

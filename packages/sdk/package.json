@@ -1,6 +1,6 @@
 {
   "name": "loopzero-sdk",
-  "version": "0.11.1",
+  "version": "0.20.0",
   "description": "TypeScript SDK for the LoopScale agent harness — same surface, local or cloud.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -442,7 +442,6 @@
   },
   "files": [
     "dist",
-    "docs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -453,15 +452,12 @@
     "**/agent.cjs"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/declaration-emit/emit.mjs --project tsconfig.tools-dts.json && node ../../tools/build-sdk-docs.mjs",
+    "build": "NODE_OPTIONS=--max-old-space-size=4096 tsup",
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest",
     "eval": "vitest run --no-file-parallelism tests/eval/suites",
-    "test:contract": "vitest run --no-file-parallelism tests/loopzero-consumer-contract.test.ts",
-    "prepublishOnly": "pnpm build && pnpm test:contract && node ../../tools/check-publish-no-workspace.mjs .",
     "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist",
-    "docs:json": "typedoc --options typedoc.json"
+    "clean": "rm -rf dist"
   },
   "peerDependencies": {
     "@lancedb/lancedb": "^0.30.0",
@@ -476,7 +472,6 @@
     "@types/ws": ">=8.0.0",
     "better-sqlite3": "^12.0.0",
     "onnxruntime-node": ">=1.17.0",
-    "proper-lockfile": "^4.1.2",
     "sqlite-vec": "^0.1.0",
     "vitest": "*",
     "ws": ">=8.23.0"
@@ -518,9 +513,6 @@
     "onnxruntime-node": {
       "optional": true
     },
-    "proper-lockfile": {
-      "optional": true
-    },
     "sqlite-vec": {
       "optional": true
     },
@@ -554,6 +546,7 @@
     "@modelcontextprotocol/client": "^2.5.0",
     "croner": "^9.0.0",
     "jsonrepair": "^3.13.2",
+    "proper-lockfile": "^4.1.2",
     "zod": "^4.2.0"
   },
   "devDependencies": {
@@ -572,9 +565,7 @@
     "better-sqlite3": "^12.10.0",
     "fast-check": "^4.8.0",
     "loopzero-sdk-budget": "workspace:*",
-    "proper-lockfile": "^4.1.2",
     "sqlite-vec": "^0.1.9",
-    "typedoc": "^0.28.19",
     "typescript": "^5.8.0",
     "vitest": "^4.1.12",
     "ws": "^8.23.1"

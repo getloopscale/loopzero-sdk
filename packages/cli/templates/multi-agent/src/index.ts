@@ -6,6 +6,8 @@
  * thing that varies per agent is its system prompt.
  */
 
+import { randomUUID } from "node:crypto";
+
 import { AgentFactory, type Run } from "loopzero-sdk";
 
 const API_KEY = process.env.LOOPZERO_API_KEY ?? "local";
@@ -52,9 +54,10 @@ async function streamReply(run: Run): Promise<string> {
 }
 
 async function ask(role: Specialist, message: string): Promise<string> {
-  // `forSession` — a fresh agent per call. Use `getOrCreate` instead when the
-  // specialist should remember earlier turns.
-  const agent = await factory.forSession(`multi-${role}`, {
+  // `forSession` creates a new agent, and agents persist under `.loopzero/`, so a fixed id is
+  // refused on the next run ("already exists"). A new id per call gives a fresh agent every time.
+  // Use `getOrCreate` with a fixed id instead when the specialist should remember earlier turns.
+  const agent = await factory.forSession(`multi-${role}-${randomUUID()}`, {
     systemPrompt: SPECIALISTS[role],
   });
   try {

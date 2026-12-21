@@ -2,7 +2,7 @@
  * Scaffold engine for `loopzero-sdk init` (T2.1, ADRs D196 + D200).
  *
  * Walks `templates/<name>/`, copies files to `<dest>/`, performs
- * placeholder substitution (`{{projectName}}`, `{{sdkVersion}}`).
+ * placeholder substitution (`{{projectName}}`, `{{sdkVersion}}`, `{{cliVersion}}`).
  *
  * **EC-B MUST FIX**: writes go to `<dest>.tmp-<random>/` first, then `renameSync` at the end. On any
  * error mid-copy the tmp dir is removed, so `<dest>` is never left half-written.
@@ -31,7 +31,7 @@ import {
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { SDK_VERSION } from "../version.js";
+import { CLI_VERSION, SDK_VERSION } from "../version.js";
 import { findTemplate } from "./templates.js";
 import { validateProjectName } from "./validate-name.js";
 
@@ -167,6 +167,7 @@ function atomicCopy(
     const filesWritten = copyTreeWithSubstitution(sourceAbs, tmpAbs, {
       projectName,
       sdkVersion: SDK_VERSION,
+      cliVersion: CLI_VERSION,
     });
     if (existsSync(destAbs)) rmSync(destAbs, { recursive: true, force: true });
     renameSync(tmpAbs, destAbs);
@@ -182,8 +183,8 @@ function atomicCopy(
 }
 
 /**
- * Copy a bundled template into `<cwd>/<projectName>`, substituting `{{projectName}}` and
- * `{{sdkVersion}}` in text files.
+ * Copy a bundled template into `<cwd>/<projectName>`, substituting `{{projectName}}`,
+ * `{{sdkVersion}}` and `{{cliVersion}}` in text files.
  *
  * Validation order is deliberate — name, then template, then destination — so nothing touches the
  * filesystem until the inputs are known good.
@@ -214,6 +215,8 @@ export async function scaffold(opts: ScaffoldOptions): Promise<ScaffoldResult> {
 interface SubstitutionVars {
   projectName: string;
   sdkVersion: string;
+  /** This CLI's own version: the scaffold's `dev` and `start` scripts run through `loopzero-cli`. */
+  cliVersion: string;
 }
 
 function copyTreeWithSubstitution(srcDir: string, destDir: string, vars: SubstitutionVars): number {
@@ -249,6 +252,7 @@ function copyFile(srcPath: string, dstPath: string, name: string, vars: Substitu
     ? content
         .replaceAll("{{projectName}}", vars.projectName)
         .replaceAll("{{sdkVersion}}", vars.sdkVersion)
+        .replaceAll("{{cliVersion}}", vars.cliVersion)
     : content;
   writeFileSync(dstPath, out, "utf8");
 }

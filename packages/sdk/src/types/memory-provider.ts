@@ -112,7 +112,7 @@ export interface RecordSessionSummaryArgs {
 
 /** Options for `MemoryProvider.init(...)`. */
 export interface MemoryProviderInitOptions {
-  /** Workspace cwd where on-disk artefacts live (`.loopzero/memory/...`). */
+  /** Workspace cwd whose on-disk artefacts live under `<stateRoot(cwd)>/memory/` by default. */
   readonly cwd: string;
   /** Embedding-provider id (`"openai" | "ollama" | ...`); when omitted the impl picks a default. */
   readonly embeddingProviderId?: string;

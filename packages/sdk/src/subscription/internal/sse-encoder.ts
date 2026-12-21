@@ -32,6 +32,13 @@ export interface SSEvent {
 const encoder = new TextEncoder();
 
 /**
+ * Every line ending the W3C parser recognises: CRLF, LF and a bare CR. Splitting on LF alone left a
+ * CR inside a line, where the parser ended it, so a comment could forge an `id:` field and an id was
+ * cut short (loopzero-sdk#186).
+ */
+const LINE_ENDING = /\r\n|\r|\n/;
+
+/**
  * Encode a single {@link SSEvent} to a UTF-8 byte buffer per W3C SSE spec.
  *
  * Events are terminated with a blank line (`\n\n`). The caller MUST NOT
@@ -46,21 +53,21 @@ export function encodeSseChunk(chunk: SSEvent): Uint8Array {
 
   if (chunk.comment !== undefined) {
     // Comments per spec are lines starting with `:`. Multiple lines = multiple comments.
-    for (const line of chunk.comment.split("\n")) {
+    for (const line of chunk.comment.split(LINE_ENDING)) {
       lines.push(`: ${line}`);
     }
   }
 
   if (chunk.event !== undefined) {
-    if (chunk.event.includes("\n")) {
-      throw new TypeError("encodeSseChunk: event name must not contain newlines");
+    if (LINE_ENDING.test(chunk.event)) {
+      throw new TypeError("encodeSseChunk: event name must not contain CR or LF");
     }
     lines.push(`event: ${chunk.event}`);
   }
 
   if (chunk.id !== undefined) {
-    if (chunk.id.includes("\n") || chunk.id.includes("\0")) {
-      throw new TypeError("encodeSseChunk: id must not contain newlines or NULL");
+    if (LINE_ENDING.test(chunk.id) || chunk.id.includes("\0")) {
+      throw new TypeError("encodeSseChunk: id must not contain CR, LF or NULL");
     }
     lines.push(`id: ${chunk.id}`);
   }
@@ -75,7 +82,7 @@ export function encodeSseChunk(chunk: SSEvent): Uint8Array {
   if (chunk.data !== undefined) {
     // Per spec, multi-line data is encoded as multiple `data:` lines.
     // The parser re-joins them with `\n`.
-    for (const line of chunk.data.split("\n")) {
+    for (const line of chunk.data.split(LINE_ENDING)) {
       lines.push(`data: ${line}`);
     }
   }

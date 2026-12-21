@@ -13,13 +13,14 @@ import {
   readFactsFromMarkdown,
 } from "../../src/internal/memory/storage/markdown-store.js";
 import { claudeProjectMemoryDir } from "../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import { removeTempDirRobustSync } from "../helpers/temp-workspace.js";
 
 describe("listMemoryFacts / removeMemoryFact", () => {
   let cwd: string;
   let claudeHome: string;
   const saved = process.env.CLAUDE_CONFIG_DIR;
-  const md = () => join(cwd, ".loopzero", "memory", "MEMORY.md");
+  const md = () => join(stateRoot(cwd), "memory", "MEMORY.md");
 
   beforeEach(async () => {
     cwd = mkdtempSync(join(tmpdir(), "mf-cwd-"));
@@ -51,7 +52,7 @@ describe("listMemoryFacts / removeMemoryFact", () => {
 
   it("removes a per-memory file and its index line", async () => {
     const [first] = await listMemoryFacts(cwd);
-    const file = join(cwd, ".loopzero", "memory", first?.id as string);
+    const file = join(stateRoot(cwd), "memory", first?.id as string);
     expect(await removeMemoryFact(cwd, first?.id as string)).toBe(true);
     expect(existsSync(file)).toBe(false);
     expect(readFileSync(md(), "utf8")).not.toContain(`](${first?.id})`);
@@ -76,7 +77,7 @@ describe("listMemoryFacts / removeMemoryFact", () => {
   it("finishes a removal whose index line is already gone (retry after a partial failure)", async () => {
     const [first] = await listMemoryFacts(cwd);
     const id = first?.id as string;
-    const file = join(cwd, ".loopzero", "memory", id);
+    const file = join(stateRoot(cwd), "memory", id);
     writeFileSync(
       md(),
       readFileSync(md(), "utf8")
@@ -119,7 +120,7 @@ describe("listMemoryFacts / removeMemoryFact", () => {
       (f) => f.text === "alpha fact" && f.id.endsWith(".md"),
     );
     const id = own?.id as string;
-    const mine = join(cwd, ".loopzero", "memory", id);
+    const mine = join(stateRoot(cwd), "memory", id);
     writeFileSync(join(dir, id), readFileSync(mine, "utf8"));
     const before = readFileSync(md(), "utf8");
     const err = await removeMemoryFact(cwd, id).catch((e: unknown) => e);

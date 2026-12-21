@@ -1,6 +1,6 @@
 {
   "name": "loopzero-cli",
-  "version": "0.1.11",
+  "version": "0.2.0",
   "description": "Developer CLI for loopzero-sdk — init, dev, inspect, eval. Adoption Roadmap #1.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -38,10 +38,9 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/declaration-emit/emit.mjs",
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
+    "test": "vitest run"
   },
   "publishConfig": {
     "provenance": true,
@@ -51,8 +50,9 @@
     "@clack/prompts": "^0.7.0",
     "loopzero-sdk": "workspace:^",
     "commander": "^12.1.0",
-    "picocolors": "^1.0.0",
-    "tsx": "^4.19.0"
+    "esbuild-wasm": "~0.28.2",
+    "get-tsconfig": "^4.14.8",
+    "picocolors": "^1.0.0"
   },
   "peerDependencies": {
     "loopzero-acp": "workspace:^"

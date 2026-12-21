@@ -155,8 +155,8 @@ export class IndexManager implements MemoryIndex {
     //
     // The database stays in the project store when `memory.directory` names the directory the
     // Claude Code CLI manages, because that CLI has no index format and a binary there is an
-    // artefact the partner does not understand inside a directory it owns
-    // (`docs/memory-decisions.md` § 1). That argument covers exactly that directory.
+    // artefact the partner does not understand inside a directory it owns. That argument covers
+    // exactly that directory.
     //
     // It does not reach a plain directory, and treating every root as if it did leaked: the index
     // holds `chunks.text` — the fact TEXT, which FTS5 needs — so leaving it in `<cwd>` while the

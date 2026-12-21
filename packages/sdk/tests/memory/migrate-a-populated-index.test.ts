@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { Memory, migrateSqliteToLance } from "../../src/index.js";
 import { isLanceAvailable } from "../../src/internal/memory/lance-index.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import { createTempWorkspace } from "../helpers/temp-workspace.js";
 
 const embedding = { provider: "openai", model: "text-embedding-3-small" } as const;
@@ -38,7 +39,7 @@ async function setup() {
     await workspace.cleanup();
   });
   const { cwd } = workspace;
-  const root = join(cwd, ".loopzero", "memory");
+  const root = join(stateRoot(cwd), "memory");
   await mkdir(join(root, "notes"), { recursive: true });
   await writeFile(join(root, "MEMORY.md"), "My favorite color is green.");
   await writeFile(join(root, "notes", "pets.md"), "The cat is called Zazzle.");

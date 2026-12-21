@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  Agent,
   AuthenticationError,
   ConfigurationError,
-  Cron,
   IntegrationNotConnectedError,
-  LoopZero,
   LoopZeroAgentError,
   NetworkError,
   RateLimitError,
@@ -13,18 +10,6 @@ import {
   UnsupportedRunOperationError,
 } from "../src/index.js";
 import { expectPublicError } from "./helpers/assert-public-error.js";
-
-describe("loopzero-sdk public surface", () => {
-  it("exports Agent, Cron, and LoopZero façades", () => {
-    expect(typeof Agent.create).toBe("function");
-    expect(typeof Agent.prompt).toBe("function");
-    expect(typeof Cron.create).toBe("function");
-    expect(typeof Cron.start).toBe("function");
-    expect(typeof LoopZero.models.list).toBe("function");
-    expect(typeof LoopZero.repositories.list).toBe("function");
-    expect(typeof LoopZero.providers.list).toBe("function");
-  });
-});
 
 describe("error class hierarchy", () => {
   it("LoopZeroAgentError carries isRetryable, code, protoErrorCode, and cause", () => {

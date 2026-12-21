@@ -2,9 +2,8 @@ name: CodeQL
 
 # Static security analysis over the TypeScript sources.
 #
-# This complements rather than duplicates the existing gates: `pnpm quality` looks
-# for dead code, cycles, duplication and size, and Biome looks for lint defects.
-# Neither reasons about taint — whether a value that entered from outside reaches
+# This complements rather than duplicates the existing gates: Biome looks for lint
+# defects and does not reason about taint — whether a value that entered from outside reaches
 # a sink that executes, reads a path, or builds a query. For an SDK that spawns
 # processes, resolves user-supplied paths and forwards credentials to providers,
 # that is the analysis worth adding.

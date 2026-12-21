@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { Agent } from "../../../src/index.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import {
   clearAgentRegistry,
   invalidateRegistryHydration,
@@ -45,7 +46,7 @@ it("keeps the agents another process registered when an agent is created without
   clearAgentRegistry();
   invalidateRegistryHydration();
 
-  const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
+  const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
   const ids = Object.keys((JSON.parse(raw) as { data: Record<string, unknown> }).data);
   expect(ids.sort()).toEqual(["user-a", fresh.agentId].sort());
   const resumed = await Agent.resume("user-a", { local: { cwd } });

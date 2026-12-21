@@ -46,7 +46,7 @@ import { createReadStream } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 
-import { encodeProjectDir, transcriptRoot } from "./session-transcript.js";
+import { sessionProjectDir, transcriptRoot } from "./session-transcript.js";
 
 /** How the `id` on a {@link SessionListing} was obtained. */
 export type SessionIdSource =
@@ -81,7 +81,7 @@ export interface SessionListing {
 export interface ListSessionsOptions {
   /**
    * Root under which `projects/<encoded-cwd>/` lives. Defaults to {@link transcriptRoot}, which
-   * honours `LOOPZERO_HOME`.
+   * honours `LOOPZERO_HOME`; under the default root `LOOPZERO_STATE_DIR` names the directory itself.
    */
   readonly baseDir?: string;
   /**
@@ -113,7 +113,7 @@ export async function listSessions(
   cwd: string,
   options: ListSessionsOptions = {},
 ): Promise<readonly SessionListing[]> {
-  const dir = join(options.baseDir ?? transcriptRoot(), "projects", encodeProjectDir(cwd));
+  const dir = sessionProjectDir(options.baseDir ?? transcriptRoot(), cwd);
   let names: string[];
   try {
     names = await readdir(dir);

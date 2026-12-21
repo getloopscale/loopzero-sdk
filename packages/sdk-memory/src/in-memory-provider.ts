@@ -14,14 +14,14 @@
  *   - `buildTools()` surfaces a `memory_remember(content)` tool the LLM
  *     can call to persist a fact mid-conversation.
  *   - `recordSessionSummary()` writes a markdown summary to
- *     `${cwd}/.loopzero/memory/sessions/${runId}.md` (real disk write
+ *     `<memory root>/sessions/${runId}.md` (real disk write
  *     via `loopzero-sdk/persistence` per ADR-008).
  *   - `dispose()` clears the handle's per-agent map (releases memory).
  *
  * @public
  */
 
-import { mkdir, readdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type {
   ActiveMemoryPassArgs,
@@ -40,7 +40,11 @@ import type {
   SDKAgent,
 } from "loopzero-sdk";
 import { ConfigurationError, Security } from "loopzero-sdk";
-import { ceilingReachedError, resolveMaxFacts } from "loopzero-sdk/internal/memory-store";
+import {
+  ceilingReachedError,
+  resolveMaxFacts,
+  resolveMemoryRoot,
+} from "loopzero-sdk/internal/memory-store";
 import { replaceFileAtomic } from "loopzero-sdk/persistence";
 
 /** Adapter id prefix — namespaces minted MemoryIds so cross-adapter delete is safe (EC-B). */
@@ -244,6 +248,32 @@ function extractAgentIdFromFrontmatter(content: string): string | undefined {
  *
  * Cap: returns at most 5 hits to bound the systemPromptAdditions size.
  */
+/** Where session summaries are written: `sessions/` under the SDK's memory root for `cwd`. */
+function sessionsDirFor(cwd: string): string {
+  return join(resolveMemoryRoot(cwd), "sessions");
+}
+
+/**
+ * The sessions directory recall reads: the current one, or the project's `.loopzero/memory/sessions`
+ * an earlier version wrote, when only that one exists. Kept for one minor version, like the SDK's own
+ * fallback reads; the SDK prints the warning that names `loopzero migrate layout`.
+ */
+async function readableSessionsDir(cwd: string): Promise<string> {
+  const current = sessionsDirFor(cwd);
+  const legacy = join(cwd, ".loopzero", "memory", "sessions");
+  if (await isDirectory(current)) return current;
+  return (await isDirectory(legacy)) ? legacy : current;
+}
+
+async function isDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory();
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw err;
+  }
+}
+
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: session recall has branching on multiple storage modes
 async function recallSessionSummaries(
   cwd: string,
@@ -251,7 +281,7 @@ async function recallSessionSummaries(
   agentIdFilter?: string,
 ): Promise<ReadonlyArray<MemoryFact>> {
   const RECALL_CAP = 5;
-  const sessionsDir = join(cwd, ".loopzero", "memory", "sessions");
+  const sessionsDir = await readableSessionsDir(cwd);
   let files: string[];
   try {
     files = await readdir(sessionsDir);
@@ -380,7 +410,7 @@ function buildMemoryRememberTool(state: InMemoryHandleState): CustomTool {
  * per agent OR share across agents (each `init()` gets its own state).
  *
  * Iter 33: `recordSessionSummary()` writes session-summary markdown
- * files to disk under `${cwd}/.loopzero/memory/sessions/`.
+ * files to disk under `sessions/` in the SDK's memory root for the cwd.
  * Iter 34: `runActivePass()` reads back those summaries + substring-
  * matches against the user message for genuine cross-session recall.
  *
@@ -447,7 +477,7 @@ export function createInMemoryMarkdownProvider(
       // `writeSessionSummary`. Future LanceDB-backed impl additionally
       // triggers IndexManager re-sync after the write.
       if (args.status !== "finished") return;
-      const sessionsPath = join(args.cwd, ".loopzero", "memory", "sessions");
+      const sessionsPath = sessionsDirFor(args.cwd);
       const filePath = join(sessionsPath, `${sanitizeRunId(args.runId)}.md`);
       await mkdir(sessionsPath, { recursive: true });
       const body = renderSessionSummaryMarkdown(args);

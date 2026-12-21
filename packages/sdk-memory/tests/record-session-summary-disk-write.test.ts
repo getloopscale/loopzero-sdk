@@ -16,7 +16,7 @@
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import { createInMemoryMarkdownProvider, resolveMemoryRoot } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -45,7 +45,7 @@ describe("createInMemoryMarkdownProvider.recordSessionSummary (iter 33)", () => 
       status: "finished",
       at: Date.UTC(2026, 5, 8, 12, 30, 45),
     });
-    const filePath = join(cwd, ".loopzero", "memory", "sessions", "run-abc.md");
+    const filePath = join(stateRoot(cwd), "memory", "sessions", "run-abc.md");
     const fileStat = await stat(filePath);
     expect(fileStat.isFile()).toBe(true);
     const content = await readFile(filePath, "utf-8");
@@ -77,7 +77,7 @@ describe("createInMemoryMarkdownProvider.recordSessionSummary (iter 33)", () => 
       status: "error",
       at: Date.now(),
     });
-    const filePath = join(cwd, ".loopzero", "memory", "sessions", "run-err.md");
+    const filePath = join(stateRoot(cwd), "memory", "sessions", "run-err.md");
     await expect(stat(filePath)).rejects.toThrow();
   });
 
@@ -101,7 +101,7 @@ describe("createInMemoryMarkdownProvider.recordSessionSummary (iter 33)", () => 
     await expect(stat(join(cwd, "..", "..", "etc", "passwd.md"))).rejects.toThrow();
     // The sanitized path inside `cwd/.loopzero/memory/sessions/` SHOULD exist.
     // `../../etc/passwd` becomes `______etc_passwd` after sanitization.
-    const sanitizedPath = join(cwd, ".loopzero", "memory", "sessions", "______etc_passwd.md");
+    const sanitizedPath = join(stateRoot(cwd), "memory", "sessions", "______etc_passwd.md");
     const fileStat = await stat(sanitizedPath);
     expect(fileStat.isFile()).toBe(true);
   });
@@ -122,7 +122,7 @@ describe("createInMemoryMarkdownProvider.recordSessionSummary (iter 33)", () => 
       status: "finished",
       at: Date.now(),
     });
-    const filePath = join(cwd, ".loopzero", "memory", "sessions", "run-trunc.md");
+    const filePath = join(stateRoot(cwd), "memory", "sessions", "run-trunc.md");
     const content = await readFile(filePath, "utf-8");
     // The truncated text should be present + the "…" ellipsis marker.
     expect(content).toContain("…");
@@ -138,7 +138,7 @@ describe("createInMemoryMarkdownProvider.recordSessionSummary (iter 33)", () => 
       throw new Error("recordSessionSummary not defined");
     }
     // sessions dir doesn't exist yet.
-    await expect(stat(join(cwd, ".loopzero", "memory", "sessions"))).rejects.toThrow();
+    await expect(stat(join(stateRoot(cwd), "memory", "sessions"))).rejects.toThrow();
 
     await provider.recordSessionSummary({
       cwd: cwd,
@@ -152,7 +152,7 @@ describe("createInMemoryMarkdownProvider.recordSessionSummary (iter 33)", () => 
     });
 
     // Now the nested path exists.
-    const dirStat = await stat(join(cwd, ".loopzero", "memory", "sessions"));
+    const dirStat = await stat(join(stateRoot(cwd), "memory", "sessions"));
     expect(dirStat.isDirectory()).toBe(true);
   });
 });

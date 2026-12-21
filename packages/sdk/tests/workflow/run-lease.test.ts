@@ -14,7 +14,13 @@ import {
   type WorkflowSnapshotStore,
 } from "../../src/workflow.js";
 
-const LEASE_MS = 60;
+/**
+ * Long enough to outlast a scheduling pause. On a loaded machine a cold process went 74 ms between
+ * claiming a lease and its first checkpoint without running a single timer, so a 60 ms lease ended
+ * before any renewal could run (getloopscale/loopzero-sdk#182). Waits for expiry poll a condition,
+ * so a longer lease only lengthens the two fixed waits below that are multiples of it.
+ */
+const LEASE_MS = 500;
 const WAIT = { timeout: 10_000 };
 
 afterEach(() => __resetSnapshotStoresForTests());
@@ -23,12 +29,15 @@ afterEach(() => __resetSnapshotStoresForTests());
 function worker(
   store: WorkflowSnapshotStore,
   calls: string[],
-  opts: { stuck?: string; fail?: string } = {},
+  opts: { stuck?: string; fail?: string; onStuck?: () => void } = {},
 ) {
   const step = (id: string) =>
     fn<string, string>(id, async (input) => {
       calls.push(id);
-      if (opts.stuck === id) return new Promise<string>(() => {});
+      if (opts.stuck === id) {
+        opts.onStuck?.();
+        return new Promise<string>(() => {});
+      }
       if (opts.fail === id) throw new Error(`${id} failed`);
       return `${input}>${id}`;
     });
@@ -42,18 +51,42 @@ function worker(
     .commit();
 }
 
-/** The store as a worker that stopped renewing sees it: a killed or frozen process. */
-function frozen(store: InMemoryWorkflowSnapshotStore): WorkflowSnapshotStore {
-  const { leases } = store;
-  return {
+/**
+ * The store as a worker sees it that stops renewing once `freeze()` is called: a killed or frozen
+ * process. Its renewals answer `true` without extending the lease, so the worker never notices.
+ * Until then it renews like a live worker. Freezing from the start instead made the first
+ * checkpoint race the lease: on a loaded machine it came after `LEASE_MS`, the store refused it, and
+ * the worker died before the step the test meant it to die in (getloopscale/loopzero-sdk#182).
+ */
+function freezable(store: InMemoryWorkflowSnapshotStore) {
+  let frozen = false;
+  const view: WorkflowSnapshotStore = {
     save: (s) => store.save(s),
     load: (id) => store.load(id),
     delete: (id) => store.delete(id),
     list: (name) => store.list(name),
     appendHistory: (e) => store.appendHistory(e),
     history: (id) => store.history(id),
-    leases: { ...leases, renew: async () => true },
+    leases: {
+      ...store.leases,
+      renew: async (...args) => frozen || store.leases.renew(...args),
+    },
   };
+  return {
+    view,
+    freeze: () => {
+      frozen = true;
+    },
+    thaw: () => {
+      frozen = false;
+    },
+  };
+}
+
+/** A worker that stops renewing its lease when it enters `stuck`, and never leaves that step. */
+function dyingWorker(store: InMemoryWorkflowSnapshotStore, calls: string[], stuck: string) {
+  const { view, freeze } = freezable(store);
+  return worker(view, calls, { stuck, onStuck: freeze });
 }
 
 function deferred() {
@@ -66,8 +99,8 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-/** A worker whose "build" and "test" end only when the test says so. */
-function lateWorker(store: WorkflowSnapshotStore) {
+/** A worker whose "build" and "test" end only when the test says so; `onEnter` sees each step start. */
+function lateWorker(store: WorkflowSnapshotStore, onEnter: (id: string) => void = () => {}) {
   const build = deferred();
   const test = deferred();
   const calls: string[] = [];
@@ -81,6 +114,7 @@ function lateWorker(store: WorkflowSnapshotStore) {
         "build",
         () => {
           calls.push("build");
+          onEnter("build");
           return build.promise;
         },
         { compensate: () => void undone.push("build") },
@@ -89,6 +123,7 @@ function lateWorker(store: WorkflowSnapshotStore) {
     .then<string>(
       fn<string, string>("test", () => {
         calls.push("test");
+        onEnter("test");
         return test.promise;
       }),
     )
@@ -109,7 +144,7 @@ describe("workflow run lease", () => {
   it("completes a run whose worker died in its first step", async () => {
     const store = new InMemoryWorkflowSnapshotStore();
     const calls: string[] = [];
-    void worker(frozen(store), calls, { stuck: "build" }).run("v1", { runId: "r1" });
+    void dyingWorker(store, calls, "build").run("v1", { runId: "r1" });
     await vi.waitFor(() => expect(calls).toEqual(["build"]), WAIT);
     const other = worker(store, calls);
 
@@ -129,7 +164,7 @@ describe("workflow run lease", () => {
   it("does not repeat the steps that had completed", async () => {
     const store = new InMemoryWorkflowSnapshotStore();
     const calls: string[] = [];
-    void worker(frozen(store), calls, { stuck: "ship" }).run("v1", { runId: "r1" });
+    void dyingWorker(store, calls, "ship").run("v1", { runId: "r1" });
     await vi.waitFor(() => expect(calls).toContain("ship"), WAIT);
     calls.length = 0;
     const other = worker(store, calls);
@@ -142,7 +177,7 @@ describe("workflow run lease", () => {
   it("runs each remaining step once when two workers recover together", async () => {
     const store = new InMemoryWorkflowSnapshotStore();
     const calls: string[] = [];
-    void worker(frozen(store), calls, { stuck: "test" }).run("v1", { runId: "r1" });
+    void dyingWorker(store, calls, "test").run("v1", { runId: "r1" });
     await vi.waitFor(() => expect(calls).toContain("test"), WAIT);
     calls.length = 0;
     await vi.waitFor(async () => expect(await store.leases.expired(["r1"])).toEqual(["r1"]), WAIT);
@@ -188,7 +223,8 @@ describe("workflow run lease", () => {
 
   it("refuses the checkpoint of a worker whose lease another one took", async () => {
     const store = new InMemoryWorkflowSnapshotStore();
-    const late = lateWorker(frozen(store));
+    const dying = freezable(store);
+    const late = lateWorker(dying.view, (id) => id === "build" && dying.freeze());
     const calls: string[] = [];
     await takeOver(store, calls);
 
@@ -205,20 +241,13 @@ describe("workflow run lease", () => {
 
   it("does not compensate in a worker whose lease another one took", async () => {
     const store = new InMemoryWorkflowSnapshotStore();
-    let awake = false;
-    const view: WorkflowSnapshotStore = {
-      ...frozen(store),
-      leases: {
-        ...store.leases,
-        renew: async (...args) => !awake || store.leases.renew(...args),
-      },
-    };
-    const late = lateWorker(view);
+    const dying = freezable(store);
+    const late = lateWorker(dying.view, (id) => id === "test" && dying.freeze());
     late.build.resolve("built");
     await vi.waitFor(() => expect(late.calls).toEqual(["build", "test"]), WAIT);
     await takeOver(store, []);
 
-    awake = true;
+    dying.thaw();
     late.test.reject(new Error("test failed"));
     const run = await late.run;
 
@@ -254,7 +283,12 @@ describe("workflow run lease", () => {
 
   it("keeps a resumed run stored until it completes", async () => {
     const store = new InMemoryWorkflowSnapshotStore();
-    const build = (stuck: boolean, from: WorkflowSnapshotStore, seen: unknown[]) =>
+    const build = (
+      stuck: boolean,
+      from: WorkflowSnapshotStore,
+      seen: unknown[],
+      onStuck: () => void = () => {},
+    ) =>
       Workflow.create<string, string>({
         name: "approval",
         persistence: { backend: "store", store: from, durability: "step", leaseMs: LEASE_MS },
@@ -263,14 +297,17 @@ describe("workflow run lease", () => {
         .then<string>(
           fn<string, string>("publish", async (input) => {
             seen.push(input);
-            return stuck ? new Promise<string>(() => {}) : `published ${input}`;
+            if (!stuck) return `published ${input}`;
+            onStuck();
+            return new Promise<string>(() => {});
           }),
         )
         .commit();
     const seen: unknown[] = [];
     await build(false, store, seen).run("draft", { runId: "r1" });
+    const dying = freezable(store);
     void Workflow.resume({
-      workflow: build(true, frozen(store), seen),
+      workflow: build(true, dying.view, seen, dying.freeze),
       runId: "r1",
       payload: { approved: true },
     });
@@ -289,7 +326,7 @@ describe("workflow run lease", () => {
   it("reports a run this version of the workflow cannot continue", async () => {
     const store = new InMemoryWorkflowSnapshotStore();
     const calls: string[] = [];
-    void worker(frozen(store), calls, { stuck: "test" }).run("v1", { runId: "r1" });
+    void dyingWorker(store, calls, "test").run("v1", { runId: "r1" });
     await vi.waitFor(() => expect(calls).toContain("test"), WAIT);
     await vi.waitFor(async () => expect(await store.leases.expired(["r1"])).toEqual(["r1"]), WAIT);
     const renamed = Workflow.create<string, string>({

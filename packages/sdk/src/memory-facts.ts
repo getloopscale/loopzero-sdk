@@ -16,7 +16,7 @@ export interface StoredMemoryFact {
   modified?: string;
   /** The root it was read from. */
   root: string;
-  /** True only for entries under the write root (`memory.directory`, default `<cwd>/.loopzero/memory`). */
+  /** True only for entries under the write root (`memory.directory`, default `<stateRoot(cwd)>/memory`). */
   removable: boolean;
 }
 

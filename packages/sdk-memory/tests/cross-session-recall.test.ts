@@ -17,7 +17,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import { createInMemoryMarkdownProvider, resolveMemoryRoot } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -132,7 +132,7 @@ describe("cross-session recall via disk-backed summaries (iter 34)", () => {
     writer.dispose(handle);
     // Write a non-md file with the same needle.
     const { writeFile } = await import("node:fs/promises");
-    await writeFile(join(cwd, ".loopzero", "memory", "sessions", "noise.txt"), "needle-only-in-md");
+    await writeFile(join(stateRoot(cwd), "memory", "sessions", "noise.txt"), "needle-only-in-md");
 
     const reader = createInMemoryMarkdownProvider();
     const h = await reader.init({ cwd });

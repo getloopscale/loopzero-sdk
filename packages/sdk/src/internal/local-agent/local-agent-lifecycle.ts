@@ -25,6 +25,7 @@ import { loadSubagents } from "../runtime/skills/subagents-loader.js";
 import { discardSession } from "../session/agent-session.js";
 import { flushSessionWrites, hydrateSession } from "../session/index.js";
 import { claimSessionOwner } from "../session/session-owner.js";
+import { subagentLevels } from "./local-agent-bootstrap.js";
 import { disposeSessionMcpClients } from "./real-local-run-mcp.js";
 
 /**
@@ -114,7 +115,7 @@ export async function disposeLocalAgentSession(agent: LocalAgentDisposeTarget): 
   agent.lifecycleAbortController.abort();
   // Wait for any in-flight send + post-run lifecycle to release the per-agent send mutex.
   // Without this, `dispose()` could return before `writeSessionSummary` finishes, leaving the
-  // caller to read a partially-written `.loopzero/memory/sessions/<runId>.md` file.
+  // caller to read a partially-written `<memory root>/sessions/<runId>.md` file.
   await withCwdMutex(`agent-send:${agent.agentId}`, () => Promise.resolve());
   // M77 — release this session's pooled MCP clients (`mcpLifecycle: 'session'`). A pooled client
   // outlives the run by design; without this it would outlive the AGENT too, leaving an orphan
@@ -165,7 +166,7 @@ export async function reloadLocalAgent(
   if (agent.pluginsManager !== undefined) await agent.pluginsManager.refresh();
   return await loadSubagents(
     agent.workspaceCwd,
-    agent.settingSourcesIncludeProject,
+    subagentLevels(agent.options, agent.settingSourcesIncludeProject),
     agent.options.agents,
   );
 }

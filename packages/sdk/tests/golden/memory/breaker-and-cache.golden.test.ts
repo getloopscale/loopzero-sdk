@@ -8,6 +8,7 @@ import { ActiveMemoryCache } from "../../../src/internal/memory/active-memory-ca
 import { IndexManager } from "../../../src/internal/memory/index-manager.js";
 import { memoryMdPath } from "../../../src/internal/memory/storage/markdown-store.js";
 import { resolveMemoryRoot } from "../../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { CircuitBreaker } from "../../../src/internal/retry/circuit-breaker.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
 
@@ -165,7 +166,7 @@ describe("transcript persistence", () => {
     onTestFinished(async () => {
       await removeTempDirRobust(__cwdCleanup1);
     });
-    await mkdir(join(cwd, ".loopzero", "memory"), { recursive: true });
+    await mkdir(join(stateRoot(cwd), "memory"), { recursive: true });
     await writeFile(
       memoryMdPath(resolveMemoryRoot(cwd)),
       "# Memory\n\n## Facts\n\n- magic 8675309.\n",

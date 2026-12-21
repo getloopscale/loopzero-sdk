@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { Agent } from "../../../src/index.js";
 import { readFactsFromMarkdown } from "../../../src/internal/memory/storage/markdown-store.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import {
   extractMemoryFact,
   isMemoryWritePrompt,
@@ -218,11 +219,11 @@ describe("LocalAgent.send memory auto-write", () => {
   it("does not crash the run when the memory write fails (safeCall guard)", async () => {
     if (cwd === undefined) throw new Error("missing workspace");
     await mountStub();
-    // Make .loopzero/memory a regular file so mkdir/writeFile under it fails.
+    // Make the memory root a regular file so mkdir/writeFile under it fails.
     // Hooks/context dirs are elsewhere so initialize() still succeeds.
     const { mkdir: mkdirFn } = await import("node:fs/promises");
-    await mkdirFn(join(cwd, ".loopzero"), { recursive: true });
-    await writeFile(join(cwd, ".loopzero", "memory"), "blocker");
+    await mkdirFn(stateRoot(cwd), { recursive: true });
+    await writeFile(join(stateRoot(cwd), "memory"), "blocker");
     const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
     const agent = await createAgent({
       apiKey: "user-real-memwrite-fail",

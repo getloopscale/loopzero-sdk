@@ -1,9 +1,10 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, onTestFinished } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { readFactsFromMarkdown } from "../src/internal/memory/storage/markdown-store.js";
 import { claudeProjectMemoryDir } from "../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 import { removeTempDirRobustSync } from "./helpers/temp-workspace.js";
 
 /*
@@ -33,6 +34,8 @@ describe("memories written by the Claude Code CLI", () => {
   };
 
   beforeEach(() => {
+    // sdk#25: a `.git` another process leaves in the temp directory must not become this test's repository.
+    vi.stubEnv("GIT_CEILING_DIRECTORIES", tmpdir());
     cwd = mkdtempSync(join(tmpdir(), "cc-mem-cwd-"));
     onTestFinished(() => {
       removeTempDirRobustSync(cwd);
@@ -45,6 +48,7 @@ describe("memories written by the Claude Code CLI", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     if (savedHome === undefined) delete process.env.CLAUDE_CONFIG_DIR;
     else process.env.CLAUDE_CONFIG_DIR = savedHome;
   });
@@ -69,9 +73,9 @@ describe("memories written by the Claude Code CLI", () => {
 
   it("test_memories_from_both_locations_are_read_together", async () => {
     writeClaudeMemory("do-cli", "CLIMEM-8888.");
-    mkdirSync(join(cwd, ".loopzero", "memory"), { recursive: true });
+    mkdirSync(join(stateRoot(cwd), "memory"), { recursive: true });
     writeFileSync(
-      join(cwd, ".loopzero", "memory", "do-sdk.md"),
+      join(stateRoot(cwd), "memory", "do-sdk.md"),
       "---\nname: do-sdk\ndescription: do-sdk\nmetadata:\n  node_type: memory\n---\n\nSDKMEM-9999.\n",
     );
     const facts = await readFactsFromMarkdown(cwd);

@@ -77,8 +77,9 @@ async function main(): Promise<void> {
       },
     });
 
+    // No `agentId`: agents persist under `.loopzero/`, and `create` refuses an id that already
+    // exists, so a fixed one would fail on the second run. Each run asks one fresh question.
     const agent = await Agent.create({
-      agentId: "rag-agent",
       apiKey: API_KEY,
       model: { id: MODEL },
       systemPrompt:

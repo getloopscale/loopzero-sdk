@@ -11,7 +11,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
+import { stateRoot } from "loopzero-sdk/persistence";
 import { createInMemoryMarkdownProvider, resolveMemoryRoot } from "loopzero-sdk-memory";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -133,7 +133,7 @@ describe("agent-scope recall (iter 36)", () => {
   it("test_malformed_frontmatter_summary_is_skipped_when_agentId_filter_active", async () => {
     // Manually write a markdown file with NO agentId frontmatter.
     const { mkdir, writeFile } = await import("node:fs/promises");
-    const sessionsDir = join(cwd, ".loopzero", "memory", "sessions");
+    const sessionsDir = join(stateRoot(cwd), "memory", "sessions");
     await mkdir(sessionsDir, { recursive: true });
     await writeFile(
       join(sessionsDir, "malformed.md"),

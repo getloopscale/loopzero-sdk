@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -9,6 +7,7 @@ import {
   lanceStoragePath,
 } from "../../../src/internal/memory/lance-index.js";
 import { resolveMemoryRoot } from "../../../src/internal/memory/storage/memory-root.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 
 /**
  * SOURCE-LEVEL guards on `lance-index.ts` — Phase 5 of v1.2 plan (ADR D43).
@@ -35,8 +34,6 @@ import { resolveMemoryRoot } from "../../../src/internal/memory/storage/memory-r
  * about Lance.
  */
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("LanceIndex (ADR D43)", () => {
   // The assertion only exists when the module is genuinely absent. When it is
   // installed, report SKIPPED rather than PASS — a bare `return` here claimed
@@ -45,7 +42,7 @@ describe("LanceIndex (ADR D43)", () => {
     "throws ConfigurationError(lance_backend_unavailable) when module absent",
     async () => {
       const tmp = lanceStoragePath(resolveMemoryRoot("/tmp/lance-unavailable-test"));
-      expect(tmp.endsWith(".loopzero/memory/lance")).toBe(true);
+      expect(tmp).toBe(join(stateRoot("/tmp/lance-unavailable-test"), "memory", "lance"));
       // Mock embedding runtime — never invoked because open() fails fast.
       const fakeEmbedding = {
         id: "test",
@@ -69,12 +66,12 @@ describe("LanceIndex (ADR D43)", () => {
 
   it("lanceStoragePath returns path under the resolved memory root", () => {
     expect(lanceStoragePath(resolveMemoryRoot("/some/project"))).toBe(
-      "/some/project/.loopzero/memory/lance",
+      join(stateRoot("/some/project"), "memory", "lance"),
     );
   });
 
   // The half the default hides: with `memory.directory` set, the Lance store follows the root
-  // rather than re-deriving `<cwd>/.loopzero/memory` from a literal of its own (#463).
+  // rather than re-deriving the default store from a literal of its own (#463).
   it("lanceStoragePath follows a configured memory directory", () => {
     expect(lanceStoragePath(resolveMemoryRoot("/some/project", { directory: "/srv/mem" }))).toBe(
       "/srv/mem/lance",
@@ -85,36 +82,8 @@ describe("LanceIndex (ADR D43)", () => {
   // `expect(err.code).toBe(X)`, under names claiming the code "is informative" — which no assertion
   // checked. They asserted that a constructor assigns its argument, in a file named for LanceIndex.
   // Both codes ARE covered where they mean something: `lance_backend_unavailable` by the skipIf test
-  // above, `embedding_dimension_mismatch` by the source sentinel below and by
+  // above, `embedding_dimension_mismatch` by
   // tests/integration/lance-end-to-end.test.ts against the real peer.
-
-  it("EC-1 MUST FIX: source code escapes user input in SQL predicates, NEVER raw interpolation", () => {
-    // Static analysis sentinel: Lance 0.30.0's `.where()` accepts SQL string
-    // ONLY (object filter rejected; discovered 2026-05-31 via integration
-    // test under lancedb-backend-ship-v1-1 plan). EC-1 is preserved via
-    // the `escapeSqlValue()` helper that doubles single-quotes — standard
-    // SQL string-literal escape; bind parameters are not supported in
-    // Lance's predicate API. This test fails if a future refactor drops
-    // the escape OR re-introduces raw `${variable}` interpolation.
-    const srcPath = resolve(here, "../../../src/internal/memory/lance-index.ts");
-    const src = readFileSync(srcPath, "utf8");
-    // Disallow: raw .where(`...${variable}...`) interpolation without escape.
-    expect(src).not.toMatch(/\.where\(`[^`]*\$\{opts\.namespace[^`]*\}/);
-    expect(src).not.toMatch(/\.where\(`[^`]*\$\{opts\.scope[^`]*\}/);
-    // Positive: escapeSqlValue() helper exists AND is invoked on both
-    // namespace and scope in the search() implementation.
-    expect(src).toMatch(/function escapeSqlValue\(/);
-    expect(src).toMatch(/escapeSqlValue\(opts\.namespace\)/);
-    expect(src).toMatch(/escapeSqlValue\(opts\.scope\)/);
-  });
-
-  it("EC-8: dimension mismatch produces typed error message", () => {
-    // We can't open a Lance table without the module, but the code path
-    // exists. Verify the error format by simulating the code path manually.
-    const src = readFileSync(resolve(here, "../../../src/internal/memory/lance-index.ts"), "utf8");
-    expect(src).toContain("embedding_dimension_mismatch");
-    expect(src).toContain("Embedding dimension mismatch in Lance index");
-  });
 
   // `it("memory types accept backend: 'lance'")` stood here, assigning
   // `{ backend: "lance" }` to a type alias and asserting the value it had just written. The

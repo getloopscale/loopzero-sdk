@@ -7,7 +7,7 @@ import type { MemoryRoot } from "../storage/memory-root.js";
 /**
  * Dream-diary append (ADR D7).
  *
- * Diary lives at `.loopzero/memory/dream-diary.md` and grows with one entry
+ * Diary lives at `<memory root>/dream-diary.md` and grows with one entry
  * per sweep. Each entry is content-hashed so the same input produces the
  * same entry — idempotency contract.
  *

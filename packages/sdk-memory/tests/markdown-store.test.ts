@@ -19,6 +19,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { stateRoot } from "loopzero-sdk/persistence";
 import {
   appendFact,
   appendFactToMarkdown,
@@ -45,15 +46,15 @@ describe("sdk-memory markdown-store (iter 56)", () => {
 
   describe("path helpers", () => {
     it("test_memoryDir_returns_dot_loopzero_memory", () => {
-      expect(resolveMemoryRoot(cwd)).toBe(join(cwd, ".loopzero", "memory"));
+      expect(resolveMemoryRoot(cwd)).toBe(join(stateRoot(cwd), "memory"));
     });
     it("test_memoryMdPath_returns_MEMORY_md_inside_dir", () => {
       expect(memoryMdPath(resolveMemoryRoot(cwd))).toBe(
-        join(cwd, ".loopzero", "memory", "MEMORY.md"),
+        join(stateRoot(cwd), "memory", "MEMORY.md"),
       );
     });
     it("test_notesDir_returns_notes_inside_dir", () => {
-      expect(notesDir(resolveMemoryRoot(cwd))).toBe(join(cwd, ".loopzero", "memory", "notes"));
+      expect(notesDir(resolveMemoryRoot(cwd))).toBe(join(stateRoot(cwd), "memory", "notes"));
     });
   });
 
@@ -164,6 +165,9 @@ describe("sdk-memory markdown-store (iter 56)", () => {
       const facts = await readFactsFromMarkdown(cwd);
       const got = facts.map((f) => f.text).sort();
       expect(got).toEqual(inputs.sort());
-    });
+      // Ten serialized appends are twenty fsyncs (the fact file and the index). That takes about
+      // 0.4 s alone, but passed the default 5 s with every package's suite on the same disk in the
+      // pre-push hook. The test is about ordering, not speed, so it gets a bound the disk can meet.
+    }, 30_000);
   });
 });

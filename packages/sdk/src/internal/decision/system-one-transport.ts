@@ -61,6 +61,11 @@ export interface SystemOneCall {
   signal?: AbortSignal;
   fetch?: typeof fetch;
   booleanThreshold: number;
+  /**
+   * Turns a provider's 2xx body into a System One body before it is read, for a provider whose
+   * answers come in another shape (`decision-wires.ts`). `names` are the wire question names asked.
+   */
+  decodePayload?: (payload: unknown, names: readonly string[]) => unknown;
   /** Builds the front's typed error for a failure. */
   fail: (failure: SystemOneFailure) => Error;
 }
@@ -189,7 +194,9 @@ export async function askSystemOne(
   body: string,
 ): Promise<SystemOneResponse> {
   const { status, text, json } = await postDecision(call, body);
-  const decoded = decodeSystemOneResponse(plans, json, call.dialect);
+  const names = plans.map((_, index) => `q${index}`);
+  const payload = call.decodePayload === undefined ? json : call.decodePayload(json, names);
+  const decoded = decodeSystemOneResponse(plans, payload, call.dialect);
   if (!decoded.ok) {
     const body = safeBody(call, text);
     const failure = {

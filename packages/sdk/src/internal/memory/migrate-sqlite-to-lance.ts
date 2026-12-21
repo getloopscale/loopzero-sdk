@@ -20,7 +20,7 @@ export interface MigrateOptions {
   cwd: string;
   /**
    * Absolute path (or `~/`-prefixed) of the memory root to migrate, when the agent that wrote it
-   * set `memory.directory`. Defaults to `<cwd>/.loopzero/memory` (#463).
+   * set `memory.directory`. Defaults to `<stateRoot(cwd)>/memory` (#463).
    */
   directory?: string;
   dryRun?: boolean;
@@ -148,7 +148,7 @@ function assertUsableBatchSize(batchSize: number | undefined): void {
 }
 
 /**
- * Run the migration. Writes Lance to `<cwd>/.loopzero/memory/lance-new/`
+ * Run the migration. Writes Lance to `<stateRoot(cwd)>/memory/lance-new/`
  * first, validates round-trip, then renames to `lance/` on success.
  * SQLite db is preserved (CLI prompts user to delete).
  *

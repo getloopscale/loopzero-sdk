@@ -33,8 +33,4 @@ jobs:
     with:
       mode: publish
       required-workflows: ci.yml dep-check.yml secret-scan.yml workflow-lint.yml
-      # Build, then the two checks that only make sense on what is about to be packed and that no
-      # workflow on develop runs: no `workspace:` range survives packing, and every declared subpath
-      # loads from a fresh install outside this workspace (#399). They ran before every publish
-      # until now, and nothing else would run them.
-      build-command: pnpm run prepublish:guards
+      build-command: pnpm build

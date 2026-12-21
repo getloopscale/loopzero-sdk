@@ -73,7 +73,7 @@ export interface CreateReadPdfToolOptions {
   /**
    * Read the PDF from this backend (or per-request resolver) instead of the local disk, which is
    * then never touched. Needs the optional `readFileBytes` operation. Confinement to `projectRoot`
-   * and `maxBytes` still apply (`TOOL_BUILTIN_CONTRACT.md` § 3). Omitted ⇒ the local read.
+   * and `maxBytes` still apply. Omitted ⇒ the local read.
    */
   filesystem?: FilesystemProvider;
 }

@@ -29,6 +29,7 @@ import {
   decisionPrompt,
   decisionRequestProblem,
   retryBudgetProblem,
+  textOnlyProblem,
 } from "./internal/decision/decision-contract.js";
 import { normalizeModel } from "./internal/runtime/model-selection.js";
 import { disposeAndDeleteTransient, extractUsage } from "./internal/structured-output-helpers.js";
@@ -143,6 +144,7 @@ function confidenceProblem(confidence: EvaluateDecisionOptions["confidence"]): s
 function assertAskable(question: DecisionQuestion, options: EvaluateDecisionOptions): string {
   const problem =
     decisionRequestProblem(question) ??
+    textOnlyProblem(question) ??
     retryBudgetProblem(options.maxRetries) ??
     confidenceProblem(options.confidence);
   if (problem !== undefined) throw new DecisionRequestError(problem);

@@ -99,7 +99,7 @@ function reviewerOptions(
     local: { cwd: deps.workspaceCwd },
     // The reviewer saves through `tool`, which carries the parent's memory settings. Its own memory
     // stays off: left unset, the SDK would record its run, a quote of the reviewed turn, as a session
-    // transcript under `<cwd>/.loopzero/memory/sessions/`, outside the user's partition.
+    // transcript under `<stateRoot(cwd)>/memory/sessions/`, outside the user's partition.
     memory: { enabled: false },
     metadata: { forkOrigin: "memory-review" },
   } as AgentOptions;

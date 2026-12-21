@@ -2,7 +2,10 @@
  * PersonalityStore — session-default + persistent JSON state of the
  * currently-active personality slug per agentId (T2.1, ADR D163).
  *
- * Storage layout (`$LOOPZERO_HOME/personality.json`):
+ * Storage layout (`<stateRoot(cwd)>/personality.json`; the file an earlier version wrote at
+ * `$LOOPZERO_HOME/personality.json` or `<cwd>/.loopzero/personality.json` is still read when the new
+ * one is absent, see `legacy-state.ts`). Runtime state, not a definition: the personalities a person
+ * writes stay in `.loopzero/personalities/` and are read by `registry.ts`.
  *
  * ```json
  * { "version": 1, "agents": { "agent-xyz": "coder" } }
@@ -30,7 +33,8 @@ import { dirname, join } from "node:path";
 
 import { atomicWriteJson } from "../persistence/atomic-write.js";
 import { withFileLock } from "../persistence/file-lock.js";
-import { getLoopZeroHome } from "../persistence/paths.js";
+import { readableStatePath } from "../persistence/legacy-state.js";
+import { legacyStateRoot, stateRoot } from "../persistence/paths.js";
 import { warnOnce } from "../runtime/hooks/hooks-source.js";
 import { redactSecrets } from "../security/redact.js";
 
@@ -85,7 +89,7 @@ async function readState(filePath: string): Promise<PersonalityStateV1> {
 
 /**
  * Tracks per-agent personality slug in session memory; optionally persists
- * via JSON file under `$LOOPZERO_HOME/personality.json`.
+ * via JSON file under `<stateRoot(cwd)>/personality.json`.
  *
  * @internal
  */
@@ -133,13 +137,12 @@ export class PersonalityStore {
 
   /** Hydrate session state for `agentId` from the persistent file. */
   async hydrate(agentId: string): Promise<void> {
-    const filePath = this.#filePath();
     let state: PersonalityStateV1;
     try {
       // Hydrate is read-only; no need for cross-process lock (writers
       // already use atomic rename via atomicWriteJson, so reads observe
       // either the old or new state — never torn writes).
-      state = await readState(filePath);
+      state = await readState(this.#readPath());
     } catch (err) {
       warnOnce(
         `personality-store-hydrate-failure-${agentId}`,
@@ -166,7 +169,8 @@ export class PersonalityStore {
     // lock — so ensure the dir up front.
     await mkdir(dirname(filePath), { recursive: true });
     await withFileLock(filePath, async () => {
-      const current = await readState(filePath);
+      // The first save after an upgrade starts from the old file, so its other agents survive.
+      const current = await readState(this.#readPath());
       const nextAgents = { ...current.agents };
       if (slug === undefined) delete nextAgents[agentId];
       else nextAgents[agentId] = slug;
@@ -176,6 +180,10 @@ export class PersonalityStore {
   }
 
   #filePath(): string {
-    return join(getLoopZeroHome(this.#cwd), FILE_NAME);
+    return join(stateRoot(this.#cwd), FILE_NAME);
+  }
+
+  #readPath(): string {
+    return readableStatePath(this.#filePath(), join(legacyStateRoot(this.#cwd), FILE_NAME));
   }
 }

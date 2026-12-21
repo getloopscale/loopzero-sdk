@@ -3,8 +3,7 @@ import { defineConfig } from "tsup";
 export default defineConfig({
   entry: { claude: "src/claude.ts", cli: "src/cli.ts", openai: "src/openai.ts" },
   format: ["esm", "cjs"],
-  // Declarations come from TypeScript 7 (tools/declaration-emit/emit.mjs), not from tsup.
-  dts: false,
+  dts: true,
   sourcemap: true,
   clean: true,
   treeshake: true,

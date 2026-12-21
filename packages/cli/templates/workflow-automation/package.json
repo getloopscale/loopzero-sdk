@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx --env-file=.env src/index.ts",
-    "start": "tsx --env-file=.env src/index.ts"
+    "dev": "loopzero-sdk dev",
+    "start": "loopzero-sdk dev --no-watch"
   },
   "dependencies": {
-    "loopzero-sdk": "^0.1.0"
+    "loopzero-sdk": "^{{sdkVersion}}"
   },
   "devDependencies": {
-    "tsx": "^4.19.0",
+    "@types/node": "^22.19.0",
+    "loopzero-cli": "^{{cliVersion}}",
     "typescript": "^5.8.0"
   },
   "engines": {

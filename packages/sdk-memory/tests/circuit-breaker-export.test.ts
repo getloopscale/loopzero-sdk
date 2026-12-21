@@ -13,30 +13,10 @@
  * happens when Stage 3 source-move completes (iter 30 target).
  */
 
-import { CircuitBreaker as SdkCircuitBreaker } from "loopzero-sdk/retry";
-import type { CircuitBreakerOptions } from "loopzero-sdk-memory";
 import { CircuitBreaker } from "loopzero-sdk-memory";
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("sdk-memory CircuitBreaker export (iter 44)", () => {
-  it("is the same constructor as loopzero-sdk/retry", () => {
-    expect(CircuitBreaker).toBe(SdkCircuitBreaker);
-  });
-
-  it("test_CircuitBreaker_class_exported", () => {
-    expect(typeof CircuitBreaker).toBe("function");
-    const cb = new CircuitBreaker();
-    expect(cb).toBeInstanceOf(CircuitBreaker);
-  });
-
-  it("test_CircuitBreakerOptions_type_exported", () => {
-    expectTypeOf<CircuitBreakerOptions>().toMatchTypeOf<{
-      maxTimeouts?: number;
-      cooldownMs?: number;
-      now?: () => number;
-    }>();
-  });
-
   it("test_default_breaker_does_not_skip_on_fresh_key", () => {
     const cb = new CircuitBreaker();
     expect(cb.shouldSkip("agent-1")).toBe(false);

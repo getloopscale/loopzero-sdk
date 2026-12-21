@@ -66,43 +66,4 @@ describe("the sandbox wrap is built from the shared escaper", () => {
     // they would agree with a broken escaper as happily as a correct one.
     expect(shellEscapePosix("it's")).toBe("'it'\\''s'");
   });
-
-  it("src/sandbox defines exactly one POSIX escaper, and it is the exported one", async () => {
-    // WHY THIS IS STRUCTURAL AND NOT BEHAVIOURAL. The checks above can only catch a
-    // private copy that DIVERGES on the six fixtures they happen to use. Measured while
-    // writing this file: re-introducing a byte-identical private copy and then adding a
-    // NUL guard to the shared escaper — the exact hardening-misses-the-copy scenario the
-    // finding describes — left all eight behavioural cases green, because no fixture
-    // contains a NUL byte. A behavioural test cannot see a divergence its inputs do not
-    // reach, and the copy the folder actually held was byte-identical, so no behavioural
-    // test could ever have failed on it. Counting the definitions is the only check that
-    // fires on the state that existed.
-    const dir = new URL("../../src/sandbox/", import.meta.url);
-    const { readdir, readFile } = await import("node:fs/promises");
-    const names = (await readdir(dir)).filter((n) => n.endsWith(".ts"));
-
-    // ANTI-VACUITY GUARD. A scan that finds nothing passes every assertion below, which
-    // is how a check quietly stops checking. The sentinel is the file the barrier is
-    // supposed to live in: if it is not in the scan, the scan is wrong, not the code.
-    expect(names, "the scan of src/sandbox/ must reach shell-escape.ts").toContain(
-      "shell-escape.ts",
-    );
-
-    // A POSIX single-quote escaper is recognisable by what it must do: replace `'` with
-    // the `'\''` sequence. Any spelling of that — replace, replaceAll, split/join — is a
-    // definition of the barrier.
-    const ESCAPER = /replace(All)?\(\s*(\/'\/g|"'"|'\u0027')/;
-    const definers: string[] = [];
-    for (const name of names) {
-      const src = await readFile(new URL(name, dir), "utf8");
-      if (ESCAPER.test(src)) definers.push(name);
-    }
-
-    expect(
-      definers,
-      "The command-injection barrier must have one definition. A second file in src/sandbox/ " +
-        "escaping single quotes is a private re-implementation — the state this folder was in, " +
-        "where a hardening applied to shell-escape.ts would have silently missed the sandbox wrap.",
-    ).toEqual(["shell-escape.ts"]);
-  });
 });

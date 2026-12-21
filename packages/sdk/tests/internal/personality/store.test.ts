@@ -6,6 +6,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { PersonalityStore } from "../../../src/internal/personality/store.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
 
@@ -15,7 +16,7 @@ async function buildHome(): Promise<{ cwd: string; home: string; file: string }>
   onTestFinished(async () => {
     await removeTempDirRobust(__cwdCleanup1);
   });
-  const home = join(cwd, ".loopzero");
+  const home = stateRoot(cwd);
   return { cwd, home, file: join(home, "personality.json") };
 }
 

@@ -94,6 +94,12 @@ export interface InheritedCredentials {
   /** @see {@link InheritedCredentials.settingSources} — carried together, same reasoning. */
   readonly compatSources?: readonly CompatSource[];
   /**
+   * The parent's `local.subagentSources` (getloopscale/loopzero#159). A restriction, unlike the two
+   * above: a host that kept its runtime to its own roles would otherwise see a child read the
+   * `agents/*.md` it had declined, because the child inherits `settingSources`.
+   */
+  readonly subagentSources?: readonly ("project" | "user")[];
+  /**
    * #580 — the builtin tools the parent removed from its catalog, handed down so a delegated child
    * cannot recover one its parent revoked.
    *

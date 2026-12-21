@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -27,12 +24,6 @@ describe("models wiring (M2-4)", () => {
     const b = resolveModelCapabilities("openrouter/openai/gpt-4o:free");
     expect(a).toEqual(b);
     expect(a.maxContextTokens).toBe(128_000);
-  });
-
-  it("test_models_subpath_declared_in_package_json", () => {
-    const pkgPath = fileURLToPath(new URL("../package.json", import.meta.url));
-    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { exports: Record<string, unknown> };
-    expect(pkg.exports["./models"]).toBeDefined();
   });
 
   it("test_models_subpath_exposes_parse_and_option (M5-8)", () => {

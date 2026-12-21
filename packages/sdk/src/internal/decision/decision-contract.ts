@@ -18,7 +18,7 @@ export const MAX_DECISION_RETRIES = 5;
 /** Retries when the caller sets none. */
 export const DEFAULT_DECISION_RETRIES = 2;
 
-const KINDS = new Set(["boolean", "choice", "score"]);
+const KINDS = new Set(["boolean", "choice", "score", "box"]);
 
 /** A question that fails these checks never reaches a model. */
 export type DecisionRequestProblem = string;
@@ -71,7 +71,7 @@ export function decisionRequestProblem(question: unknown): DecisionRequestProble
   if (typeof question !== "object" || question === null) return "the question must be an object";
   const q = question as Record<string, unknown>;
   if (typeof q.kind !== "string" || !KINDS.has(q.kind)) {
-    return `kind must be "boolean", "choice" or "score", got ${JSON.stringify(q.kind)}`;
+    return `kind must be "boolean", "choice", "score" or "box", got ${JSON.stringify(q.kind)}`;
   }
   if (typeof q.question !== "string" || q.question.trim().length === 0) {
     return "question must be a non-empty string";
@@ -82,6 +82,16 @@ export function decisionRequestProblem(question: unknown): DecisionRequestProble
   if (q.kind === "choice") return choiceProblem(q as unknown as ChoiceDecisionQuestion);
   if (q.kind === "score") return scoreProblem(q as { min: unknown; max: unknown });
   return undefined;
+}
+
+/**
+ * Why a backend that answers from text alone cannot take `question`, or `undefined`. A box is a
+ * place in an image, and these backends see no image.
+ */
+export function textOnlyProblem(question: DecisionQuestion): DecisionRequestProblem | undefined {
+  return question.kind === "box"
+    ? 'a "box" question locates something in an image; ask it of a decision model that reads images (provider "typesafe" or Liquid)'
+    : undefined;
 }
 
 /** What is wrong with a retry budget, or `undefined` when it is valid. */
@@ -102,7 +112,14 @@ export function retryBudgetProblem(maxRetries: unknown): DecisionRequestProblem 
 export function decisionAnswerSchema(question: DecisionQuestion): Record<string, unknown> {
   let value: Record<string, unknown>;
   if (question.kind === "boolean") value = { type: "boolean" };
-  else if (question.kind === "choice") value = { type: "string", enum: choiceLabels(question) };
+  else if (question.kind === "box") {
+    const edge = { type: "number", minimum: 0, maximum: 1 };
+    value = {
+      type: "object",
+      properties: { top: edge, bottom: edge, left: edge, right: edge },
+      required: ["top", "bottom", "left", "right"],
+    };
+  } else if (question.kind === "choice") value = { type: "string", enum: choiceLabels(question) };
   else {
     value = {
       type: question.integer === true ? "integer" : "number",
@@ -122,6 +139,9 @@ export function decisionAnswerSchema(question: DecisionQuestion): Record<string,
 
 function answerRule(question: DecisionQuestion): string {
   if (question.kind === "boolean") return "`value` is true or false.";
+  if (question.kind === "box") {
+    return "`value` is { top, bottom, left, right }, fractions of the image from its top-left corner.";
+  }
   if (question.kind === "score") {
     const whole = question.integer === true ? "a whole number" : "a number";
     return `\`value\` is ${whole} from ${question.min} to ${question.max}, inclusive.`;

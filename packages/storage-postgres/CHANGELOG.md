@@ -1,5 +1,104 @@
 # Changelog
 
+## 0.8.7
+
+### Patch Changes
+
+- Updated dependencies [[`890801b`](https://github.com/getloopscale/loopzero-sdk/commit/890801b4433071f812ab720e5fb508a8b77285ca), [`329731a`](https://github.com/getloopscale/loopzero-sdk/commit/329731a11ef346f08aca25ac0ed66e648ef78828), [`6d58094`](https://github.com/getloopscale/loopzero-sdk/commit/6d580944e4055478a81982ad25b5b5e27c94ceb0), [`33db080`](https://github.com/getloopscale/loopzero-sdk/commit/33db08080936071045457557fc797f70356a6692), [`908b9d8`](https://github.com/getloopscale/loopzero-sdk/commit/908b9d866f4086fcf5416684c11bf45eac45491d), [`600826d`](https://github.com/getloopscale/loopzero-sdk/commit/600826dd5e6508959dd7d116ae95dbe9dced4e7c), [`e9c4dd5`](https://github.com/getloopscale/loopzero-sdk/commit/e9c4dd5f845f2ef3cae1b3b95754ba4f410bca14)]:
+  - loopzero-sdk@0.20.0
+
+## 0.8.6
+
+### Patch Changes
+
+- Updated dependencies [[`7ddd4cf`](https://github.com/getloopscale/loopzero-sdk/commit/7ddd4cfc31b5905fa02c6c623311dfddf3eb7d26)]:
+  - loopzero-sdk@0.19.0
+
+## 0.8.5
+
+### Patch Changes
+
+- [`f5ebff0`](https://github.com/getloopscale/loopzero-sdk/commit/f5ebff087b09b0b3add4ecd9fcaf1d75803d171f) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Type declarations are now emitted by tsup's `dts` option: each entry point ships one bundled `.d.ts` and one `.d.cts`, in place of the per-module declaration tree the build wrote before. Every subpath and condition in `exports` still resolves to its types. A deep import into a declaration file under `dist/` that is not an `exports` entry no longer resolves.
+  
+  `loopzero-sdk` no longer ships the `docs/` directory, so `node_modules/loopzero-sdk/docs/harness-capability-map.md` and `docs/error-codes.md` are gone, and the package READMEs no longer point at them.
+
+## 0.8.4
+
+### Patch Changes
+
+- Updated dependencies [[`9cea112`](https://github.com/getloopscale/loopzero-sdk/commit/9cea11251695913625df7bef385f5c6e7f6932ef)]:
+  - loopzero-sdk@0.18.0
+
+## 0.8.3
+
+### Patch Changes
+
+- Updated dependencies [[`5c5dc23`](https://github.com/getloopscale/loopzero-sdk/commit/5c5dc23bab8c37aa2cfe3d648e928781d9a7d6f8), [`f516ff3`](https://github.com/getloopscale/loopzero-sdk/commit/f516ff33a806cd36716259b682c9873fa03982cb), [`bcfcd4c`](https://github.com/getloopscale/loopzero-sdk/commit/bcfcd4cda5e403aa3cb8cac8c578b28464f6359b), [`bcfcd4c`](https://github.com/getloopscale/loopzero-sdk/commit/bcfcd4cda5e403aa3cb8cac8c578b28464f6359b)]:
+  - loopzero-sdk@0.17.0
+
+## 0.8.2
+
+### Patch Changes
+
+- Updated dependencies [[`395a830`](https://github.com/getloopscale/loopzero-sdk/commit/395a8306e3bd43ddaec96b1e7318ea84bc9332a6)]:
+  - loopzero-sdk@0.16.0
+
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [[`d67c5af`](https://github.com/getloopscale/loopzero-sdk/commit/d67c5afead43d3a46a66ba449e0bb415d868fe60), [`baeb734`](https://github.com/getloopscale/loopzero-sdk/commit/baeb7344707fa6c59bca1d74001c079c62170caf)]:
+  - loopzero-sdk@0.15.0
+
+## 0.8.0
+
+### Minor Changes
+
+- [`41d6299`](https://github.com/getloopscale/loopzero-sdk/commit/41d62998d3191a4967d9603b448b39a4f06f0ed4) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `Task.submit` with one id from two processes sharing a task store now runs the work once. `TaskStore` gains the optional `insertIfAbsent(handle)`, which stores the handle only when the id is free, as one atomic step, and returns `{ inserted, handle }` with the handle the store holds. `InMemoryTaskStore`, `JsonFileTaskStore` (an exclusive file create) and `PostgresTaskStore` (`INSERT ... ON CONFLICT DO NOTHING`) implement it, and `Task.submit` uses it when the store has it. A custom store without it keeps the older behavior: one submit per id in each process. `JsonFileTaskStore.insertIfAbsent` throws the new `TaskStoreUnreadableError` when the task's file exists but does not parse, instead of replacing it ([#177](https://github.com/getloopscale/loopzero-sdk/issues/177)).
+
+### Patch Changes
+
+- Updated dependencies [[`e878b6d`](https://github.com/getloopscale/loopzero-sdk/commit/e878b6d50270bab14b55da77f31a34a0a34b7835), [`41d6299`](https://github.com/getloopscale/loopzero-sdk/commit/41d62998d3191a4967d9603b448b39a4f06f0ed4), [`e878b6d`](https://github.com/getloopscale/loopzero-sdk/commit/e878b6d50270bab14b55da77f31a34a0a34b7835)]:
+  - loopzero-sdk@0.14.0
+
+## 0.7.0
+
+### Minor Changes
+
+- [`788faf3`](https://github.com/getloopscale/loopzero-sdk/commit/788faf343802dda91a6d400dd4701dcdd6daf431) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `Workflow.listRuns()` names where a failed run broke. Each entry of a failed run carries `failedStepId`, the step whose failure ended it, and `error` (`{ name, message }`), so a dashboard no longer loads every snapshot to show them. A resume that completes the step drops `failedStepId`. `WorkflowSnapshot` gains the optional `failedStepId`, and `WorkflowSnapshotListing` gains `failedStepId` and `error`; a custom snapshot store copies both into its listing, as the built-in store and `loopzero-storage-postgres` now do ([#165](https://github.com/getloopscale/loopzero-sdk/issues/165)).
+
+### Patch Changes
+
+- Updated dependencies [[`f16c32e`](https://github.com/getloopscale/loopzero-sdk/commit/f16c32e1accd2ee6796e842123ea481049521cb6), [`ce5350e`](https://github.com/getloopscale/loopzero-sdk/commit/ce5350eea4fc84ec3c707911f03cedf497e2e250), [`788faf3`](https://github.com/getloopscale/loopzero-sdk/commit/788faf343802dda91a6d400dd4701dcdd6daf431), [`50dd147`](https://github.com/getloopscale/loopzero-sdk/commit/50dd147648654d4b6efaae3aebdec09b0a192f0f), [`3d2da79`](https://github.com/getloopscale/loopzero-sdk/commit/3d2da799e69c241d9e2f912c049cb816952e31d7), [`b71ef44`](https://github.com/getloopscale/loopzero-sdk/commit/b71ef447cc8b804d421a96a0f959a46b95bbabe9), [`f16c32e`](https://github.com/getloopscale/loopzero-sdk/commit/f16c32e1accd2ee6796e842123ea481049521cb6), [`bedb99e`](https://github.com/getloopscale/loopzero-sdk/commit/bedb99e0357c41272d7f56d3bf50a30b69b1e2b0), [`8adee15`](https://github.com/getloopscale/loopzero-sdk/commit/8adee15cf2df9c87a75cd396eaa219ecc835e188)]:
+  - loopzero-sdk@0.13.0
+
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [[`0182eef`](https://github.com/getloopscale/loopzero-sdk/commit/0182eef2d8a8496fb15fdb2a50fcd3e357d398b4), [`f70610d`](https://github.com/getloopscale/loopzero-sdk/commit/f70610d1f20bf3c724b28a793b16f4308eebffdb)]:
+  - loopzero-sdk@0.12.0
+
+## 0.6.0
+
+### Minor Changes
+
+- [`98f8805`](https://github.com/getloopscale/loopzero-sdk/commit/98f8805e324e2dfe2e6e64e19e3914a05585b7d1) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk-budget` gets a ledger for spend that is paid before the call, with a cap per key and UTC calendar period.
+  
+  - `SpendLedger` reserves a cost with `reserve(entry, { capUsd, period })` and answers `reserved` with the reservation, or `over_cap` without recording anything. `release(id)` gives a reservation back, and releasing it again does nothing. `spent(key, period, now?)` reads the period's total.
+  - `SpendPeriod` is `"utc-day"` or `"utc-month"`. `periodBounds(period, now)` gives its start (inclusive) and end (exclusive) in UTC. It is a separate type from the core `BudgetWindow`, so the core package does not change.
+  - `createMemorySpendLedger({ now? })` keeps reservations in one process and takes a clock for tests.
+  - `assertSpendInputs(entry, cap)` is the input check every ledger runs: a non-empty key, a finite non-negative cost and cap, and a known period. It throws `RangeError`.
+  - `reserveOrThrow` throws `SpendCapExceededError` (code `spend_cap_exceeded`) in place of `over_cap`.
+  - `spendGate(ledger, { key, capUsd, period, tags? })` has the shape of `SpendGate` from `loopzero-sdk-tools/voice`, so `createCachedSpeech` can pay under the cap. Neither package depends on the other.
+  
+  `loopzero-storage-postgres` gets `PostgresSpendLedger` in a new entry, `loopzero-storage-postgres/spend`. It is the same ledger for every process that shares a table. A reservation takes an advisory lock on its key in a transaction, sums the period and inserts the row only when it fits, so racing processes never pass the cap. Amounts are stored as `NUMERIC`. The table (`table`, default `loopzero_spend`) is created on first use and its name is checked as a SQL identifier. The entry loads `loopzero-sdk-budget` at runtime, which is a new optional peer dependency: install it to use `/spend`. The main entry does not load it.
+
+### Patch Changes
+
+- Updated dependencies [[`98f8805`](https://github.com/getloopscale/loopzero-sdk/commit/98f8805e324e2dfe2e6e64e19e3914a05585b7d1)]:
+  - loopzero-sdk-budget@0.3.0
+
 ## 0.5.1
 
 ### Patch Changes

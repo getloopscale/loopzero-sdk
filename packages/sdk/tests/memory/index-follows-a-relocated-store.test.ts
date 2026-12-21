@@ -19,8 +19,7 @@ import {
  * contents written into every repository the agent runs in — untracked, un-ignored, and readable
  * with `strings`.
  *
- * `docs/memory-decisions.md` § 1 says the index stays in the project store on purpose, and that
- * decision is correct FOR THE CASE IT NAMES: `directory` pointing at the Claude Code CLI's own
+ * The index stays in the project store on purpose, and that decision is correct FOR THE CASE IT NAMES: `directory` pointing at the Claude Code CLI's own
  * directory, which has no index format, so writing a binary there puts an artefact the CLI does
  * not understand inside a directory it manages.
  *

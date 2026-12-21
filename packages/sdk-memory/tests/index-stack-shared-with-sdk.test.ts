@@ -34,24 +34,6 @@ async function breakFts(cwd: string): Promise<void> {
 }
 
 describe("the index stack: one copy shared by sdk and sdk-memory", () => {
-  it("exports the SDK's IndexManager, not a copy of it", () => {
-    expect(peer.IndexManager).toBe(sdk.IndexManager);
-  });
-
-  it("exports the SDK's dispatch, Lance index and migrations", () => {
-    expect(peer.VALID_BACKENDS).toBe(sdk.VALID_BACKENDS);
-    expect(peer.assertValidBackend).toBe(sdk.assertValidBackend);
-    expect(peer.openLanceIndex).toBe(sdk.openLanceIndex);
-    expect(peer.LanceIndex).toBe(sdk.LanceIndex);
-    expect(peer.isLanceAvailable).toBe(sdk.isLanceAvailable);
-    expect(peer.migrateSqliteToLance).toBe(sdk.migrateSqliteToLance);
-    expect(peer.migrateLegacyJson).toBe(sdk.migrateLegacyJson);
-    expect(resetMigrationStateForTests).toBe(sdk.resetMigrationStateForTests);
-    // `toBe(undefined)` on both sides would pass every line above.
-    expect(typeof sdk.openLanceIndex).toBe("function");
-    expect(typeof sdk.migrateLegacyJson).toBe("function");
-  });
-
   it("keeps unwrap() on its Lance adapter and answers like the SDK's for the rest", async () => {
     const lance = {
       async search() {

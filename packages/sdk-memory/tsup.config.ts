@@ -6,9 +6,8 @@ export default defineConfig({
     observational: "src/observational.ts",
   },
   format: ["esm", "cjs"],
-  // DTS emitted by tsc via build:types script (tsup DTS rollup silently
-  // drops declarations that reference native modules like better-sqlite3).
-  dts: false,
+  // Public types reference interfaces tagged @internal, so keep them.
+  dts: { compilerOptions: { stripInternal: false } },
   sourcemap: true,
   clean: true,
   treeshake: true,

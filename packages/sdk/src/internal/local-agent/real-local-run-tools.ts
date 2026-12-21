@@ -49,9 +49,23 @@ function inheritedPlugins(plugins: AgentOptions["plugins"]): readonly Plugin[] |
   return code.length > 0 ? code : undefined;
 }
 
+/** The run's model, else the model object the agent was created with. */
+function inheritedModel(
+  agentOptions: AgentOptions,
+  runModel: ModelSelection | undefined,
+): ModelSelection | undefined {
+  if (runModel !== undefined) return runModel;
+  return typeof agentOptions.model === "object" ? agentOptions.model : undefined;
+}
+
 /**
  * The credentials a delegated child inherits from this parent: its apiKey (else `Agent.create`
  * throws "Missing API key"), its model, its plugins and its sandbox posture.
+ *
+ * The model is the one THIS RUN uses (`runModel`), not the one given to `Agent.create`: a `send`
+ * that overrides the model makes that override the parent's model, and a role declared with
+ * `model: "inherit"` must run on it (getloopscale/loopzero-sdk#118). `agentOptions.model` is only the
+ * fallback for a run that resolved no model of its own.
  *
  * loopzero#148 — this used to be pushed onto each subagent tool OBJECT
  * (`inheritSubAgentCredentials`), which meant any layer that rebuilt the object dropped it and the
@@ -61,7 +75,10 @@ function inheritedPlugins(plugins: AgentOptions["plugins"]): readonly Plugin[] |
  *
  * @internal
  */
-export function resolveInheritedCredentials(agentOptions: AgentOptions): InheritedCredentials {
+export function resolveInheritedCredentials(
+  agentOptions: AgentOptions,
+  runModel: ModelSelection | undefined,
+): InheritedCredentials {
   // #55 — hand the parent's code-registered plugins (array form carries the
   // PermissionPlugin) down so the child runs under the same permission gate.
   const parentPlugins = inheritedPlugins(agentOptions.plugins);
@@ -79,6 +96,8 @@ export function resolveInheritedCredentials(agentOptions: AgentOptions): Inherit
   // the parent's cwd, so it reaches no directory the parent could not.
   const parentSettingSources = agentOptions.local?.settingSources;
   const parentCompatSources = agentOptions.local?.compatSources;
+  // getloopscale/loopzero#159 — a restriction, handed down beside the grant it narrows.
+  const parentSubagentSources = agentOptions.local?.subagentSources;
   // #580 — the builtins the parent removed from its catalog. Unlike the two above, this crossed no
   // carrier at all: a parent withholding `shell` produced a child that had `shell`, so delegation
   // WIDENED authority the operator revoked. It is a restriction, so it is handed down like the
@@ -87,13 +106,15 @@ export function resolveInheritedCredentials(agentOptions: AgentOptions): Inherit
   // #1117 — the shell opt-in travels down too, so a delegated child of a coding agent keeps the shell
   // its parent was given. Withholding still wins in the child (it is unioned, never loosened).
   const parentBuiltins = agentOptions.builtinTools;
+  const parentModel = inheritedModel(agentOptions, runModel);
   return {
     ...(agentOptions.apiKey !== undefined ? { apiKey: agentOptions.apiKey } : {}),
-    ...(typeof agentOptions.model === "object" ? { model: agentOptions.model } : {}),
+    ...(parentModel !== undefined ? { model: parentModel } : {}),
     ...(parentPlugins !== undefined ? { plugins: parentPlugins } : {}),
     ...(parentSandbox !== undefined ? { sandbox: parentSandbox } : {}),
     ...(parentSettingSources !== undefined ? { settingSources: parentSettingSources } : {}),
     ...(parentCompatSources !== undefined ? { compatSources: parentCompatSources } : {}),
+    ...(parentSubagentSources !== undefined ? { subagentSources: parentSubagentSources } : {}),
     ...(parentWithheld !== undefined ? { withheldBuiltinTools: parentWithheld } : {}),
     ...(parentBuiltins !== undefined ? { builtinTools: parentBuiltins } : {}),
   };

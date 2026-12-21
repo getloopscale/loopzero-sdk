@@ -8,11 +8,11 @@
  * `whisper-cli-live.test.ts`.
  */
 
-import { chmod, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type AudioClip, createWhisperCliTranscriber, VoiceProviderFailure } from "../src/voice.js";
 
@@ -26,6 +26,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -146,7 +147,12 @@ describe("createWhisperCliTranscriber", () => {
   });
 
   it("removes its temporary directory after the call", async () => {
-    const before = (await readdir(tmpdir())).filter((n) => n.startsWith("loopzero-whisper-"));
+    // A private temp root, so the check lists a handful of entries. Listing the machine's whole
+    // tmpdir() (tens of thousands of entries on a busy host) twice per run is what pushed this
+    // test past the 5 s default under a full validate (#30).
+    const tmpRoot = join(dir, "tmp");
+    await mkdir(tmpRoot);
+    vi.stubEnv("TMPDIR", tmpRoot);
     const transcribe = createWhisperCliTranscriber({
       modelPath,
       binaryPath: await fakeWhisper("ok"),
@@ -154,9 +160,10 @@ describe("createWhisperCliTranscriber", () => {
 
     await transcribe(WAV);
 
-    const after = (await readdir(tmpdir())).filter((n) => n.startsWith("loopzero-whisper-"));
-    expect(after.filter((n) => !before.includes(n))).toEqual([]);
-  }, 30_000); // spawns a process; a full validate run took longer than the 5 s default
+    const { args } = await recorded<{ args: string[] }>("whisper-call.json");
+    expect(args[args.indexOf("-f") + 1]?.startsWith(join(tmpRoot, "loopzero-whisper-"))).toBe(true);
+    expect(await readdir(tmpRoot)).toEqual([]);
+  });
 
   it("rejects binary_not_found when whisper-cli is not installed", async () => {
     const transcribe = createWhisperCliTranscriber({

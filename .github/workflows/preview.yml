@@ -38,14 +38,8 @@ jobs:
     # The implementation moved to shared-workflows on 2026-09-01. It was the only copy in an
     # ecosystem of nine publishable repositories, which is why only this repository's pull requests
     # carried the pkg.pr.new comment.
-    #
-    # The two inputs keep what was stricter here. `packages-command` reuses this repository's own
-    # `publishablePackages()` — the same enumeration the workspace-protocol guard uses, so
-    # "publishable" cannot mean two things. `publish-command` resolves pkg-pr-new from the lockfile,
-    # which is the tool's own CI guidance and stricter than the shared default's pinned `dlx`.
     uses: getloopscale/shared-workflows/.github/workflows/preview.yml@v1 # zizmor: ignore[unpinned-uses]
     with:
-      packages-command: node tools/list-publishable-packages.mjs
       # Pinned to the version this repository resolved from its lockfile before the workflow moved
       # to shared-workflows. `pnpm exec` is no longer used, so the devDependency went with it —
       # knip reported it unused and was right: a `with:` block is not a reference knip can see, so

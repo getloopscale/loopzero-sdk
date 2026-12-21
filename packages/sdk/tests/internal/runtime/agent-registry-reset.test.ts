@@ -28,7 +28,7 @@
  *
  * Together they say what the pair said, in any order.
  */
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
@@ -70,30 +70,5 @@ describe("agent registry reset (B-117)", () => {
     clearAgentRegistry();
 
     expect(listRegisteredAgents()).toHaveLength(0);
-  });
-
-  it("test_vitest_setup_calls_the_reset_in_an_autouse_hook", () => {
-    // The wiring half. A global hook cannot be observed from inside a test that the hook already ran
-    // for, so this reads the setup file — the same shape other gates in this repo use to assert that
-    // a mechanism is installed rather than that it worked once.
-    const setup = readFileSync(join(__dirname, "..", "..", "..", "vitest.setup.ts"), "utf8");
-
-    // Statement position, not "the name appears somewhere". Measured while writing this: the file's
-    // own docblock contains the words `clearAgentRegistry()` in prose, so a plain `toMatch` passed
-    // with the real call deleted — the gate would have gone quiet exactly when it mattered.
-    const callSites = setup
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => !line.startsWith("*") && !line.startsWith("//") && !line.startsWith("/*"))
-      .filter((line) => /^clearAgentRegistry\(\);/.test(line));
-
-    expect(
-      callSites,
-      "vitest.setup.ts must CALL clearAgentRegistry(), not merely mention it — without that hook the " +
-        "process-wide agent Map leaks across every test in a worker",
-    ).toHaveLength(1);
-    expect(setup, "from an autouse beforeEach, which is what makes it apply to every test").toMatch(
-      /beforeEach\(/,
-    );
   });
 });

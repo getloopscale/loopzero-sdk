@@ -18,6 +18,7 @@ import { LocalAgentMemory } from "../../src/internal/local-agent/local-agent-mem
 import { openMemoryDb } from "../../src/internal/memory/index-db.js";
 import { IndexManager } from "../../src/internal/memory/index-manager.js";
 import { SqliteIndexSession } from "../../src/internal/memory/storage/sqlite-index-session.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import { Memory } from "../../src/memory.js";
 import type { AgentOptions } from "../../src/types/agent.js";
 import type {
@@ -41,7 +42,7 @@ async function tempDir(label: string): Promise<string> {
 
 async function workspace(): Promise<string> {
   const cwd = await tempDir("cwd");
-  const root = join(cwd, ".loopzero", "memory");
+  const root = join(stateRoot(cwd), "memory");
   await mkdir(root, { recursive: true });
   await writeFile(join(root, "deploys.md"), "# Deploys\n\ndeploy the deploy pipeline\n");
   await writeFile(join(root, "coffee.md"), "# Coffee\n\nthe user likes pour-over coffee\n");
@@ -49,7 +50,7 @@ async function workspace(): Promise<string> {
 }
 
 function sqliteIndexPath(cwd: string): string {
-  return join(cwd, ".loopzero", "memory", ".index", "memory.sqlite");
+  return join(stateRoot(cwd), "memory", ".index", "memory.sqlite");
 }
 
 /** A store that records what it was asked and keeps its rows in a SQLite file of its own. */
@@ -88,7 +89,7 @@ describe("IndexManager with a store", () => {
 
     await IndexManager.open({ cwd, store });
 
-    expect(store.requests).toEqual([{ memoryRoot: join(cwd, ".loopzero", "memory") }]);
+    expect(store.requests).toEqual([{ memoryRoot: join(stateRoot(cwd), "memory") }]);
   });
 
   it("passes the embedding identity, so the store can drop vectors of another model", async () => {

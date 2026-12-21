@@ -4,7 +4,7 @@
  * Seven templates ship: `minimal`, `ollama-local`, `chatbot`, `multi-agent`,
  * `rag-agent`, `workflow-automation`, `telegram-bot`.
  * Each is a literal directory copied to `<dest>/` at scaffold time, with
- * `{{projectName}}` and `{{sdkVersion}}` substituted in text files.
+ * `{{projectName}}`, `{{sdkVersion}}` and `{{cliVersion}}` substituted in text files.
  *
  * @internal
  */
@@ -56,7 +56,7 @@ export const TEMPLATES: ReadonlyArray<TemplateMeta> = [
   },
   {
     name: "telegram-bot",
-    description: "Telegram bot via loopzero-gateway + grammy.",
+    description: "Telegram bot via loopzero-gateway + loopzero-gateway-telegram.",
     hint: "Get a bot token from @BotFather, set TELEGRAM_BOT_TOKEN in .env.",
   },
 ] as const;

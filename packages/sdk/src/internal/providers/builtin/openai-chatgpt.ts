@@ -16,7 +16,11 @@ import { homedir } from "node:os";
 import { AuthenticationError } from "../../../errors.js";
 import { readStoredOAuth } from "../../auth/credential-store.js";
 import { resolveCredential } from "../../auth/resolve-credential.js";
-import type { CredentialStoreConfig, OAuthProviderConfig } from "../../auth/types.js";
+import type {
+  CredentialStoreConfig,
+  OAuthProviderConfig,
+  ResolvedCredential,
+} from "../../auth/types.js";
 import type { ProviderProfile } from "../types.js";
 
 /**
@@ -53,38 +57,89 @@ const OPENAI_OAUTH_CONFIG: OAuthProviderConfig = {
  */
 export const CHATGPT_CODEX_BASE_URL = "https://chatgpt.com/backend-api/codex";
 
+/** The command that signs a user in to the ChatGPT subscription, named in every sign-in error. */
+const SIGN_IN_HINT = 'run the OpenAI device login (e.g. "/login openai")';
+
+/** Resolve the stored credential, refreshed when it expired or when the backend rejected `rejectedAccess`. */
+async function resolveCodexCredential(
+  env: Record<string, string | undefined>,
+  rejectedAccess?: string,
+): Promise<ResolvedCredential> {
+  const resolved = await resolveCredential({
+    provider: "openai",
+    store: DEFAULT_STORE,
+    oauth: OPENAI_OAUTH_CONFIG,
+    env,
+    ...(rejectedAccess !== undefined ? { rejectedAccess } : {}),
+  });
+  if (resolved === undefined) {
+    // AuthenticationError, not a bare Error. `isTransientError` is
+    // `err instanceof LoopZeroAgentError && err.isRetryable`, so a bare Error here is permanently
+    // non-retryable AND invisible to a consumer branching on `instanceof AuthenticationError` —
+    // which is what a caller does when a login has expired. router.ts:378 already throws typed for
+    // the same missing-OAuth-credential condition.
+    throw new AuthenticationError(
+      `openai-chatgpt: no ChatGPT credential found — ${SIGN_IN_HINT} first.`,
+      { code: "missing_credential" },
+    );
+  }
+  return resolved;
+}
+
+function signedRequest(
+  resolved: ResolvedCredential,
+  env: Record<string, string | undefined>,
+  init: Parameters<typeof fetch>[1],
+): RequestInit {
+  const accountId = readStoredOAuth(DEFAULT_STORE, env)?.account_id;
+  const headers = new Headers(init?.headers);
+  headers.set("authorization", `Bearer ${resolved.apiKey}`);
+  if (accountId !== undefined) headers.set("ChatGPT-Account-Id", accountId);
+  return { ...init, headers };
+}
+
+/** The sign-in was rejected and renewing it did not help: only a new sign-in can. */
+function signInAgain(detail: string, cause?: unknown): AuthenticationError {
+  return new AuthenticationError(
+    `openai-chatgpt: the ChatGPT backend rejected the stored sign-in and ${detail}; sign in again: ${SIGN_IN_HINT}.`,
+    { code: "oauth_sign_in_again", ...(cause !== undefined ? { cause } : {}) },
+  );
+}
+
 /**
  * Build the per-request fetch: resolve a FRESH (refreshed) Bearer + the LIVE account-id from the ambient
  * store, and inject them as headers. Re-resolves on EVERY call → mid-turn refresh with no rebuild. A
  * `Headers` object is used so `authorization` is set case-insensitively (never doubled). If no credential is
  * logged in, throw a clear error rather than putting the router's `__oauth_lazy_token__` placeholder on the
  * wire (fail-closed — missing-credential semantics).
+ *
+ * The backend can revoke a token before the expiry the store holds (a lapsed and renewed subscription
+ * does). On a 401 to an OAuth token the request is signed again once, with a token renewed through the
+ * refresh token, and sent again. When the renewal fails or the renewed token is rejected too, it throws
+ * `AuthenticationError` with code `oauth_sign_in_again`. A body that can be read only once (a stream)
+ * cannot be sent twice, so that 401 is returned as it came.
  */
 export function codexFetch(): typeof fetch {
   return (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     const env = process.env as Record<string, string | undefined>;
-    const resolved = await resolveCredential({
-      provider: "openai",
-      store: DEFAULT_STORE,
-      oauth: OPENAI_OAUTH_CONFIG,
-      env,
-    });
-    if (resolved === undefined) {
-      // AuthenticationError, not a bare Error. `isTransientError` is
-      // `err instanceof LoopZeroAgentError && err.isRetryable`, so a bare Error here is permanently
-      // non-retryable AND invisible to a consumer branching on `instanceof AuthenticationError` —
-      // which is what a caller does when a login has expired. router.ts:378 already throws typed for
-      // the same missing-OAuth-credential condition.
-      throw new AuthenticationError(
-        'openai-chatgpt: no ChatGPT credential found — run the OpenAI device login (e.g. "/login openai") first.',
-        { code: "missing_credential" },
-      );
+    const resolved = await resolveCodexCredential(env);
+    const first = await fetch(input, signedRequest(resolved, env, init));
+    if (first.status !== 401 || resolved.kind !== "oauth" || init?.body instanceof ReadableStream) {
+      return first;
     }
-    const accountId = readStoredOAuth(DEFAULT_STORE, env)?.account_id;
-    const headers = new Headers(init?.headers);
-    headers.set("authorization", `Bearer ${resolved.apiKey}`);
-    if (accountId !== undefined) headers.set("ChatGPT-Account-Id", accountId);
-    return fetch(input, { ...init, headers });
+    await first.body?.cancel();
+    let renewed: ResolvedCredential;
+    try {
+      renewed = await resolveCodexCredential(env, resolved.apiKey);
+    } catch (cause) {
+      throw signInAgain("renewing it failed", cause);
+    }
+    const second = await fetch(input, signedRequest(renewed, env, init));
+    if (second.status === 401) {
+      await second.body?.cancel();
+      throw signInAgain("rejected the renewed one too");
+    }
+    return second;
   }) as typeof fetch;
 }
 
@@ -120,6 +175,9 @@ export const OPENAI_CHATGPT: ProviderProfile = {
   // The issue's measurement — a third of our bytes, 2.8x our tokens — is what this closes together
   // with `prompt_cache_key`.
   encryptedReasoning: true,
+  // getloopscale/loopzero-sdk#181 — without `reasoning.summary` the backend streams no reasoning, so a
+  // run on this profile showed no thinking at any effort. Codex asks for `"auto"` on the same endpoint.
+  reasoningSummaries: true,
   transform: {
     // Only `fetch` (async) can await the credential refresh; `headers` is sync and cannot.
     fetch: () => codexFetch(),

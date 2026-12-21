@@ -9,6 +9,10 @@ import { MEMORY_EMBEDDING_ADAPTERS } from "../memory/adapters/catalog.js";
 import type { EmbeddingRuntime } from "../memory/embedding-adapter.js";
 import type { MemoryIndex } from "../memory/memory-index.js";
 import { type MemoryRoot, resolveMemoryRoot } from "../memory/storage/memory-root.js";
+import {
+  sessionTranscriptsWritten,
+  settledSessionTranscripts,
+} from "../memory/storage/pending-session-transcripts.js";
 import { createMemoryGetTool, createMemorySearchTool } from "../memory/tools.js";
 import { CircuitBreaker } from "../retry/circuit-breaker.js";
 import type { TelemetryHandle } from "../telemetry/tracer.js";
@@ -59,10 +63,19 @@ export class LocalAgentMemory {
       // ONE resolution per agent, shared by the index and the read tool. They used to derive a
       // root each, and `appendFact` derived a third — see `storage/memory-root.ts` (#463).
       const memoryRoot = this.memoryRoot();
-      this.index = await openIndexOrKeywordOnly(this.indexOpenOptions(memoryRoot, embedding));
-      await this.index.sync();
+      const index = await openIndexOrKeywordOnly(this.indexOpenOptions(memoryRoot, embedding));
+      this.index = index;
+      let indexedTranscripts = sessionTranscriptsWritten(memoryRoot);
+      await index.sync();
+      // #109: wait for the transcript of a turn that just finished, then index what landed since.
+      const beforeSearch = async (): Promise<void> => {
+        const written = await settledSessionTranscripts(memoryRoot);
+        if (written === indexedTranscripts) return;
+        indexedTranscripts = written;
+        await index.sync();
+      };
       this.toolsCache = [
-        createMemorySearchTool({ index: this.index }),
+        createMemorySearchTool({ index, beforeSearch }),
         createMemoryGetTool({ root: memoryRoot }),
       ];
       return this.toolsCache;

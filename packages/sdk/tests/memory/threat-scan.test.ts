@@ -19,6 +19,7 @@ import {
   scanForThreats,
   THREAT_PATTERN_IDS,
 } from "../../src/internal/memory/storage/threat-scan.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import { removeTempDirRobustSync } from "../helpers/temp-workspace.js";
 
 /**
@@ -114,7 +115,7 @@ describe("appendFactToMarkdown — the write boundary", () => {
     // The point of scanning at the WRITE boundary: nothing reached disk to be recalled later.
     // Measured: ENOENT. This asserts the directory is ABSENT, so the code matters — a bare toThrow
     // would also pass on EACCES, which would mean the opposite (it exists and is unreadable).
-    await expect(readdir(join(dir, ".loopzero", "memory"))).rejects.toMatchObject({
+    await expect(readdir(join(stateRoot(dir), "memory"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
@@ -128,13 +129,13 @@ describe("appendFactToMarkdown — the write boundary", () => {
       text: "Never commit directly to develop; it only advances by promotion PR.",
       kind: "feedback",
     });
-    const files = await readdir(join(dir, ".loopzero", "memory"));
+    const files = await readdir(join(stateRoot(dir), "memory"));
     expect(files).toContain("MEMORY.md");
     const written = files.filter((f) => f !== "MEMORY.md");
     expect(written).toHaveLength(1);
-    expect(
-      await readFile(join(dir, ".loopzero", "memory", written[0] as string), "utf8"),
-    ).toContain("Never commit directly to develop");
+    expect(await readFile(join(stateRoot(dir), "memory", written[0] as string), "utf8")).toContain(
+      "Never commit directly to develop",
+    );
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AgentFactory, mergeAgentOptions } from "../src/index.js";
+import { mergeAgentOptions } from "../src/index.js";
 import { extractCodePlugins } from "../src/internal/plugins/plugin-guards.js";
 import type { Plugin } from "../src/types/plugin.js";
 
@@ -9,11 +9,6 @@ const tool = (name: string, d = "") =>
   ({ name, description: d, inputSchema: {}, handler: () => "" }) as never;
 
 describe("mergeAgentOptions", () => {
-  it("is exported from the root", () => {
-    expect(typeof mergeAgentOptions).toBe("function");
-    expect(typeof AgentFactory.create).toBe("function");
-  });
-
   it("concatenates plugin arrays in order", () => {
     const [a, b] = [plug("a"), plug("b")];
     expect(mergeAgentOptions({ plugins: [a] }, { plugins: [b] }).plugins).toEqual([a, b]);

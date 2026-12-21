@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AuthenticationError, ConfigurationError } from "../src/errors.js";
 import { Agent, Provider } from "../src/index.js";
 import { API_KEY_ENV_VAR } from "../src/internal/env.js";
+import { stateRoot } from "../src/internal/persistence/paths.js";
 import {
   clearAgentRegistry,
   invalidateRegistryHydration,
@@ -208,9 +209,9 @@ describe("agent-helpers.ts — validateRehydratedAgent (Agent.resume)", () => {
     try {
       // Copy the registry so resume can locate the entry from siblingCwd —
       // `validateRehydratedAgent` still checks the ORIGINAL persisted cwd.
-      const raw = await readFile(join(cwd, ".loopzero", "agents", "registry.json"), "utf8");
-      await mkdir(join(siblingCwd, ".loopzero", "agents"), { recursive: true });
-      await writeFile(join(siblingCwd, ".loopzero", "agents", "registry.json"), raw);
+      const raw = await readFile(join(stateRoot(cwd), "agents", "registry.json"), "utf8");
+      await mkdir(join(stateRoot(siblingCwd), "agents"), { recursive: true });
+      await writeFile(join(stateRoot(siblingCwd), "agents", "registry.json"), raw);
 
       // Replace the original workspace directory with a plain FILE at the
       // exact same path: `stat` succeeds, `isDirectory()` is false.

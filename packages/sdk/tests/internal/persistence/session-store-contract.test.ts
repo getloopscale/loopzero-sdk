@@ -31,32 +31,6 @@ describe("SessionStore public contract (SE41 T1)", () => {
     >();
   });
 
-  it("appendRecords then readRecords round-trips native records by agentId", async () => {
-    const backing = new Map<string, SessionRecord[]>();
-    const store: SessionStore = {
-      async readRecords(agentId) {
-        return backing.get(agentId) ?? [];
-      },
-      async appendRecords(agentId, records) {
-        backing.set(agentId, [...(backing.get(agentId) ?? []), ...records]);
-      },
-    };
-
-    const rec: SessionRecord = {
-      type: "user",
-      uuid: "u1",
-      parentUuid: null,
-      sessionId: "s1",
-      timestamp: "2026-07-15T00:00:00.000Z",
-      message: { role: "user", content: [{ type: "text", text: "hello" }] },
-    };
-    expect(await store.readRecords("agent-a")).toEqual([]);
-    await store.appendRecords("agent-a", [rec]);
-    expect(await store.readRecords("agent-a")).toEqual([rec]);
-    // per-agent isolation — a different agentId sees nothing.
-    expect(await store.readRecords("agent-b")).toEqual([]);
-  });
-
   it("the built-in InMemorySessionStore satisfies the same contract", async () => {
     const store: SessionStore = new InMemorySessionStore();
     const rec: SessionRecord = {

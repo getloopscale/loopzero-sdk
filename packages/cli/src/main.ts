@@ -61,11 +61,15 @@ function registerSubcommands(program: Command, setExit: (n: number) => void): vo
 
   program
     .command("dev")
-    .description("Run the agent entry point under tsx --watch (hot-reload).")
+    .description(
+      "Run the agent entry point under node --watch with TypeScript support (hot-reload).",
+    )
     .option("--entry <path>", "Entry file (default: src/index.ts or package.main)")
     .option("--env <path>", "Env file to load (default: .env)")
-    .action(async (opts: DevOptions) => {
-      setExit(await runDev(opts));
+    .option("--no-watch", "Run the entry once, without restarting on file changes")
+    .argument("[args...]", "Arguments passed to the entry (process.argv[2] onward)")
+    .action(async (args: string[], opts: DevOptions) => {
+      setExit(await runDev({ ...opts, args }));
     });
 
   program

@@ -24,10 +24,13 @@ import {
 import { runDiscovery } from "./context-discovery-runner.js";
 import { ContextSourceFrontmatterSchema } from "./context-frontmatter.js";
 import { DEFAULT_MAX_BYTES_PER_FILE, loadPlainMarkdown } from "./context-loaders.js";
+import { discoverUserContext, projectRuleNames } from "./user-context.js";
 
 /**
  * File-based context manager. Reads `.loopzero/context.json` from the
- * workspace cwd when `local.settingSources` includes `"project"`, loads each
+ * workspace cwd when `local.settingSources` includes `"project"`, and the user
+ * level (`LOOPZERO.md` and `rules/*.md` under `userRoot()`, see `user-context.ts`)
+ * when it includes `"user"`. Loads each
  * referenced source, applies excludes, and exposes a redacted public
  * snapshot via `snapshot()`. Re-reads via `refresh()`.
  *
@@ -70,13 +73,25 @@ export class FileContextManager implements SDKContextManager {
    * kept so an internal caller constructing this directly does not silently lose content. An empty
    * ARRAY is different and is the fix: it means the consumer declared no foreign dialect, so
    * `.claude/rules/*.md` does not reach the prompt.
+   * @param settingSources - Which levels `local.settingSources` grants. A bare boolean is the project
+   * level alone, which is what every caller that predates the user level passes.
    */
   constructor(
     private readonly cwd: string,
     private readonly settings: ContextSettings,
-    private readonly settingSourcesIncludeProject: boolean,
+    settingSources: boolean | { readonly project: boolean; readonly user: boolean },
     private readonly compatSources?: readonly CompatSourceDeclaration[],
-  ) {}
+  ) {
+    const levels =
+      typeof settingSources === "boolean"
+        ? { project: settingSources, user: false }
+        : settingSources;
+    this.settingSourcesIncludeProject = levels.project;
+    this.settingSourcesIncludeUser = levels.user;
+  }
+
+  private readonly settingSourcesIncludeProject: boolean;
+  private readonly settingSourcesIncludeUser: boolean;
 
   /**
    * The dialect kinds granted the `context` surface, or `undefined` when nothing was declared to
@@ -121,7 +136,8 @@ export class FileContextManager implements SDKContextManager {
   async refresh(opts?: { touchedFiles?: ReadonlyArray<string> }): Promise<void> {
     // Asked on every read, not only the first: `Agent.reload` and a send with `contextPaths` come
     // through here too, and must not bring in files the app never opted into.
-    if (!this.loadsProjectContext()) {
+    const loadsProject = this.loadsProjectContext();
+    if (!loadsProject && !this.settingSourcesIncludeUser) {
       this.state = { config: { sources: [] }, loadedSources: [] };
       return;
     }
@@ -130,6 +146,41 @@ export class FileContextManager implements SDKContextManager {
     // mutating the same `contextPaths` array between sends cannot corrupt the
     // `sameScope` short-circuit in `applyScope`.
     this.lastScope = [...touchedFiles];
+    const maxBytesPerFile = this.settings.maxBytesPerFile ?? DEFAULT_MAX_BYTES_PER_FILE;
+    const project = loadsProject
+      ? await this.projectSources(touchedFiles, maxBytesPerFile)
+      : { config: { sources: [] }, sources: [] };
+    const user = this.settingSourcesIncludeUser
+      ? await discoverUserContext({
+          maxBytesPerFile,
+          touchedFiles,
+          // The project shadows a user rule of the same name only when the project level is read.
+          projectRuleNames: loadsProject
+            ? await projectRuleNames(this.cwd, this.grantedContextDialects())
+            : new Set(),
+        })
+      : [];
+
+    const maxBytesTotal = this.settings.maxBytesTotal ?? DEFAULT_MAX_BYTES_TOTAL;
+    const { kept } = applyAggregateCap([...user, ...project.sources], maxBytesTotal);
+
+    // Materialize kept sources as InternalState entries. Public type
+    // `ContextSourceStatus` uses `"summarized"` for "trimmed to fit budget".
+    const loadedSources: InternalState["loadedSources"] = kept.map((s) => ({
+      name: s.id,
+      path: s.source,
+      status: s.truncated ? "summarized" : "included",
+      content: s.content,
+    }));
+
+    this.state = { config: project.config, loadedSources };
+  }
+
+  /** The project level: the legacy `context` sources plus every discovered project file. */
+  private async projectSources(
+    touchedFiles: ReadonlyArray<string>,
+    maxBytesPerFile: number,
+  ): Promise<{ config: FileContextConfig; sources: AggregatorSource[] }> {
     const config = await loadContextConfig(this.cwd);
 
     // Phase 5 (ADRs D150-D156): multi-format discovery for AGENTS.md,
@@ -137,9 +188,7 @@ export class FileContextManager implements SDKContextManager {
     // Existing `.loopzero/context/*.md` legacy sources keep working via
     // the path above; we feed them into the aggregator alongside the
     // newly-discovered sources.
-    const maxBytesPerFile = this.settings.maxBytesPerFile ?? DEFAULT_MAX_BYTES_PER_FILE;
     const legacy = await loadSources(config, this.cwd, maxBytesPerFile);
-    const maxBytesTotal = this.settings.maxBytesTotal ?? DEFAULT_MAX_BYTES_TOTAL;
     const granted = this.grantedContextDialects();
     const discovered = await runDiscovery({
       cwd: this.cwd,
@@ -169,18 +218,7 @@ export class FileContextManager implements SDKContextManager {
         truncated: src.status === "summarized",
       }));
 
-    const { kept } = applyAggregateCap([...discovered, ...legacyAsAggregator], maxBytesTotal);
-
-    // Materialize kept sources as InternalState entries. Public type
-    // `ContextSourceStatus` uses `"summarized"` for "trimmed to fit budget".
-    const loadedSources: InternalState["loadedSources"] = kept.map((s) => ({
-      name: s.id,
-      path: s.source,
-      status: s.truncated ? "summarized" : "included",
-      content: s.content,
-    }));
-
-    this.state = { config, loadedSources };
+    return { config, sources: [...discovered, ...legacyAsAggregator] };
   }
 
   snapshot(): Promise<ContextSnapshot> {

@@ -11,7 +11,7 @@
  * code it returns) and the spawn-failure path.
  *
  * The two collaborators are mocked because they are the process boundary:
- * `startRunner` spawns `tsx --watch`, and `runDev` deliberately passes neither
+ * `startRunner` spawns `node --watch`, and `runDev` deliberately passes neither
  * `watch:false` nor `stdio:"ignore"`, so exercising it for real would leave a
  * live file watcher behind every run. `resolveEntry` has its own suite in
  * `tests/dev/entry-resolver.test.ts`, and `dispatch.test.ts` covers the two
@@ -117,6 +117,28 @@ describe("runDev — the watch path", () => {
   });
 });
 
+describe("runDev — --no-watch and entry arguments", () => {
+  it("asks the runner for a single run and says so instead of 'watching'", async () => {
+    mocks.resolveEntry.mockReturnValue("/proj/src/index.ts");
+    mocks.startRunner.mockReturnValue({ exited: Promise.resolve(0) });
+
+    await runDev({ watch: false });
+
+    expect(mocks.startRunner.mock.calls[0]?.[0]).toMatchObject({ watch: false });
+    expect(plain(out)).toContain("[dev] running /proj/src/index.ts");
+    expect(plain(out)).not.toContain("watching");
+  });
+
+  it("passes entry arguments through to the runner", async () => {
+    mocks.resolveEntry.mockReturnValue("/proj/src/index.ts");
+    mocks.startRunner.mockReturnValue({ exited: Promise.resolve(0) });
+
+    await runDev({ args: ["Translate: hi"] });
+
+    expect(mocks.startRunner.mock.calls[0]?.[0]).toMatchObject({ args: ["Translate: hi"] });
+  });
+});
+
 describe("runDev — the --env flag", () => {
   it("passes the given env file through to the runner", async () => {
     mocks.resolveEntry.mockReturnValue("/proj/src/index.ts");
@@ -206,7 +228,7 @@ describe("runDev — entry resolution failures", () => {
 });
 
 describe("runDev — spawn failures", () => {
-  it("exits 1 when the runner cannot spawn tsx", async () => {
+  it("exits 1 when the runner cannot start", async () => {
     mocks.resolveEntry.mockReturnValue("/proj/src/index.ts");
     mocks.startRunner.mockImplementation(() => {
       throw new Error("spawn ENOENT");
@@ -223,13 +245,13 @@ describe("runDev — spawn failures", () => {
 
     await runDev({});
 
-    expect(plain(err)).toContain("error: could not spawn tsx — spawn ENOENT");
+    expect(plain(err)).toContain("error: could not start the TypeScript runner — spawn ENOENT");
     expect(plain(err)).toContain("Hint: try `pnpm install` to repair loopzero-cli.");
   });
 
   it("stringifies a non-Error thrown by the runner", async () => {
     mocks.resolveEntry.mockReturnValue("/proj/src/index.ts");
-    const notAnError: unknown = "tsx missing";
+    const notAnError: unknown = "hooks missing";
     mocks.startRunner.mockImplementation(() => {
       throw notAnError;
     });
@@ -237,6 +259,6 @@ describe("runDev — spawn failures", () => {
     const code = await runDev({});
 
     expect(code).toBe(1);
-    expect(plain(err)).toContain("could not spawn tsx — tsx missing");
+    expect(plain(err)).toContain("could not start the TypeScript runner — hooks missing");
   });
 });

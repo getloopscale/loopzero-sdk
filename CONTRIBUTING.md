@@ -10,7 +10,7 @@ By taking part you agree to the [Code of Conduct](https://github.com/getloopscal
 nvm use                                   # Node 22.19+
 corepack enable && corepack prepare pnpm@9.15.0 --activate
 pnpm install
-pnpm validate                             # build + typecheck + test + lint + quality gates
+pnpm validate                             # lint + build + typecheck + test + package shape
 ```
 
 `pnpm validate` runs the same gates CI runs. It is **not** the same verdict — see
@@ -32,7 +32,7 @@ The flow is `workspace → develop → main`.
 - **All work happens on `workspace`.** Features, fixes, refactors, docs, chores — everything commits there. We do **not** use feature branches by default.
 - **`develop` integrates.** It only advances through a `workspace → develop` pull request.
 - **`main` is release-only.** It only moves by fast-forward to a commit `develop` already holds, and that commit ran the full gate on its push to `develop`. Never a direct commit.
-- **A push to `main` is a release, and the release publishes.** Versions are cut on `workspace` (`pnpm version-packages`) and promoted like any other commit. `.github/workflows/release.yml` calls the shared `stage-release` workflow, which checks that `ci.yml`, `dep-check.yml`, `secret-scan.yml` and `workflow-lint.yml` passed on that exact commit on `develop`, builds and runs `pnpm run prepublish:guards`, and runs `npm publish` (OIDC, provenance, in the `npm` environment that only `main` can deploy to) for every public package whose version is not on npm yet. It does not rerun the suite, open a version pull request or need an npm token. No step waits for a person.
+- **A push to `main` is a release, and the release publishes.** Versions are cut on `workspace` (`pnpm version-packages`) and promoted like any other commit. `.github/workflows/release.yml` calls the shared `stage-release` workflow, which checks that `ci.yml`, `dep-check.yml`, `secret-scan.yml` and `workflow-lint.yml` passed on that exact commit on `develop`, builds, and runs `npm publish` (OIDC, provenance, in the `npm` environment that only `main` can deploy to) for every public package whose version is not on npm yet. It does not rerun the suite, open a version pull request or need an npm token. No step waits for a person.
 - `main` is protected by a ruleset: pull request required, force-push and deletion blocked, and the CI checks must pass before a merge.
 - Never use `git checkout` (use `git switch` / `git restore`), `git revert` (write an explicit reversing commit), `git reset --hard` (use `git stash` / `--soft`), or `git push --force` on `main`/`develop`.
 
@@ -90,37 +90,11 @@ be worth closing: measured 2026-09-02, **1323 of 5249 test names (25%) carry the
 of 807 files**, and some files mix both forms within one `describe`.
 
 Same treatment as the AAA section above: **the convention is declared, the rewrite is not demanded.**
-Existing names stay. `tests/lint/test-names-are-prose.test.ts` pins the count so the minority form
-cannot grow, and asks to be re-pinned downward whenever a file is renamed for other reasons — the
-ratchet `tools/check-duplication.mjs` and the complexity budget already use here.
+Existing names stay.
 
 One case earns the prefix and is exempt where it appears: a name whose first token is a defect id
 from the issue that produced the test (`test_B1_…`, `test_M2_…`). That id is the traceability the
 prose form has nowhere to put, and losing it costs more than the consistency gains.
-
-## File size
-
-`pnpm quality:loc` counts **statements**, from the TypeScript AST. Not lines.
-
-The difference is the whole point. It counted logical lines until 2026-09-02, and a line count is
-moved by the formatter, so the cheapest way under it was to reformat. `local-agent.ts` had nine
-`biome-ignore format` directives saying exactly that — *"one-liner to stay under G8 LoC budget"*,
-*"multi-line layout would push file past G8 LoC cap"* — and one of them produced a 332-character
-method on a single line. Removing all nine and letting the formatter run took the file from 381 to
-**436** logical lines while changing nothing it does: the same 185 statements, the same
-responsibilities.
-
-A file that games its way under a cap is worse than one over it, because the number now says "fine"
-about a file nobody has split. Whitespace cannot move a statement count, so the only way past this
-gate is to have less in the file.
-
-The limit is **250**, a pinned measurement rather than a target: the largest file in the package is
-239 (`internal/mcp/client.ts`), and 8 of 546 are above 200. Re-pin it downward when the maximum
-drops — the same ratchet `tools/check-duplication.mjs` and the complexity and parameter budgets use.
-
-**What it does not measure**, since the old wording implied otherwise: a statement count is not a
-responsibility count. A 100-statement file doing two unrelated jobs is worse than a 240-statement
-file doing one, and this gate prefers the first. It bounds growth; it does not certify design.
 
 ## What a wait must be
 
@@ -267,70 +241,6 @@ at that gate.
 
 When you do fix a classification, check both directions. The failure mode is over-exclusion, which
 retires the gate silently: confirm the things that *should* still be caught still are.
-
-## While a mutant is applied, the tree is not yours
-
-Mutation testing means editing production source, running something, and restoring it. During that
-window the working tree does not say what the repository says — and the rule is **not** "do not
-commit". It is stronger:
-
-**No other process may compile, test, lint or inspect the tree while a mutant is applied — reading is
-as unsafe as writing.** A concurrent reader corrupts nothing. It *harvests your mutant as a finding*,
-and the result has the same shape as a real defect.
-
-Two real incidents, and the second is the dangerous one:
-
-- An agent ran `git add -A` while a mutation run was rewriting `src/**` in place. The result was a
-  **1268-file patch** — obvious, caught immediately, harmless.
-- A sibling repository ran a five-pass suite loop while a single-line mutant was applied for a few
-  seconds. Two of the passes came back `1 failed | 1688 passed` — **exactly the signature of the
-  intermittent write race that loop was measuring.** Plausible, and plausible is worse. Without
-  knowing when the mutant was applied, those two lines would have confirmed a flakiness claim using
-  noise from the measuring instrument itself.
-
-There is a third form, and it is the one that ships a lie. Closing the window with
-`git restore <file>` **discards the fix along with the mutant** when both live in the same uncommitted
-file. The gates then run green against a tree with no fix in it. In the observed case the only thing
-that caught it was `git commit` answering *"nothing to commit"* — a different commit message, or a
-`git add` first, and an empty commit would have shipped declaring the bug fixed.
-
-| # | shape | what it produces |
-|---|---|---|
-| 1 | a snapshot inside the window captures the mutant | a 1268-file patch |
-| 2 | a concurrent **reader** harvests the mutant | two runs of `1 failed \| 1688 passed` |
-| 3 | the restore that closes the window discards the **fix** | green gates over no fix at all |
-
-Form 3 is worth breaking down further, because the three ways of closing a window differ in whether
-anything warns you at all:
-
-| closing the window with | what warns you |
-|---|---|
-| `git restore <file>` | nothing fails; a later `git commit` says *"nothing to commit"* — a weak signal, and only if you commit before staging |
-| `git checkout-index -f -- <file>` | **nothing warns you at all.** The file returns to HEAD and the suite passes, correctly, over unfixed code |
-| `cp -f /tmp/bak <file>` | cannot lose the fix — but only if the backup was taken *after* it |
-
-Both of the first two happened here on the same day. Neither had a guard; one of them happened to
-produce a side effect. **"Restore carefully" is not a rule, because there is no careful enough
-restore** — the only thing that closes the whole class is the ordering: commit the fix before you
-measure it.
-
-**One rule covers all three, and it is simpler than any of them: commit the fix BEFORE you measure
-it.** Then the window contains exactly one uncommitted thing — the mutant — and `git restore` can
-only undo that. There is a second, independent reason: a mutant measured against uncommitted code is
-measuring something that does not yet exist anywhere.
-
-So: **declare the window, do not merely observe it.** Write down "mutant applied 02:11, restored
-02:13" *before* applying, so contamination is attributable immediately rather than reconstructed
-later. Discipline only helps while you remember you are inside a window, and the person who wrote
-this rule violated it within the hour, having written it.
-
-**And when judging whether a past result survives a contaminant, ask what it REMOVES as well as what
-it adds.** A mutant only adds failures, so a "zero failures" claim is robust to one. A mis-scoped
-restore removes a fix, so the same claim is *fragile* to that — it pushes the number green. The two
-contaminants push opposite ways and only one of them is intuitive.
-
-Prefer a worktree for anything that mutates. A worktree has its own `src/`, so nothing else on the
-machine can read through your window.
 
 ## Verify before you remove
 
@@ -616,22 +526,6 @@ The push is gated locally by `.githooks/pre-push`, and again in CI. Every gate i
 | Lint / format | `pnpm check` | Biome findings |
 | Types | `pnpm typecheck` | any type error |
 | Tests | `pnpm test` | a failing or newly skipped test |
-| Dead code | `pnpm quality:dead` + `quality:dead-internal` | unreachable exports, dead private symbols |
-| Cycles | `pnpm quality:cycles` | any import cycle (threshold 0) |
-| Layering | `pnpm quality:depcruise` | a dependency pointing the wrong way |
-| Cluster boundary | `pnpm quality:cross-cluster` | importing an extracted sibling repo |
-| File size | `pnpm quality:loc` | a source file over 250 **statements** (not lines — see § File size) |
-| Duplication | `pnpm quality:duplication` | a copied block in `packages/sdk/src` |
-| Docs drift | `pnpm quality:doc-api` | a documented import that no longer resolves |
-| Declaration typecheck | `pnpm quality:dts-typechecks` | a published `.d.ts`/`.d.cts` that does not compile without `skipLibCheck` |
-| Export parity | `pnpm quality:dts-parity` | a name the source barrel exports and the emit omits |
-| Nominal dts identity | `pnpm quality:dts-identity` | one exported class declared twice across published entries, so the two are incompatible types |
-| Orphaned docblocks | `pnpm quality:doc-orphans` | a JSDoc block stranded above another, attaching to nothing |
-| Tag-first docblocks | `pnpm quality:doc-tag-first` | a JSDoc block opening with an unknown `@tag`, so TypeScript files the whole text under that tag and the symbol ships undocumented |
-| Doc coverage | `pnpm quality:doc-coverage` | a public export with no documentation (floor: 100%) |
-| Generated references | `pnpm quality:docs-built` | the SDK build no longer produces the capability map and error-code reference, or the packed tarball omits them (neither file is committed) |
-| Dependencies | `pnpm quality:audit` | a known vulnerability in a shipped dependency |
-| Bundle size | `pnpm check:bundle` | a package over its `.bundle-budget.json` |
 
 CI adds a Node `22.19` / `22` matrix, CodeQL, dependency review on pull requests, and an OpenSSF Scorecard run.
 

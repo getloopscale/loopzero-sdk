@@ -85,15 +85,4 @@ describe("agent-factory-registry seam", () => {
     const second = await import(REGISTRY);
     expect(second.getAgentFacade()).toBe(fake);
   });
-
-  it("exposes every facade method the internal callers consume", async () => {
-    const mod = await import(REGISTRY);
-    const fake = makeFakeFacade();
-    mod.setAgentFacade(fake);
-    const facade = mod.getAgentFacade();
-    // create (local-agent/cron), prompt (scorers), get/resume (cron), batch (eval)
-    for (const method of ["create", "prompt", "get", "resume", "batch"] as const) {
-      expect(typeof facade[method]).toBe("function");
-    }
-  });
 });

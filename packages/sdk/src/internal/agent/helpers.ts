@@ -37,6 +37,13 @@ import { extractCodePlugins } from "../plugins/plugin-guards.js";
 
 // ───── agent creation helpers ─────────────────────────────────────────
 
+/**
+ * The agentIds a create in this process has claimed and not yet registered. The registry only
+ * learns an id once its agent is built, so without the claim every concurrent create of one id
+ * would pass the duplicate check before any of them registered.
+ */
+const idsBeingCreated = new Set<string>();
+
 /** @internal */
 export async function runCreateUnderSpan(options: AgentOptions, span: OTelSpan): Promise<SDKAgent> {
   // SE8 — normalize a bare-string model id to `{ id }` at this one create seam,
@@ -44,7 +51,15 @@ export async function runCreateUnderSpan(options: AgentOptions, span: OTelSpan):
   options = { ...options, model: normalizeModel(options.model) };
   validateAgentOptions(options);
   validateCloudToolParity(options);
-  await guardAgainstIdCollision(options);
+  const claimedId = await claimAgentId(options);
+  try {
+    return await createUnderClaim(options, span);
+  } finally {
+    if (claimedId !== undefined) idsBeingCreated.delete(claimedId);
+  }
+}
+
+async function createUnderClaim(options: AgentOptions, span: OTelSpan): Promise<SDKAgent> {
   await runOnBeforeCreateGate(options);
   const optionsWithHandoffs = await maybeInjectHandoffTools(options);
   const agent =
@@ -56,18 +71,23 @@ export async function runCreateUnderSpan(options: AgentOptions, span: OTelSpan):
   return agent;
 }
 
-async function guardAgainstIdCollision(options: AgentOptions): Promise<void> {
+/** Refuses an agentId that is registered or being created, then claims it for this create. */
+async function claimAgentId(options: AgentOptions): Promise<string | undefined> {
   // Hydrate even without an agentId: the save that registers the new agent writes the in-memory
   // entries of its cwd as the whole file, so an unread registry would lose every earlier agent.
   const persistenceCwd = resolveAgentPersistenceCwd(options);
   await hydrateRegistryFromDisk(persistenceCwd);
-  if (options.agentId === undefined) return;
-  if (getRegisteredAgent(options.agentId) !== undefined) {
+  if (options.agentId === undefined) return undefined;
+  // The check and the claim run after the last await, with nothing in between, so no other create
+  // can see the id as free once this one has.
+  if (getRegisteredAgent(options.agentId) !== undefined || idsBeingCreated.has(options.agentId)) {
     throw new ConfigurationError(
       `Agent "${options.agentId}" already exists. Use Agent.resume("${options.agentId}") to reattach, or pick a different agentId.`,
       { code: "agent_id_already_exists" },
     );
   }
+  idsBeingCreated.add(options.agentId);
+  return options.agentId;
 }
 
 async function runOnBeforeCreateGate(options: AgentOptions): Promise<void> {
@@ -161,6 +181,10 @@ function keyWillFlowToProvider(apiKey: string, provider: string | undefined): bo
  * The provider the run will hand `apiKey` to. The key's own vendor can outrank the model's prefix, so
  * judging the key against the prefix refused an OpenRouter key for `anthropic/...`, which OpenRouter
  * serves. An explicit route to another provider still wins over the key.
+ *
+ * Only the top-level key is read that way, because `resolveRunProvider` reads only that one. A key
+ * from `providers.apiKeys` goes to the provider it is filed under, so it is judged against that
+ * provider: an OpenRouter key in the `anthropic` pool reached Anthropic unchecked (loopzero-sdk#183).
  */
 function keyDestination(
   options: AgentOptions,
@@ -168,6 +192,7 @@ function keyDestination(
   modelProvider: string | undefined,
 ): string | undefined {
   if (modelProvider === undefined) return undefined;
+  if (apiKey !== resolveApiKey(options.apiKey)) return modelProvider;
   const owner = keyProviderForModel(apiKey, modelProvider);
   const route = options.providers?.routes?.[0]?.provider;
   return owner !== undefined && (route === undefined || route === owner) ? owner : modelProvider;

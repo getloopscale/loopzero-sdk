@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, sep } from "node:path";
 
 import { ConfigurationError } from "../../../errors.js";
-import { encodeProjectDir } from "../../persistence/session-transcript.js";
+import { warnLegacyState } from "../../persistence/legacy-state.js";
+import { encodeProjectDir, loopzeroConfigRoot, stateRoot } from "../../persistence/paths.js";
 import { findGitRoot } from "../../runtime/context/context-discovery.js";
 import { sanitizeIdentifier } from "../../security/path-guard.js";
 import type { MemoryConfig } from "../types.js";
@@ -30,8 +32,8 @@ import type { MemoryConfig } from "../types.js";
  * by hand against a non-default directory must pass it.
  */
 
-/** The layout under a workspace when nothing overrides it. */
-const DEFAULT_SUBPATH = [".loopzero", "memory"] as const;
+/** The store's directory name under a state root. */
+const MEMORY_DIR = "memory";
 
 /**
  * A path that {@link resolveMemoryRoot} produced — the only thing the subsystem's path helpers
@@ -73,11 +75,19 @@ export function asMemoryRoot(dir: string): MemoryRoot {
 export type MemoryLocationConfig = Partial<MemoryConfig>;
 
 /**
- * The project store: `<cwd>/.loopzero/memory`. The default root, and always a READ root even when
- * the write root moved — see {@link memoryReadRoots}.
+ * The project store: `<stateRoot(cwd)>/memory`. The default root, and always a READ root even when
+ * the write root moved, see {@link memoryReadRoots}.
  */
 export function projectMemoryDir(cwd: string): MemoryRoot {
-  return join(cwd, ...DEFAULT_SUBPATH) as MemoryRoot;
+  return join(stateRoot(cwd), MEMORY_DIR) as MemoryRoot;
+}
+
+/**
+ * Where an earlier version kept the project store: `<cwd>/.loopzero/memory`. Read when it exists,
+ * never written, so memories recorded before the move stay visible (see `legacy-state.ts`).
+ */
+function legacyProjectMemoryDir(cwd: string): MemoryRoot {
+  return join(loopzeroConfigRoot(cwd), MEMORY_DIR) as MemoryRoot;
 }
 
 /**
@@ -120,7 +130,7 @@ export function projectMemoryDir(cwd: string): MemoryRoot {
  *
  * `MEMORY.md` names two different contracts. The CLI's is a plain file under the directory above,
  * capped and swept by the CLI. This SDK's is the durable-memory subsystem — a SQLite+FTS5 store
- * under `.loopzero/memory/` with `memory_search` / `memory_get` tools, no index cap, and a different
+ * under `<stateRoot(cwd)>/memory/` with `memory_search` / `memory_get` tools, no index cap, and a different
  * directory entirely.
  *
  * Same filename, different directory, different semantics. A parity checklist that greps for
@@ -239,7 +249,7 @@ function claudeProjectMemoryDirFor(root: string): string {
  * untracked and readable with `strings`.
  *
  * So the index follows the store — EXCEPT into the Claude Code CLI's own directory, which is the
- * case `docs/memory-decisions.md` § 1 reasons about and settles: that CLI has no index format, so
+ * one case kept apart on purpose: that CLI has no index format, so
  * a binary there is an artefact the partner does not understand inside a directory it manages. The
  * decision keeps exactly the scope its own argument covers, and no more; every other directory is
  * a plain directory this SDK is free to own.
@@ -259,14 +269,42 @@ export function memoryIndexRoot(cwd: string, store: MemoryRoot): MemoryRoot {
  * readable, and the CLI's store last so interop survives the write being decoupled from it.
  */
 export function memoryReadRoots(cwd: string, config?: MemoryLocationConfig): readonly MemoryRoot[] {
+  const writeRoot = resolveMemoryRoot(cwd, config);
   // A per-user store reads only its own partition: the project and CLI stores are shared, so
-  // falling back to them would hand one user's agent facts that belong to everyone else.
-  if (config?.userId !== undefined) return [resolveMemoryRoot(cwd, config)];
+  // falling back to them would hand one user's agent facts that belong to everyone else. The same
+  // partition in the old project store is still that user's, so it stays readable.
+  if (config?.userId !== undefined) {
+    const legacy =
+      config.directory === undefined
+        ? legacyReadRoot(
+            join(
+              legacyProjectMemoryDir(cwd),
+              "users",
+              sanitizeIdentifier(config.userId),
+            ) as MemoryRoot,
+            writeRoot,
+          )
+        : [];
+    return [...new Set([writeRoot, ...legacy])];
+  }
   return [
     ...new Set([
-      resolveMemoryRoot(cwd, config),
+      writeRoot,
       projectMemoryDir(cwd),
+      ...legacyReadRoot(legacyProjectMemoryDir(cwd), projectMemoryDir(cwd)),
       claudeProjectMemoryDir(cwd),
     ]),
   ];
+}
+
+/**
+ * The old store as a read root when it exists. Unlike a single state file it stays readable after
+ * the new store exists: a directory of memories is merged, not replaced, so the first fact written
+ * after an upgrade must not hide every fact recorded before it. The warning fires only while the
+ * new store is still absent, which is when the old one is the only memory this agent has.
+ */
+function legacyReadRoot(legacy: MemoryRoot, current: MemoryRoot): MemoryRoot[] {
+  if (!existsSync(legacy)) return [];
+  if (!existsSync(current)) warnLegacyState(legacy, current);
+  return [legacy];
 }

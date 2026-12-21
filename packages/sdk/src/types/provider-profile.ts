@@ -129,6 +129,14 @@ export interface ProviderProfile {
    */
   encryptedReasoning?: boolean;
   /**
+   * Opt-in reasoning summaries for `apiMode: "responses_api"` (getloopscale/loopzero-sdk#181). When
+   * `true`, a request that carries a reasoning effort also sends `reasoning.summary: "auto"`, and the
+   * summaries the provider streams back arrive as thinking events. Default off: on the OpenAI API a
+   * summary can require a verified organization, so a profile enables it only for a backend known
+   * to accept it. The builtin `openai-chatgpt` profile does. Ignored by every other `apiMode`.
+   */
+  reasoningSummaries?: boolean;
+  /**
    * Opt-in reasoning replay for `apiMode: "chat_completions"`. When `true`, each assistant turn in
    * the history that carried reasoning is sent back with that text in a `reasoning_content` field,
    * next to its `content` and `tool_calls`.

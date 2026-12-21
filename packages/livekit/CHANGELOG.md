@@ -1,5 +1,34 @@
 # loopzero-livekit
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`19abfc9`](https://github.com/getloopscale/loopzero-sdk/commit/19abfc954cd4da5613cc268a4e3bfb200e93db02)]:
+  - loopzero-sdk-tools@0.8.0
+
+## 0.1.3
+
+### Patch Changes
+
+- [`f5ebff0`](https://github.com/getloopscale/loopzero-sdk/commit/f5ebff087b09b0b3add4ecd9fcaf1d75803d171f) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Type declarations are now emitted by tsup's `dts` option: each entry point ships one bundled `.d.ts` and one `.d.cts`, in place of the per-module declaration tree the build wrote before. Every subpath and condition in `exports` still resolves to its types. A deep import into a declaration file under `dist/` that is not an `exports` entry no longer resolves.
+  
+  `loopzero-sdk` no longer ships the `docs/` directory, so `node_modules/loopzero-sdk/docs/harness-capability-map.md` and `docs/error-codes.md` are gone, and the package READMEs no longer point at them.
+
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`d67a346`](https://github.com/getloopscale/loopzero-sdk/commit/d67a346d4ee40d926b710fd2b34e74c54386ef1c)]:
+  - loopzero-sdk-tools@0.7.0
+
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [[`4d42589`](https://github.com/getloopscale/loopzero-sdk/commit/4d42589abdaece7e2c96daeba1417bd60d333dba)]:
+  - loopzero-sdk-tools@0.6.0
+
 ## 0.1.0
 
 ### Minor Changes

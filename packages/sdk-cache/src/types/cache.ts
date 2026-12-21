@@ -146,7 +146,8 @@ export interface CacheSemanticOptions {
    * It is also the plugin name (`cache-semantic-<namespace>`) and, under `"json"` persistence, the
    * FILE name. Two caches sharing a namespace and a `dir` therefore share ONE store rather than
    * racing over one file (#359) — with the consequence that the second one's `maxEntries` is
-   * ignored, since the store already exists.
+   * ignored, since the store already exists. Under `"json"` it must be a plain file name (letters,
+   * digits, `.`, `-` and `_`, not starting with `.`), and anything else is refused.
    */
   readonly namespace?: string;
   /**

@@ -660,10 +660,16 @@ export class Agent {
     // that under-report was indistinguishable from an honest empty. The exact ambiguity the issue
     // asked to remove.
     const { loadSubagents } = await import("./internal/runtime/skills/subagents-loader.js");
+    const { subagentLevels } = await import("./internal/local-agent/local-agent-bootstrap.js");
     const settingSources = agent.options.local?.settingSources;
+    // The levels the runtime reads, narrowed by `local.subagentSources` as it narrows them
+    // (getloopscale/loopzero#159); the user level only when asked for.
     const subagents = await loadSubagents(
       agent.cwd ?? process.cwd(),
-      settingSources === undefined || settingSources.includes("project"),
+      subagentLevels(
+        agent.options,
+        settingSources === undefined || settingSources.includes("project"),
+      ),
       agent.options.agents,
     );
     return {

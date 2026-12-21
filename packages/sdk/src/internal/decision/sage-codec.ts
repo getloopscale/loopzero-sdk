@@ -64,6 +64,9 @@ function isCount(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 0;
 }
 
+/** A question Sage answers: every kind but a box, which Levanto refuses before any request. */
+export type SageQuestion = Exclude<DecisionQuestion, { kind: "box" }>;
+
 /** The levels of an integer score, its whole numbers from `min` to `max`. */
 export function sageLevels(question: Extract<DecisionQuestion, { kind: "score" }>): number[] {
   const first = Math.ceil(question.min);
@@ -71,7 +74,7 @@ export function sageLevels(question: Extract<DecisionQuestion, { kind: "score" }
 }
 
 /** The `question` object for a decision question asked about an image. */
-export function sageDecisionQuestion(question: DecisionQuestion): Record<string, unknown> {
+export function sageDecisionQuestion(question: SageQuestion): Record<string, unknown> {
   const instructions =
     question.instructions !== undefined && question.instructions.trim().length > 0
       ? `${question.question}\n\n${question.instructions}`
@@ -259,7 +262,7 @@ function readScale(result: Record<string, unknown>, levels: readonly number[]): 
 /** The answer to a decision question asked about an image, read as a System One read. */
 export function readSageDecision(
   result: Record<string, unknown>,
-  question: DecisionQuestion,
+  question: SageQuestion,
 ): Read<SageRead> {
   if (question.kind === "boolean") return readYesNo(result);
   if (question.kind === "choice") return readChoice(result, choiceLabels(question));
@@ -267,7 +270,7 @@ export function readSageDecision(
 }
 
 /** The response `kind` for a decision question. */
-export function sageKind(question: DecisionQuestion): "yesno" | "choice" | "scale" {
+export function sageKind(question: SageQuestion): "yesno" | "choice" | "scale" {
   if (question.kind === "boolean") return "yesno";
   return question.kind === "choice" ? "choice" : "scale";
 }

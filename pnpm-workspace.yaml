@@ -1,12 +1,8 @@
 packages:
   - 'packages/*'
-  # Holds TypeScript 7 for declaration emit only. It is a workspace of its own so that its `tsc`
-  # binary never replaces the TypeScript 5 `tsc` every other script runs: pnpm links the newer
-  # version when two dependencies of one workspace declare the same command.
-  - 'tools/declaration-emit'
 
 auditConfig:
   ignoreGhsas:
-    # braces <=3.0.3 (stack exhaustion), reached only through the jscpd dev tool
-    # (jscpd > @jscpd/finder > fast-glob > micromatch > braces). No patched release exists.
+    # braces <=3.0.3 (stack exhaustion), reached only through a dev dependency
+    # (mem0ai > @types/jest > expect > micromatch > braces). No patched release exists.
     - GHSA-vfj7-8cjw-p6xm

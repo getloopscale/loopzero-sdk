@@ -30,7 +30,7 @@
  * Internal module, not part of the public API.
  */
 
-import type { DecisionQuestion, ScoreDecisionQuestion } from "../../types/decision.js";
+import type { DecisionBox, DecisionQuestion, ScoreDecisionQuestion } from "../../types/decision.js";
 import { choiceLabels } from "./decision-contract.js";
 import {
   rangeAnswer,
@@ -63,13 +63,16 @@ export interface SystemOneDialect {
    * is about another question.
    */
   scoreLegend?: boolean;
+  /** Whether the provider answers `box` questions (a place in an image). */
+  box?: boolean;
 }
 
 /** Why a valid question cannot go to a System One provider. */
 export type SystemOneUnsupportedReason =
   | "score_not_integer"
   | "too_many_options"
-  | "too_many_levels";
+  | "too_many_levels"
+  | "box_not_supported";
 
 /** One question as it will be asked. */
 export interface SystemOneQuestionPlan {
@@ -164,6 +167,13 @@ export function planSystemOneQuestion(
 ): SystemOnePlanOutcome {
   const instructions = instructionsOf(question);
   const state = stateOf(question.context);
+  if (question.kind === "box") {
+    if (dialect.box !== true) {
+      const detail = `${dialect.displayName} does not answer box questions; TypeSafe and Liquid do`;
+      return unsupported("box_not_supported", detail);
+    }
+    return { ok: true, plan: { question, state, wire: { type: "box", instructions } } };
+  }
   if (question.kind === "boolean") {
     return { ok: true, plan: { question, state, wire: { type: "noul", instructions } } };
   }
@@ -223,11 +233,22 @@ export interface SystemOneScoreEstimate {
   confidence?: number;
 }
 
+/** A box estimate: the rectangle, and the provider's measures when it gives them. */
+export interface SystemOneBoxEstimate {
+  kind: "box";
+  box: DecisionBox;
+  /** How sure the provider is of the rectangle, from 0 to 1, when it reports it. */
+  confidence?: number;
+  /** Liquid's probability that the target is in the image at all. */
+  found?: number;
+}
+
 export type SystemOneEstimate =
   | SystemOneBooleanEstimate
   | SystemOneChoiceEstimate
   | SystemOneScoreEstimate
-  | SystemOneRangeEstimate;
+  | SystemOneRangeEstimate
+  | SystemOneBoxEstimate;
 
 /**
  * A decoded answer: the provider's estimate, or its refusal of that question. A choice keeps the
@@ -237,6 +258,7 @@ export type SystemOneRead =
   | SystemOneBooleanEstimate
   | SystemOneScoreEstimate
   | SystemOneRangeEstimate
+  | SystemOneBoxEstimate
   | (SystemOneChoiceEstimate & { choice: string })
   | { kind: "refused" };
 
@@ -335,6 +357,44 @@ function readScore(
   return withConfidence(estimate, raw, dialect.requireConfidence);
 }
 
+const BOX_EDGES = ["top", "bottom", "left", "right"] as const;
+
+/** A rectangle with its four edges from 0 to 1, `left < right` and `top < bottom`, nothing else. */
+function readRectangle(box: unknown): Read<DecisionBox> {
+  if (!isRecord(box) || !sameKeys(box, BOX_EDGES)) {
+    return { ok: false, detail: "box must hold exactly top, bottom, left and right" };
+  }
+  if (!BOX_EDGES.every((edge) => isProbability(box[edge]))) {
+    return { ok: false, detail: "each box edge must be a fraction from 0 to 1" };
+  }
+  const { top, bottom, left, right } = box as unknown as DecisionBox;
+  if (!(left < right && top < bottom)) {
+    return { ok: false, detail: "a box needs left < right and top < bottom" };
+  }
+  return { ok: true, value: { top, bottom, left, right } };
+}
+
+/**
+ * A box answer. Liquid answers `box: null` with `found` below 0.5 when the target is not in the
+ * image, which is that question's refusal: there is no rectangle to give.
+ */
+function readBox(raw: Record<string, unknown>): Read<SystemOneRead> {
+  if (raw.type !== "box") return { ok: false, detail: "it is not a box" };
+  const { found } = raw;
+  if (found !== undefined && !isProbability(found)) {
+    return { ok: false, detail: "found must be from 0 to 1" };
+  }
+  if (raw.box === null) return { ok: true, value: { kind: "refused" } };
+  const rectangle = readRectangle(raw.box);
+  if (!rectangle.ok) return rectangle;
+  const estimate: SystemOneBoxEstimate = {
+    kind: "box",
+    box: rectangle.value,
+    ...(found !== undefined ? { found } : {}),
+  };
+  return withConfidence(estimate, raw, false);
+}
+
 function readAnswer(
   plan: SystemOneQuestionPlan,
   raw: unknown,
@@ -343,6 +403,7 @@ function readAnswer(
   if (!isRecord(raw)) return { ok: false, detail: "it is not an object" };
   if (raw.type === "refusal") return { ok: true, value: { kind: "refused" } };
   const { question } = plan;
+  if (question.kind === "box") return readBox(raw);
   if (question.kind === "boolean") return readBoolean(raw, dialect);
   if (question.kind === "choice") return readChoice(raw, choiceLabels(question), dialect);
   if (plan.wire.type === "number") return readRange(raw, [question.min, question.max]);
@@ -388,14 +449,26 @@ export function decodeSystemOneResponse(
   return { ok: true, value: { model, usage: counts, answers: reads } };
 }
 
+/** An answer value: a boolean, a label, a number or a box. */
+export type SystemOneValue = boolean | string | number | DecisionBox;
+
 /** The answer, its reason in words, and the estimate, from a read that is not a refusal. */
 export function systemOneAnswer(args: {
   question: DecisionQuestion;
   read: Exclude<SystemOneRead, { kind: "refused" }>;
   booleanThreshold: number;
   displayName: string;
-}): { value: boolean | string | number; reason: string; estimate: SystemOneEstimate } {
+}): { value: SystemOneValue; reason: string; estimate: SystemOneEstimate } {
   const { question, read, booleanThreshold, displayName } = args;
+  if (read.kind === "box") {
+    const { top, bottom, left, right } = read.box;
+    const sure = read.confidence === undefined ? "" : ` with confidence ${read.confidence}`;
+    return {
+      value: read.box,
+      reason: `${displayName} placed the target at top ${top}, bottom ${bottom}, left ${left}, right ${right}${sure}`,
+      estimate: read,
+    };
+  }
   if (read.kind === "boolean") {
     return {
       value: read.probabilityTrue >= booleanThreshold,

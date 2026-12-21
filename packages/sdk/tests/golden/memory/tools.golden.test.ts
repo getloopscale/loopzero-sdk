@@ -8,6 +8,7 @@ import { IndexManager } from "../../../src/internal/memory/index-manager.js";
 import { memoryMdPath } from "../../../src/internal/memory/storage/markdown-store.js";
 import { resolveMemoryRoot } from "../../../src/internal/memory/storage/memory-root.js";
 import { createMemoryGetTool, createMemorySearchTool } from "../../../src/internal/memory/tools.js";
+import { stateRoot } from "../../../src/internal/persistence/paths.js";
 import { removeTempDirRobust } from "../../helpers/temp-workspace.js";
 
 /**
@@ -45,7 +46,7 @@ describe("memory_search tool", () => {
     onTestFinished(async () => {
       await removeTempDirRobust(__cwdCleanup1);
     });
-    await mkdir(join(cwd, ".loopzero", "memory"), { recursive: true });
+    await mkdir(join(stateRoot(cwd), "memory"), { recursive: true });
     await writeFile(
       memoryMdPath(resolveMemoryRoot(cwd)),
       "# Memory\n\n## Facts\n\n- magic-number is 8675309.\n- vitest preferred test runner.\n- random unrelated thought.\n",
@@ -104,7 +105,7 @@ describe("memory_get tool", () => {
     onTestFinished(async () => {
       await removeTempDirRobust(__cwdCleanup2);
     });
-    await mkdir(join(cwd, ".loopzero", "memory"), { recursive: true });
+    await mkdir(join(stateRoot(cwd), "memory"), { recursive: true });
     const lines = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join("\n");
     await writeFile(memoryMdPath(resolveMemoryRoot(cwd)), `${lines}\n`, "utf8");
   });

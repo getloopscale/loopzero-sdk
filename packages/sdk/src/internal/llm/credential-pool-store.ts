@@ -1,7 +1,9 @@
 /**
  * Persistence for the credential-pool subsystem (ADRs D123, D129).
  *
- * Storage layout (`$LOOPZERO_HOME/credential-pool.json`):
+ * Storage layout (`<stateRoot(cwd)>/credential-pool.json`; an earlier version wrote
+ * `$LOOPZERO_HOME/credential-pool.json` or `<cwd>/.loopzero/credential-pool.json`, which is still
+ * read when the new file is absent, see `legacy-state.ts`):
  *
  * ```json
  * {
@@ -33,7 +35,7 @@
  * types back across the folder boundary, which was the RETURN EDGE of the only folder-level mutual
  * dependency in this slice. The cycle was the symptom; the split home was the disease.
  *
- * It still consumes persistence primitives — `withFileLock`, `readVersionedJson`, `getLoopZeroHome` —
+ * It still consumes persistence primitives (`withFileLock`, `readVersionedJson`, `stateRoot`),
  * and that direction (llm -> persistence) is the correct one: a concept depends on the storage
  * mechanism, never the reverse.
  *
@@ -44,7 +46,8 @@ import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { diag } from "../diagnostics.js";
 import { withFileLock } from "../persistence/file-lock.js";
-import { getLoopZeroHome } from "../persistence/paths.js";
+import { readableStatePath } from "../persistence/legacy-state.js";
+import { legacyStateRoot, stateRoot } from "../persistence/paths.js";
 import { readVersionedJson, writeVersionedJson } from "../persistence/schema-version.js";
 import type { CredentialPoolSnapshot } from "./credential-pool-types.js";
 
@@ -54,8 +57,10 @@ interface PoolStoreData {
   pools: Record<string, CredentialPoolSnapshot>;
 }
 
+const FILE_NAME = "credential-pool.json";
+
 function poolPath(cwd: string): string {
-  return join(getLoopZeroHome(cwd), "credential-pool.json");
+  return join(stateRoot(cwd), FILE_NAME);
 }
 
 /**
@@ -69,7 +74,7 @@ export async function loadCredentialPoolStore(
   cwd: string,
 ): Promise<Map<string, CredentialPoolSnapshot>> {
   const data = await readVersionedJson<PoolStoreData>({
-    path: poolPath(cwd),
+    path: readableStatePath(poolPath(cwd), join(legacyStateRoot(cwd), FILE_NAME)),
     currentVersion: SCHEMA_VERSION,
     migrate: () => ({ pools: {} }),
     defaultValue: () => ({ pools: {} }),

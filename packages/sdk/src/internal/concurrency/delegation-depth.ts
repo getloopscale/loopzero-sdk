@@ -27,40 +27,51 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
-/** @internal */
-export interface DelegationDepth {
+/**
+ * The chain as a nested dispatch sees it: how deep it already is, and the lowest
+ * `maxDelegationDepth` any ancestor declared.
+ *
+ * The limit travels with the depth because each tool only knows its OWN limit. A child declared
+ * with `maxDelegationDepth: 1` that delegates to a grandchild keeping the default of 3 must still
+ * stop the grandchild: checking only the grandchild's own limit let the chain grow past the
+ * child's bound (getloopscale/loopzero-sdk#119).
+ *
+ * @internal
+ */
+export interface DelegationChain {
   readonly depth: number;
+  /** The lowest limit on the chain so far; `Infinity` outside any delegation. */
   readonly maxDepth: number;
 }
 
-const depthStore = new AsyncLocalStorage<DelegationDepth>();
+const OUTSIDE_ANY_DELEGATION: DelegationChain = { depth: 0, maxDepth: Number.POSITIVE_INFINITY };
+
+const chainStore = new AsyncLocalStorage<DelegationChain>();
 
 /**
- * Run `fn` with the depth and limit of the current delegation chain.
+ * Run `fn` with `chain` published as the current delegation chain.
  *
  * Nested scopes shadow the outer one and the outer is restored on return, so two sibling
- * delegations from the same parent each start from the parent's depth rather than from each
+ * delegations from the same parent each start from the parent's chain rather than from each
  * other's.
  *
  * @internal
  */
-export async function withDelegationDepth<T>(
-  depth: DelegationDepth,
+export async function withDelegationChain<T>(
+  chain: DelegationChain,
   fn: () => Promise<T>,
 ): Promise<T> {
-  return depthStore.run(depth, fn);
+  return chainStore.run(chain, fn);
 }
 
 /**
- * A nested tool can tighten the limit but cannot extend its parent's chain.
- * The caller's explicit parent depth still offsets the depth measured at dispatch.
+ * The current delegation chain: depth `0` and no limit outside any delegation.
+ *
+ * Depth `0` is the honest default rather than a fallback to some previous chain's value: a
+ * subagent dispatched with no parent delegation IS at depth zero.
  *
  * @internal
  */
-export function nextDelegationDepth(parentDepth: number, maxDepth: number): DelegationDepth {
-  const parent = depthStore.getStore();
-  return {
-    depth: (parent?.depth ?? 0) + parentDepth + 1,
-    maxDepth: parent === undefined ? maxDepth : Math.min(parent.maxDepth, maxDepth),
-  };
+export function currentDelegationChain(): DelegationChain {
+  return chainStore.getStore() ?? OUTSIDE_ANY_DELEGATION;
 }

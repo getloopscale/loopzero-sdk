@@ -50,3 +50,50 @@ it("asks for appDir when a manifest is given without it", async () => {
 
   await expect(mounted).rejects.toMatchObject({ code: "subscription_app_dir_missing" });
 });
+
+it("serves a scanned subscription under the name its descriptor declares", async () => {
+  const appDir = await mkdtemp(join(tmpdir(), "sub-named-"));
+  onTestFinished(() => removeTempDirRobustSync(appDir));
+  await mkdir(join(appDir, "app", "subscriptions"), { recursive: true });
+  await writeFile(
+    join(appDir, "app", "subscriptions", "prices.mjs"),
+    TICKER.replace("export default {", 'export default {\n  name: "ticker",'),
+  );
+  const { manifest, outFile } = await scanSubscriptions({ appDir });
+  const mounted = await mountSubscriptions({ manifest: outFile, appDir });
+  const server = createServer((req, res) => void mounted.handleSseRequest(req, res));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const { port } = server.address() as AddressInfo;
+    const response = await fetch(`http://127.0.0.1:${port}/api/subscriptions/ticker`);
+    const body = await response.text();
+
+    expect(manifest.subscriptions.map((entry) => entry.name)).toEqual(["ticker"]);
+    expect(mounted.loaded).toEqual(["ticker"]);
+    expect(response.status).toBe(200);
+    expect(body).toContain('"n":1');
+  } finally {
+    server.close();
+  }
+});
+
+it("serves a descriptor under its declared name even when a hand-written manifest names it otherwise", async () => {
+  const appDir = await mkdtemp(join(tmpdir(), "sub-stale-"));
+  onTestFinished(() => removeTempDirRobustSync(appDir));
+  await mkdir(join(appDir, "app", "subscriptions"), { recursive: true });
+  await writeFile(
+    join(appDir, "app", "subscriptions", "prices.mjs"),
+    TICKER.replace("export default {", 'export default {\n  name: "ticker",'),
+  );
+  const mounted = await mountSubscriptions({
+    appDir,
+    manifest: {
+      version: 1,
+      subscriptions: [
+        { name: "prices", path: "app/subscriptions/prices.mjs", exportName: "default" },
+      ],
+    },
+  });
+
+  expect(mounted.loaded).toEqual(["ticker"]);
+});

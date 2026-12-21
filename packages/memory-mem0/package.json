@@ -1,6 +1,6 @@
 {
   "name": "loopzero-memory-mem0",
-  "version": "0.1.11",
+  "version": "0.1.21",
   "description": "Mem0 cloud memory adapter for loopzero-sdk — wraps mem0ai MemoryClient with the MemoryAdapter contract (ADR D141).",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
@@ -37,10 +37,9 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && node ../../tools/declaration-emit/emit.mjs",
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "prepublishOnly": "node ../../tools/check-publish-no-workspace.mjs ."
+    "test": "vitest run"
   },
   "publishConfig": {
     "provenance": true,

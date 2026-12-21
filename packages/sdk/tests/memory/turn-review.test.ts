@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Agent } from "../../src/agent.js";
 import { setDiagnosticsSink } from "../../src/internal/diagnostics.js";
 import { createTurnReviewQueue } from "../../src/internal/memory/review/turn-review.js";
+import { stateRoot } from "../../src/internal/persistence/paths.js";
 import type { AgentOptions } from "../../src/types/agent.js";
 import {
   blockStop,
@@ -173,7 +174,7 @@ describe("memory.review", () => {
   });
 
   // The reviewer is an internal agent. Created with no `memory` settings, the SDK recorded its run like
-  // any other at `<cwd>/.loopzero/memory/sessions/<runId>.md`, a copy of the reviewed turn outside the
+  // any other at `<memory root>/sessions/<runId>.md`, a copy of the reviewed turn outside the
   // user's partition that nothing searches or cleans (getloopscale/loopzero#90).
   it("writes no transcript of the reviewer's own run, and the fact is still saved", async () => {
     await boot({ facts: () => "user is in UTC-3" });
@@ -182,9 +183,15 @@ describe("memory.review", () => {
     await alice.memory?.reviewsIdle?.();
     await alice.dispose();
 
-    const defaultSessions = join(root, ".loopzero", "memory", "sessions");
-    const reviewerTranscripts = (await readdir(defaultSessions).catch(() => [])).length;
-    expect(reviewerTranscripts).toBe(0);
+    // Both the default store under stateRoot and the project's own `.loopzero`, so the check
+    // still catches a transcript written to either place.
+    for (const defaultSessions of [
+      join(stateRoot(root), "memory", "sessions"),
+      join(root, ".loopzero", "memory", "sessions"),
+    ]) {
+      const reviewerTranscripts = (await readdir(defaultSessions).catch(() => [])).length;
+      expect(reviewerTranscripts).toBe(0);
+    }
 
     const again = await create("alice", false);
     await (await again.send("hello")).wait();

@@ -146,78 +146,110 @@ export class SubscriptionRuntime {
     };
     const iterator = descriptor.handler(parsed.data, ctx);
     this.activeCount++;
+    let released = false;
     const release = () => {
+      if (released) return;
+      released = true;
       this.activeCount = Math.max(0, this.activeCount - 1);
     };
     if (opts.transport === "sse") {
-      return { transport: "sse", stream: encodeSseStream(iterator, release) };
+      return { transport: "sse", stream: encodeSseStream(iterator, opts.signal, release) };
     }
-    return { transport: "ws", iterable: encodeWsIterable(iterator, release) };
+    return { transport: "ws", iterable: encodeWsIterable(iterator, opts.signal, release) };
   }
+}
+
+/** What a handler produced, in the order the transports encode it. */
+type HandlerOutcome =
+  | { readonly kind: "value"; readonly value: unknown }
+  | { readonly kind: "end" }
+  | { readonly kind: "error"; readonly cause: unknown };
+
+/**
+ * Run the handler until it finishes or the subscription is cancelled (client gone,
+ * `ctx.disconnect()`, server shutdown). A cancelled subscription stops at the next value the handler
+ * yields: that value is dropped, the handler is returned, and neither `end` nor `error` follows,
+ * because the stream did not complete and nobody is left to receive it.
+ */
+async function* runHandler(
+  iterator: AsyncGenerator<unknown, void, void>,
+  stopped: () => boolean,
+): AsyncGenerator<HandlerOutcome, void, void> {
+  try {
+    for await (const value of iterator) {
+      if (stopped()) return;
+      yield { kind: "value", value };
+    }
+  } catch (cause) {
+    if (!stopped()) yield { kind: "error", cause };
+    return;
+  }
+  if (!stopped()) yield { kind: "end" };
 }
 
 function encodeSseStream(
   iterator: AsyncGenerator<unknown, void, void>,
+  signal: AbortSignal,
   release: () => void,
 ): ReadableStream<Uint8Array> {
+  let cancelled = false;
   return new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
         // Emit the `connected` event so clients can detect handshake completion
         controller.enqueue(encodeSseChunk({ event: "connected", data: "" }));
-        for await (const value of iterator) {
-          const chunk = toSseChunk(value);
-          controller.enqueue(encodeSseChunk(chunk));
+        for await (const outcome of runHandler(iterator, () => cancelled || signal.aborted)) {
+          controller.enqueue(encodeSseChunk(toSseChunk(outcome)));
         }
-        controller.enqueue(encodeSseChunk({ event: "end", data: "" }));
-      } catch (cause) {
-        const msg = cause instanceof Error ? cause.message : String(cause);
-        controller.enqueue(
-          encodeSseChunk({
-            event: "error",
-            data: JSON.stringify({ message: msg }),
-          }),
-        );
       } finally {
         release();
-        controller.close();
+        if (!cancelled) controller.close();
       }
     },
     cancel() {
+      cancelled = true;
       release();
     },
   });
 }
 
-function toSseChunk(value: unknown): {
+function toSseChunk(outcome: HandlerOutcome): {
   event?: string;
   data: string;
   id?: string;
 } {
-  if (isTrackedEnvelope(value)) {
-    const [id, payload] = value as TrackedEnvelope<unknown>;
+  if (outcome.kind === "end") return { event: "end", data: "" };
+  if (outcome.kind === "error") {
+    const message = outcome.cause instanceof Error ? outcome.cause.message : String(outcome.cause);
+    return { event: "error", data: JSON.stringify({ message }) };
+  }
+  if (isTrackedEnvelope(outcome.value)) {
+    const [id, payload] = outcome.value as TrackedEnvelope<unknown>;
     return { event: "message", id, data: JSON.stringify(payload) };
   }
-  return { event: "message", data: JSON.stringify(value) };
+  return { event: "message", data: JSON.stringify(outcome.value) };
 }
 
 async function* encodeWsIterable(
   iterator: AsyncGenerator<unknown, void, void>,
+  signal: AbortSignal,
   release: () => void,
 ): AsyncIterable<WireFrame> {
   try {
-    for await (const value of iterator) {
-      if (isTrackedEnvelope(value)) {
-        const [id, payload] = value as TrackedEnvelope<unknown>;
-        yield { type: "tracked", id, data: payload };
-      } else {
-        yield { type: "data", data: value };
-      }
+    for await (const outcome of runHandler(iterator, () => signal.aborted)) {
+      yield toWireFrame(outcome);
     }
-    yield { type: "end" };
-  } catch (cause) {
-    yield errorFrame(cause);
   } finally {
     release();
   }
+}
+
+function toWireFrame(outcome: HandlerOutcome): WireFrame {
+  if (outcome.kind === "end") return { type: "end" };
+  if (outcome.kind === "error") return errorFrame(outcome.cause);
+  if (isTrackedEnvelope(outcome.value)) {
+    const [id, payload] = outcome.value as TrackedEnvelope<unknown>;
+    return { type: "tracked", id, data: payload };
+  }
+  return { type: "data", data: outcome.value };
 }

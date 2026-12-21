@@ -126,3 +126,32 @@ describe("strict API-key validation is reachable", () => {
     });
   });
 });
+
+// loopzero-sdk#183: a pool key goes to the provider it is filed under. The run picks the provider from
+// the model and the top-level key only, so judging a pool key by its own prefix sent an OpenRouter
+// key to Anthropic with no diagnostic.
+describe("a pool key is judged against the provider it is filed under", () => {
+  const withPool = (provider: string, key: string, modelId: string) =>
+    Agent.create({
+      model: { id: modelId },
+      providers: { routes: [], apiKeys: { [provider]: [key] } },
+      local: { cwd: process.cwd() },
+    });
+
+  it("test_an_openrouter_key_in_the_anthropic_pool_is_refused", async () => {
+    await expect(
+      withPool("anthropic", `sk-or-v1-${"0".repeat(64)}`, "anthropic/claude-sonnet-4-6"),
+    ).rejects.toMatchObject({ name: "AuthenticationError", code: "malformed_api_key" });
+  });
+
+  it("test_an_anthropic_key_in_the_anthropic_pool_is_accepted", async () => {
+    const agent = await withPool(
+      "anthropic",
+      `sk-ant-api03-${"x".repeat(40)}`,
+      "anthropic/claude-sonnet-4-6",
+    );
+
+    expect(agent).toBeDefined();
+    await agent.dispose();
+  });
+});
