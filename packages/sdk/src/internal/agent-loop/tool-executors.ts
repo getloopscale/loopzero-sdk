@@ -35,11 +35,11 @@ export interface ToolResult {
 }
 
 /** `resumeData` of the decision that resumes this call, when one does. */
-function resumeDataFor(inputs: AgentLoopInputs, toolUseId: string): { resumeData?: unknown } {
-  const decision = inputs.resume?.decisions.find(
-    (d) => d.toolUseId === toolUseId && d.behavior === "allow",
-  );
-  return decision?.resumeData !== undefined ? { resumeData: decision.resumeData } : {};
+function resumeDataFor(
+  inputs: AgentLoopInputs,
+  toolUseId: string,
+): { resumeData?: unknown; suspendedPayload?: unknown } {
+  return inputs.resumingCalls?.get(toolUseId) ?? {};
 }
 
 /** @internal */
@@ -96,6 +96,7 @@ interface HandlerToolCtx {
   readonly threadId?: string | undefined;
   readonly toolCallId?: string | undefined;
   readonly resumeData?: unknown;
+  readonly suspendedPayload?: unknown;
   readonly suspend?: ((payload?: unknown) => never) | undefined;
 }
 
@@ -146,10 +147,11 @@ async function runHandlerTool(
 /** Only the keys a custom tool gets: a memory tool sees none of the suspension surface. */
 function suspensionKeys(
   ctx: HandlerToolCtx,
-): Pick<HandlerToolCtx, "toolCallId" | "resumeData" | "suspend"> {
+): Pick<HandlerToolCtx, "toolCallId" | "resumeData" | "suspendedPayload" | "suspend"> {
   return {
     ...(ctx.toolCallId !== undefined ? { toolCallId: ctx.toolCallId } : {}),
     ...("resumeData" in ctx ? { resumeData: ctx.resumeData } : {}),
+    ...("suspendedPayload" in ctx ? { suspendedPayload: ctx.suspendedPayload } : {}),
     ...(ctx.suspend !== undefined ? { suspend: ctx.suspend } : {}),
   };
 }

@@ -82,6 +82,11 @@ export interface ToolCallCompletedUpdate {
   callId: string;
   toolCall: ToolCall;
   modelCallId: string;
+  /**
+   * Set when the tool paused the call with `ctx.suspend(payload)` instead of returning: the call has
+   * no result yet, and the run ends `deferred` on it. `toolCall.result` is then absent.
+   */
+  suspended?: { payload: unknown };
 }
 
 /**

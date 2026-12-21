@@ -214,7 +214,14 @@ export class SessionTranscript {
     this.#push({
       type: "system",
       subtype: "deferred_tool_calls",
-      deferredToolCalls: calls.map((c) => ({ ...c })),
+      // A suspension payload can carry tool inputs (a subagent's pending calls), so it is redacted
+      // like the `tool_use` input it sits beside.
+      deferredToolCalls: calls.map((c) => ({
+        ...c,
+        ...(c.suspended !== undefined
+          ? { suspended: { payload: redactValue(c.suspended.payload) } }
+          : {}),
+      })),
     });
   }
 

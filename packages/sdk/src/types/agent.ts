@@ -1085,7 +1085,10 @@ export interface AgentOptions {
     conversationId: string;
     callId: string;
   }) => void | Promise<void>;
-  /** Fires when a tool handler returns successfully. */
+  /**
+   * Fires when a tool handler returns successfully, or pauses its call with `ctx.suspend(payload)`:
+   * then `suspended` is set, `result` is `undefined`, and the run ends `deferred` on the call.
+   */
   onToolEnd?: (event: {
     toolName: string;
     args: unknown;
@@ -1093,6 +1096,7 @@ export interface AgentOptions {
     conversationId: string;
     callId: string;
     durationMs: number;
+    suspended?: { payload: unknown };
   }) => void | Promise<void>;
   /**
    * Fires when a tool handler throws OR schema validation rejects the args.

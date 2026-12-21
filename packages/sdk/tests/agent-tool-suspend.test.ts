@@ -6,7 +6,7 @@
  * arrives, echoing it.
  */
 
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -54,7 +54,12 @@ function replyFrames(body: Body): string[] {
 describe("a tool that suspends its own call", () => {
   let server: Server;
   let home: string;
-  let seen: Array<{ input: unknown; resumeData: unknown; toolCallId: unknown }>;
+  let seen: Array<{
+    input: unknown;
+    resumeData: unknown;
+    toolCallId: unknown;
+    suspendedPayload?: unknown;
+  }>;
   let counter = 0;
   const previousHome = process.env.LOOPZERO_HOME;
 
@@ -90,30 +95,43 @@ describe("a tool that suspends its own call", () => {
     await rm(home, { recursive: true, force: true });
   });
 
-  /** Asks a person for the date the first time; uses the date a resume brings. */
-  function pickDate(suspendAgainOnResume = false): CustomTool {
+  /**
+   * Asks a person for the date the first time and uses the date a resume brings. With
+   * `confirmOnResume`, the first resume asks once more to confirm the date before using it.
+   */
+  function pickDate(confirmOnResume = false): CustomTool {
     return {
       name: "pick_date",
       description: "Pick a date for an event",
       inputSchema: { type: "object", properties: { event: { type: "string" } } },
       resumeSchema: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
       handler: (input, ctx) => {
-        seen.push({ input, resumeData: ctx?.resumeData, toolCallId: ctx?.toolCallId });
-        if (ctx?.resumeData === undefined || suspendAgainOnResume) {
+        seen.push({
+          input,
+          resumeData: ctx?.resumeData,
+          toolCallId: ctx?.toolCallId,
+          suspendedPayload: ctx?.suspendedPayload,
+        });
+        if (ctx?.resumeData === undefined) {
           return ctx?.suspend?.({ question: `Which date for ${String(input.event)}?` }) ?? "";
         }
-        return `date set to ${(ctx.resumeData as { date: string }).date}`;
+        const { date } = ctx.resumeData as { date: string };
+        const asked = (ctx.suspendedPayload as { question?: string } | undefined)?.question ?? "";
+        if (confirmOnResume && asked.startsWith("Which")) {
+          return ctx.suspend?.({ question: `Confirm ${date}?` }) ?? "";
+        }
+        return `date set to ${date}`;
       },
     };
   }
 
-  function create(agentId: string, opts: { resume?: boolean; suspendAgain?: boolean } = {}) {
+  function create(agentId: string, opts: { resume?: boolean; confirmOnResume?: boolean } = {}) {
     const options: Partial<AgentOptions> = {
       apiKey: KEY,
       model: { id: "stub/model" },
       providers: { routes: [{ capability: "chat", provider: "openrouter" }] },
       local: { cwd: process.cwd() },
-      tools: [pickDate(opts.suspendAgain === true)],
+      tools: [pickDate(opts.confirmOnResume === true)],
     };
     return opts.resume === true
       ? Agent.resume(agentId, options)
@@ -122,12 +140,12 @@ describe("a tool that suspends its own call", () => {
 
   const newId = (): string => `tool-suspend-${String(++counter)}`;
 
-  async function pauseAndRestart(id: string, suspendAgain = false) {
+  async function pauseAndRestart(id: string, confirmOnResume = false) {
     const first = await create(id);
     const paused: RunResult = await (await first.send("plan the launch")).wait();
     await first.dispose();
     invalidateSessionCache(process.cwd(), id);
-    return { paused, restarted: await create(id, { resume: true, suspendAgain }) };
+    return { paused, restarted: await create(id, { resume: true, confirmOnResume }) };
   }
 
   it("ends the run deferred with the payload the tool suspended with", async () => {
@@ -170,6 +188,7 @@ describe("a tool that suspends its own call", () => {
         input: { event: "launch" },
         resumeData: { date: "2027-01-15" },
         toolCallId: "call_pick",
+        suspendedPayload: { question: "Which date for launch?" },
       });
     } finally {
       await restarted.dispose();
@@ -220,21 +239,63 @@ describe("a tool that suspends its own call", () => {
     }
   });
 
-  it("answers a resumed call that suspends again with an error instead of pausing twice", async () => {
+  it("pauses the run again when a resumed call suspends again, and the next resume finishes it", async () => {
     const { restarted } = await pauseAndRestart(newId(), true);
     try {
-      const result = await (
+      const again = await (
         await restarted.send("", {
           toolDecisions: [
             { toolUseId: "call_pick", behavior: "allow", resumeData: { date: "2027-03-01" } },
           ],
         })
       ).wait();
+      const done = await (
+        await restarted.send("", {
+          toolDecisions: [
+            { toolUseId: "call_pick", behavior: "allow", resumeData: { date: "2027-03-02" } },
+          ],
+        })
+      ).wait();
 
-      expect(result.status).toBe("finished");
-      expect(result.result).toContain("cannot be deferred");
+      expect(again.status).toBe("deferred");
+      expect(again.deferredToolCalls?.[0]?.suspended?.payload).toEqual({
+        question: "Confirm 2027-03-01?",
+      });
+      expect(done.status).toBe("finished");
+      expect(done.result).toContain("date set to 2027-03-02");
     } finally {
       await restarted.dispose();
+    }
+  });
+
+  it("closes the started tool call with a suspended end on the hooks and the live stream", async () => {
+    const ends: unknown[] = [];
+    const completed: unknown[] = [];
+    const agent = await Agent.create({
+      agentId: newId(),
+      apiKey: KEY,
+      model: { id: "stub/model" },
+      providers: { routes: [{ capability: "chat", provider: "openrouter" }] },
+      local: { cwd: process.cwd() },
+      tools: [pickDate()],
+      onToolEnd: (e) => {
+        ends.push({ result: e.result, suspended: e.suspended });
+      },
+    });
+    try {
+      await (
+        await agent.send("plan the launch", {
+          onDelta: ({ update }) => {
+            if (update.type === "tool-call-completed") completed.push(update.suspended);
+          },
+        })
+      ).wait();
+
+      const suspended = { payload: { question: "Which date for launch?" } };
+      expect(ends).toEqual([{ result: undefined, suspended }]);
+      expect(completed).toEqual([suspended]);
+    } finally {
+      await agent.dispose();
     }
   });
 
@@ -264,4 +325,39 @@ describe("a tool that suspends its own call", () => {
       await restarted.dispose();
     }
   });
+
+  it("redacts a secret in the suspension payload it stores", async () => {
+    const secret = `ghp_${"a1B2c3D4e5".repeat(3)}abcdef`;
+    const agent = await Agent.create({
+      agentId: newId(),
+      apiKey: KEY,
+      model: { id: "stub/model" },
+      providers: { routes: [{ capability: "chat", provider: "openrouter" }] },
+      local: { cwd: process.cwd() },
+      tools: [
+        {
+          name: "pick_date",
+          description: "Pick a date",
+          inputSchema: { type: "object" },
+          handler: (_input, ctx) => ctx?.suspend?.({ marker: "stored-payload", secret }) ?? "",
+        },
+      ],
+    });
+    try {
+      await (await agent.send("plan the launch")).wait();
+    } finally {
+      await agent.dispose();
+    }
+
+    const stored = [...(await filesUnder(home)), ...(await filesUnder(process.cwd()))];
+    const texts = await Promise.all(stored.map((f) => readFile(f, "utf8")));
+    expect(texts.some((s) => s.includes("stored-payload"))).toBe(true);
+    expect(texts.some((s) => s.includes(secret))).toBe(false);
+  });
 });
+
+/** Every file below `dir`. */
+async function filesUnder(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+  return entries.filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
+}

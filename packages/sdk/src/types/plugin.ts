@@ -178,12 +178,15 @@ export interface ToolContext {
    * caller passed it and after the tool's `resumeSchema` accepted it. `undefined` on a first run.
    */
   resumeData?: unknown;
+  /** Set when this call was suspended and is now resumed: the payload it passed to `suspend`. */
+  suspendedPayload?: unknown;
   /**
    * Pause this call until someone resumes it. The run ends `deferred`, and the call is listed in
    * `RunResult.deferredToolCalls` with `suspended.payload` set to `payload` (it must survive
    * `JSON.stringify`, since it is stored in the transcript). An `allow` decision with `resumeData`
    * runs the tool again with the same input; a `deny` answers the call with an error. Never
-   * returns. Local runtime, custom tools only; a call that is itself a resume cannot suspend again.
+   * returns. A resumed call may suspend again, and the run then pauses once more. Local runtime,
+   * custom tools only.
    */
   suspend?: (payload?: unknown) => never;
 }

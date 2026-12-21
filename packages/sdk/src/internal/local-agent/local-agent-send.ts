@@ -1,5 +1,7 @@
+import { SUBAGENT_SUSPENSION_KIND, subAgentResumeDataSchema } from "../../a2a/subagent-resume.js";
 import { AgentDisposedError, ConfigurationError } from "../../errors.js";
 import type { AgentOptions, CustomTool, ModelSelection } from "../../types/agent.js";
+import type { ToolResumeSchema } from "../../types/agent-prims.js";
 import type { DeferredToolCall, Run, SDKUserMessage, SendOptions } from "../../types/run.js";
 import type { SessionStore } from "../../types/session-store.js";
 import { validateCurrentTime } from "../agent-loop/current-time.js";
@@ -213,7 +215,7 @@ async function checkResumeData(
     if (decision.behavior !== "allow") continue;
     const call = pending.find((c) => c.toolUseId === decision.toolUseId);
     if (call?.suspended === undefined) continue;
-    const schema = tools.find((t) => t.name === call.toolName)?.resumeSchema;
+    const schema = resumeSchemaOf(call, tools);
     if (schema === undefined) continue;
     const checked = await schema["~standard"].validate(decision.resumeData);
     if (checked.issues === undefined) continue;
@@ -223,6 +225,21 @@ async function checkResumeData(
       { code: "tool_resume_data_invalid" },
     );
   }
+}
+
+/**
+ * The schema a suspended call's `resumeData` must match: its tool's `resumeSchema` when the tool is
+ * in `AgentOptions.tools`, else the subagent schema when the call is a paused subagent delegation
+ * (declarative subagents are built per run and are not in that list). Other tools are not checked.
+ */
+function resumeSchemaOf(
+  call: DeferredToolCall,
+  tools: readonly CustomTool[],
+): ToolResumeSchema | undefined {
+  const declared = tools.find((t) => t.name === call.toolName)?.resumeSchema;
+  if (declared !== undefined) return declared;
+  const payload = call.suspended?.payload as { kind?: unknown } | undefined;
+  return payload?.kind === SUBAGENT_SUSPENSION_KIND ? subAgentResumeDataSchema : undefined;
 }
 
 /**

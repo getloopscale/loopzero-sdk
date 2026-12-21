@@ -61,13 +61,13 @@ export async function runAgentLoop(inputs: AgentLoopInputs): Promise<AgentLoopOu
       runId: inputs.runId,
     });
     insertInjectedMessages(ctx, inputs.pluginManager?.takeInjectedMessages());
-    await applyResume(inputs, ctx);
+    const pausedAgain = await applyResume(inputs, ctx);
     const budget =
       inputs.budget ?? new IterationBudget({ maxIterations: inputs.maxIterations ?? 8 });
     // M1-2 (T2.2): track the last turn's decision so we can tell a clean
     // `done` finish from a silent truncation at the iteration ceiling.
     let lastTurnDecision: "continue" | "done" | "error" | undefined;
-    while (budget.shouldContinue()) {
+    while (!pausedAgain && budget.shouldContinue()) {
       injectSteered(ctx, inputs.steerQueue?.drain());
       if (inputs.budgetTracker !== undefined) {
         // Fail-CLOSED gate: a tracker that throws denies the iteration

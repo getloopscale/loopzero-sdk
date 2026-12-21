@@ -184,7 +184,8 @@ export interface CustomTool {
    * `Agent.getOrCreate(sessionId, …)`, or the agent's own id), so a stateful tool
    * shared across sessions can scope its state per session instead of leaking it.
    * `ctx.suspend(payload)` pauses the call and ends the run `deferred` until a decision resumes it;
-   * the tool then runs again with the same input and `ctx.resumeData` set (see {@link ToolContext}).
+   * the tool then runs again with the same input, `ctx.resumeData` and `ctx.suspendedPayload` set
+   * (see {@link ToolContext}).
    */
   handler: (
     input: Record<string, unknown>,
@@ -195,6 +196,7 @@ export interface CustomTool {
       threadId?: string;
       toolCallId?: string;
       resumeData?: unknown;
+      suspendedPayload?: unknown;
       suspend?: (payload?: unknown) => never;
     },
   ) =>

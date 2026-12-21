@@ -255,6 +255,12 @@ export interface AgentLoopInputs {
     readonly decisions: readonly import("../../types/run.js").ToolCallDecision[];
   };
   /**
+   * Set only on the dispatch `applyResume` makes: what each resumed call's tool receives, by
+   * `tool_use` id. A call the model makes later in the same run never reads it, even when a
+   * provider repeats an id.
+   */
+  resumingCalls?: ReadonlyMap<string, ResumingCall>;
+  /**
    * Memory tools (`memory_search`, `memory_get`) to register with the LLM
    * when `AgentOptions.memory.enabled === true`. Appended to the shell + MCP
    * tool catalog in `collectTools`.
@@ -371,4 +377,10 @@ export interface AgentLoopOutput {
   deferredToolCalls?: readonly import("../../types/run.js").DeferredToolCall[];
   /** An output processor blocked a text; set with `finalStatus: "cancelled"`. */
   tripwire?: import("../../types/processors.js").ProcessorTripwire;
+}
+
+/** What a resumed call's tool receives: the decision's data and the payload it suspended with. */
+export interface ResumingCall {
+  readonly resumeData?: unknown;
+  readonly suspendedPayload?: unknown;
 }

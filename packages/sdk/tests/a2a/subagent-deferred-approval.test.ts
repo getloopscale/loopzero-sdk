@@ -17,7 +17,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SubAgent, type SubAgentSuspension } from "../../src/a2a/index.js";
-import { Agent, type AgentOptions, PermissionEngine, PermissionPlugin } from "../../src/index.js";
+import {
+  Agent,
+  type AgentOptions,
+  PermissionEngine,
+  PermissionPlugin,
+  type RunResult,
+} from "../../src/index.js";
+import { withInheritedSubAgentCredentials } from "../../src/internal/concurrency/subagent-credentials.js";
 import { invalidateSessionCache } from "../../src/internal/session/session-cache.js";
 import { useTempCwd } from "../helpers/temp-workspace.js";
 
@@ -51,10 +58,16 @@ function textFrames(content: string): string[] {
 }
 
 /**
- * The innermost agent asks for `risky` until a tool result arrives; each agent above it delegates,
- * then answers. With `nested`, the child delegates to a grandchild instead of calling `risky`.
+ * How the child behaves: `single` calls `risky` once, `twice` calls it again after the first
+ * result, and `nested` delegates to a grandchild that calls `risky`.
  */
-function replyFrames(body: Body, nested: boolean): string[] {
+type ChildMode = "single" | "twice" | "nested";
+
+/**
+ * The innermost agent asks for `risky` until a tool result arrives; each agent above it delegates,
+ * then answers. Call ids are fixed, so every turn repeats them, as some providers do.
+ */
+function replyFrames(body: Body, mode: ChildMode): string[] {
   const text = JSON.stringify(body.messages);
   const last = body.messages[body.messages.length - 1];
   if (text.includes(GRANDCHILD_PROMPT)) {
@@ -62,21 +75,30 @@ function replyFrames(body: Body, nested: boolean): string[] {
       ? textFrames("grandchild done")
       : callFrames("call_risky", "risky", {});
   }
-  if (text.includes(CHILD_PROMPT)) {
-    if (last?.role === "tool") return textFrames(`child saw: ${JSON.stringify(last.content)}`);
-    return nested
-      ? callFrames("call_inner", "inner", { input: "do it deeper" })
-      : callFrames("call_risky", "risky", {});
-  }
+  if (text.includes(CHILD_PROMPT)) return childFrames(body, mode);
   if (last?.role === "tool") return textFrames(`parent saw: ${JSON.stringify(last.content)}`);
   return callFrames("call_helper", "helper", { input: "do the risky thing" });
+}
+
+/** The child's turn: one or two `risky` calls, or a delegation to the grandchild, then its answer. */
+function childFrames(body: Body, mode: ChildMode): string[] {
+  const last = body.messages[body.messages.length - 1];
+  const toolResults = body.messages.filter((m) => m.role === "tool").length;
+  if (mode === "twice" && toolResults === 1) {
+    return callFrames("call_risky_again", "risky", { round: 2 });
+  }
+  if (last?.role === "tool") return textFrames(`child saw: ${JSON.stringify(last.content)}`);
+  return mode === "nested"
+    ? callFrames("call_inner", "inner", { input: "do it deeper" })
+    : callFrames("call_risky", "risky", {});
 }
 
 describe("a subagent whose tool call is deferred", () => {
   let server: Server;
   let home: string;
   let ran: string[];
-  let nested = false;
+  let hooks: string[];
+  let mode: ChildMode = "single";
   let counter = 0;
   const previousHome = process.env.LOOPZERO_HOME;
 
@@ -89,7 +111,7 @@ describe("a subagent whose tool call is deferred", () => {
       req.on("end", () => {
         res.statusCode = 200;
         res.setHeader("content-type", "text/event-stream");
-        for (const frame of replyFrames(JSON.parse(raw) as Body, nested)) res.write(frame);
+        for (const frame of replyFrames(JSON.parse(raw) as Body, mode)) res.write(frame);
         res.end("data: [DONE]\n\n");
       });
     });
@@ -101,7 +123,8 @@ describe("a subagent whose tool call is deferred", () => {
     home = await mkdtemp(join(tmpdir(), "loopzero-subagent-deferred-home-"));
     process.env.LOOPZERO_HOME = home;
     ran = [];
-    nested = false;
+    hooks = [];
+    mode = "single";
   });
 
   afterEach(async () => {
@@ -138,16 +161,23 @@ describe("a subagent whose tool call is deferred", () => {
           name: "helper",
           description: "delegates risky work",
           instructions: CHILD_PROMPT,
-          tools: nested
-            ? [
-                SubAgent.create({
-                  name: "inner",
-                  description: "does the risky work",
-                  instructions: GRANDCHILD_PROMPT,
-                  tools: [risky],
-                }),
-              ]
-            : [risky],
+          onDelegationStart: () => {
+            hooks.push("start");
+          },
+          onDelegationComplete: () => {
+            hooks.push("complete");
+          },
+          tools:
+            mode === "nested"
+              ? [
+                  SubAgent.create({
+                    name: "inner",
+                    description: "does the risky work",
+                    instructions: GRANDCHILD_PROMPT,
+                    tools: [risky],
+                  }),
+                ]
+              : [risky],
         }),
       ],
       plugins: [
@@ -173,6 +203,7 @@ describe("a subagent whose tool call is deferred", () => {
       const suspension = paused.deferredToolCalls?.[0]?.suspended?.payload as SubAgentSuspension;
       expect(suspension.kind).toBe("subagent_deferred_tool_calls");
       expect(suspension.subagent).toBe("helper");
+      expect(suspension.childSessionId).toContain(".sub.helper.");
       expect(suspension.deferredToolCalls.map((c) => c.toolName)).toEqual(["risky"]);
       expect(ran).toEqual([]);
     } finally {
@@ -243,13 +274,14 @@ describe("a subagent whose tool call is deferred", () => {
 
       expect(result.status).toBe("finished");
       expect(ran).toEqual([]);
+      expect(result.result).toContain("not today");
     } finally {
       await parent.dispose();
     }
   });
 
   it("carries a decision through two levels of subagents to the grandchild's call", async () => {
-    nested = true;
+    mode = "nested";
     const id = newId();
     const first = await create(id);
     const paused = await (await first.send("go")).wait();
@@ -296,5 +328,103 @@ describe("a subagent whose tool call is deferred", () => {
     } finally {
       await restarted.dispose();
     }
+  });
+
+  /** The parent's decision on its one paused subagent call, carrying `childBehavior` for the child. */
+  function decideChild(paused: RunResult, childBehavior: "allow" | "deny" = "allow") {
+    const parentCall = paused.deferredToolCalls?.[0];
+    const suspension = parentCall?.suspended?.payload as SubAgentSuspension;
+    return {
+      toolDecisions: [
+        {
+          toolUseId: parentCall?.toolUseId ?? "",
+          behavior: "allow" as const,
+          resumeData: {
+            toolDecisions: suspension.deferredToolCalls.map((c) => ({
+              toolUseId: c.toolUseId,
+              behavior: childBehavior,
+            })),
+          },
+        },
+      ],
+    };
+  }
+
+  it("pauses the parent again when the child asks for a second approval after the first", async () => {
+    mode = "twice";
+    const parent = await create(newId());
+    try {
+      const first = await (await parent.send("go")).wait();
+      const second = await (await parent.send("", decideChild(first))).wait();
+      const secondAsk = second.deferredToolCalls?.[0]?.suspended?.payload as SubAgentSuspension;
+      const done = await (await parent.send("", decideChild(second))).wait();
+
+      expect(second.status).toBe("deferred");
+      expect(secondAsk.deferredToolCalls.map((c) => c.toolUseId)).toEqual(["call_risky_again"]);
+      expect(done.status).toBe("finished");
+      expect(ran).toEqual(["risky", "risky"]);
+    } finally {
+      await parent.dispose();
+    }
+  });
+
+  it("delegates again in the same session when the provider repeats the call ids", async () => {
+    const parent = await create(newId());
+    try {
+      const firstPause = await (await parent.send("go")).wait();
+      await (await parent.send("", decideChild(firstPause))).wait();
+      const secondPause = await (await parent.send("go again")).wait();
+
+      const firstChild = firstPause.deferredToolCalls?.[0]?.suspended
+        ?.payload as SubAgentSuspension;
+      const secondChild = secondPause.deferredToolCalls?.[0]?.suspended
+        ?.payload as SubAgentSuspension;
+      expect(secondPause.status).toBe("deferred");
+      expect(secondChild.childSessionId).not.toBe(firstChild.childSessionId);
+    } finally {
+      await parent.dispose();
+    }
+  });
+
+  it("runs onDelegationStart once and onDelegationComplete once across a pause and its resume", async () => {
+    const parent = await create(newId());
+    try {
+      const paused = await (await parent.send("go")).wait();
+      expect(hooks).toEqual(["start"]);
+
+      await (await parent.send("", decideChild(paused))).wait();
+
+      expect(hooks).toEqual(["start", "complete"]);
+    } finally {
+      await parent.dispose();
+    }
+  });
+
+  it("fails a subagent call that cannot pause its parent, naming the call it waits on", async () => {
+    const helper = SubAgent.create({
+      name: "helper",
+      description: "delegates",
+      instructions: CHILD_PROMPT,
+      model: "stub/model",
+      tools: [
+        {
+          name: "risky",
+          description: "risky",
+          inputSchema: { type: "object" },
+          handler: (_input, ctx) => ctx?.suspend?.({ question: "go?" }) ?? "ran",
+        },
+      ],
+    });
+
+    // A call made outside a run that can pause, with the credentials a parent run would hand down.
+    const err = await withInheritedSubAgentCredentials(
+      { apiKey: KEY, model: { id: "stub/model" } },
+      async () => helper.handler({ input: "go" }, {}),
+    ).catch((e: unknown) => e);
+
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toContain(
+      'subagent "helper" is waiting for a decision on risky, and this call cannot pause',
+    );
   });
 });

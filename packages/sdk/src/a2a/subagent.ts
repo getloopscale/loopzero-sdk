@@ -40,6 +40,7 @@ import type {
 } from "../types/agent.js";
 import type { ModelSelection } from "../types/agent-prims.js";
 import type { DeferredToolCall, Run, RunResult, ToolCallDecision } from "../types/run.js";
+import { subAgentResumeDataSchema, suspendedChildSchema } from "./subagent-resume.js";
 
 /** Arguments passed to {@link SubAgentSpec.messageFilter} (SE12). */
 export interface MessageFilterArgs {
@@ -185,7 +186,8 @@ export interface SubAgentSpec {
    * SE11 — called before the supervisor delegates. Return `{ proceed: false }`
    * to reject (the child never runs and `rejectionReason` becomes the tool
    * result), or `{ modifiedInput }` to rewrite the delegated prompt. A throwing
-   * hook surfaces (never silently swallowed).
+   * hook surfaces (never silently swallowed). A delegation that paused on a
+   * child's pending decision does not call it again when it resumes.
    */
   onDelegationStart?: (
     ctx: DelegationStartContext,
@@ -196,6 +198,8 @@ export interface SubAgentSpec {
    * set and the original error is ALWAYS re-thrown after this hook runs — a throw
    * from this hook on the error path is suppressed so it cannot mask the
    * delegation's real failure (on the success path a throw does propagate).
+   * A delegation that pauses on a child's pending decision calls it once, when a
+   * resume settles it; a pause whose resume is a `deny` never calls it.
    */
   onDelegationComplete?: (
     ctx: DelegationCompleteContext,
@@ -252,6 +256,23 @@ export class MaxDelegationDepthError extends LoopZeroAgentError {
       isRetryable: false,
     });
   }
+}
+
+/**
+ * The delegated prompt: `onDelegationStart` may reject or rewrite it, and SE12's opt-in filter
+ * prepends the supervisor transcript. A resume continues a delegation the hook already admitted:
+ * the child reopens its own session and gets only the decisions, so neither runs again.
+ */
+async function openDelegation(
+  spec: SubAgentSpec,
+  parsed: string,
+  iteration: number,
+  ctx: { resumeData?: unknown; messages?: readonly ToolContextMessage[] } | undefined,
+): Promise<{ reject: string } | { input: string; maxSteps?: number }> {
+  if (ctx?.resumeData !== undefined) return { input: parsed };
+  const start = await applyDelegationStart(spec, parsed, iteration);
+  if ("reject" in start) return start;
+  return { ...start, input: applyMessageFilter(spec, start.input, ctx?.messages) };
 }
 
 /**
@@ -397,6 +418,7 @@ export function buildChildCreateOptions(
 interface ParentCallPause {
   readonly toolCallId?: string | undefined;
   readonly resumeData?: unknown;
+  readonly suspendedPayload?: unknown;
   readonly suspend?: ((payload?: unknown) => never) | undefined;
 }
 
@@ -411,6 +433,8 @@ export interface SubAgentSuspension {
   readonly kind: "subagent_deferred_tool_calls";
   /** The subagent's name, which is also the parent's tool name. */
   readonly subagent: string;
+  /** The child's session, which the resume of this call reopens. */
+  readonly childSessionId: string;
   /** The child's calls that wait for a decision. */
   readonly deferredToolCalls: readonly DeferredToolCall[];
 }
@@ -425,31 +449,29 @@ export interface SubAgentResumeData {
   readonly toolDecisions: readonly ToolCallDecision[];
 }
 
-const subAgentResumeDataSchema = z.object({
-  toolDecisions: z
-    .array(
-      z.object({
-        toolUseId: z.string(),
-        behavior: z.enum(["allow", "deny"]),
-        message: z.string().optional(),
-        resumeData: z.unknown().optional(),
-      }),
-    )
-    .min(1),
-});
-
 /**
- * The child's session id, derived from the parent's so a resume after a restart reopens the same
- * child session. `undefined` when the parent's id or the call id is unknown: the child is then a
- * transient session nobody can resume.
+ * The child's session id. A resume reopens the session its suspension payload names. A first run
+ * that can pause the parent gets a new id, unique per delegation: a provider may repeat tool call
+ * ids, so they cannot name a session. A run that cannot pause the parent keeps a transient child.
  */
 function childSessionId(
   spec: SubAgentSpec,
   inherited: InheritedCredentials | undefined,
-  toolCallId: string | undefined,
+  pause: ParentCallPause,
 ): string | undefined {
-  if (inherited?.agentId === undefined || toolCallId === undefined) return undefined;
-  return `${inherited.agentId}.sub.${spec.name}.${toolCallId}`;
+  if (pause.resumeData !== undefined) {
+    const parsed = suspendedChildSchema.safeParse(pause.suspendedPayload);
+    if (!parsed.success) {
+      throw new Error(
+        `subagent "${spec.name}" was resumed, but its call carries no suspension naming the child ` +
+          "session to reopen",
+      );
+    }
+    return parsed.data.childSessionId;
+  }
+  if (pause.suspend === undefined) return undefined;
+  const parent = inherited?.agentId !== undefined ? `${inherited.agentId}.` : "";
+  return `${parent}sub.${spec.name}.${globalThis.crypto.randomUUID()}`;
 }
 
 /** The pause surface of the parent's tool context, as the child runner reads it. */
@@ -457,6 +479,9 @@ function parentCallPause(ctx: ParentCallPause | undefined): ParentCallPause {
   return {
     toolCallId: ctx?.toolCallId,
     ...(ctx !== undefined && "resumeData" in ctx ? { resumeData: ctx.resumeData } : {}),
+    ...(ctx !== undefined && "suspendedPayload" in ctx
+      ? { suspendedPayload: ctx.suspendedPayload }
+      : {}),
     suspend: ctx?.suspend,
   };
 }
@@ -488,7 +513,7 @@ async function runChildAgent(request: ChildRunRequest, chain: DelegationChain): 
 
 async function runChildAgentInScope(request: ChildRunRequest): Promise<string> {
   const { spec, inherited, pause } = request;
-  const childId = childSessionId(spec, inherited, pause.toolCallId);
+  const childId = childSessionId(spec, inherited, pause);
   // Parsed here as well as by `resumeSchema` at the send: a layer that rebuilds the tool object
   // from its known fields can drop the schema, and the child must never get unchecked decisions.
   const resume: SubAgentResumeData | undefined =
@@ -579,6 +604,7 @@ function pauseParentOnDeferredChild(
   const payload: SubAgentSuspension = {
     kind: "subagent_deferred_tool_calls",
     subagent: spec.name,
+    childSessionId: childId,
     deferredToolCalls: calls,
   };
   pause.suspend(payload);
@@ -679,6 +705,7 @@ function defineSubAgent(spec: SubAgentSpec, _parentDepth = 0): CustomTool {
         messages?: readonly ToolContextMessage[];
         toolCallId?: string;
         resumeData?: unknown;
+        suspendedPayload?: unknown;
         suspend?: (payload?: unknown) => never;
       },
     ): Promise<string> => {
@@ -706,10 +733,9 @@ function defineSubAgent(spec: SubAgentSpec, _parentDepth = 0): CustomTool {
       // notifyDelegationError observe — they see the same iteration onDelegationStart did.
       const capturedIteration = iteration;
 
-      const start = await applyDelegationStart(spec, parsed, capturedIteration);
+      const start = await openDelegation(spec, parsed, capturedIteration, ctx);
       if ("reject" in start) return start.reject;
-      // SE12 — opt-in: forward the filtered supervisor transcript as a preamble.
-      const input = applyMessageFilter(spec, start.input, ctx?.messages);
+      const { input } = start;
 
       let result: string;
       try {
