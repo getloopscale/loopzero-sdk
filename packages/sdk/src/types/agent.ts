@@ -1170,6 +1170,23 @@ export interface AgentOptions {
    * @public
    */
   memoryProvider?: MemoryProvider;
+  /**
+   * Makes each turn durable. The agent holds its running turn under a lease in this store, renews
+   * it while the turn runs, and writes every step to the session as it finishes: the user message
+   * before the model is asked anything, each round of tool calls before its tools run, and their
+   * results when they are in. A process that dies mid-turn leaves its lease to end unreleased, and
+   * `recoverAgentRuns` (in any process sharing the store and the session store) continues the turn
+   * from its last step. A tool that was running is run again only when it declares
+   * `idempotent: true`; otherwise its call gets the error result "interrupted by a restart". Every
+   * process that runs the same agent must use the same store, or a second turn could start while
+   * the first one runs. A send while another process holds the turn rejects with
+   * `ConfigurationError` (`agent_run_in_progress`). Use `createFileAgentRunLeases(dir)` on one
+   * machine, or a database-backed store (`PostgresAgentRunLeases` from `loopzero-storage-postgres`)
+   * across machines. Omit it and a turn is written once, when it ends.
+   */
+  runLeases?: import("./agent-run-leases.js").AgentRunLeases;
+  /** How long a turn's lease lasts without renewal, in milliseconds. Default 30000. */
+  runLeaseMs?: number;
 }
 
 /**

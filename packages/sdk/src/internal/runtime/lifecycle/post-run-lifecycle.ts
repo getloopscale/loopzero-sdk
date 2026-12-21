@@ -28,6 +28,28 @@ import { buildContextBudgetEvent } from "./context-budget-event.js";
 import { readRunResolving } from "./throw-on-error-run.js";
 
 /**
+ * The part of the turn the end-of-turn write adds: all of it, or what a durable turn's checkpoints
+ * did not write yet.
+ */
+function turnRest(
+  inputs: Pick<PostRunLifecycleInputs, "resumed" | "checkpoint">,
+  conversation: Parameters<typeof persistTurnToTranscript>[3]["conversation"],
+): Pick<
+  Parameters<typeof persistTurnToTranscript>[3],
+  "conversation" | "resumed" | "toolUsesWritten"
+> {
+  const rest = inputs.checkpoint?.remainder(conversation);
+  if (rest === undefined) {
+    return { conversation, ...(inputs.resumed === true ? { resumed: true } : {}) };
+  }
+  return {
+    conversation: rest.conversation,
+    ...(inputs.resumed === true || rest.userWritten ? { resumed: true } : {}),
+    toolUsesWritten: rest.toolUsesWritten,
+  };
+}
+
+/**
  * Inputs for {@link runPostRunLifecycle}. Bundled into a single record so the
  * caller (LocalAgent.send) doesn't carry a long positional argument list.
  *
@@ -43,6 +65,8 @@ export interface PostRunLifecycleInputs {
   userSentAt?: Date | undefined;
   /** The send resumed deferred tool calls: no user message is written, the results are the turn. */
   resumed?: boolean;
+  /** The checkpoints of a durable turn: the end-of-turn write adds only what they did not write. */
+  checkpoint?: import("../../agent-run/turn-checkpoint.js").TurnCheckpoint;
   agentId: string;
   workspaceCwd: string;
   /** SE41 — the session record store (FS default, or an injected external store). */
@@ -192,8 +216,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
           userText,
           userSentAt: inputs.userSentAt,
           repliedAt,
-          conversation: partial,
-          ...(inputs.resumed === true ? { resumed: true } : {}),
+          ...turnRest(inputs, partial),
         });
       }
     } catch (cause) {
@@ -252,8 +275,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
       userText,
       userSentAt: inputs.userSentAt,
       repliedAt,
-      conversation,
-      ...(inputs.resumed === true ? { resumed: true } : {}),
+      ...turnRest(inputs, conversation),
       // A run that ended on deferred calls keeps them as the transcript's tail: compacting would
       // summarize away the calls a person is yet to answer.
       ...(result.deferredToolCalls !== undefined

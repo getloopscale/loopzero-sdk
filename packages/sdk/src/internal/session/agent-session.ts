@@ -192,6 +192,33 @@ export function persistTurnToTranscript(
 }
 
 /**
+ * Write part of a turn that is still running, in the same per-agent chain as
+ * {@link persistTurnToTranscript}, and wait for it: a checkpoint taken before a tool runs must be on
+ * disk before the tool starts. Rejects when the write fails, so the caller keeps the part unwritten.
+ *
+ * @internal
+ */
+export function checkpointTurnToTranscript(
+  store: SessionStore,
+  loc: TranscriptLocation,
+  sessionId: string,
+  turn: PersistTurnInput,
+): Promise<void> {
+  const key = transcriptKey(loc.cwd, loc.agentId);
+  const chained = (pendingWrites.get(key) ?? Promise.resolve()).then(() =>
+    persistTurn(store, loc, sessionId, turn),
+  );
+  pendingWrites.set(
+    key,
+    chained.then(
+      () => undefined,
+      () => undefined,
+    ),
+  );
+  return chained;
+}
+
+/**
  * Load the persisted transcript into the in-memory cache. Idempotent per
  * (baseDir, cwd, agentId) until `invalidateSessionCache` drops the marker. Agent init and every
  * local send call it, so the send after an invalidation reads the rewritten transcript.

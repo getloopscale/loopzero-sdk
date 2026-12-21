@@ -57,6 +57,8 @@ export interface CreateRealLocalRunOptions {
   sendOptions: SendOptions;
   /** Steer queue of the turn this run belongs to (`SendOptions.queueMode: "steer"`). */
   steerQueue?: import("../agent-loop/types.js").SteerQueue;
+  /** The writes of a durable turn (`AgentOptions.runLeases`). */
+  turnCheckpoint?: import("../agent-loop/types.js").LoopTurnCheckpoint;
   workspaceCwd: string;
   hooks: HooksExecutor;
   /** T4.1 — PluginManager threaded from LocalAgent for plugin tools + pre_tool_call hooks. */

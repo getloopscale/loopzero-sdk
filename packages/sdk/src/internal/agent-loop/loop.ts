@@ -61,6 +61,9 @@ export async function runAgentLoop(inputs: AgentLoopInputs): Promise<AgentLoopOu
       runId: inputs.runId,
     });
     insertInjectedMessages(ctx, inputs.pluginManager?.takeInjectedMessages());
+    // A durable turn writes its user message before the model is asked anything, so a process that
+    // dies during the first call still leaves the turn something to continue from.
+    await inputs.turnCheckpoint?.start();
     const pausedAgain = await applyResume(inputs, ctx);
     const budget =
       inputs.budget ?? new IterationBudget({ maxIterations: inputs.maxIterations ?? 8 });
@@ -448,6 +451,7 @@ export async function continueOrTerminate(
   // loopzero#122 — and the REPLAY must carry it too: Anthropic verifies the signed block on the next
   // request, so an assistant turn that reaches the provider without it is rejected outright.
   ctx.messages.push(buildAssistantTurn(text, llmOutput.toolCalls, thinking));
+  await inputs.turnCheckpoint?.toolsStarting(ctx.conversation, llmOutput.toolCalls);
   const deferredSink: DeferredToolCall[] = [];
   const rawResults = await dispatchWithWindowGuard(
     ctx,
@@ -483,6 +487,7 @@ export async function continueOrTerminate(
     }
   }
   pushToolConversationSteps(ctx, llmOutput.toolCalls, toolResults);
+  await inputs.turnCheckpoint?.stepDone(ctx.conversation);
   return closeToolStep(inputs, ctx, llmOutput.toolCalls, toolResults);
 }
 

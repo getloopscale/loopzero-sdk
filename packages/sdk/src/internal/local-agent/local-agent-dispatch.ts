@@ -13,7 +13,7 @@ import type {
 } from "../../types/agent.js";
 import type { McpServerConfig } from "../../types/mcp.js";
 import type { DeferredToolCall, Run, SDKUserMessage, SendOptions } from "../../types/run.js";
-import type { MemoryToolSpec, SteerQueue } from "../agent-loop/types.js";
+import type { LoopTurnCheckpoint, MemoryToolSpec, SteerQueue } from "../agent-loop/types.js";
 import { resolveCallerApiKey } from "../env.js";
 import { readMcpServersFromFiles } from "../mcp/config-file.js";
 import type { PersonalityPreset } from "../personality/types.js";
@@ -39,6 +39,17 @@ export interface DispatchInputs {
   settingSourcesIncludeProject: boolean;
 }
 
+/** The steer queue and the checkpoints of the turn a run belongs to, when it has them. */
+function turnOf(args: { steerQueue?: SteerQueue; turnCheckpoint?: LoopTurnCheckpoint }): {
+  steerQueue?: SteerQueue;
+  turnCheckpoint?: LoopTurnCheckpoint;
+} {
+  return {
+    ...(args.steerQueue !== undefined ? { steerQueue: args.steerQueue } : {}),
+    ...(args.turnCheckpoint !== undefined ? { turnCheckpoint: args.turnCheckpoint } : {}),
+  };
+}
+
 export function buildRealRunOptions(args: {
   inputs: DispatchInputs;
   message: string | SDKUserMessage;
@@ -49,6 +60,7 @@ export function buildRealRunOptions(args: {
   personalityToolWhitelist?: ReadonlyArray<string>;
   personalityName?: string;
   steerQueue?: SteerQueue;
+  turnCheckpoint?: LoopTurnCheckpoint;
   resumeCalls?: ReadonlyArray<DeferredToolCall>;
   skillTools?: ReadonlyArray<CustomTool> | undefined;
   fileMcpServers: Record<string, McpServerConfig>;
@@ -75,7 +87,7 @@ export function buildRealRunOptions(args: {
       ? { personalityToolWhitelist: args.personalityToolWhitelist }
       : {}),
     ...(args.personalityName !== undefined ? { personalityName: args.personalityName } : {}),
-    ...(args.steerQueue !== undefined ? { steerQueue: args.steerQueue } : {}),
+    ...turnOf(args),
     ...(args.resumeCalls !== undefined ? { resumeCalls: args.resumeCalls } : {}),
     skillTools: args.skillTools,
     fileMcpServers: args.fileMcpServers,
@@ -124,6 +136,7 @@ export async function dispatchLocalRun(args: {
   memoryTools: ReadonlyArray<MemoryToolSpec> | undefined;
   activePreset: PersonalityPreset | undefined;
   steerQueue?: SteerQueue;
+  turnCheckpoint?: LoopTurnCheckpoint;
   resumeCalls?: ReadonlyArray<DeferredToolCall>;
   /** `skills.search` tools for this send; the fixture runtime has no tool loop and ignores them. */
   skillTools?: ReadonlyArray<CustomTool> | undefined;
@@ -145,7 +158,7 @@ export async function dispatchLocalRun(args: {
         systemPrompt: args.systemPrompt,
         priorMessages: args.priorMessages,
         memoryTools: args.memoryTools,
-        ...(args.steerQueue !== undefined ? { steerQueue: args.steerQueue } : {}),
+        ...turnOf(args),
         ...(args.resumeCalls !== undefined ? { resumeCalls: args.resumeCalls } : {}),
         skillTools: args.skillTools,
         fileMcpServers,

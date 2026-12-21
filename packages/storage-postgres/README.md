@@ -43,6 +43,26 @@ const agent = await Agent.create({
 - A read that cannot reach the database fails with `PostgresStorageError` instead of returning an
   empty history.
 
+## Durable agent turns
+
+```ts
+import { Agent, recoverAgentRuns } from "loopzero-sdk";
+import { PostgresAgentRunLeases, PostgresSessionStore } from "loopzero-storage-postgres";
+
+const db = { connectionString: process.env.DATABASE_URL, schemaName: "my_app" };
+const runLeases = new PostgresAgentRunLeases(db);
+const options = { model, tools, local: { sessionStore: new PostgresSessionStore(db) }, runLeases };
+
+// In every instance, at startup and then on a timer:
+await recoverAgentRuns({ leases: runLeases, open: (lease) => Agent.resume(lease.agentId, options) });
+```
+
+With `runLeases`, each turn is held under a lease and written to the session step by step, so a turn
+whose process died is continued by another instance from its last step. Taking over an ended lease
+is one `UPDATE`, so of several instances that find it, exactly one continues the turn. The lease is
+timed by the database clock. Leases are not part of a backup. The SDK README says what a recovered
+turn guarantees and what it does not.
+
 ## Memory
 
 `PostgresMemory` is a `MemoryAdapter`. Register it with the `postgresMemory()` plugin and the
@@ -210,7 +230,7 @@ did not open) and `schemaName` (default `loopzero`). Stores of different familie
 schema and one pool.
 
 Each family (sessions, memory, memory vectors, memory index, memory index vectors, usage, tasks, workflows,
-vectors, evals, and each spend table) has its own migration ledger in the schema, applied on first use under an advisory lock. A database migrated by a newer release fails
+agent run leases, vectors, evals, and each spend table) has its own migration ledger in the schema, applied on first use under an advisory lock. A database migrated by a newer release fails
 with `PostgresSchemaTooNewError`, and a migration recorded under a different name fails with
 `PostgresSchemaDriftError`; both carry the `family`.
 

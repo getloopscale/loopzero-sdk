@@ -14,6 +14,7 @@ import type {
 import type { Run, SDKUserMessage, SendOptions } from "../../types/run.js";
 import type { AgentOperation } from "../../types/sdk-agent.js";
 import type { SessionStore } from "../../types/session-store.js";
+import { beginDurableTurn, type DurableTurn } from "../agent-run/durable-turn.js";
 import { generateLocalAgentId } from "../ids.js";
 import type { MemoryMirror } from "../memory/mirror.js";
 import type { TurnReviewQueue } from "../memory/review/turn-review.js";
@@ -432,11 +433,18 @@ export class LocalAgent implements SDKAgent {
       rej = b;
     });
     turnRun.catch(() => undefined); // only steering callers observe this
-    this.activeTurn = { steer, run: turnRun };
     this.activeSendSpan = turn.sendSpan;
+    let durable: DurableTurn | undefined;
     try {
+      durable = await this.#beginDurableTurn(userText, options, turn.receivedAt);
+      this.activeTurn = {
+        steer,
+        run: turnRun,
+        ...(durable !== undefined ? { checkpoint: durable.checkpoint } : {}),
+      };
       run = await this.sendLocked(message, options);
     } catch (err) {
+      await durable?.finish();
       this.#failTurnSetup(err, turn.sendSpan, steer, { resolve: res, reject: rej });
       reject(err);
       return;
@@ -455,6 +463,7 @@ export class LocalAgent implements SDKAgent {
         userText,
         userSentAt: turn.receivedAt,
         ...resumedFlag(options),
+        ...(durable !== undefined ? { checkpoint: durable.checkpoint } : {}),
         agentId: this.agentId,
         workspaceCwd: this.workspaceCwd,
         sessionStore: this.sessionStore,
@@ -474,12 +483,34 @@ export class LocalAgent implements SDKAgent {
         usageStore: this.options.local?.usageStore,
       });
     } finally {
+      await durable?.finish();
       transcriptSettled();
       turn.sendSpan.end();
       this.activeTurn = undefined;
       this.activeSendSpan = undefined;
       followUpUnsteered((text) => this.send(text), steer.closeAndTake());
     }
+  }
+
+  /** The lease and checkpoints of this turn, when the agent has `runLeases`. */
+  #beginDurableTurn(
+    userText: string,
+    options: SendOptions,
+    receivedAt: Date,
+  ): Promise<DurableTurn | undefined> {
+    return beginDurableTurn({
+      agentOptions: this.options,
+      sendOptions: options,
+      store: this.sessionStore,
+      loc: {
+        cwd: this.workspaceCwd,
+        agentId: this.agentId,
+        model: this.model?.id ?? "unknown",
+        memoryPartition: this.options.memory?.userId,
+      },
+      userText,
+      userSentAt: receivedAt,
+    });
   }
 
   /**
@@ -648,6 +679,9 @@ export class LocalAgent implements SDKAgent {
       memoryTools,
       activePreset: this.activePreset(),
       ...(this.activeTurn !== undefined ? { steerQueue: this.activeTurn.steer } : {}),
+      ...(this.activeTurn?.checkpoint !== undefined
+        ? { turnCheckpoint: this.activeTurn.checkpoint }
+        : {}),
       ...(resumeCalls !== undefined ? { resumeCalls } : {}),
       skillTools,
     });

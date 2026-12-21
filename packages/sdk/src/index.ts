@@ -17,6 +17,14 @@ export { AgentFactory, mergeAgentOptions } from "./agent-factory.js";
 // SE9 — integrated structured output on `agent.generate(input, { output })`.
 export type { GenerateOptions, GenerateRunResult } from "./agent-generate.js";
 export {
+  type AgentRunsDrained,
+  createFileAgentRunLeases,
+  createInMemoryAgentRunLeases,
+  drainAgentRuns,
+  type RecoverAgentRunsOptions,
+  recoverAgentRuns,
+} from "./agent-run-recovery.js";
+export {
   type ApprovalDecision,
   type ApprovalInput,
   type ApprovalMode,
@@ -133,6 +141,10 @@ export type { PruneToolResultsOptions } from "./internal/agent-loop/prune-tool-r
 // #57 — tool-result content guard options (SendOptions.toolResultGuard).
 export type { ToolResultGuardOptions } from "./internal/agent-loop/tool-result-guard.js";
 export { UNTRUSTED_TOOL_OUTPUT_NOTICE } from "./internal/agent-loop/tool-result-guard.js";
+export {
+  SqliteAgentRunLeases,
+  type SqliteAgentRunLeasesOptions,
+} from "./internal/agent-run/sqlite-run-leases.js";
 // BudgetTracker interface (SDK 2.0 Phase 2 / T2.1 foundation — ADR D1).
 // Kernel-facing contract for budget/usage tracking. Default impl lives in
 // internal/budget/ today; will move to loopzero-sdk-budget in Phase 2.
@@ -491,6 +503,11 @@ export type {
 export type { AgentLike, RunLike } from "./types/agent-like.js";
 // A suspended tool's resume check (Standard Schema), named by `CustomTool.resumeSchema`.
 export type { ToolResumeSchema, ToolResumeSchemaResult } from "./types/agent-prims.js";
+export type {
+  AgentRunLeaseRecord,
+  AgentRunLeases,
+  RecoveredAgentRun,
+} from "./types/agent-run-leases.js";
 // SE7 — structured/multimodal tool-result content blocks (explicit for rollup-dts).
 export type { ImageBlock, ToolResultContentBlock } from "./types/content-blocks.js";
 // `AgentOptions.decisions` names this type, so it stays on the root. The decision API itself

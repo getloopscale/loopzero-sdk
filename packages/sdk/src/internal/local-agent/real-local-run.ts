@@ -243,6 +243,7 @@ function buildLoopInputs(
       ? { runEventSink: options.sendOptions.onRunEvent }
       : {}),
     ...(options.steerQueue !== undefined ? { steerQueue: options.steerQueue } : {}),
+    ...(options.turnCheckpoint !== undefined ? { turnCheckpoint: options.turnCheckpoint } : {}),
     ...toolResultPolicyInputs(options.sendOptions),
     // M1-2: per-send iteration ceiling (validated above). The loop reads
     // inputs.maxIterations (default 8 when unset).

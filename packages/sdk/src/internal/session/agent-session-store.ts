@@ -58,6 +58,16 @@ export interface PersistTurnInput {
   deferredToolCalls?: readonly DeferredToolCall[];
   conversation: readonly ConversationTurn[];
   /**
+   * Tool calls whose `tool_use` record a checkpoint already wrote, before their tools ran: the
+   * conversation turn that pairs them with their results writes only the results.
+   */
+  toolUsesWritten?: ReadonlySet<string>;
+  /**
+   * Tool calls about to run: written as the assistant record that asks for them, after the
+   * conversation, so a process that dies while they run leaves them unanswered at the tail.
+   */
+  startingToolCalls?: ReadonlyArray<{ id: string; name: string; input: Record<string, unknown> }>;
+  /**
    * M50 — when supplied, size-driven auto-compaction runs in the SAME write chain after the turn
    * persists (usage real vs the model's context window; summarizer injected by the caller).
    */
@@ -119,6 +129,17 @@ function hasAssistantContent(a: AssistantTurn): boolean {
   return a.text !== undefined || a.thinking !== undefined || (a.toolCalls?.length ?? 0) > 0;
 }
 
+/** An assistant record that only asks for tool calls a checkpoint already wrote. */
+function writtenBefore(assistant: AssistantTurn, toolUsesWritten: ReadonlySet<string>): boolean {
+  const calls = assistant.toolCalls ?? [];
+  return (
+    calls.length > 0 &&
+    assistant.text === undefined &&
+    assistant.thinking === undefined &&
+    calls.every((c) => toolUsesWritten.has(c.id))
+  );
+}
+
 /**
  * Map the rich `ConversationTurn[]` (from `run.conversation()`) into the native
  * assistant/tool records. One transcript turn is: an `assistant` record carrying
@@ -129,11 +150,14 @@ function appendConversation(
   transcript: SessionTranscript,
   conversation: readonly ConversationTurn[],
   repliedAt: Date | undefined,
+  toolUsesWritten: ReadonlySet<string> = new Set(),
 ): void {
   for (const ct of conversation) {
     if (ct.type !== "agentConversationTurn") continue;
     const { assistant, toolResults } = mapAgentTurn(ct.turn.steps);
-    if (hasAssistantContent(assistant)) transcript.appendAssistantTurn(assistant, repliedAt);
+    if (hasAssistantContent(assistant) && !writtenBefore(assistant, toolUsesWritten)) {
+      transcript.appendAssistantTurn(assistant, repliedAt);
+    }
     if (toolResults.length > 0) transcript.appendToolResults(toolResults, repliedAt);
   }
 }
@@ -197,19 +221,23 @@ export function messagesFromRecords(
   return reconstructMessages(visible).map(narrowToSessionMessage);
 }
 
+/** The ids of the `tool_use` blocks no `tool_result` answers. */
+function unansweredCallIds(records: readonly SessionRecord[]): Set<string> {
+  const ids = new Set<string>();
+  const blocks = records.flatMap((rec) => rec.message?.content ?? []);
+  for (const b of blocks) if (b.type === "tool_use") ids.add(b.id);
+  for (const b of blocks) if (b.type === "tool_result") ids.delete(b.tool_use_id);
+  return ids;
+}
+
 /**
- * Drop the `tool_use` blocks of deferred calls that no `tool_result` answers. A provider rejects a
- * history holding an unanswered call, so a deferral nobody resumed would block the session for good;
- * a resume reads the transcript with `keepDeferred` instead.
+ * Drop the `tool_use` blocks that no `tool_result` answers: calls a deferral left for a resume that
+ * never came, and calls a turn was running when its process died. A provider rejects a history
+ * holding an unanswered call, so either would block the session for good; a resume reads the
+ * transcript with `keepDeferred` instead.
  */
 function withoutAbandonedCalls(records: readonly SessionRecord[]): readonly SessionRecord[] {
-  const deferred = new Set([...storedDeferredCalls(records).keys()]);
-  if (deferred.size === 0) return records;
-  for (const rec of records) {
-    for (const b of rec.message?.content ?? []) {
-      if (b.type === "tool_result") deferred.delete(b.tool_use_id);
-    }
-  }
+  const deferred = unansweredCallIds(records);
   if (deferred.size === 0) return records;
   return records.map((rec) => {
     const content = rec.message?.content;
@@ -322,7 +350,10 @@ export async function persistTurn(
     ...(loc.memoryPartition !== undefined ? { memoryPartition: loc.memoryPartition } : {}),
   });
   if (turn.resumed !== true) transcript.appendUserTurn(turn.userText, turn.userSentAt);
-  appendConversation(transcript, turn.conversation, turn.repliedAt);
+  appendConversation(transcript, turn.conversation, turn.repliedAt, turn.toolUsesWritten);
+  if (turn.startingToolCalls !== undefined && turn.startingToolCalls.length > 0) {
+    transcript.appendAssistantTurn({ toolCalls: [...turn.startingToolCalls] }, turn.repliedAt);
+  }
   if (turn.deferredToolCalls !== undefined && turn.deferredToolCalls.length > 0) {
     transcript.appendDeferredCalls(
       turn.deferredToolCalls.map((c) => ({
@@ -442,6 +473,20 @@ export async function readPendingToolCalls(
     };
     return [call];
   });
+}
+
+/**
+ * What a turn whose process died left at the tail of the transcript: the calls it was running, and
+ * whether any of them was deferred instead (the turn had ended, waiting for a decision).
+ */
+export async function readInterruptedToolCalls(
+  store: SessionStore,
+  agentId: string,
+): Promise<{ calls: DeferredToolCall[]; deferred: boolean }> {
+  const calls = await readPendingToolCalls(store, agentId);
+  if (calls.length === 0) return { calls, deferred: false };
+  const stored = storedDeferredCalls(await store.readRecords(agentId));
+  return { calls, deferred: calls.some((c) => stored.has(c.toolUseId)) };
 }
 
 /**

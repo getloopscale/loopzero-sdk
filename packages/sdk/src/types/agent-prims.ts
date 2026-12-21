@@ -160,6 +160,13 @@ export interface CustomTool {
    */
   endsRun?: boolean;
   /**
+   * `true` when running the tool twice with the same input does no more than running it once. A
+   * durable turn (`AgentOptions.runLeases`) whose process died while this tool ran runs it again
+   * when the turn is recovered; a tool without it gets the error result "interrupted by a restart"
+   * instead, and the model decides what to do. Default `false`.
+   */
+  idempotent?: boolean;
+  /**
    * Checks the `resumeData` of a decision that resumes a call this tool suspended (`ctx.suspend`).
    * Any Standard Schema works (Zod 4, Valibot, ArkType). A value that fails it rejects the resuming
    * send with `ConfigurationError` (`tool_resume_data_invalid`) before anything is written. The

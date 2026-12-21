@@ -76,6 +76,7 @@ export async function applyResume(inputs: AgentLoopInputs, ctx: LoopContext): Pr
     );
     appendResults(ctx, results);
     await recordResultSteps(inputs, ctx, answered, results);
+    await inputs.turnCheckpoint?.stepDone(ctx.conversation);
   }
   if (suspendedAgain.length === 0) return false;
   ctx.deferredToolCalls = suspendedAgain;

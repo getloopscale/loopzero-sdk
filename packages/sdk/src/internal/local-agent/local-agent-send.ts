@@ -12,6 +12,7 @@ import { validateCurrentTime } from "../agent-loop/current-time.js";
 import { validatePromptCache } from "../agent-loop/prompt-cache.js";
 import { validatePruneToolResults } from "../agent-loop/prune-tool-results.js";
 import type { MemoryToolSpec } from "../agent-loop/types.js";
+import { isRecoveringSend } from "../agent-run/durable-turn.js";
 import { anySignal } from "../concurrency/abort-utils.js";
 import { diagFailure } from "../diagnostics.js";
 import { emitRunEvent } from "../emit-run-event.js";
@@ -41,6 +42,7 @@ import {
   getSessionMessages,
   hydrateSession,
   matchToolDecisions,
+  readInterruptedToolCalls,
   readPendingToolCalls,
   readSessionMessages,
 } from "../session/index.js";
@@ -183,6 +185,45 @@ async function applyInputProcessors(
   return { userText: res.value, effectiveMessage };
 }
 
+/** The result a call gets when the turn running it is recovered and its tool is not idempotent. */
+export const INTERRUPTED_CALL_MESSAGE = "interrupted by a restart";
+
+/**
+ * The send that continues an interrupted turn answers the calls the turn was running by itself: an
+ * idempotent tool runs again, any other gets {@link INTERRUPTED_CALL_MESSAGE}. A turn that had ended
+ * on deferred calls was not interrupted, and is refused (`agent_run_deferred`) so its calls wait for
+ * their decisions.
+ */
+async function withRecoveryDecisions(
+  inputs: SendLockedInputs,
+  options: SendOptions,
+): Promise<SendOptions> {
+  if (!isRecoveringSend(options)) return options;
+  if (inputs.sessionStore === undefined) {
+    throw new ConfigurationError("Recovering a turn needs the session store it was written to.", {
+      code: "agent_run_not_interrupted",
+    });
+  }
+  const { calls, deferred } = await readInterruptedToolCalls(inputs.sessionStore, inputs.agentId);
+  if (deferred) {
+    throw new ConfigurationError(
+      `agent "${inputs.agentId}" ended its turn on deferred tool calls; they wait for their decisions.`,
+      { code: "agent_run_deferred" },
+    );
+  }
+  const idempotent = new Set(
+    (inputs.options.tools ?? []).filter((t) => t.idempotent === true).map((t) => t.name),
+  );
+  return {
+    ...options,
+    toolDecisions: calls.map((c) =>
+      idempotent.has(c.toolName)
+        ? { toolUseId: c.toolUseId, behavior: "allow" as const }
+        : { toolUseId: c.toolUseId, behavior: "deny" as const, message: INTERRUPTED_CALL_MESSAGE },
+    ),
+  };
+}
+
 /**
  * Read and match the pending tool calls of a `toolDecisions` send. `undefined` when the send does not
  * resume anything.
@@ -201,6 +242,8 @@ async function prepareResume(
     );
   }
   const pending = await readPendingToolCalls(inputs.sessionStore, inputs.agentId);
+  // An interrupted turn that was not running any tool continues with nothing to answer.
+  if (pending.length === 0 && isRecoveringSend(options)) return pending;
   matchToolDecisions(pending, options.toolDecisions);
   await checkResumeData(pending, options.toolDecisions, inputs.options.tools ?? []);
   return pending;
@@ -305,7 +348,7 @@ function applyIdleReset(agentId: string, minutes: number | undefined): void {
 export async function executeSendLocked(
   inputs: SendLockedInputs,
   message: string | SDKUserMessage,
-  options: SendOptions,
+  sendOptions: SendOptions,
 ): Promise<Run> {
   if (inputs.disposed) throw new AgentDisposedError(inputs.agentId);
   await consumePending(
@@ -314,6 +357,7 @@ export async function executeSendLocked(
     inputs.clearInvalidation,
     inputs.reload,
   );
+  const options = await withRecoveryDecisions(inputs, sendOptions);
   // A resume is validated against the stored transcript before any side effect, so a bad one
   // leaves the session untouched.
   const resume = await prepareResume(inputs, options);
@@ -580,5 +624,5 @@ export function resolveSendOptions(
 
 /** `resumed: true` when the send answers deferred tool calls, so post-run writes no user message. */
 export function resumedFlag(options: SendOptions): { resumed?: true } {
-  return options.toolDecisions !== undefined ? { resumed: true } : {};
+  return options.toolDecisions !== undefined || isRecoveringSend(options) ? { resumed: true } : {};
 }

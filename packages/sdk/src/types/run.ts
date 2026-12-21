@@ -559,6 +559,20 @@ export interface SendOptions {
    */
   toolDecisions?: readonly ToolCallDecision[];
   /**
+   * Continue the turn a process left unfinished: a local agent created with `runLeases` whose
+   * lease ended without being released (the process died, or a shutdown abandoned the turn). The
+   * send takes the ended lease over and goes on from the turn's last written step; `message` is
+   * ignored. A tool call that was running is run again only when its tool declares `idempotent`;
+   * any other is answered with the error "interrupted by a restart". `recoverAgentRuns` makes this
+   * send for every ended lease; set it yourself only to run the turn through your own stream.
+   *
+   * Rejects with `ConfigurationError` code `agent_run_not_interrupted` when no ended lease exists
+   * for the agent (another process took it over, or the turn finished), and with `LoopZeroAgentError`
+   * code `agent_run_deferred` when the turn had ended on calls that wait for a decision. Local
+   * runtime only.
+   */
+  recoverInterruptedTurn?: boolean;
+  /**
    * SE18 — per-send runtime tool subset (**local runtime only**; cloud agents
    * ignore it). When set, only tools whose name is in this list may be called for
    * this send; a call to any other registered tool is vetoed at dispatch (the same

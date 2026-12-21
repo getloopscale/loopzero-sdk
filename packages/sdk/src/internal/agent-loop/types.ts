@@ -154,6 +154,12 @@ export interface AgentLoopInputs {
    */
   steerQueue?: SteerQueue;
   /**
+   * The writes of a durable turn (`AgentOptions.runLeases`): the loop hands it the conversation
+   * before each round of tools runs and after their results are in, so a process that dies mid-turn
+   * leaves the finished steps on disk.
+   */
+  turnCheckpoint?: LoopTurnCheckpoint;
+  /**
    * M7 — caller-supplied run `context` from `SendOptions.context`, forwarded to
    * every tool handler's `ctx.context`. Shared config (e.g. `projectRoot`) is set
    * once here instead of baked into each tool factory. Opaque to the loop.
@@ -383,4 +389,19 @@ export interface AgentLoopOutput {
 export interface ResumingCall {
   readonly resumeData?: unknown;
   readonly suspendedPayload?: unknown;
+}
+
+/** See {@link AgentLoopInputs.turnCheckpoint}. */
+export interface LoopTurnCheckpoint {
+  /** When the run starts: writes the user message of a turn that has one. */
+  start(): Promise<void>;
+  /** Before the tools of a round run: on disk before any of them starts. */
+  toolsStarting(
+    conversation: readonly import("../../types/conversation.js").ConversationTurn[],
+    calls: readonly import("../llm/types.js").LlmToolCallPart[],
+  ): Promise<void>;
+  /** After a round's results joined the conversation. */
+  stepDone(
+    conversation: readonly import("../../types/conversation.js").ConversationTurn[],
+  ): Promise<void>;
 }

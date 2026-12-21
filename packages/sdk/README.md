@@ -824,6 +824,39 @@ await run.wait(); // the model continues with the results
 
 `allow` dispatches the stored call after the permission rules, floors and hooks run again on its input: an approval answers an `ask` and never overrides a current `deny`, a permission floor or another plugin's veto (the call then gets an error result). `deny` writes an error result with your `message` and runs nothing. An unknown or repeated `toolUseId`, a missing decision, nothing pending, or a stored call with an unsupported `schemaVersion` rejects with `ConfigurationError` (`tool_decision_unknown`, `tool_decision_duplicate`, `tool_decision_missing`, `no_deferred_tool_calls`, `deferred_schema_unsupported`) and leaves the session unchanged. A normal send while calls are pending abandons them; the unanswered calls are left out of the history so the session is not blocked. Local runtime only.
 
+## Durable turns: surviving a crash or a deploy
+
+By default a local agent writes a turn to its session once, when the turn ends, so a process that dies mid-turn loses the whole turn. Give the agent `runLeases` and each turn becomes durable: the agent holds the turn under a lease it renews while the turn runs, and writes each step as it finishes (the user message before the model is asked anything, each round of tool calls before its tools run, their results when they are in).
+
+```ts
+import { Agent, createFileAgentRunLeases, recoverAgentRuns } from "loopzero-sdk";
+
+const leases = createFileAgentRunLeases("/var/lib/my-app/leases");
+const options = { model, tools, runLeases: leases, runLeaseMs: 30_000 };
+const agent = await Agent.create(options);
+
+// At startup, and then on a timer, in any process that shares the leases and the session store:
+const recovered = await recoverAgentRuns({
+  leases,
+  open: (lease) => Agent.resume(lease.agentId, options),
+});
+// [{ agentId, runId, status: "finished" }]
+```
+
+A process that dies leaves its lease to end unreleased. `recoverAgentRuns` takes over each ended lease (exactly one of several recovering processes gets it) and continues the turn from its last written step. Every process that runs the same agents must share the lease store and the session store: `createFileAgentRunLeases(dir)` or `SqliteAgentRunLeases` on one machine, `PostgresAgentRunLeases` (with `PostgresSessionStore`) from `loopzero-storage-postgres` across machines. A send while another process holds the turn rejects with `ConfigurationError` (`agent_run_in_progress`).
+
+What is guaranteed and what is not:
+
+- A step the model finished, and a tool result that came back, is never lost.
+- A tool that was running when the process died is run again only when it declares `idempotent: true`. Any other gets the error result "interrupted by a restart", and the model decides what to do. Its side effect may or may not have happened; the SDK cannot know.
+- A model request that was in flight is sent again: the provider may bill for the request that was lost. Nothing makes a model call happen exactly once.
+- A turn that had ended on deferred tool calls waits for their decisions and is reported as `deferred`.
+- A turn is written once per step, so a store that is slow to append slows each step by that much.
+
+To run a recovered turn through your own stream (a server that streams turns to clients, say), send it yourself: `agent.send("", { recoverInterruptedTurn: true })` takes the ended lease over and continues the turn, and rejects with `agent_run_not_interrupted` when another process got there first.
+
+For a process that is shutting down, `drainAgentRuns({ timeoutMs })` refuses new durable turns, waits for the running ones, and leaves the leases of those still running past the deadline to end unreleased, so another process recovers them. Call it before disposing the agents.
+
 ## `loopzero-sdk/server/auth`: sign-in with Web `Request` / `Response`
 
 `Auth.create({ session, providers, onSignIn })` also drives a sign-in for apps that handle Web requests. The SDK writes, reads and clears the encrypted OAuth transaction cookie (`__Host-loopzero_oauth_tx`, HttpOnly, Secure, SameSite=Lax, Max-Age 600); the app writes no cookie code.

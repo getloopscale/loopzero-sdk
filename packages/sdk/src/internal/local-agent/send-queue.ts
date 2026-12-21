@@ -44,6 +44,8 @@ export class TurnSteerQueue implements SteerQueue {
 export interface ActiveTurn {
   readonly steer: TurnSteerQueue;
   readonly run: Promise<Run>;
+  /** The writes of a durable turn (`AgentOptions.runLeases`). */
+  readonly checkpoint?: import("../agent-run/turn-checkpoint.js").TurnCheckpoint;
 }
 
 /** Messages waiting to become one followup turn. */

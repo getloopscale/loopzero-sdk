@@ -156,6 +156,26 @@ export const DELIVERY_TRACK: MigrationTrack = {
 };
 
 /**
+ * The leases of durable agent turns (`AgentOptions.runLeases`): one row per agent whose turn is
+ * held, and the run that holds it. Not part of a backup, since the processes that hold the turns
+ * do not move with the data.
+ */
+export const AGENT_RUN_TRACK: MigrationTrack = {
+  family: "agent_runs",
+  ledgerTable: "agent_run_schema_migrations",
+  migrations: [
+    {
+      version: 1,
+      name: "agent_run_leases",
+      statements: (s) => [
+        `CREATE TABLE ${s}.agent_run_leases (agent_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, held_until TIMESTAMPTZ NOT NULL)`,
+        `CREATE INDEX agent_run_leases_expiry ON ${s}.agent_run_leases (held_until)`,
+      ],
+    },
+  ],
+};
+
+/**
  * Workflow snapshots (one row per run that is suspended or checkpointed) and the checkpoint history
  * of runs that keep it. Each value is stored as the JSON text the SDK handed in, beside the columns
  * a listing filters on, so a read gives back exactly what was saved.

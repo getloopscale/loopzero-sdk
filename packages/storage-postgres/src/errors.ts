@@ -82,6 +82,8 @@ export type PostgresStorageOperation =
   | "readIndex"
   | "writeIndex"
   | "searchIndex"
+  | "claimAgentRun"
+  | "readAgentRun"
   | "claimDelivery"
   | "releaseDelivery"
   | "writeWorkflow"
