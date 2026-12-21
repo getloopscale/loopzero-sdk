@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.20.0
+
+### Minor Changes
+
+- [`33db080`](https://github.com/getloopscale/loopzero-sdk/commit/33db08080936071045457557fc797f70356a6692) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `subscribe()` resumes a reconnect from the last tracked id. It sends that id as the `Last-Event-ID` header over SSE and as `lastEventId` on the WebSocket subscribe frame, which is where the server reads `ctx.lastEventId` from, and it sends the caller's input unchanged. Before, the id was merged into an object input as `input.lastEventId` and dropped for any other input, so `ctx.lastEventId` stayed empty and the handler sent again the events the client already had.
+  
+  This breaks a handler that resumed from `input.lastEventId`: on a reconnect that field is no longer set. Read the token from `ctx.lastEventId` in the handler instead, and drop `lastEventId` from the input schema unless the caller passes it on purpose. ([#122](https://github.com/getloopscale/loopzero-sdk/issues/122))
+
+### Patch Changes
+
+- [`890801b`](https://github.com/getloopscale/loopzero-sdk/commit/890801b4433071f812ab720e5fb508a8b77285ca) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - An async `onDelta` callback passed to `send` now settles before the next callback starts and before `run.wait()` resolves. Before, the run dropped the callback's promise, so callbacks overlapped and could still be running after `run.wait()` reported the run finished. ([#120](https://github.com/getloopscale/loopzero-sdk/issues/120))
+
+- [`329731a`](https://github.com/getloopscale/loopzero-sdk/commit/329731a11ef346f08aca25ac0ed66e648ef78828) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `maxDelegationDepth` on a subagent now bounds the whole chain below it. A child declared with `maxDelegationDepth: 1` refuses its own delegation to a grandchild with `MaxDelegationDepthError` before the grandchild starts. Before, each subagent checked only its own limit, so a grandchild that kept the default of 3 ran and made its model request anyway. ([#119](https://github.com/getloopscale/loopzero-sdk/issues/119))
+
+- [`6d58094`](https://github.com/getloopscale/loopzero-sdk/commit/6d580944e4055478a81982ad25b5b5e27c94ceb0) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A delegated role declared with `model: "inherit"` now runs on the model of the parent's run, including a model chosen with `send(..., { model })`. Before, the child ran on the model given to `Agent.create` even when the send had switched the parent to another one. ([#118](https://github.com/getloopscale/loopzero-sdk/issues/118))
+
+- [`908b9d8`](https://github.com/getloopscale/loopzero-sdk/commit/908b9d866f4086fcf5416684c11bf45eac45491d) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The WebSocket transport of `subscribe()` reconnects and falls back the way it promised. A socket that closes before the server's `end` frame, such as a dropped connection (1006) or a server going away (1001), now throws `SubscriptionDisconnectError` with `closeCode` and `closeReason`, and `subscribe` reconnects from the last tracked id; before, it ended the subscription as if the stream were complete. A close with 1000, with no code, or with an application code from 4000 to 4999 (which only the server's own `ctx.disconnect(code)` sends) still ends it without reconnecting. With `transport: "auto"`, a refused upgrade switches the subscription to SSE at once, without spending a reconnect attempt; before, every attempt tried WebSocket again until the retries ran out. An abort while the socket is connecting now closes it before the subscribe frame is sent. ([#124](https://github.com/getloopscale/loopzero-sdk/issues/124))
+
+- [`600826d`](https://github.com/getloopscale/loopzero-sdk/commit/600826dd5e6508959dd7d116ae95dbe9dced4e7c) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A subscription whose descriptor declares a `name` is served under that name. `scanSubscriptions` imports each file and writes the declared name to the manifest, falling back to the file path only when the descriptor declares none, and `mountSubscriptions` registers a descriptor under its declared name even when the manifest names it otherwise. Before, `name: "ticker"` in `prices.mjs` was registered as `prices`, and a client asking for `ticker` got HTTP 400. A declared name that is not a non-empty string is refused with `subscription_descriptor_invalid`. ([#123](https://github.com/getloopscale/loopzero-sdk/issues/123))
+
+- [`e9c4dd5`](https://github.com/getloopscale/loopzero-sdk/commit/e9c4dd5f845f2ef3cae1b3b95754ba4f410bca14) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `ctx.disconnect()` closes an SSE subscription. The response ends at once, even while the handler is still awaiting, and a value the handler yields after the call is dropped with the handler returned. Before, the call only aborted `ctx.signal`, and the client kept receiving whatever the handler yielded next. `MountedSubscriptions` gains `close()` for a server shutdown: it aborts every active handler's `ctx.signal`, ends each SSE response, closes each WebSocket with code 1001, and answers later requests with HTTP 503. Call it before `server.close()`, which waits for open connections. A cancelled subscription no longer sends an `end` or `error` frame on either transport. ([#121](https://github.com/getloopscale/loopzero-sdk/issues/121))
+
 ## 0.19.0
 
 ### Minor Changes

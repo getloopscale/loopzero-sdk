@@ -1,5 +1,12 @@
 # loopzero-livekit
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`19abfc9`](https://github.com/getloopscale/loopzero-sdk/commit/19abfc954cd4da5613cc268a4e3bfb200e93db02)]:
+  - loopzero-sdk-tools@0.8.0
+
 ## 0.1.3
 
 ### Patch Changes
