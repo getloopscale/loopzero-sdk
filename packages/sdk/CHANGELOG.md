@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.0
+
+### Minor Changes
+
+- [`da897f3`](https://github.com/getloopscale/loopzero-sdk/commit/da897f3f500359e2d7510c779a4801ff5acbf32d) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A custom tool can pause its own call with `ctx.suspend(payload)`. The run ends `deferred`, and the call is listed in `RunResult.deferredToolCalls` with `suspended.payload`, which is stored in the transcript as given (keep secrets out of it) and survives a restart. Resume it with `send("", { toolDecisions })`: an `allow` decision runs the tool again with the same input, `ctx.resumeData` set to the decision's `resumeData` and `ctx.suspendedPayload` set to the payload it paused with, and a `deny` answers the call with an error. A resumed call may suspend again, and the run then pauses once more. `CustomTool.resumeSchema` takes any Standard Schema (Zod 4, Valibot, ArkType) and rejects `resumeData` that fails it with `ConfigurationError` code `tool_resume_data_invalid`, before anything is written. `ctx.toolCallId` gives the tool the id of its own call. A suspended call fires neither `onToolEnd` nor `tool-call-completed`, and each resumed call emits a `tool_resumed` run event. ([#197](https://github.com/getloopscale/loopzero-sdk/issues/197))
+  
+  A subagent whose own tool call waits for a decision no longer loses it. The parent run now ends `deferred` on its subagent call, with a `SubAgentSuspension` payload (exported from `loopzero-sdk/a2a` with `SubAgentResumeData`) naming the child session and its pending calls, with secrets in the child's inputs masked. Resuming the parent with `resumeData: { toolDecisions }` reopens that child session, also after a restart, and continues it; a child that then asks for another decision pauses the parent again. This works through nested subagents. Before, the parent got the text "(no response)", its model answered on it, and the pending call was dropped. Where the parent cannot be paused, the subagent call now fails with an error naming the waiting calls. A paused delegation calls `onDelegationStart` once, keeps the step cap that hook set, and calls `onDelegationComplete` once its resume settles it. A deferred call also keeps its gate's `reason` across a restart. ([#196](https://github.com/getloopscale/loopzero-sdk/issues/196))
+
+### Patch Changes
+
+- [`e7f1c33`](https://github.com/getloopscale/loopzero-sdk/commit/e7f1c33d41813282a095e663b3fc33b389781058) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - An `allow` decision given on resume now approves only the call it names. Before, it also approved any later call in the same run that reused that `tool_use` id, so a gated tool ran without asking when a provider repeated ids, as Ollama's native client and the Responses fallback id do. ([#198](https://github.com/getloopscale/loopzero-sdk/issues/198))
+
 ## 0.20.0
 
 ### Minor Changes
