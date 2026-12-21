@@ -139,9 +139,14 @@ export function createFileAgentRunLeases(dir: string): AgentRunLeases {
     exclusive: async (agentId, fn) => {
       // The lock file sits beside the lease file, so the directory must exist before either.
       await mkdir(dir, { recursive: true });
-      // Recoverers woken by the same timer all reach the lock at once: wait longer than the
-      // default, at random, rather than fail the takeover.
-      return withFileLock(leaseFile(dir, agentId), fn, { retries: 20, randomize: true });
+      // A lease change holds this lock for milliseconds, so a lock older than two seconds belongs
+      // to a process that died holding it (the lock's own minimum). Recoverers woken by the same
+      // timer all reach it at once: they wait, at random, rather than fail the takeover.
+      return withFileLock(leaseFile(dir, agentId), fn, {
+        stale: 2_000,
+        retries: 20,
+        randomize: true,
+      });
     },
   });
 }
