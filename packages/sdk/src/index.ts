@@ -489,6 +489,8 @@ export type {
   ToolSearchSettings,
 } from "./types/agent.js";
 export type { AgentLike, RunLike } from "./types/agent-like.js";
+// A suspended tool's resume check (Standard Schema), named by `CustomTool.resumeSchema`.
+export type { ToolResumeSchema, ToolResumeSchemaResult } from "./types/agent-prims.js";
 // SE7 — structured/multimodal tool-result content blocks (explicit for rollup-dts).
 export type { ImageBlock, ToolResultContentBlock } from "./types/content-blocks.js";
 // `AgentOptions.decisions` names this type, so it stays on the root. The decision API itself
@@ -562,6 +564,7 @@ export type {
   RunTaskStartedEvent,
   RunTaskUpdatedEvent,
   RunToolProgressEvent,
+  RunToolResumedEvent,
   RunTripwireEvent,
 } from "./types/run-events.js";
 // loopzero#146 — the shape `Agent.transcript()` returns. A host rendering tool cards from a resumed

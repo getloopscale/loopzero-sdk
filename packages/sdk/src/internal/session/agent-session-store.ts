@@ -203,7 +203,7 @@ export function messagesFromRecords(
  * a resume reads the transcript with `keepDeferred` instead.
  */
 function withoutAbandonedCalls(records: readonly SessionRecord[]): readonly SessionRecord[] {
-  const deferred = new Set([...storedSchemaVersions(records).keys()]);
+  const deferred = new Set([...storedDeferredCalls(records).keys()]);
   if (deferred.size === 0) return records;
   for (const rec of records) {
     for (const b of rec.message?.content ?? []) {
@@ -328,6 +328,8 @@ export async function persistTurn(
       turn.deferredToolCalls.map((c) => ({
         toolUseId: c.toolUseId,
         schemaVersion: c.schemaVersion,
+        ...(c.reason !== undefined ? { reason: c.reason } : {}),
+        ...(c.suspended !== undefined ? { suspended: { payload: c.suspended.payload } } : {}),
       })),
     );
   }
@@ -386,13 +388,16 @@ function unansweredToolUses(
 }
 
 /** The schema version stored for each deferred call; a call without a marker is a version 1 one. */
-function storedSchemaVersions(records: readonly SessionRecord[]): Map<string, number> {
-  const versions = new Map<string, number>();
+type StoredDeferredCall = NonNullable<SessionRecord["deferredToolCalls"]>[number];
+
+/** The stored marker of each deferred call (schema version, reason, suspension), by `toolUseId`. */
+function storedDeferredCalls(records: readonly SessionRecord[]): Map<string, StoredDeferredCall> {
+  const stored = new Map<string, StoredDeferredCall>();
   for (const rec of records) {
     if (rec.subtype !== "deferred_tool_calls") continue;
-    for (const c of rec.deferredToolCalls ?? []) versions.set(c.toolUseId, c.schemaVersion);
+    for (const c of rec.deferredToolCalls ?? []) stored.set(c.toolUseId, c);
   }
-  return versions;
+  return stored;
 }
 
 /** Reject a stored call whose schema version this SDK does not read. */
@@ -416,19 +421,24 @@ export async function readPendingToolCalls(
   const records = await store.readRecords(agentId);
   const pending = unansweredToolUses(records);
   if (pending === undefined) return [];
-  const versions = storedSchemaVersions(records);
+  const stored = storedDeferredCalls(records);
   const parsedAt = Date.parse(pending.record.timestamp);
   const deferredAt = Number.isNaN(parsedAt) ? 0 : parsedAt;
   const open = new Set(pending.ids);
   return (pending.record.message?.content ?? []).flatMap((block) => {
     if (block.type !== "tool_use" || !open.has(block.id)) return [];
-    assertSupportedVersion(block.id, versions.get(block.id) ?? 1);
+    const marker = stored.get(block.id);
+    assertSupportedVersion(block.id, marker?.schemaVersion ?? 1);
     const call: DeferredToolCall = {
       schemaVersion: 1,
       toolUseId: block.id,
       toolName: block.name,
       input: (block.input ?? {}) as Record<string, unknown>,
       deferredAt,
+      ...(marker?.reason !== undefined ? { reason: marker.reason } : {}),
+      ...(marker?.suspended !== undefined
+        ? { suspended: { payload: marker.suspended.payload } }
+        : {}),
     };
     return [call];
   });

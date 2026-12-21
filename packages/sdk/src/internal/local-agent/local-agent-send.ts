@@ -196,7 +196,33 @@ async function prepareResume(
   }
   const pending = await readPendingToolCalls(inputs.sessionStore, inputs.agentId);
   matchToolDecisions(pending, options.toolDecisions);
+  await checkResumeData(pending, options.toolDecisions, inputs.options.tools ?? []);
   return pending;
+}
+
+/**
+ * Check each `resumeData` against the `resumeSchema` of the tool that suspended the call, before the
+ * send writes anything, so a bad resume leaves the session as it was.
+ */
+async function checkResumeData(
+  pending: readonly DeferredToolCall[],
+  decisions: NonNullable<SendOptions["toolDecisions"]>,
+  tools: readonly CustomTool[],
+): Promise<void> {
+  for (const decision of decisions) {
+    if (decision.behavior !== "allow") continue;
+    const call = pending.find((c) => c.toolUseId === decision.toolUseId);
+    if (call?.suspended === undefined) continue;
+    const schema = tools.find((t) => t.name === call.toolName)?.resumeSchema;
+    if (schema === undefined) continue;
+    const checked = await schema["~standard"].validate(decision.resumeData);
+    if (checked.issues === undefined) continue;
+    const reasons = checked.issues.map((i) => i.message).join("; ");
+    throw new ConfigurationError(
+      `resumeData for "${call.toolName}" (toolUseId "${call.toolUseId}") does not match its resumeSchema: ${reasons}`,
+      { code: "tool_resume_data_invalid" },
+    );
+  }
 }
 
 /**

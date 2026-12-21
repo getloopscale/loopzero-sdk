@@ -17,6 +17,7 @@
 
 import { z } from "zod";
 import { LoopZeroAgentError } from "../errors.js";
+import { ToolSuspensionSignal } from "../internal/agent-loop/tool-suspension.js";
 import {
   currentDelegationChain,
   type DelegationChain,
@@ -34,10 +35,11 @@ import type {
   BuiltinToolName,
   CustomTool,
   LocalOptions,
+  SDKAgent,
   ToolContextMessage,
 } from "../types/agent.js";
 import type { ModelSelection } from "../types/agent-prims.js";
-import type { Run } from "../types/run.js";
+import type { DeferredToolCall, Run, RunResult, ToolCallDecision } from "../types/run.js";
 
 /** Arguments passed to {@link SubAgentSpec.messageFilter} (SE12). */
 export interface MessageFilterArgs {
@@ -317,6 +319,9 @@ function buildChildLocalOptions(
   if (inherited?.subagentSources !== undefined) {
     local.subagentSources = [...inherited.subagentSources];
   }
+  // The child's session is stored beside the parent's, so a resume can reopen it.
+  if (inherited?.sessionStore !== undefined) local.sessionStore = inherited.sessionStore;
+  if (inherited?.baseDir !== undefined) local.baseDir = inherited.baseDir;
   return Object.keys(local).length > 0 ? local : undefined;
 }
 
@@ -386,52 +391,114 @@ export function buildChildCreateOptions(
 }
 
 /**
- * Create the transient child agent and send the input, composing every forwarded
- * `SendOptions` onto ONE `send` call — SE10 `signal` + SE13 `maxIterations`. Absent
- * every option ⇒ the pre-SE10 single-arg `send(input)` shape. SE14 — when
- * `includeToolResults` is set, append the child's completed tool results. Dispose in `finally`.
+ * The parts of the parent's tool call that let a child pause it: the call id, the data a resume
+ * brought, and the parent's `ctx.suspend`. All absent on a path that cannot pause the parent.
  */
-async function runChildAgent(
+interface ParentCallPause {
+  readonly toolCallId?: string | undefined;
+  readonly resumeData?: unknown;
+  readonly suspend?: ((payload?: unknown) => never) | undefined;
+}
+
+/**
+ * The payload a subagent call is suspended with when the child's own tool calls wait for a
+ * decision: `RunResult.deferredToolCalls[i].suspended.payload` on the parent's run. Resume the
+ * parent's call with an `allow` decision whose `resumeData` is a {@link SubAgentResumeData}.
+ *
+ * @public
+ */
+export interface SubAgentSuspension {
+  readonly kind: "subagent_deferred_tool_calls";
+  /** The subagent's name, which is also the parent's tool name. */
+  readonly subagent: string;
+  /** The child's calls that wait for a decision. */
+  readonly deferredToolCalls: readonly DeferredToolCall[];
+}
+
+/**
+ * The `resumeData` of a decision that resumes a suspended subagent call: one decision per call the
+ * child is waiting on, in the same shape as `SendOptions.toolDecisions`.
+ *
+ * @public
+ */
+export interface SubAgentResumeData {
+  readonly toolDecisions: readonly ToolCallDecision[];
+}
+
+const subAgentResumeDataSchema = z.object({
+  toolDecisions: z
+    .array(
+      z.object({
+        toolUseId: z.string(),
+        behavior: z.enum(["allow", "deny"]),
+        message: z.string().optional(),
+        resumeData: z.unknown().optional(),
+      }),
+    )
+    .min(1),
+});
+
+/**
+ * The child's session id, derived from the parent's so a resume after a restart reopens the same
+ * child session. `undefined` when the parent's id or the call id is unknown: the child is then a
+ * transient session nobody can resume.
+ */
+function childSessionId(
   spec: SubAgentSpec,
-  input: string,
-  signal: AbortSignal | undefined,
-  maxSteps: number | undefined,
   inherited: InheritedCredentials | undefined,
-  chain: DelegationChain,
-): Promise<string> {
+  toolCallId: string | undefined,
+): string | undefined {
+  if (inherited?.agentId === undefined || toolCallId === undefined) return undefined;
+  return `${inherited.agentId}.sub.${spec.name}.${toolCallId}`;
+}
+
+/** The pause surface of the parent's tool context, as the child runner reads it. */
+function parentCallPause(ctx: ParentCallPause | undefined): ParentCallPause {
+  return {
+    toolCallId: ctx?.toolCallId,
+    ...(ctx !== undefined && "resumeData" in ctx ? { resumeData: ctx.resumeData } : {}),
+    suspend: ctx?.suspend,
+  };
+}
+
+/** What the child runs: its first send, or the resume of the calls it deferred. */
+interface ChildRunRequest {
+  readonly spec: SubAgentSpec;
+  readonly input: string;
+  readonly signal: AbortSignal | undefined;
+  readonly maxSteps: number | undefined;
+  readonly inherited: InheritedCredentials | undefined;
+  readonly pause: ParentCallPause;
+}
+
+/**
+ * Create the child agent and send the input, composing every forwarded
+ * `SendOptions` onto ONE `send` call — SE10 `signal` + SE13 `maxIterations`. SE14 — when
+ * `includeToolResults` is set, append the child's completed tool results. Dispose in `finally`.
+ *
+ * A child that ends `deferred` pauses the parent's call with a {@link SubAgentSuspension}; a resume
+ * of that call reopens the same child session and forwards the decisions.
+ */
+async function runChildAgent(request: ChildRunRequest, chain: DelegationChain): Promise<string> {
   // #364 — publish THIS delegation's depth for the whole child run. The child's loop, and every
   // tool it dispatches, runs inside this scope, so a nested subagent reads the real chain length
   // instead of the 0 every construction-time check saw. The chain's limit goes with it (#119).
-  return withDelegationChain(chain, () =>
-    runChildAgentInScope(spec, input, signal, maxSteps, inherited),
-  );
+  return withDelegationChain(chain, () => runChildAgentInScope(request));
 }
 
-async function runChildAgentInScope(
-  spec: SubAgentSpec,
-  input: string,
-  signal: AbortSignal | undefined,
-  maxSteps: number | undefined,
-  inherited: InheritedCredentials | undefined,
-): Promise<string> {
-  // SE45 cycle 3 — use the registered Agent facade via the DIP seam
-  // (agent-factory-registry) instead of a dynamic `import("../agent.js")`.
-  // This removes the last madge cycle (a2a/subagent -> agent -> ... -> real-local-run-tools
-  // -> a2a/subagent): the facade registers itself at module-init via setAgentFacade,
-  // so subagent depends only on the registry port, never on the facade module.
-  const agent = await getAgentFacade().create(buildChildCreateOptions(spec, inherited));
+async function runChildAgentInScope(request: ChildRunRequest): Promise<string> {
+  const { spec, inherited, pause } = request;
+  const childId = childSessionId(spec, inherited, pause.toolCallId);
+  // Parsed here as well as by `resumeSchema` at the send: a layer that rebuilds the tool object
+  // from its known fields can drop the schema, and the child must never get unchecked decisions.
+  const resume: SubAgentResumeData | undefined =
+    pause.resumeData !== undefined ? subAgentResumeDataSchema.parse(pause.resumeData) : undefined;
+  const agent = await openChildAgent(request, childId, resume);
   try {
-    const sendOptions: {
-      signal?: AbortSignal;
-      maxIterations?: number;
-      origin?: import("../types/run.js").MessageOrigin;
-    } = {
-      ...(signal !== undefined ? { signal } : {}),
-      ...(maxSteps !== undefined ? { maxIterations: maxSteps } : {}),
-      // SE3 — a delegated child's turn is initiated by the coordinating parent.
-      origin: { kind: "coordinator" },
-    };
-    const run = await agent.send(input, sendOptions);
+    const run = await agent.send(
+      resume !== undefined ? "" : request.input,
+      childSendOptions(request, resume),
+    );
     const result = await run.wait();
     // Fail-fast, don't swallow (Rule 8): a child that ended in error must surface — otherwise a real
     // failure (e.g. `provider_unresolved`) is hidden behind "(no response)" and the parent loops on it.
@@ -442,12 +509,79 @@ async function runChildAgentInScope(
         cause !== undefined ? { cause } : undefined,
       );
     }
+    if (result.status === "deferred") pauseParentOnDeferredChild(spec, result, childId, pause);
     const text = result.result ?? "(no response)";
     // SE14 — text-only by default; opt-in appends the child's tool results.
     return spec.includeToolResults === true ? text + (await collectChildToolResults(run)) : text;
   } finally {
     agent.dispose();
   }
+}
+
+/**
+ * Create the child, or reopen the session of a child that was waiting on decisions.
+ *
+ * SE45 cycle 3 — use the registered Agent facade via the DIP seam (agent-factory-registry) instead
+ * of a dynamic `import("../agent.js")`. This removes the last madge cycle (a2a/subagent -> agent ->
+ * ... -> real-local-run-tools -> a2a/subagent): the facade registers itself at module-init via
+ * setAgentFacade, so subagent depends only on the registry port, never on the facade module.
+ */
+async function openChildAgent(
+  request: ChildRunRequest,
+  childId: string | undefined,
+  resume: SubAgentResumeData | undefined,
+): Promise<SDKAgent> {
+  const options = buildChildCreateOptions(request.spec, request.inherited);
+  const facade = getAgentFacade();
+  if (resume !== undefined && childId !== undefined) return facade.resume(childId, options);
+  return facade.create({ ...options, ...(childId !== undefined ? { agentId: childId } : {}) });
+}
+
+/** The child's send options: SE10 `signal`, SE13 `maxIterations`, and a resume's decisions. */
+function childSendOptions(
+  request: ChildRunRequest,
+  resume: SubAgentResumeData | undefined,
+): {
+  signal?: AbortSignal;
+  maxIterations?: number;
+  origin?: import("../types/run.js").MessageOrigin;
+  toolDecisions?: readonly ToolCallDecision[];
+} {
+  return {
+    ...(request.signal !== undefined ? { signal: request.signal } : {}),
+    ...(request.maxSteps !== undefined ? { maxIterations: request.maxSteps } : {}),
+    // SE3 — a delegated child's turn is initiated by the coordinating parent.
+    origin: { kind: "coordinator" },
+    ...(resume !== undefined ? { toolDecisions: resume.toolDecisions } : {}),
+  };
+}
+
+/**
+ * The child is waiting for decisions on its own tool calls. Pause the parent's call with them, so
+ * the parent run ends `deferred` too. Where the parent cannot be paused (no `ctx.suspend`, or no
+ * stable child session to reopen), fail loudly: answering the parent with the child's partial text
+ * would drop the pending decision without anyone seeing it.
+ */
+function pauseParentOnDeferredChild(
+  spec: SubAgentSpec,
+  result: RunResult,
+  childId: string | undefined,
+  pause: ParentCallPause,
+): void {
+  const calls = result.deferredToolCalls ?? [];
+  if (pause.suspend === undefined || childId === undefined) {
+    const names = calls.map((c) => c.toolName).join(", ");
+    throw new Error(
+      `subagent "${spec.name}" is waiting for a decision on ${names || "its tool calls"}, ` +
+        "and this call cannot pause the parent run to ask for it",
+    );
+  }
+  const payload: SubAgentSuspension = {
+    kind: "subagent_deferred_tool_calls",
+    subagent: spec.name,
+    deferredToolCalls: calls,
+  };
+  pause.suspend(payload);
 }
 
 /**
@@ -536,12 +670,16 @@ function defineSubAgent(spec: SubAgentSpec, _parentDepth = 0): CustomTool {
     name: spec.name,
     description: spec.description,
     inputSchema,
+    resumeSchema: subAgentResumeDataSchema,
     handler: async (
       rawInput: Record<string, unknown>,
       ctx?: {
         signal?: AbortSignal;
         context?: unknown;
         messages?: readonly ToolContextMessage[];
+        toolCallId?: string;
+        resumeData?: unknown;
+        suspend?: (payload?: unknown) => never;
       },
     ): Promise<string> => {
       const { input: parsed } = inputZod.parse(rawInput);
@@ -576,11 +714,20 @@ function defineSubAgent(spec: SubAgentSpec, _parentDepth = 0): CustomTool {
       let result: string;
       try {
         // SE13 — apply the optional onDelegationStart maxSteps cap on the child send.
-        result = await runChildAgent(spec, input, ctx?.signal, start.maxSteps, inherited, {
-          depth: currentDepth,
-          maxDepth: chainMaxDepth,
-        });
+        result = await runChildAgent(
+          {
+            spec,
+            input,
+            signal: ctx?.signal,
+            maxSteps: start.maxSteps,
+            inherited,
+            pause: parentCallPause(ctx),
+          },
+          { depth: currentDepth, maxDepth: chainMaxDepth },
+        );
       } catch (error) {
+        // A pause is not a failure: the call resumes later, and the hook fires when it settles.
+        if (error instanceof ToolSuspensionSignal) throw error;
         // SE11 — notify the completion hook of the failure (best-effort observer),
         // then re-throw the ORIGINAL error (Rule 8: never swallow the delegation's
         // own failure).

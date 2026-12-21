@@ -1,5 +1,6 @@
 import type { ConversationStep } from "../../types/conversation.js";
 import type { DeferredToolCall } from "../../types/run.js";
+import { emitRunEvent } from "../emit-run-event.js";
 import type { LlmContentPart, LlmToolCallPart } from "../llm/types.js";
 import { safeCall } from "../runtime/system-prompt/safe-call.js";
 import type { LoopContext } from "./loop-context-init.js";
@@ -19,6 +20,15 @@ export async function applyResume(inputs: AgentLoopInputs, ctx: LoopContext): Pr
   const resume = inputs.resume;
   if (resume === undefined) return;
   const decisions = new Map(resume.decisions.map((d) => [d.toolUseId, d]));
+  for (const call of resume.calls) {
+    emitRunEvent(inputs.runEventSink, {
+      type: "tool_resumed",
+      toolName: call.toolName,
+      toolUseId: call.toolUseId,
+      behavior: decisions.get(call.toolUseId)?.behavior === "allow" ? "allow" : "deny",
+      suspended: call.suspended !== undefined,
+    });
+  }
   const calls = resume.calls.map(toToolCall);
   const allowed = calls.filter((c) => decisions.get(c.id)?.behavior === "allow");
   const deferredAgain: DeferredToolCall[] = [];

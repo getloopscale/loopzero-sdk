@@ -203,7 +203,14 @@ export class SessionTranscript {
   }
 
   /** Marks the unanswered `tool_use` blocks a deferred run ended on, with their schema version. */
-  appendDeferredCalls(calls: ReadonlyArray<{ toolUseId: string; schemaVersion: number }>): void {
+  appendDeferredCalls(
+    calls: ReadonlyArray<{
+      toolUseId: string;
+      schemaVersion: number;
+      reason?: string;
+      suspended?: { payload: unknown };
+    }>,
+  ): void {
     this.#push({
       type: "system",
       subtype: "deferred_tool_calls",

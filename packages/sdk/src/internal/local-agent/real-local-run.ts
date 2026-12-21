@@ -60,7 +60,7 @@ export function createRealLocalRun(options: CreateRealLocalRunOptions): Run {
     },
     () => buildLoopInputs(options, id, userText, userImages),
     runOwnsMcpClients(options.agentOptions),
-    resolveInheritedCredentials(options.agentOptions, options.model),
+    resolveInheritedCredentials(options.agentOptions, options.model, options.agentId),
   );
   handle.bootstrap();
   registerRun(handle);

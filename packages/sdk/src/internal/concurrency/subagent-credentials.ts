@@ -124,6 +124,15 @@ export interface InheritedCredentials {
   readonly withheldBuiltinTools?: readonly BuiltinToolName[];
   /** #1117 — the parent's `builtinTools` opt-in, inherited so a delegated child keeps its shell. */
   readonly builtinTools?: readonly "shell"[];
+  /**
+   * The parent run's session id. A child's own session id is derived from it and the parent's call
+   * id, so a resume after a restart reopens the child that was waiting on a decision.
+   */
+  readonly agentId?: string;
+  /** The parent's `local.sessionStore`, so the child's waiting session is stored where the parent's is. */
+  readonly sessionStore?: import("../../types/session-store.js").SessionStore;
+  /** The parent's `local.baseDir`, for the same reason when the parent uses the file store. */
+  readonly baseDir?: string;
 }
 
 const credentialsStore = new AsyncLocalStorage<InheritedCredentials>();

@@ -171,6 +171,21 @@ export interface ToolContext {
   context?: unknown;
   /** The conversation the run belongs to. */
   threadId?: string;
+  /** The id of this call (`tool_use` id). Stable across a suspension and its resume. */
+  toolCallId?: string;
+  /**
+   * Set when this call was suspended and a decision resumed it: the decision's `resumeData`, as the
+   * caller passed it and after the tool's `resumeSchema` accepted it. `undefined` on a first run.
+   */
+  resumeData?: unknown;
+  /**
+   * Pause this call until someone resumes it. The run ends `deferred`, and the call is listed in
+   * `RunResult.deferredToolCalls` with `suspended.payload` set to `payload` (it must survive
+   * `JSON.stringify`, since it is stored in the transcript). An `allow` decision with `resumeData`
+   * runs the tool again with the same input; a `deny` answers the call with an error. Never
+   * returns. Local runtime, custom tools only; a call that is itself a resume cannot suspend again.
+   */
+  suspend?: (payload?: unknown) => never;
 }
 
 /** #65 — context for the `post_tool_call` hook (fired after a tool runs). @public */

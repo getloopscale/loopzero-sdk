@@ -45,7 +45,9 @@ export {
   MaxDelegationDepthError,
   type MessageFilterArgs,
   SubAgent,
+  type SubAgentResumeData,
   type SubAgentSpec,
+  type SubAgentSuspension,
   type SubagentParent,
 } from "./subagent.js";
 export { type A2ATransport, inMemoryTransport } from "./transport.js";

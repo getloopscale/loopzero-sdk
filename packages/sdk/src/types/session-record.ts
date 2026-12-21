@@ -86,9 +86,15 @@ export interface SessionRecord {
   compactMetadata?: { preTokens: number; trigger: string };
   /**
    * On a `deferred_tool_calls` system record: the tool calls the run ended on without answering,
-   * with the schema version of each stored call.
+   * with the schema version of each stored call, the gate's reason when it gave one, and the
+   * payload when the tool suspended the call itself.
    */
-  deferredToolCalls?: Array<{ toolUseId: string; schemaVersion: number }>;
+  deferredToolCalls?: Array<{
+    toolUseId: string;
+    schemaVersion: number;
+    reason?: string;
+    suspended?: { payload: unknown };
+  }>;
   /**
    * The message body, in the shape the transcript writer actually writes.
    *

@@ -32,7 +32,8 @@ export type RunEvent =
   | RunCompletionCheckEvent
   | RunMcpServerFailedEvent
   | RunMcpServerReadyEvent
-  | RunMemoryDegradedEvent;
+  | RunMemoryDegradedEvent
+  | RunToolResumedEvent;
 
 /**
  * loopzero#188 — an MCP server was configured but its tools could not be listed, so NONE of its
@@ -98,6 +99,21 @@ export interface RunToolProgressEvent {
   readonly type: "tool_progress";
   readonly toolName: string;
   readonly toolCallId: string;
+}
+
+/**
+ * A deferred tool call was answered by a resume (`SendOptions.toolDecisions`), before the model's
+ * next turn: `allow` dispatches it (a suspended tool runs again with `ctx.resumeData`), `deny`
+ * answers it with an error. One event per resumed call, so a UI can show the run moving again.
+ */
+export interface RunToolResumedEvent {
+  readonly type: "tool_resumed";
+  readonly toolName: string;
+  /** The `tool_use` id of the call, as in `DeferredToolCall.toolUseId`. */
+  readonly toolUseId: string;
+  readonly behavior: "allow" | "deny";
+  /** `true` when the tool had suspended the call itself, `false` when a gate deferred it. */
+  readonly suspended: boolean;
 }
 
 /** The provider returned a rate-limit (HTTP 429); the loop will back off + retry. */

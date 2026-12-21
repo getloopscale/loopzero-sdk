@@ -186,6 +186,7 @@ async function dispatchSingleCall(
     toolCallId: dc.callId,
   });
   const result = await runToolWithLifecycle(dc, resolved);
+  if (result.suspended !== undefined) return recordSuspension(dc, result.suspended, toolSpan);
   // #65 — post_tool_call hook (previously dead) fires after each tool completes.
   await inputs.pluginManager?.runPostToolCallHooks({
     name: workingCall.name,
@@ -195,6 +196,34 @@ async function dispatchSingleCall(
     runId: inputs.runId,
   });
   return finalizeSpanAndPostHook(dc, result, toolSpan);
+}
+
+/**
+ * The tool paused its own call with `ctx.suspend(payload)`. Like a gate's defer, the call is listed
+ * in the sink and its slot holds a placeholder the loop drops, so the run ends `deferred` on it.
+ * Where nothing collects deferred calls, the model gets an error result instead of a silent gap.
+ */
+function recordSuspension(
+  dc: DispatchContext,
+  suspended: { payload: unknown },
+  toolSpan: ToolSpan,
+): LlmContentPart {
+  const { call } = dc;
+  toolSpan?.setAttribute("tool.suspended", true);
+  toolSpan?.end();
+  if (dc.deferredSink === undefined) {
+    const content = `${call.name} tried to suspend, but this run cannot be resumed`;
+    return { type: "tool_result", toolUseId: call.id, content, isError: true };
+  }
+  dc.deferredSink.push({
+    schemaVersion: 1,
+    toolUseId: call.id,
+    toolName: call.name,
+    input: call.input,
+    deferredAt: Date.now(),
+    suspended: { payload: suspended.payload },
+  });
+  return { type: "tool_result", toolUseId: call.id, content: "" };
 }
 
 /**
@@ -476,6 +505,8 @@ async function runToolWithLifecycle(
     signal: inputs.signal,
     timeoutMs: inputs.perToolTimeoutMs,
   });
+  // A suspended call has no result yet: no completion is reported until a resume runs it again.
+  if (result.suspended !== undefined) return result;
   const durationMs = Date.now() - startAt;
   // #47-followup — the matching live `tool-call-completed`, carrying the rendered result so the
   // consumer shows the output at the correct position (before the answer). Same value the returned

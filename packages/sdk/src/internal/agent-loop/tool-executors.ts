@@ -5,6 +5,7 @@ import type { ToolResultContentBlock } from "../../types/content-blocks.js";
 import type { LlmToolCallPart } from "../llm/types.js";
 import { toolCallContentForModel } from "../mcp/tool-call-content.js";
 import { runShell, type ShellExecuteOptions } from "../runtime/tools/shell-tool.js";
+import { ToolSuspensionSignal } from "./tool-suspension.js";
 import type { AgentLoopInputs, ResolvedTool } from "./types.js";
 
 /** @internal */
@@ -29,6 +30,16 @@ export interface ToolResult {
    * `content`/`stdout` (same value the model saw).
    */
   appResult?: string | ToolResultContentBlock[];
+  /** Set when the handler called `ctx.suspend(payload)`: the call is paused, not answered. */
+  suspended?: { payload: unknown };
+}
+
+/** `resumeData` of the decision that resumes this call, when one does. */
+function resumeDataFor(inputs: AgentLoopInputs, toolUseId: string): { resumeData?: unknown } {
+  const decision = inputs.resume?.decisions.find(
+    (d) => d.toolUseId === toolUseId && d.behavior === "allow",
+  );
+  return decision?.resumeData !== undefined ? { resumeData: decision.resumeData } : {};
 }
 
 /** @internal */
@@ -62,6 +73,11 @@ export async function executeTool(
       context: inputs.context,
       messages: inputs.messages,
       threadId: inputs.agentId,
+      toolCallId: call.id,
+      ...resumeDataFor(inputs, call.id),
+      suspend: (payload?: unknown): never => {
+        throw new ToolSuspensionSignal(payload);
+      },
     });
   return runMcpTool(inputs, resolved, call);
 }
@@ -78,6 +94,9 @@ interface HandlerToolCtx {
   readonly context?: unknown;
   readonly messages?: readonly ToolContextMessage[] | undefined;
   readonly threadId?: string | undefined;
+  readonly toolCallId?: string | undefined;
+  readonly resumeData?: unknown;
+  readonly suspend?: ((payload?: unknown) => never) | undefined;
 }
 
 async function runHandlerTool(
@@ -92,6 +111,7 @@ async function runHandlerTool(
   ctx: HandlerToolCtx,
 ): Promise<ToolResult> {
   const { signal, context, messages, threadId } = ctx;
+  const suspension = suspensionKeys(ctx);
   if (handler === undefined) {
     return { stdout: "", stderr: `${kind} tool ${call.name} has no handler`, exitCode: 127 };
   }
@@ -107,27 +127,46 @@ async function runHandlerTool(
       TOOL_SPLIT_RESOLVER
     ];
     if (split !== undefined) {
-      const { model, app } = await split(call.input, { signal, context, threadId });
+      const { model, app } = await split(call.input, { signal, context, threadId, ...suspension });
       const base: ToolResult =
         typeof model === "string"
           ? { stdout: model, stderr: "", exitCode: 0 }
           : { stdout: "", stderr: "", exitCode: 0, content: model };
       return { ...base, appResult: app };
     }
-    const out = await handler(call.input, { signal, context, messages, threadId });
+    const out = await handler(call.input, { signal, context, messages, threadId, ...suspension });
     // SE7 — a handler may return structured content blocks (text + image).
     if (typeof out !== "string") return { stdout: "", stderr: "", exitCode: 0, content: out };
     return { stdout: out, stderr: "", exitCode: 0 };
   } catch (cause) {
-    // SE7 — a `ToolError` carries the error content (string or blocks) as the
-    // authoritative tool_result content; `stderr` keeps the text message for the
-    // `onToolError` hook. A string ToolError stays a string on the wire (symmetric
-    // with a string handler return), a block ToolError carries its blocks.
-    if (cause instanceof ToolError) {
-      return { ...failedWith(cause), content: cause.content };
-    }
-    return failedWith(cause);
+    return resultOfThrow(cause);
   }
+}
+
+/** Only the keys a custom tool gets: a memory tool sees none of the suspension surface. */
+function suspensionKeys(
+  ctx: HandlerToolCtx,
+): Pick<HandlerToolCtx, "toolCallId" | "resumeData" | "suspend"> {
+  return {
+    ...(ctx.toolCallId !== undefined ? { toolCallId: ctx.toolCallId } : {}),
+    ...("resumeData" in ctx ? { resumeData: ctx.resumeData } : {}),
+    ...(ctx.suspend !== undefined ? { suspend: ctx.suspend } : {}),
+  };
+}
+
+/** What a handler's throw becomes: a paused call, a `ToolError`'s own content, or a failure. */
+function resultOfThrow(cause: unknown): ToolResult {
+  if (cause instanceof ToolSuspensionSignal) {
+    return { stdout: "", stderr: "", exitCode: 0, suspended: { payload: cause.payload } };
+  }
+  // SE7 — a `ToolError` carries the error content (string or blocks) as the
+  // authoritative tool_result content; `stderr` keeps the text message for the
+  // `onToolError` hook. A string ToolError stays a string on the wire (symmetric
+  // with a string handler return), a block ToolError carries its blocks.
+  if (cause instanceof ToolError) {
+    return { ...failedWith(cause), content: cause.content };
+  }
+  return failedWith(cause);
 }
 
 async function runShellTool(inputs: AgentLoopInputs, call: LlmToolCallPart): Promise<ToolResult> {

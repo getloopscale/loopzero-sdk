@@ -71,8 +71,9 @@ describe("SubAgent", () => {
   it("carries NO credential channel on the tool object at all — regression #142/#143/#148", () => {
     // The previous fix pinned a `Symbol.for` key and asserted it was installed. That kept the
     // fragile shape: a channel riding the object, which #148 then lost to a layer that rebuilt the
-    // object from its known fields. The invariant now is the absence of any such channel — a tool
-    // is four public fields and nothing else, so there is nothing left to drop.
+    // object from its known fields. The invariant now is the absence of any such channel: a tool
+    // is its public fields and nothing else, so there is nothing left to drop. `resumeSchema` is one
+    // of them (it checks the data that resumes a paused delegation) and carries no credential.
     const tool = SubAgent.create({ name: "t", description: "d", instructions: "i" });
 
     expect(Object.getOwnPropertySymbols(tool)).toHaveLength(0);
@@ -81,6 +82,7 @@ describe("SubAgent", () => {
       "handler",
       "inputSchema",
       "name",
+      "resumeSchema",
     ]);
   });
 

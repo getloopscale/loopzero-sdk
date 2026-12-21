@@ -111,6 +111,23 @@ export interface ToolContextMessage {
 }
 
 /**
+ * A schema in the Standard Schema shape (`~standard.validate`), which Zod 4, Valibot and ArkType
+ * implement. Used to check the data a resume hands to a suspended tool.
+ *
+ * @public
+ */
+export interface ToolResumeSchema {
+  readonly "~standard": {
+    readonly validate: (value: unknown) => ToolResumeSchemaResult | Promise<ToolResumeSchemaResult>;
+  };
+}
+
+/** What a {@link ToolResumeSchema} returns: the parsed value, or the issues that refused it. @public */
+export type ToolResumeSchemaResult =
+  | { readonly value: unknown; readonly issues?: undefined }
+  | { readonly issues: ReadonlyArray<{ readonly message: string }> };
+
+/**
  * Local function tool declared per-agent via {@link AgentOptions.tools}. The
  * handler runs in-process; no MCP server is involved. The SDK serializes
  * `name`, `description`, and `inputSchema` into the model's tool catalog.
@@ -143,6 +160,14 @@ export interface CustomTool {
    */
   endsRun?: boolean;
   /**
+   * Checks the `resumeData` of a decision that resumes a call this tool suspended (`ctx.suspend`).
+   * Any Standard Schema works (Zod 4, Valibot, ArkType). A value that fails it rejects the resuming
+   * send with `ConfigurationError` (`tool_resume_data_invalid`) before anything is written. The
+   * tool receives `resumeData` as the caller passed it, so a schema that transforms its input
+   * does not change what the tool sees.
+   */
+  resumeSchema?: ToolResumeSchema;
+  /**
    * Local handler invoked when the model emits `tool_use` for this tool.
    * Returns a string OR structured content blocks (SE7 — text + image, e.g. a
    * screenshot) that become the `tool_result.content` surfaced back to the
@@ -158,6 +183,8 @@ export interface CustomTool {
    * #119 — `ctx.threadId` is the run's session identity (the key passed to
    * `Agent.getOrCreate(sessionId, …)`, or the agent's own id), so a stateful tool
    * shared across sessions can scope its state per session instead of leaking it.
+   * `ctx.suspend(payload)` pauses the call and ends the run `deferred` until a decision resumes it;
+   * the tool then runs again with the same input and `ctx.resumeData` set (see {@link ToolContext}).
    */
   handler: (
     input: Record<string, unknown>,
@@ -166,6 +193,9 @@ export interface CustomTool {
       context?: unknown;
       messages?: readonly ToolContextMessage[];
       threadId?: string;
+      toolCallId?: string;
+      resumeData?: unknown;
+      suspend?: (payload?: unknown) => never;
     },
   ) =>
     | string

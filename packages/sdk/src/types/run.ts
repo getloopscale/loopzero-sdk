@@ -95,10 +95,18 @@ export interface ToolCallDecision {
   readonly toolUseId: string;
   readonly behavior: "allow" | "deny";
   readonly message?: string;
+  /**
+   * For a call its own tool suspended (`DeferredToolCall.suspended`): the data the tool receives as
+   * `ctx.resumeData` when it runs again. Checked against the tool's `resumeSchema` before anything
+   * is written; a mismatch rejects the send with `ConfigurationError` (`tool_resume_data_invalid`).
+   * Ignored on a `deny`.
+   */
+  readonly resumeData?: unknown;
 }
 
 /**
- * A tool call a permission gate deferred. The run ended without dispatching it.
+ * A tool call the run ended on without an answer: a permission gate deferred it, or its own tool
+ * suspended it with `ctx.suspend(payload)`. Resume it with `agent.send(message, { toolDecisions })`.
  *
  * @public
  */
@@ -110,6 +118,12 @@ export interface DeferredToolCall {
   /** Epoch milliseconds. */
   readonly deferredAt: number;
   readonly reason?: string;
+  /**
+   * Set when the tool itself paused the call. `payload` is what it passed to `ctx.suspend`: what it
+   * is waiting for, for the person or program that will resume it. An `allow` decision runs the
+   * tool again with the same input and the decision's `resumeData` as `ctx.resumeData`.
+   */
+  readonly suspended?: { readonly payload: unknown };
 }
 
 /**

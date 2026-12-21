@@ -78,6 +78,7 @@ function inheritedModel(
 export function resolveInheritedCredentials(
   agentOptions: AgentOptions,
   runModel: ModelSelection | undefined,
+  agentId?: string,
 ): InheritedCredentials {
   // #55 — hand the parent's code-registered plugins (array form carries the
   // PermissionPlugin) down so the child runs under the same permission gate.
@@ -117,6 +118,20 @@ export function resolveInheritedCredentials(
     ...(parentSubagentSources !== undefined ? { subagentSources: parentSubagentSources } : {}),
     ...(parentWithheld !== undefined ? { withheldBuiltinTools: parentWithheld } : {}),
     ...(parentBuiltins !== undefined ? { builtinTools: parentBuiltins } : {}),
+    ...parentSessionPlacement(agentOptions, agentId),
+  };
+}
+
+/** Where the parent's session lives, so a child that waits on a decision can be reopened later. */
+function parentSessionPlacement(
+  agentOptions: AgentOptions,
+  agentId: string | undefined,
+): Pick<InheritedCredentials, "agentId" | "sessionStore" | "baseDir"> {
+  const local = agentOptions.local;
+  return {
+    ...(agentId !== undefined ? { agentId } : {}),
+    ...(local?.sessionStore !== undefined ? { sessionStore: local.sessionStore } : {}),
+    ...(local?.baseDir !== undefined ? { baseDir: local.baseDir } : {}),
   };
 }
 
