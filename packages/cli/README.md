@@ -28,7 +28,7 @@ loopzero-sdk init my-bot-tg --template telegram-bot
 
 - `minimal` — smallest possible Agent.create + send + stream.
 - `ollama-local` — 100% local via Ollama (no remote API key).
-- `telegram-bot` — Telegram bot via `loopzero-gateway` + grammy.
+- `telegram-bot` — Telegram bot via `loopzero-gateway` + `loopzero-gateway-telegram`.
 
 **Flags:**
 

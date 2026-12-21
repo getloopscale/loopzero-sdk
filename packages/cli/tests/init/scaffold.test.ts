@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { scaffold } from "../../src/init/scaffold.js";
 import { TEMPLATES } from "../../src/init/templates.js";
-import { CLI_VERSION } from "../../src/version.js";
+import { CLI_VERSION, SDK_VERSION } from "../../src/version.js";
 
 let workDir: string;
 beforeEach(() => {
@@ -48,16 +48,16 @@ describe("scaffold (T2.1)", () => {
     expect(pkg.name).toBe("my-bot");
   });
 
-  it("EC-L: substitutes {{sdkVersion}} to valid semver (NOT workspace:*)", async () => {
-    await scaffold({ projectName: "ver", template: "minimal", cwd: workDir });
+  it.each(
+    TEMPLATES.map((t) => t.name),
+  )("EC-L %s: depends on the loopzero-sdk version this CLI was built against (#192)", async (template) => {
+    await scaffold({ projectName: "ver", template, cwd: workDir });
     const pkg = JSON.parse(readFileSync(join(workDir, "ver", "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
-    const sdkDep = pkg.dependencies["loopzero-sdk"];
-    expect(sdkDep).toBeDefined();
-    expect(sdkDep).not.toContain("workspace");
-    // Match `^X.Y.Z` or `^X.Y.Z-prerelease`.
-    expect(sdkDep).toMatch(/^\^\d+\.\d+\.\d+/);
+    // SDK_VERSION is the sibling package's real semver, never `workspace:*` (EC-L).
+    expect(SDK_VERSION).toMatch(/^\d+\.\d+\.\d+/);
+    expect(pkg.dependencies["loopzero-sdk"]).toBe(`^${SDK_VERSION}`);
   });
 
   it.each(
@@ -163,7 +163,9 @@ describe("scaffold (T2.1)", () => {
     const pkg = JSON.parse(readFileSync(join(workDir, "tg-demo", "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
-    expect(pkg.dependencies.grammy).toBeDefined();
+    // The adapter takes the bot token itself since loopzero-gateway-telegram 0.5, so the template
+    // no longer builds a grammy Bot (#192).
+    expect(pkg.dependencies).not.toHaveProperty("grammy");
     expect(pkg.dependencies["loopzero-gateway-telegram"]).toBeDefined();
   });
 
