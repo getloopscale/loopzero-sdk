@@ -1,6 +1,0 @@
----
-"loopzero-sdk": minor
-"loopzero-storage-postgres": minor
----
-
-A local agent's turns can survive a crash or a deploy. Give the agent `runLeases` and it holds each turn under a lease it renews, and writes each step to the session as it finishes, so a process that dies mid-turn keeps every finished step. `recoverAgentRuns({ leases, open })` takes over each lease that ended unreleased (exactly one of several recovering processes gets it) and continues the turn from its last step. A server that streams its turns can make the same send itself with `send("", { recoverInterruptedTurn: true })`. A tool that was running is run again only when it declares `CustomTool.idempotent`; any other gets the error result "interrupted by a restart". Lease stores: `createInMemoryAgentRunLeases()`, `createFileAgentRunLeases(dir)` and `SqliteAgentRunLeases` in the SDK, and `PostgresAgentRunLeases` in `loopzero-storage-postgres`. `drainAgentRuns({ timeoutMs })` lets a process that is shutting down wait for its running turns and leave the rest to be recovered elsewhere. A send while another process holds the turn rejects with `ConfigurationError` (`agent_run_in_progress`). A session's history now leaves out any tool call nothing answered, not only deferred ones. ([#200](https://github.com/getloopscale/loopzero-sdk/issues/200))
