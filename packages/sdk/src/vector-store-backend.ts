@@ -68,13 +68,22 @@ export interface VectorIndexNameOptions {
 }
 
 /**
+ * The shape every mapped name has after the prefix: a 12 hex hash, alone or after a readable part.
+ * A name with this shape is mapped too, even when the engine takes it, so a kept name can never be
+ * the mapped name of another one (#219).
+ */
+const MAPPED_SHAPE = /(?:^|-)[0-9a-f]{12}$/;
+
+/**
  * The name to give the engine for the index `index`, so that any string works as an index name on
  * an engine with naming rules (lower case only, no `:` or `/`, at least three characters...).
  *
  * `prefix + index` is kept as it is when it matches `keep` (by default lowercase ASCII letters,
- * digits, `_` and `-`, starting and ending with a letter or digit) and fits the lengths. Any other index becomes a readable
- * part of it followed by a hash of the whole name, so two names never share an engine name. The
- * same index always gives the same engine name.
+ * digits, `_` and `-`, starting and ending with a letter or digit), fits the lengths, and does not
+ * end in a 12 hex hash the way a mapped name does. Any other index becomes a readable part of it
+ * followed by a 12 hex hash of the index, so a kept name never equals a mapped one, and two mapped
+ * names share an engine name only if their hashes collide. The same index always gives the same
+ * engine name.
  *
  * Throws `ConfigurationError` (`vector_index_prefix_invalid`) when the prefix makes a name `keep`
  * refuses.
@@ -87,7 +96,12 @@ export function vectorIndexName(index: string, options: VectorIndexNameOptions =
   const maxLength = options.maxLength ?? 255;
   const whole = `${prefix}${index}`;
   const keep = options.keep ?? SAFE_INDEX_NAME;
-  if (keep.test(whole) && whole.length >= minLength && whole.length <= maxLength) {
+  if (
+    keep.test(whole) &&
+    whole.length >= minLength &&
+    whole.length <= maxLength &&
+    !MAPPED_SHAPE.test(index)
+  ) {
     return whole;
   }
   const hash = createHash("sha256").update(index).digest("hex").slice(0, 12);

@@ -13,6 +13,8 @@ import { createPool, type Pool, type PoolConnection, type PoolOptions } from "my
 
 import { MysqlStorageError, type MysqlStorageOperation } from "./errors.js";
 
+/** The agent_id column: bytes, compared exactly, up to 512 characters of UTF-8. */
+const AGENT_ID_COLUMN = "VARBINARY(2048) NOT NULL";
 /** Options for {@link MysqlSessionStore}. @public */
 export interface MysqlSessionStoreOptions {
   /** A pool you created with `mysql2/promise`. The store never ends it. */
@@ -364,24 +366,36 @@ export class MysqlSessionStore implements SessionStore {
 
   private async migrate(): Promise<void> {
     const pool = this.pool();
+    // agent_id is binary so ids compare byte for byte. A text column in utf8mb4_bin pads, so
+    // "x" and "x " would be one agent (#222). 2048 bytes hold 512 characters of any script.
     await pool.query(
       `CREATE TABLE IF NOT EXISTS ${this.table("session_records")} (` +
         "seq BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, " +
-        "agent_id VARCHAR(512) NOT NULL, " +
+        `agent_id ${AGENT_ID_COLUMN}, ` +
         "record LONGTEXT NOT NULL, " +
         "KEY agent_seq (agent_id, seq)" +
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
     );
     await pool.query(
       `CREATE TABLE IF NOT EXISTS ${this.table("session_heads")} (` +
-        "agent_id VARCHAR(512) NOT NULL PRIMARY KEY" +
+        `agent_id ${AGENT_ID_COLUMN} PRIMARY KEY` +
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
     );
     await pool.query(
       `CREATE TABLE IF NOT EXISTS ${this.table("session_owners")} (` +
-        "agent_id VARCHAR(512) NOT NULL PRIMARY KEY, " +
+        `agent_id ${AGENT_ID_COLUMN} PRIMARY KEY, ` +
         "owner_id VARCHAR(512) NOT NULL" +
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
     );
+    // Tables created by 0.1.1 hold agent_id as text: convert them. The stored bytes stay the same.
+    const [columns] = await pool.query(
+      "SELECT TABLE_NAME AS name FROM information_schema.COLUMNS " +
+        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (?, ?, ?) " +
+        "AND COLUMN_NAME = 'agent_id' AND DATA_TYPE <> 'varbinary'",
+      ["session_records", "session_heads", "session_owners"].map((name) => this.prefix + name),
+    );
+    for (const { name } of columns as { name: string }[]) {
+      await pool.query(`ALTER TABLE \`${name}\` MODIFY agent_id ${AGENT_ID_COLUMN}`);
+    }
   }
 }

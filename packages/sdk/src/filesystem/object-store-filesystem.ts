@@ -156,6 +156,7 @@ export class ObjectStoreFilesystem extends FilesystemBackend {
     const relative = this.resolve(path);
     this.assertWritable();
     if (relative === "") throw new FilesystemError(path, new Error("the root is a directory"));
+    await this.assertFilePath(path, relative);
     const key = this.keyOf(relative);
     const body = new TextEncoder().encode(content);
     let ifMatch: string | undefined;
@@ -226,6 +227,7 @@ export class ObjectStoreFilesystem extends FilesystemBackend {
       from === "" ? undefined : await this.call(fromPath, () => this.client.get(this.keyOf(from)));
     if (body === undefined) throw new FileNotFoundError(fromPath);
     if (from === to) return;
+    await this.assertFilePath(toPath, to);
     await this.call(toPath, () =>
       this.client.put(this.keyOf(to), body, { mtimeMs: nextMtimeMs() }),
     );
@@ -256,6 +258,26 @@ export class ObjectStoreFilesystem extends FilesystemBackend {
 
   private directoryPrefix(relative: string): string {
     return relative === "" ? this.prefix : `${this.prefix}${relative}/`;
+  }
+
+  /**
+   * Refuses a file path that is a directory, or whose parent is a file, as a local disk does with
+   * EISDIR and ENOTDIR (#211). An object store keeps keys, not a tree, so it would accept both and
+   * leave one name that is a file and a directory at once. The check and the write are two calls,
+   * so a concurrent writer can still slip a key in between them.
+   */
+  private async assertFilePath(path: string, relative: string): Promise<void> {
+    if (await this.isDirectory(path, relative)) {
+      throw new FilesystemError(path, new Error("is a directory"));
+    }
+    const parts = relative.split("/");
+    for (let depth = 1; depth < parts.length; depth++) {
+      const parent = parts.slice(0, depth).join("/");
+      const info = await this.call(path, () => this.client.head(this.keyOf(parent)));
+      if (info !== undefined) {
+        throw new FilesystemError(path, new Error(`not a directory: ${parent}`));
+      }
+    }
   }
 
   private async isDirectory(path: string, relative: string): Promise<boolean> {

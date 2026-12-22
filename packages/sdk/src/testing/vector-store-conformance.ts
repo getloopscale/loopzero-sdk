@@ -1,4 +1,5 @@
 import { deepStrictEqual } from "node:assert/strict";
+import { createHash } from "node:crypto";
 import type { VectorMatch, VectorRecord, VectorStore } from "../types/vector-store.js";
 
 /** One named check of the {@link VectorStore} contract. */
@@ -425,6 +426,27 @@ function writeCases(factory: VectorStoreFactory): VectorStoreConformanceCase[] {
         }),
     },
     {
+      name: "a rejected first upsert does not fix the dimension of the index",
+      run: () =>
+        withStore(factory, async (store) => {
+          const index = freshIndex(factory, "rejected-first");
+          await expectConfigurationError(
+            () => store.upsert(index, [passage("long", axis(0, 4)), passage("short", axis(0, 3))]),
+            "upsert MUST reject a batch whose vectors disagree on the dimension",
+          );
+          await expectConfigurationError(
+            () => store.upsert(index, [passage("zero", [0, 0, 0, 0, 0])]),
+            "upsert MUST reject a zero vector",
+          );
+          await store.upsert(index, [passage("fits", axis(1, 3))]);
+          expectEqual(
+            ids(await store.query(index, { vector: axis(1, 3) })),
+            ["fits"],
+            "a rejected batch MUST leave the index as if it never ran, so the first accepted batch sets its dimension",
+          );
+        }),
+    },
+    {
       name: "a zero query vector rejects with ConfigurationError",
       run: () =>
         withStore(factory, async (store) => {
@@ -452,6 +474,26 @@ function writeCases(factory: VectorStoreFactory): VectorStoreConformanceCase[] {
             "a b",
             "ünï",
             `${unique}-${"n".repeat(200)}`,
+          ];
+          await expectEachIndexHoldsItsOwn(store, names);
+        }),
+    },
+    {
+      name: "a name shaped like another name's engine name keeps its records apart",
+      run: () =>
+        withStore(factory, async (store) => {
+          // A store that keeps names its engine takes and maps the others to a readable part plus a
+          // hash must not keep a name that already has the shape of a mapped one: "a/b" maps to
+          // "a-b-<hash of a/b>", which the engine also takes (#219).
+          const shortHash = (name: string) =>
+            createHash("sha256").update(name).digest("hex").slice(0, 12);
+          const names = [
+            "a/b",
+            `a-b-${shortHash("a/b")}`,
+            "Docs",
+            `docs-${shortHash("Docs")}`,
+            "!",
+            shortHash("!"),
           ];
           await expectEachIndexHoldsItsOwn(store, names);
         }),

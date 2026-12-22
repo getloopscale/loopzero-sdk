@@ -1,0 +1,25 @@
+name: GitHub release
+
+# Publishes the GitHub Release of each version of this repository once npm serves it, with the
+# version's CHANGELOG.md section as notes. npm can take a while to serve a version
+# release.yml published, so this runs on a schedule and does nothing until npm answers with it.
+# LoopGTM hears about each release through GitHub's webhook.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release:
+    uses: getloopscale/shared-workflows/.github/workflows/github-release.yml@v1 # zizmor: ignore[unpinned-uses] the shared workflows are called by their release tag
+    permissions:
+      contents: write # create the tag and the release
+    with:
+      app-id: ${{ vars.LOOPZERO_BOT_APP_ID }}
+    secrets:
+      app-private-key: ${{ secrets.LOOPZERO_BOT_PRIVATE_KEY }}

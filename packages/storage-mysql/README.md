@@ -28,8 +28,10 @@ Give `url` (and optional `poolOptions` for `mysql2`), and the store creates a po
 ## How it stores sessions
 
 - The first call creates three InnoDB tables, named after `tablePrefix` (default `loopzero_`):
-  `session_records`, `session_heads` and `session_owners`, in `utf8mb4` with a binary collation,
-  so agent ids are compared byte for byte. Agent and owner ids are up to 512 characters.
+  `session_records`, `session_heads` and `session_owners`. Agent ids are stored as bytes
+  (`VARBINARY`), so they compare byte for byte: `"x"`, `"x "` and `"X"` are three agents. Agent and
+  owner ids are up to 512 characters. Tables created by 0.1.1 stored agent ids as padded text and
+  are converted on first use.
 - Records are stored as text and read back exactly as appended, in append order.
 - An append is one transaction that first locks the agent's row in `session_heads`, so two hosts
   appending to one agent never interleave inside a batch.

@@ -89,6 +89,37 @@ describe.skipIf(URL === "")("MysqlSessionStore against a MySQL server", () => {
     await b.dispose();
   });
 
+  it("compares agent ids exactly in tables created by an earlier version", async () => {
+    // 0.1.1 created agent_id as utf8mb4_bin text, which ignores trailing spaces (#222).
+    const prefix = `old_${Date.now().toString(36)}_`;
+    const pool = createPool(URL);
+    const padded = "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin";
+    await pool.query(
+      `CREATE TABLE \`${prefix}session_records\` (seq BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, agent_id VARCHAR(512) NOT NULL, record LONGTEXT NOT NULL, KEY agent_seq (agent_id, seq)) ${padded}`,
+    );
+    await pool.query(
+      `CREATE TABLE \`${prefix}session_heads\` (agent_id VARCHAR(512) NOT NULL PRIMARY KEY) ${padded}`,
+    );
+    await pool.query(
+      `CREATE TABLE \`${prefix}session_owners\` (agent_id VARCHAR(512) NOT NULL PRIMARY KEY, owner_id VARCHAR(512) NOT NULL) ${padded}`,
+    );
+    await pool.query(`INSERT INTO \`${prefix}session_records\` (agent_id, record) VALUES (?, ?)`, [
+      "kept",
+      JSON.stringify(record("old-0", null)),
+    ]);
+    const store = new MysqlSessionStore({ url: URL, tablePrefix: prefix });
+
+    await store.appendRecords("kept ", [record("new-0", null)]);
+
+    expect(await store.readRecords("kept")).toEqual([record("old-0", null)]);
+    expect(await store.readRecords("kept ")).toEqual([record("new-0", null)]);
+    await store.dispose();
+    for (const name of ["session_records", "session_heads", "session_owners"]) {
+      await pool.query(`DROP TABLE \`${prefix}${name}\``);
+    }
+    await pool.end();
+  });
+
   it("reads back text outside the basic multilingual plane exactly", async () => {
     const store = new MysqlSessionStore({ url: URL });
     const agentId = `unicode-${Date.now().toString(36)}`;
