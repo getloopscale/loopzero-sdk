@@ -597,6 +597,15 @@ export type {
   VectorStore,
 } from "./types/vector-store.js";
 export {
+  checkVectorDimension,
+  cosineFrom,
+  DEFAULT_VECTOR_QUERY_LIMIT,
+  lastRecordPerId,
+  vectorFilterPairs,
+  vectorMetadataPair,
+  vectorMetadataPairs,
+} from "./vector-store-backend.js";
+export {
   type OffCapability,
   offCapabilities,
   recordWiring,
