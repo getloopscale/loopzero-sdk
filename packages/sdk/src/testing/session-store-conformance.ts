@@ -160,6 +160,24 @@ function readCases(factory: SessionStoreFactory): SessionStoreConformanceCase[] 
           );
         }),
     },
+    {
+      name: "ids that differ only by case or trailing spaces are different agents",
+      run: () =>
+        withStore(factory, async (store) => {
+          // SQL engines compare text with padding or case folding unless told not to (#222).
+          const base = freshId("exact");
+          const ids = [base, `${base} `, `${base}  `, base.toUpperCase()];
+          const written = ids.map((_, i) => chain(`ex${i}`, 1));
+          for (const [i, id] of ids.entries()) await store.appendRecords(id, written[i] ?? []);
+          for (const [i, id] of ids.entries()) {
+            expectEqual(
+              await store.readRecords(id),
+              written[i],
+              `agent ids MUST compare exactly: ${JSON.stringify(id)} read another id's records`,
+            );
+          }
+        }),
+    },
   ];
 }
 
