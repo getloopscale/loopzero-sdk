@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+
+### Minor Changes
+
+- [#206](https://github.com/getloopscale/loopzero-sdk/pull/206) [`85991e8`](https://github.com/getloopscale/loopzero-sdk/commit/85991e831adddc3171a08add52d5149709cf3ec5) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk-tools/media` measures and sets loudness. `measureLoudness` reads a file's EBU R 128 integrated loudness, true peak, range and short-term curve. `placeSounds` writes a silent track with each short sound starting at its instant, such as clicks under a product film. `mixToLoudness` sums tracks with their gains and fades, then brings the sum to an integrated loudness (default -16 LUFS) under a true peak ceiling (default -1.5 dBTP), reading the first gain off the sum so loud sounds over a quiet track are counted before the limiter. Failures are `AudioMixError` with a stable `code`.
+
 ## 0.9.0
 
 ### Minor Changes
