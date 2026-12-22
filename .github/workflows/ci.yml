@@ -452,7 +452,7 @@ jobs:
     # `LOOPZERO_CONTRACT_REQUIRED=1` makes a suite whose service variable is missing fail
     # instead of skip, so a broken start cannot pass as green. Floor Node only: what these
     # check is the service, not the runtime.
-    name: contract (${{ matrix.backend }})
+    name: contract (${{ matrix.package }} on ${{ matrix.backend }})
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -461,6 +461,8 @@ jobs:
       matrix:
         include:
           - { backend: postgres, package: loopzero-storage-postgres }
+          # The VectorStore cases for pgvector run in loopzero-rag, beside the other stores.
+          - { backend: postgres, package: loopzero-rag }
           - { backend: redis, package: loopzero-storage-redis }
           - { backend: valkey, package: loopzero-storage-redis }
           - { backend: mongodb, package: loopzero-storage-mongodb }
