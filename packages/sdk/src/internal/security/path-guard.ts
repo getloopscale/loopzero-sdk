@@ -129,7 +129,7 @@ export function safePathJoin(base: string, ...parts: string[]): string {
  *
  * @internal
  */
-function firstControlCharLabel(input: string): string | undefined {
+export function firstControlCharLabel(input: string): string | undefined {
   for (let i = 0; i < input.length; i++) {
     const code = input.charCodeAt(i);
     if (code === 0x00 || (code >= 0x01 && code <= 0x1f) || code === 0x7f) {

@@ -11,6 +11,13 @@
 
 export { LocalFilesystem } from "./local-filesystem.js";
 export {
+  type ObjectInfo,
+  type ObjectListing,
+  type ObjectStoreClient,
+  ObjectStoreFilesystem,
+  type ObjectStoreFilesystemConfig,
+} from "./object-store-filesystem.js";
+export {
   FileNotFoundError,
   type FileStat,
   FilesystemBackend,
