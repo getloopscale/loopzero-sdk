@@ -61,8 +61,9 @@ A `VectorStore` has `upsert`, `query`, `delete` and `deleteIndex`. Scores are co
 | `createLanceVectorStore({ uri })` | `loopzero-rag/lancedb`, with `@lancedb/lancedb` installed | a directory on disk |
 | `new PostgresVectorStore({ connectionString })` | `loopzero-storage-postgres` | PostgreSQL with pgvector |
 
-The first vector of an index sets its dimension. LanceDB index names may have letters, digits, `_`,
-`.` and `-`.
+The first vector of an index sets its dimension. An index name can be any string, and each name is
+its own index in every store. LanceDB keeps a name it accepts as the table name and maps any other
+to a safe name of its own, so a name like `../up` stays inside the store directory.
 
 ## Rerank
 
