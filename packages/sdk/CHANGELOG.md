@@ -693,6 +693,7 @@
 
 ### Added
 
+- `loopzero-sdk/testing` exports `vectorStoreConformanceCases` and `filesystemBackendConformanceCases`, beside `sessionStoreConformanceCases`. They are runner-free cases a backend package wraps in its runner's `it`: ordering, cosine scores, limits, every filter form, replacement, deletes and the dimension rule for a vector store; round trips, parents, listing, missing files, stale writes, the root boundary, read-only mode and the optional delete, rename and byte reads for a filesystem. The memory, LanceDB and pgvector stores and `LocalFilesystem` run them ([#202](https://github.com/getloopscale/loopzero-sdk/issues/202)).
 - `loopzero-sdk/subscription/server` publishes `scanSubscriptions` and `mountSubscriptions`, experimental. `mountSubscriptions` takes a scanned manifest, descriptors by name, or both, and returns the Server-Sent Events `request` handler and the WebSocket `upgrade` handler for a Node `http.Server`. The changelog had announced both while they were internal ([#86](https://github.com/getloopscale/loopzero-sdk/issues/86)).
 - `post_assistant_reply` and `on_session_end` hooks receive the run's `usage` and `cost`, as `RunResult` reports them, so an app can record what a run the framework started for it cost (getloopscale/loopzero#25).
 - `CustomTool.endsRun`: the first successful call of a tool marked with it ends the run as `finished`, with the tool's text as the result, so a model that keeps calling a submit tool cannot run the iteration budget out; a failed call lets the model try again (getloopscale/loopzero#28).

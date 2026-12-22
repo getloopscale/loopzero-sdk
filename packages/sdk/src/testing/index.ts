@@ -15,6 +15,11 @@ export {
   type FakeSandboxResult,
 } from "./fake-sandbox-host.js";
 export {
+  type FilesystemBackendConformanceCase,
+  type FilesystemBackendFactory,
+  filesystemBackendConformanceCases,
+} from "./filesystem-backend-conformance.js";
+export {
   type HostedSandboxConformanceCase,
   type HostedSandboxFactory,
   hostedSandboxConformanceCases,
@@ -31,3 +36,8 @@ export {
   type SessionStoreFactory,
   sessionStoreConformanceCases,
 } from "./session-store-conformance.js";
+export {
+  type VectorStoreConformanceCase,
+  type VectorStoreFactory,
+  vectorStoreConformanceCases,
+} from "./vector-store-conformance.js";
