@@ -1,5 +1,11 @@
 # loopzero-storage-redis
 
+## 0.1.1
+
+### Patch Changes
+
+- [`4ec61fd`](https://github.com/getloopscale/loopzero-sdk/commit/4ec61fd0bb46f98320b7b3ead586c973769c3853) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `RedisVectorStore` sends every vector to the engine at unit length. On Valkey, a query with a `filter` scored the vectors as given, so a query or a record longer than 1 got a score above the cosine similarity: 1.5314 where the cosine was 0.8753. Scores without a filter and every score on Redis were already right and do not change.
+
 ## 0.1.0
 
 ### Minor Changes

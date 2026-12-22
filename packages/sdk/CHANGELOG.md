@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.1
+
+### Patch Changes
+
+- [`4ec61fd`](https://github.com/getloopscale/loopzero-sdk/commit/4ec61fd0bb46f98320b7b3ead586c973769c3853) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `vectorStoreConformanceCases` has two more cases: a query vector of any length scores by cosine, and so does a filtered query whatever the length of the query and the stored vectors. A store that scored by the raw vectors on one search path passed the earlier cases, which used unit vectors.
+
 ## 0.23.0
 
 ### Minor Changes
