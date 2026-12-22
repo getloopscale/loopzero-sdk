@@ -7,6 +7,17 @@
  */
 
 export {
+  AUDIO_MIX_SAMPLE_RATE,
+  type LoudnessMeasure,
+  type LoudnessTrack,
+  type MixToLoudnessOptions,
+  measureLoudness,
+  mixToLoudness,
+  type PlacedSound,
+  type PlaceSoundsOptions,
+  placeSounds,
+} from "./audio-mix.js";
+export {
   type AssembleDeliveryOptions,
   assembleDelivery,
   type DeliveryAudioTrack,
@@ -15,6 +26,8 @@ export {
   type DeliverySubtitles,
 } from "./media-delivery.js";
 export {
+  AudioMixError,
+  type AudioMixErrorCode,
   MediaDeliveryError,
   type MediaDeliveryErrorCode,
   MediaFailure,

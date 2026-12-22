@@ -28,6 +28,15 @@ export function runMediaProcess(
   args: readonly string[],
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<Buffer> {
+  return runMediaProcessWithLog(command, args, timeoutMs).then(({ stdout }) => stdout);
+}
+
+/** Like `runMediaProcess`, keeping stderr too: filters such as `ebur128` report there. */
+export function runMediaProcessWithLog(
+  command: "ffmpeg" | "ffprobe",
+  args: readonly string[],
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<{ stdout: Buffer; stderr: string }> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs });
     const stdout: Buffer[] = [];
@@ -38,7 +47,11 @@ export function runMediaProcess(
       reject(new MediaProcessError(`${command} could not start: ${cause.message}`, "", { cause })),
     );
     child.on("close", (code, signal) => {
-      if (code === 0) return resolve(Buffer.concat(stdout));
+      if (code === 0)
+        return resolve({
+          stdout: Buffer.concat(stdout),
+          stderr: Buffer.concat(stderr).toString("utf8"),
+        });
       const status = signal ? `signal ${signal}` : `code ${code}`;
       reject(new MediaProcessError(`${command} exited with ${status}`, tail(stderr)));
     });

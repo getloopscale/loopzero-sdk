@@ -50,3 +50,22 @@ export type NarrationMixErrorCode =
 export class NarrationMixError extends MediaFailure<NarrationMixErrorCode> {
   override readonly name = "NarrationMixError";
 }
+
+export type AudioMixErrorCode =
+  /** The options were refused before any file was read. */
+  | "invalid_input"
+  /** ffmpeg could not decode an input; `detail.stderr` holds the end of its output. */
+  | "decode_failed"
+  /** ffmpeg failed to measure or limit the audio; `detail.stderr` holds the end of its output. */
+  | "ffmpeg_failed"
+  /** A placed sound starts at or after the end of the track. */
+  | "sound_past_end"
+  /** Every track decodes to silence, so there is no level to bring to the target. */
+  | "silent_mix"
+  /** The mix missed the loudness target or the true peak ceiling after every attempt. */
+  | "loudness_not_reached";
+
+/** A failure of `measureLoudness`, `placeSounds` or `mixToLoudness`. */
+export class AudioMixError extends MediaFailure<AudioMixErrorCode> {
+  override readonly name = "AudioMixError";
+}

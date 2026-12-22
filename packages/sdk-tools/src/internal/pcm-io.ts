@@ -19,11 +19,23 @@ function deinterleave(interleaved: Float32Array, channels: number): Float32Array
   });
 }
 
+/** The error a caller raises when ffmpeg cannot decode `file`. */
+export type DecodeFailure = (file: string, error: MediaProcessError) => Error;
+
+const narrationDecodeFailure: DecodeFailure = (file, error) =>
+  new NarrationMixError(
+    "decode_failed",
+    `ffmpeg could not decode ${file}: ${error.stderr}`,
+    { stderr: error.stderr },
+    { cause: error },
+  );
+
 /** One array per channel, resampled by ffmpeg to `sampleRate` and mixed to `channels`. */
 export async function decodePcm(
   file: string,
   channels: number,
   sampleRate: number,
+  fail: DecodeFailure = narrationDecodeFailure,
 ): Promise<Float32Array[]> {
   const args = [
     "-v",
@@ -48,14 +60,7 @@ export async function decodePcm(
     return deinterleave(new Float32Array(copy.buffer), channels);
   } catch (error) {
     if (!(error instanceof MediaProcessError)) throw error;
-    throw new NarrationMixError(
-      "decode_failed",
-      `ffmpeg could not decode ${file}: ${error.stderr}`,
-      {
-        stderr: error.stderr,
-      },
-      { cause: error },
-    );
+    throw fail(file, error);
   }
 }
 
