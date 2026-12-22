@@ -233,7 +233,15 @@ export async function hydrateSession(
   if (hydratedKeys.has(key)) return;
   hydratedKeys.add(key);
 
-  const persisted = await readSessionMessages(loc.store, agentId);
+  let persisted: Awaited<ReturnType<typeof readSessionMessages>>;
+  try {
+    persisted = await readSessionMessages(loc.store, agentId);
+  } catch (error) {
+    // A failed read loaded nothing: keep the next call reading, or a resume after the store comes
+    // back would answer without the history and append on top of it (#220).
+    hydratedKeys.delete(key);
+    throw error;
+  }
   if (persisted.length === 0) return;
   // M51 review F4 — the DISK is the source of truth at hydration time: after an invalidation
   // (compact/inject), an in-flight turn may have repopulated the cache with a SINGLE message before
