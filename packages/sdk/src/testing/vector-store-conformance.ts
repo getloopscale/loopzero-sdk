@@ -1,4 +1,5 @@
 import { deepStrictEqual } from "node:assert/strict";
+import { createHash } from "node:crypto";
 import type { VectorMatch, VectorRecord, VectorStore } from "../types/vector-store.js";
 
 /** One named check of the {@link VectorStore} contract. */
@@ -452,6 +453,26 @@ function writeCases(factory: VectorStoreFactory): VectorStoreConformanceCase[] {
             "a b",
             "ünï",
             `${unique}-${"n".repeat(200)}`,
+          ];
+          await expectEachIndexHoldsItsOwn(store, names);
+        }),
+    },
+    {
+      name: "a name shaped like another name's engine name keeps its records apart",
+      run: () =>
+        withStore(factory, async (store) => {
+          // A store that keeps names its engine takes and maps the others to a readable part plus a
+          // hash must not keep a name that already has the shape of a mapped one: "a/b" maps to
+          // "a-b-<hash of a/b>", which the engine also takes (#219).
+          const shortHash = (name: string) =>
+            createHash("sha256").update(name).digest("hex").slice(0, 12);
+          const names = [
+            "a/b",
+            `a-b-${shortHash("a/b")}`,
+            "Docs",
+            `docs-${shortHash("Docs")}`,
+            "!",
+            shortHash("!"),
           ];
           await expectEachIndexHoldsItsOwn(store, names);
         }),

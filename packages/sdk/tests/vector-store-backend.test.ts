@@ -52,6 +52,21 @@ describe("vectorIndexName", () => {
     expect(name).toMatch(/^my-docs-v1-[0-9a-f]{12}$/);
   });
 
+  it("does not keep a name shaped like the engine name of another one", () => {
+    for (const options of [{}, { prefix: "p-" }]) {
+      const mapped = vectorIndexName("a/b", options);
+      const shaped = mapped.slice((options as { prefix?: string }).prefix?.length ?? 0);
+      expect(vectorIndexName(shaped, options)).not.toBe(mapped);
+    }
+    const bareHash = vectorIndexName("!");
+    expect(vectorIndexName(bareHash)).not.toBe(bareHash);
+  });
+
+  it("still keeps a name that only ends in a short hex run", () => {
+    expect(vectorIndexName("build-2024")).toBe("build-2024");
+    expect(vectorIndexName("release-abc123")).toBe("release-abc123");
+  });
+
   it("gives the same engine name for the same index every time", () => {
     expect(vectorIndexName("a/b", { prefix: "p-" })).toBe(vectorIndexName("a/b", { prefix: "p-" }));
   });
