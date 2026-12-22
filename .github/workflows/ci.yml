@@ -50,6 +50,8 @@ concurrency:
 #   sdk tests        the sdk suite cut into shards with `vitest --shard`.
 #   package tests    every other package's suite, plus the e2e suite.
 #   package coverage the rest of `test:coverage`, on the floor Node.
+#   contract tests   each storage, vector and filesystem package against its service, in a
+#                    container, on the floor Node.
 #   sdk merge        reassembles the shards: fails on any failed test in any shard, checks
 #                    that every shard reported, and on the floor Node enforces the coverage
 #                    floors over the merged coverage of the whole suite.
@@ -444,6 +446,145 @@ jobs:
       - name: E2E over a real socket (aimock)
         run: pnpm run test:e2e
 
+  contract-tests:
+    # The storage, vector and filesystem packages run their contract suites against the real
+    # service, started here in a container with the image they were last run against.
+    # `LOOPZERO_CONTRACT_REQUIRED=1` makes a suite whose service variable is missing fail
+    # instead of skip, so a broken start cannot pass as green. Floor Node only: what these
+    # check is the service, not the runtime.
+    name: contract (${{ matrix.backend }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { backend: postgres, package: loopzero-storage-postgres }
+          - { backend: redis, package: loopzero-storage-redis }
+          - { backend: valkey, package: loopzero-storage-redis }
+          - { backend: mongodb, package: loopzero-storage-mongodb }
+          - { backend: mysql, package: loopzero-storage-mysql }
+          - { backend: dynamodb, package: loopzero-storage-dynamodb }
+          - { backend: clickhouse, package: loopzero-storage-clickhouse }
+          - { backend: qdrant, package: loopzero-vector-qdrant }
+          - { backend: chroma, package: loopzero-vector-chroma }
+          - { backend: weaviate, package: loopzero-vector-weaviate }
+          - { backend: opensearch, package: loopzero-vector-opensearch }
+          - { backend: elasticsearch, package: loopzero-vector-elasticsearch }
+          - { backend: s3, package: loopzero-fs-s3 }
+          - { backend: gcs, package: loopzero-fs-gcs }
+          - { backend: azure-blob, package: loopzero-fs-azure-blob }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses]
+        with:
+          node-version: "22.19"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-output
+      - name: Unpack the build output
+        run: tar -xf build-output.tar && rm build-output.tar
+
+      - name: Start the service
+        env:
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          start() { docker run -d --name service "$@" >/dev/null; }
+          case "$BACKEND" in
+            postgres)
+              start -p 5432:5432 -e POSTGRES_PASSWORD=contract pgvector/pgvector:pg17
+              probe() { docker exec service pg_isready -U postgres -h 127.0.0.1; }
+              echo "LOOPZERO_PG_CONTRACT_URL=postgres://postgres:contract@127.0.0.1:5432/postgres" >> "$GITHUB_ENV" ;;
+            redis)
+              start -p 6379:6379 redis:8.4
+              probe() { docker exec service redis-cli ping; }
+              echo "LOOPZERO_REDIS_CONTRACT_URL=redis://127.0.0.1:6379" >> "$GITHUB_ENV" ;;
+            valkey)
+              start -p 6379:6379 valkey/valkey-bundle:8.1
+              probe() { docker exec service valkey-cli ping; }
+              echo "LOOPZERO_REDIS_CONTRACT_URL=redis://127.0.0.1:6379" >> "$GITHUB_ENV" ;;
+            mongodb)
+              start -p 27017:27017 mongo:8.0
+              probe() { docker exec service mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'; }
+              echo "LOOPZERO_MONGODB_CONTRACT_URL=mongodb://127.0.0.1:27017" >> "$GITHUB_ENV" ;;
+            mysql)
+              start -p 3306:3306 -e MYSQL_ROOT_PASSWORD=contract -e MYSQL_DATABASE=loopzero mysql:8.4
+              # Over TCP: the entrypoint's first, temporary server listens on the socket only.
+              probe() { docker exec service mysql -h127.0.0.1 -uroot -pcontract -e 'SELECT 1'; }
+              echo "LOOPZERO_MYSQL_CONTRACT_URL=mysql://root:contract@127.0.0.1:3306/loopzero?allowPublicKeyRetrieval=true" >> "$GITHUB_ENV" ;;
+            dynamodb)
+              start -p 8000:8000 amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86 -jar DynamoDBLocal.jar -inMemory -sharedDb
+              probe() { curl -s -o /dev/null http://127.0.0.1:8000; }
+              echo "LOOPZERO_DYNAMODB_CONTRACT_ENDPOINT=http://127.0.0.1:8000" >> "$GITHUB_ENV" ;;
+            clickhouse)
+              start -p 8123:8123 -e CLICKHOUSE_PASSWORD=contract --ulimit nofile=262144:262144 clickhouse/clickhouse-server:25.8
+              probe() { curl -sf http://127.0.0.1:8123/ping; }
+              echo "LOOPZERO_CLICKHOUSE_CONTRACT_URL=http://127.0.0.1:8123" >> "$GITHUB_ENV" ;;
+            qdrant)
+              start -p 6333:6333 qdrant/qdrant:v1.21.0
+              probe() { curl -sf http://127.0.0.1:6333/readyz; }
+              echo "LOOPZERO_QDRANT_CONTRACT_URL=http://127.0.0.1:6333" >> "$GITHUB_ENV" ;;
+            chroma)
+              start -p 8000:8000 chromadb/chroma@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6
+              probe() { curl -sf http://127.0.0.1:8000/api/v2/heartbeat; }
+              echo "LOOPZERO_CHROMA_CONTRACT_URL=http://127.0.0.1:8000" >> "$GITHUB_ENV" ;;
+            weaviate)
+              start -p 8080:8080 -p 50051:50051 -e AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED=true \
+                -e PERSISTENCE_DATA_PATH=/var/lib/weaviate -e DEFAULT_VECTORIZER_MODULE=none \
+                -e CLUSTER_HOSTNAME=node1 cr.weaviate.io/semitechnologies/weaviate:1.41.3
+              probe() { curl -sf http://127.0.0.1:8080/v1/.well-known/ready; }
+              echo "LOOPZERO_WEAVIATE_CONTRACT_URL=http://127.0.0.1:8080" >> "$GITHUB_ENV" ;;
+            opensearch)
+              start -p 9200:9200 -e discovery.type=single-node -e DISABLE_SECURITY_PLUGIN=true \
+                -e DISABLE_INSTALL_DEMO_CONFIG=true -e "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g" \
+                opensearchproject/opensearch:3.10.1
+              probe() { curl -sf http://127.0.0.1:9200; }
+              echo "LOOPZERO_OPENSEARCH_CONTRACT_URL=http://127.0.0.1:9200" >> "$GITHUB_ENV" ;;
+            elasticsearch)
+              start -p 9200:9200 -e discovery.type=single-node -e xpack.security.enabled=false \
+                -e "ES_JAVA_OPTS=-Xms1g -Xmx1g" docker.elastic.co/elasticsearch/elasticsearch:9.2.0
+              probe() { curl -sf http://127.0.0.1:9200; }
+              echo "LOOPZERO_ELASTICSEARCH_CONTRACT_URL=http://127.0.0.1:9200" >> "$GITHUB_ENV" ;;
+            s3)
+              start -p 9000:9000 -e RUSTFS_ACCESS_KEY=minioadmin -e RUSTFS_SECRET_KEY=minioadmin rustfs/rustfs:1.1.0
+              probe() { curl -s -o /dev/null http://127.0.0.1:9000; }
+              echo "LOOPZERO_S3_CONTRACT_ENDPOINT=http://127.0.0.1:9000" >> "$GITHUB_ENV" ;;
+            gcs)
+              start -p 4443:4443 fsouza/fake-gcs-server@sha256:797ce226d62f947c009dc40246b30cfb456b8473d8241407f9d6f2c04e4d69ef -scheme http -backend memory
+              probe() { curl -sf http://127.0.0.1:4443/storage/v1/b; }
+              echo "LOOPZERO_GCS_CONTRACT_ENDPOINT=http://127.0.0.1:4443" >> "$GITHUB_ENV" ;;
+            azure-blob)
+              start -p 10000:10000 mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec \
+                azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck --loose
+              probe() { curl -s -o /dev/null http://127.0.0.1:10000; }
+              echo "LOOPZERO_AZURE_CONTRACT_CONNECTION_STRING=UseDevelopmentStorage=true" >> "$GITHUB_ENV" ;;
+            *) echo "::error::no start command for backend $BACKEND"; exit 1 ;;
+          esac
+          for attempt in $(seq 1 90); do
+            if probe >/dev/null 2>&1; then echo "$BACKEND is ready after $attempt probe(s)"; exit 0; fi
+            sleep 2
+          done
+          docker logs service | tail -n 50
+          echo "::error::$BACKEND did not answer within 180 s"
+          exit 1
+
+      - name: Rebuild native bindings (better-sqlite3, read by the Postgres import tests)
+        run: pnpm rebuild better-sqlite3
+
+      - name: Contract suite
+        env:
+          LOOPZERO_CONTRACT_REQUIRED: "1"
+          PACKAGE: ${{ matrix.package }}
+        run: pnpm exec turbo run test --filter="$PACKAGE" --only
+
+      - name: Service log on failure
+        if: failure()
+        run: docker logs service 2>&1 | tail -n 100
+
   package-coverage:
     # The rest of `pnpm test:coverage`, on the floor Node only, as the coverage job always
     # was. Its own job because it is a second full pass over these suites and it was the
@@ -564,6 +705,7 @@ jobs:
       - sdk-merge
       - package-tests
       - package-coverage
+      - contract-tests
       - dependency-review
     steps:
       # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every

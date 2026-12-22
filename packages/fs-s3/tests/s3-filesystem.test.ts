@@ -1,6 +1,6 @@
 /**
  * `S3Filesystem` against a real S3 server. The cases run when `LOOPZERO_S3_CONTRACT_ENDPOINT` names
- * one (CI starts MinIO in a container) and skip otherwise. `LOOPZERO_CONTRACT_REQUIRED=1` turns
+ * one (CI starts RustFS in a container) and skip otherwise. `LOOPZERO_CONTRACT_REQUIRED=1` turns
  * the skip into a failure, so a CI job that lost its server cannot pass by skipping.
  *
  * Every run works in a bucket of its own and empties it afterwards.

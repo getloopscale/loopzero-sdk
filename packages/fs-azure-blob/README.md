@@ -49,6 +49,6 @@ The contract suite from `loopzero-sdk/testing` runs against
 [Azurite](https://github.com/Azure/Azurite) when `LOOPZERO_AZURE_CONTRACT_CONNECTION_STRING` is set:
 
 ```bash
-docker run -d -p 10000:10000 mcr.microsoft.com/azure-storage/azurite azurite-blob --blobHost 0.0.0.0
+docker run -d -p 10000:10000 mcr.microsoft.com/azure-storage/azurite azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck --loose
 LOOPZERO_AZURE_CONTRACT_CONNECTION_STRING="UseDevelopmentStorage=true" pnpm test
 ```
