@@ -1,5 +1,13 @@
 # loopzero-storage-redis
 
+## 0.1.2
+
+### Patch Changes
+
+- [`55d6075`](https://github.com/getloopscale/loopzero-sdk/commit/55d6075d5ac827cc647ead628938d42e04f1bc25) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `RedisStorageError.isRetryable` is true when the connection drops or times out. The client's error classes leave `name` as `"Error"`, so only a refused connection was marked retryable. A zero vector is refused with `ConfigurationError` instead of scoring `NaN`.
+- Updated dependencies [[`4dbc600`](https://github.com/getloopscale/loopzero-sdk/commit/4dbc6005b8c9f24079341e3f75393163feec5cd2)]:
+  - loopzero-sdk@0.24.0
+
 ## 0.1.1
 
 ### Patch Changes

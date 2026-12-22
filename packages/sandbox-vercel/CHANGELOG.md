@@ -1,5 +1,12 @@
 # loopzero-sandbox-vercel
 
+## 0.1.17
+
+### Patch Changes
+
+- Updated dependencies [[`4dbc600`](https://github.com/getloopscale/loopzero-sdk/commit/4dbc6005b8c9f24079341e3f75393163feec5cd2)]:
+  - loopzero-sdk@0.24.0
+
 ## 0.1.16
 
 ### Patch Changes
