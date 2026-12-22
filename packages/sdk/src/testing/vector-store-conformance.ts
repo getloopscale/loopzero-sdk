@@ -426,6 +426,27 @@ function writeCases(factory: VectorStoreFactory): VectorStoreConformanceCase[] {
         }),
     },
     {
+      name: "a rejected first upsert does not fix the dimension of the index",
+      run: () =>
+        withStore(factory, async (store) => {
+          const index = freshIndex(factory, "rejected-first");
+          await expectConfigurationError(
+            () => store.upsert(index, [passage("long", axis(0, 4)), passage("short", axis(0, 3))]),
+            "upsert MUST reject a batch whose vectors disagree on the dimension",
+          );
+          await expectConfigurationError(
+            () => store.upsert(index, [passage("zero", [0, 0, 0, 0, 0])]),
+            "upsert MUST reject a zero vector",
+          );
+          await store.upsert(index, [passage("fits", axis(1, 3))]);
+          expectEqual(
+            ids(await store.query(index, { vector: axis(1, 3) })),
+            ["fits"],
+            "a rejected batch MUST leave the index as if it never ran, so the first accepted batch sets its dimension",
+          );
+        }),
+    },
+    {
       name: "a zero query vector rejects with ConfigurationError",
       run: () =>
         withStore(factory, async (store) => {

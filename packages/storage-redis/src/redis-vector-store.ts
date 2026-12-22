@@ -125,6 +125,9 @@ export class RedisVectorStore implements VectorStore {
     const batch = lastRecordPerId(records);
     const first = batch[0];
     if (first === undefined) return;
+    // The whole batch is checked before the index records a dimension, so a rejected first batch
+    // leaves the index as if it never ran.
+    for (const { vector } of batch) checkVectorDimension(index, first.vector.length, vector);
     const dimension = await this.claimDimension(index, first.vector.length);
     for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
     await this.ensureIndex(index, dimension);
