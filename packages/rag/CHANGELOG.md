@@ -1,5 +1,11 @@
 # loopzero-rag
 
+## 0.1.18
+
+### Patch Changes
+
+- [`6bf6758`](https://github.com/getloopscale/loopzero-sdk/commit/6bf6758ad1949b2081d458092d4d359c8a77f385) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The LanceDB store reports an engine failure as `VectorStoreError` (backend `lancedb`, with the operation, the index and the engine error as `cause`), as the other vector stores do. It threw LanceDB's own error before.
+
 ## 0.1.17
 
 ### Patch Changes

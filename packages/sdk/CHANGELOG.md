@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.24.1
+
+### Patch Changes
+
+- [`46ca4fc`](https://github.com/getloopscale/loopzero-sdk/commit/46ca4fce8f602ac07a12d6915392aa7ecab8cb35) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `MysqlSessionStore` compares agent ids exactly ([#222](https://github.com/getloopscale/loopzero-sdk/issues/222)). The `agent_id` columns were text in `utf8mb4_bin`, which ignores trailing spaces, so `"x"` and `"x "` read and wrote one history. They are now `VARBINARY(2048)`, and tables created by 0.1.1 are converted on first use. `sessionStoreConformanceCases` checks that ids differing only by case or trailing spaces are different agents.
+
+- [`2bb2a3d`](https://github.com/getloopscale/loopzero-sdk/commit/2bb2a3de487e5a385b0a1082ff5b2c3743d5f1a0) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `ObjectStoreFilesystem`, under the S3, GCS and Azure Blob filesystems, refuses a write to a path that is a directory, or under a path that is a file, with `FilesystemError`, as `LocalFilesystem` does ([#211](https://github.com/getloopscale/loopzero-sdk/issues/211)). It wrote the object, leaving one name that was a file and a directory at once. `rename` checks its target the same way. `filesystemBackendConformanceCases` checks both. The check and the write are two calls, so a concurrent writer can still put a key between them.
+
+- [`657732a`](https://github.com/getloopscale/loopzero-sdk/commit/657732abd51346a6e6071d1a5ecdfafe074c88fc) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `Agent.resume` reads the history again after a resume whose history read failed ([#220](https://github.com/getloopscale/loopzero-sdk/issues/220)). The failed read left the session marked as loaded, so the next resume of that agent in the same process answered without the history and appended the turn on top of it.
+
+- [`86365f5`](https://github.com/getloopscale/loopzero-sdk/commit/86365f546562e476ea7c2b2ee906fb2d3ffe5e13) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `vectorIndexName` no longer keeps a name that ends in a 12 hex hash the way a mapped name does ([#219](https://github.com/getloopscale/loopzero-sdk/issues/219)). `"a/b"` maps to `a-b-c14cddc033f6`, and an index literally named `a-b-c14cddc033f6` was kept as it is, so the two shared one engine index. Such a name is now mapped too. An existing index whose name has that exact shape gets a new engine name and reads as empty until it is written again. It applies to every store that names its indexes with `vectorIndexName`: Qdrant, Chroma, OpenSearch, Elasticsearch and the LanceDB store of `loopzero-rag`. `vectorStoreConformanceCases` checks it.
+
+- [`b9d65ff`](https://github.com/getloopscale/loopzero-sdk/commit/b9d65ffd9748faced7f5606e568195663b59abf9) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A first upsert that is refused, for vectors of mixed dimensions or a zero vector, no longer fixes the dimension of the index on Redis and MongoDB. Both stores recorded the dimension of the first vector before checking the batch, so the next valid batch of another dimension was refused. `vectorStoreConformanceCases` checks that a refused batch leaves the index as if it never ran.
+
 ## 0.24.0
 
 ### Minor Changes

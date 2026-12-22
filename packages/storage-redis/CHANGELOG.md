@@ -1,5 +1,11 @@
 # loopzero-storage-redis
 
+## 0.1.3
+
+### Patch Changes
+
+- [`b9d65ff`](https://github.com/getloopscale/loopzero-sdk/commit/b9d65ffd9748faced7f5606e568195663b59abf9) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A first upsert that is refused, for vectors of mixed dimensions or a zero vector, no longer fixes the dimension of the index on Redis and MongoDB. Both stores recorded the dimension of the first vector before checking the batch, so the next valid batch of another dimension was refused. `vectorStoreConformanceCases` checks that a refused batch leaves the index as if it never ran.
+
 ## 0.1.2
 
 ### Patch Changes

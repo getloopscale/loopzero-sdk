@@ -1,5 +1,11 @@
 # loopzero-storage-mysql
 
+## 0.1.2
+
+### Patch Changes
+
+- [`46ca4fc`](https://github.com/getloopscale/loopzero-sdk/commit/46ca4fce8f602ac07a12d6915392aa7ecab8cb35) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `MysqlSessionStore` compares agent ids exactly ([#222](https://github.com/getloopscale/loopzero-sdk/issues/222)). The `agent_id` columns were text in `utf8mb4_bin`, which ignores trailing spaces, so `"x"` and `"x "` read and wrote one history. They are now `VARBINARY(2048)`, and tables created by 0.1.1 are converted on first use. `sessionStoreConformanceCases` checks that ids differing only by case or trailing spaces are different agents.
+
 ## 0.1.1
 
 ### Patch Changes
