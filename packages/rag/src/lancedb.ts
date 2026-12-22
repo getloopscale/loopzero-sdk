@@ -13,6 +13,7 @@ import {
   type VectorRecord,
   type VectorStore,
   vectorIndexName,
+  vectorStoreCall,
 } from "loopzero-sdk";
 import { DEFAULT_LIMIT } from "./internal/vectors.js";
 
@@ -88,7 +89,23 @@ class LanceVectorStore implements VectorStore {
     return names.includes(name) ? connection.openTable(name) : undefined;
   }
 
-  async upsert(index: string, records: readonly VectorRecord[]): Promise<void> {
+  upsert(index: string, records: readonly VectorRecord[]): Promise<void> {
+    return vectorStoreCall("lancedb", "upsert", index, () => this.upsertRows(index, records));
+  }
+
+  query(index: string, query: VectorQuery): Promise<VectorMatch[]> {
+    return vectorStoreCall("lancedb", "query", index, () => this.search(index, query));
+  }
+
+  delete(index: string, ids: readonly string[]): Promise<void> {
+    return vectorStoreCall("lancedb", "delete", index, () => this.deleteRows(index, ids));
+  }
+
+  deleteIndex(index: string): Promise<void> {
+    return vectorStoreCall("lancedb", "deleteIndex", index, () => this.dropTable(index));
+  }
+
+  private async upsertRows(index: string, records: readonly VectorRecord[]): Promise<void> {
     const table = await this.table(index);
     const [first] = records;
     if (first === undefined) return;
@@ -103,7 +120,7 @@ class LanceVectorStore implements VectorStore {
     await table.mergeInsert("id").whenMatchedUpdateAll().whenNotMatchedInsertAll().execute(rows);
   }
 
-  async query(
+  private async search(
     index: string,
     { vector, limit = DEFAULT_LIMIT, filter = {} }: VectorQuery,
   ): Promise<VectorMatch[]> {
@@ -124,13 +141,13 @@ class LanceVectorStore implements VectorStore {
     }));
   }
 
-  async delete(index: string, ids: readonly string[]): Promise<void> {
+  private async deleteRows(index: string, ids: readonly string[]): Promise<void> {
     const table = await this.table(index);
     if (table === undefined || ids.length === 0) return;
     await table.delete(`id IN (${ids.map(literal).join(", ")})`);
   }
 
-  async deleteIndex(index: string): Promise<void> {
+  private async dropTable(index: string): Promise<void> {
     if ((await this.table(index)) !== undefined) {
       await (await this.connected()).dropTable(tableName(index));
     }

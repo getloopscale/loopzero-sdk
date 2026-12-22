@@ -1,6 +1,7 @@
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { VectorStoreError } from "loopzero-sdk";
 import { afterEach, describe, expect, it } from "vitest";
 import { createInMemoryVectorStore } from "../src/index.js";
 import { createLanceVectorStore } from "../src/lancedb.js";
@@ -40,5 +41,24 @@ describe("createLanceVectorStore", () => {
     expect(await readdir(parent)).toEqual(["store"]);
     expect((await store.query("../up", { vector: [1, 0] })).map(({ id }) => id)).toEqual(["a"]);
     expect(await store.query("up", { vector: [1, 0] })).toEqual([]);
+  });
+
+  it("reports an engine failure as a VectorStoreError that names the call", async () => {
+    // A file where the store directory should be: LanceDB cannot create a table under it.
+    const store = createLanceVectorStore({ uri: "/dev/null/store" });
+
+    const error = await store.upsert("docs", [{ id: "a", vector: [1, 0], text: "a" }]).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+
+    expect(error).toBeInstanceOf(VectorStoreError);
+    expect(error).toMatchObject({
+      backend: "lancedb",
+      operation: "upsert",
+      index: "docs",
+      isRetryable: false,
+    });
+    expect((error as Error).cause).toBeDefined();
   });
 });
