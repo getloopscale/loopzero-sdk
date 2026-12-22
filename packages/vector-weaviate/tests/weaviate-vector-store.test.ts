@@ -4,6 +4,9 @@
  * gRPC on `LOOPZERO_WEAVIATE_CONTRACT_GRPC_PORT`, default 50051) and skip otherwise.
  * `LOOPZERO_CONTRACT_REQUIRED=1` turns the skip into a failure.
  */
+import { createServer } from "node:net";
+
+import { VectorStoreError } from "loopzero-sdk";
 import { vectorStoreConformanceCases } from "loopzero-sdk/testing";
 import { afterAll, describe, expect, it } from "vitest";
 import weaviate, { type WeaviateClient } from "weaviate-client";
@@ -49,6 +52,26 @@ describe.skipIf(URL === "")("WeaviateVectorStore against a Weaviate server", () 
 });
 
 describe("WeaviateVectorStore options", () => {
+  it("rejects a call to an unreachable server with a retryable VectorStoreError", async () => {
+    const client = weaviate.connectToCustom({
+      httpHost: "127.0.0.1",
+      httpPort: await closedPort(),
+      grpcHost: "127.0.0.1",
+      grpcPort: await closedPort(),
+    });
+    client.catch(() => undefined);
+    const store = new WeaviateVectorStore({ client });
+
+    const query = store.query("docs", { vector: [1, 0] });
+
+    await expect(query).rejects.toBeInstanceOf(VectorStoreError);
+    await expect(query).rejects.toMatchObject({
+      operation: "query",
+      index: "docs",
+      isRetryable: true,
+    });
+  });
+
   it("refuses a collection prefix Weaviate would not take", () => {
     expect(
       () =>
@@ -59,3 +82,12 @@ describe("WeaviateVectorStore options", () => {
     ).toThrow(/capital letter/);
   });
 });
+
+/** A local port nothing listens on: one the system gave a server, closed again. */
+async function closedPort(): Promise<number> {
+  const server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as { port: number };
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}

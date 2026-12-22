@@ -59,6 +59,18 @@ function objectId(id: string): string {
 }
 
 /**
+ * The Weaviate client reports a server it cannot reach only in the text of its error (a
+ * `WeaviateStartUpError` or a query error saying "fetch failed", or a gRPC `UNAVAILABLE`), with no
+ * cause to read.
+ */
+function isWeaviateConnectionFailure(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    /fetch failed|ECONNREFUSED|ECONNRESET|ETIMEDOUT|UNAVAILABLE/.test(error.message)
+  );
+}
+
+/**
  * The collection for an index: the prefix, `_`, then the index with every character Weaviate does
  * not take turned into `_`, then `_` and eight hex digits of the index's SHA-256, so two indexes
  * that differ only in such characters never share a collection.
@@ -115,80 +127,104 @@ export class WeaviateVectorStore implements VectorStore {
   }
 
   async upsert(index: string, records: readonly VectorRecord[]): Promise<void> {
-    return vectorStoreCall("weaviate", "upsert", index, async () => {
-      const batch = lastRecordPerId(records);
-      const first = batch[0];
-      if (first === undefined) return;
-      const existing = await this.dimension(index);
-      const dimension = existing ?? first.vector.length;
-      for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
-      if (existing === undefined) await this.create(index, first.vector);
-      const collection = await this.collection(index);
-      const result = await collection.data.insertMany(
-        batch.map((record) => ({
-          id: objectId(record.id),
-          vectors: [...record.vector],
-          properties: {
-            lzId: record.id,
-            text: record.text,
-            lzMetadata: JSON.stringify(record.metadata ?? {}),
-            lzPairs: vectorMetadataPairs(record.metadata),
-          },
-        })),
-      );
-      if (result.hasErrors) {
-        const refused = Object.entries(result.errors).map(([position, error]) => ({
-          id: batch[Number(position)]?.id ?? position,
-          error,
-        }));
-        throw new VectorStoreError("weaviate", "upsert", index, refused[0]?.error, {
-          refusedIds: refused.map(({ id }) => id),
-          detail: `Weaviate refused ${String(refused.length)} of ${String(batch.length)} records, and wrote the others: ${refused[0]?.error.message ?? "no message"}`,
-        });
-      }
-    });
+    return vectorStoreCall(
+      "weaviate",
+      "upsert",
+      index,
+      async () => {
+        const batch = lastRecordPerId(records);
+        const first = batch[0];
+        if (first === undefined) return;
+        const existing = await this.dimension(index);
+        const dimension = existing ?? first.vector.length;
+        for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
+        if (existing === undefined) await this.create(index, first.vector);
+        const collection = await this.collection(index);
+        const result = await collection.data.insertMany(
+          batch.map((record) => ({
+            id: objectId(record.id),
+            vectors: [...record.vector],
+            properties: {
+              lzId: record.id,
+              text: record.text,
+              lzMetadata: JSON.stringify(record.metadata ?? {}),
+              lzPairs: vectorMetadataPairs(record.metadata),
+            },
+          })),
+        );
+        if (result.hasErrors) {
+          const refused = Object.entries(result.errors).map(([position, error]) => ({
+            id: batch[Number(position)]?.id ?? position,
+            error,
+          }));
+          throw new VectorStoreError("weaviate", "upsert", index, refused[0]?.error, {
+            refusedIds: refused.map(({ id }) => id),
+            detail: `Weaviate refused ${String(refused.length)} of ${String(batch.length)} records, and wrote the others: ${refused[0]?.error.message ?? "no message"}`,
+          });
+        }
+      },
+      isWeaviateConnectionFailure,
+    );
   }
 
   async query(index: string, query: VectorQuery): Promise<VectorMatch[]> {
-    return vectorStoreCall("weaviate", "query", index, async () => {
-      const conditions = vectorFilterPairs(query.filter);
-      if (conditions === undefined) return [];
-      const dimension = await this.dimension(index);
-      if (dimension === undefined) return [];
-      checkVectorDimension(index, dimension, query.vector);
-      const collection = await this.collection(index);
-      const filters = conditions.map((any) =>
-        collection.filter.byProperty("lzPairs").containsAny(any),
-      );
-      const result = await collection.query.nearVector([...query.vector], {
-        limit: query.limit ?? DEFAULT_VECTOR_QUERY_LIMIT,
-        returnMetadata: ["distance"],
-        returnProperties: ["lzId", "text", "lzMetadata"],
-        ...(filters.length === 0 ? {} : { filters: Filters.and(...filters) }),
-      });
-      return result.objects.map((object) => ({
-        id: object.properties.lzId,
-        score: cosineFrom.distance(object.metadata?.distance ?? 1),
-        text: object.properties.text,
-        metadata: JSON.parse(object.properties.lzMetadata) as RecordMetadata,
-      }));
-    });
+    return vectorStoreCall(
+      "weaviate",
+      "query",
+      index,
+      async () => {
+        const conditions = vectorFilterPairs(query.filter);
+        if (conditions === undefined) return [];
+        const dimension = await this.dimension(index);
+        if (dimension === undefined) return [];
+        checkVectorDimension(index, dimension, query.vector);
+        const collection = await this.collection(index);
+        const filters = conditions.map((any) =>
+          collection.filter.byProperty("lzPairs").containsAny(any),
+        );
+        const result = await collection.query.nearVector([...query.vector], {
+          limit: query.limit ?? DEFAULT_VECTOR_QUERY_LIMIT,
+          returnMetadata: ["distance"],
+          returnProperties: ["lzId", "text", "lzMetadata"],
+          ...(filters.length === 0 ? {} : { filters: Filters.and(...filters) }),
+        });
+        return result.objects.map((object) => ({
+          id: object.properties.lzId,
+          score: cosineFrom.distance(object.metadata?.distance ?? 1),
+          text: object.properties.text,
+          metadata: JSON.parse(object.properties.lzMetadata) as RecordMetadata,
+        }));
+      },
+      isWeaviateConnectionFailure,
+    );
   }
 
   async delete(index: string, ids: readonly string[]): Promise<void> {
-    return vectorStoreCall("weaviate", "delete", index, async () => {
-      if (ids.length === 0 || (await this.dimension(index)) === undefined) return;
-      const collection = await this.collection(index);
-      await collection.data.deleteMany(collection.filter.byId().containsAny(ids.map(objectId)));
-    });
+    return vectorStoreCall(
+      "weaviate",
+      "delete",
+      index,
+      async () => {
+        if (ids.length === 0 || (await this.dimension(index)) === undefined) return;
+        const collection = await this.collection(index);
+        await collection.data.deleteMany(collection.filter.byId().containsAny(ids.map(objectId)));
+      },
+      isWeaviateConnectionFailure,
+    );
   }
 
   async deleteIndex(index: string): Promise<void> {
-    return vectorStoreCall("weaviate", "deleteIndex", index, async () => {
-      const client = await this.client;
-      const name = collectionName(this.prefix, index);
-      if (await client.collections.exists(name)) await client.collections.delete(name);
-    });
+    return vectorStoreCall(
+      "weaviate",
+      "deleteIndex",
+      index,
+      async () => {
+        const client = await this.client;
+        const name = collectionName(this.prefix, index);
+        if (await client.collections.exists(name)) await client.collections.delete(name);
+      },
+      isWeaviateConnectionFailure,
+    );
   }
 
   private async collection(index: string): Promise<Collection<Properties, string>> {
