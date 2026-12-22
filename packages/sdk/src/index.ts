@@ -447,6 +447,11 @@ export {
 } from "./session-pool.js";
 // M3 #62 — scoped session state helpers (app:/user:/temp:).
 export { type SessionScope, scopedConversationId, sessionScopePrefix } from "./session-scope.js";
+export {
+  type ExpiringLeaseBackend,
+  ExpiringLeases,
+  type ExpiringLeasesOptions,
+} from "./session-store-backend.js";
 // Squad — sequential multi-agent team (composes Workflow+agentStep; cross-val Gap 1)
 export { Squad, type SquadOptions, type SquadRun, type SquadRunOptions } from "./squad.js";
 // Path safety primitives (ADRs D79-D85) live at `loopzero-sdk/path-safety`,
