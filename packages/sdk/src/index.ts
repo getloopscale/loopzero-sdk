@@ -605,10 +605,16 @@ export {
   checkVectorDimension,
   cosineFrom,
   DEFAULT_VECTOR_QUERY_LIMIT,
+  isTransientFailure,
   lastRecordPerId,
+  type VectorIndexNameOptions,
+  VectorStoreError,
+  type VectorStoreOperation,
   vectorFilterPairs,
+  vectorIndexName,
   vectorMetadataPair,
   vectorMetadataPairs,
+  vectorStoreCall,
 } from "./vector-store-backend.js";
 export {
   type OffCapability,

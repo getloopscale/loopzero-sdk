@@ -4,23 +4,27 @@
  * Public from the `loopzero-rag/lancedb` sub-path, so the main entry does not need the package.
  */
 import { type Connection, connect, type Table } from "@lancedb/lancedb";
-import type {
-  VectorFilter,
-  VectorMatch,
-  VectorMetadataValue,
-  VectorQuery,
-  VectorRecord,
-  VectorStore,
+import {
+  checkVectorDimension,
+  type VectorFilter,
+  type VectorMatch,
+  type VectorMetadataValue,
+  type VectorQuery,
+  type VectorRecord,
+  type VectorStore,
+  vectorIndexName,
 } from "loopzero-sdk";
-import { ConfigurationError } from "loopzero-sdk/errors";
-import { checkDimension, DEFAULT_LIMIT } from "./internal/vectors.js";
+import { DEFAULT_LIMIT } from "./internal/vectors.js";
 
 export interface LanceVectorStoreOptions {
   /** Where the tables are: a directory, or a URI LanceDB takes. Each index is one table. */
   uri: string;
 }
 
-/** What LanceDB takes in a table name. */
+/**
+ * What LanceDB takes in a table name. A name that fits is the table's name; any other index gets a
+ * table named after it with a hash of the whole name (`vectorIndexName`).
+ */
 const TABLE_NAME = /^[A-Za-z0-9_.-]+$/;
 
 /**
@@ -78,15 +82,10 @@ class LanceVectorStore implements VectorStore {
   }
 
   private async table(index: string): Promise<Table | undefined> {
-    if (!TABLE_NAME.test(index)) {
-      throw new ConfigurationError(
-        `LanceDB index ${JSON.stringify(index)}: a name may have letters, digits, "_", "." and "-"`,
-        { code: "invalid_vector_index_name" },
-      );
-    }
+    const name = tableName(index);
     const connection = await this.connected();
     const names = await connection.tableNames({ startAfter: undefined, limit: 10_000 });
-    return names.includes(index) ? connection.openTable(index) : undefined;
+    return names.includes(name) ? connection.openTable(name) : undefined;
   }
 
   async upsert(index: string, records: readonly VectorRecord[]): Promise<void> {
@@ -94,11 +93,11 @@ class LanceVectorStore implements VectorStore {
     const [first] = records;
     if (first === undefined) return;
     const dimension = table === undefined ? first.vector.length : await dimensionOf(table);
-    for (const { vector } of records) checkDimension(index, dimension, vector);
+    for (const { vector } of records) checkVectorDimension(index, dimension, vector);
     // The last record of an id wins. LanceDB refuses two for one row.
     const rows = [...new Map(records.map((record) => [record.id, rowOf(record)])).values()];
     if (table === undefined) {
-      await (await this.connected()).createTable(index, rows);
+      await (await this.connected()).createTable(tableName(index), rows);
       return;
     }
     await table.mergeInsert("id").whenMatchedUpdateAll().whenNotMatchedInsertAll().execute(rows);
@@ -110,7 +109,7 @@ class LanceVectorStore implements VectorStore {
   ): Promise<VectorMatch[]> {
     const table = await this.table(index);
     if (table === undefined) return [];
-    checkDimension(index, await dimensionOf(table), vector);
+    checkVectorDimension(index, await dimensionOf(table), vector);
     const search = table
       .vectorSearch([...vector])
       .distanceType("cosine")
@@ -132,8 +131,14 @@ class LanceVectorStore implements VectorStore {
   }
 
   async deleteIndex(index: string): Promise<void> {
-    if ((await this.table(index)) !== undefined) await (await this.connected()).dropTable(index);
+    if ((await this.table(index)) !== undefined) {
+      await (await this.connected()).dropTable(tableName(index));
+    }
   }
+}
+
+function tableName(index: string): string {
+  return vectorIndexName(index, { keep: TABLE_NAME, maxLength: 200 });
 }
 
 export function createLanceVectorStore({ uri }: LanceVectorStoreOptions): VectorStore {

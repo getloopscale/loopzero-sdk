@@ -6,6 +6,7 @@ import type {
   VectorRecord,
   VectorStore,
 } from "loopzero-sdk";
+import { checkVectorDimension } from "loopzero-sdk";
 import { ConfigurationError } from "loopzero-sdk/errors";
 
 import { VECTOR_TRACK } from "./internal/family-tracks.js";
@@ -53,14 +54,6 @@ interface MatchRow {
 
 const DEFAULT_LIMIT = 10;
 const DEFAULT_EF_SEARCH = 100;
-
-function checkDimension(index: string, expected: number, vector: readonly number[]): void {
-  if (vector.length === expected && expected > 0 && vector.every(Number.isFinite)) return;
-  throw new ConfigurationError(
-    `vector index ${index} takes ${String(expected)} finite numbers, got ${String(vector.length)}`,
-    { code: "vector_dimension_mismatch" },
-  );
-}
 
 /** One condition per key. Its parameters go to the end of `values`. */
 function filterSql(filter: VectorFilter, values: unknown[]): string {
@@ -220,10 +213,10 @@ export class PostgresVectorStore implements VectorStore {
     if (first === undefined) return;
     const known = await this.tables.find(index);
     const dimension = known?.dimension ?? first.vector.length;
-    for (const { vector } of records) checkDimension(index, dimension, vector);
+    for (const { vector } of records) checkVectorDimension(index, dimension, vector);
     const row = known ?? (await this.tables.open(index, dimension));
     // Another writer may have made the index in between, with a dimension of its own.
-    checkDimension(index, row.dimension, first.vector);
+    checkVectorDimension(index, row.dimension, first.vector);
     // The last record of an id wins: one statement cannot write the same row twice.
     const unique = new Map(records.map((record) => [record.id, record]));
     await this.tables.write(row, [...unique.values()]);
@@ -232,7 +225,7 @@ export class PostgresVectorStore implements VectorStore {
   async query(index: string, query: VectorQuery): Promise<VectorMatch[]> {
     const row = await this.tables.find(index);
     if (row === undefined) return [];
-    checkDimension(index, row.dimension, query.vector);
+    checkVectorDimension(index, row.dimension, query.vector);
     const matches = await this.tables.nearest(row, query);
     return matches.map(({ record_id: id, text, metadata, score }) => ({
       id,

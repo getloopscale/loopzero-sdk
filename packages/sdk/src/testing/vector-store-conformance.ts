@@ -407,7 +407,89 @@ function writeCases(factory: VectorStoreFactory): VectorStoreConformanceCase[] {
           );
         }),
     },
+    {
+      name: "a zero vector rejects with ConfigurationError and nothing is written",
+      run: () =>
+        withStore(factory, async (store) => {
+          const index = freshIndex(factory, "zero");
+          await store.upsert(index, [passage("first", axis(0))]);
+          await expectConfigurationError(
+            () => store.upsert(index, [passage("fits", axis(1)), passage("zero", [0, 0, 0, 0])]),
+            "upsert MUST reject a zero vector, which has no direction and so no cosine",
+          );
+          expectEqual(
+            ids(await store.query(index, { vector: axis(1) })).sort(),
+            ["first"],
+            "an upsert rejected for a zero vector MUST write none of its records",
+          );
+        }),
+    },
+    {
+      name: "a zero query vector rejects with ConfigurationError",
+      run: () =>
+        withStore(factory, async (store) => {
+          const index = freshIndex(factory, "zero-query");
+          await store.upsert(index, [passage("first", axis(0))]);
+          await expectConfigurationError(
+            () => store.query(index, { vector: [0, 0, 0, 0] }),
+            "query MUST reject a zero vector, which has no cosine with any record",
+          );
+        }),
+    },
+    {
+      name: "any index name works and keeps its records apart",
+      run: () =>
+        withStore(factory, async (store) => {
+          // Names engines refuse as they are: upper case, separators, spaces, non-ASCII, one
+          // character, and long. Each must work, and none may see another's records.
+          const unique = freshIndex(factory, "names");
+          const names = [
+            "x",
+            "Docs",
+            "docs",
+            "a:b",
+            "a/b",
+            "a b",
+            "ünï",
+            `${unique}-${"n".repeat(200)}`,
+          ];
+          await expectEachIndexHoldsItsOwn(store, names);
+        }),
+    },
   ];
+}
+
+/** Writes one record to each index, reads each back alone, and drops the indexes after. */
+async function expectEachIndexHoldsItsOwn(
+  store: VectorStore,
+  names: readonly string[],
+): Promise<void> {
+  for (const name of names) await store.deleteIndex(name);
+  try {
+    for (const [i, name] of names.entries()) {
+      await store.upsert(name, [passage(`record-${i}`, axis(0))]);
+    }
+    for (const [i, name] of names.entries()) {
+      expectEqual(
+        ids(await store.query(name, { vector: axis(0) })),
+        [`record-${i}`],
+        `index ${JSON.stringify(name)} MUST hold only its own records`,
+      );
+    }
+  } finally {
+    for (const name of names) await store.deleteIndex(name);
+  }
+}
+
+async function expectConfigurationError(call: () => Promise<unknown>, rule: string): Promise<void> {
+  try {
+    await call();
+  } catch (error) {
+    const name = error instanceof Error ? error.name : typeof error;
+    if (name !== "ConfigurationError") fail(rule, `it rejected with ${name}: ${String(error)}`);
+    return;
+  }
+  fail(rule, "it resolved");
 }
 
 /**

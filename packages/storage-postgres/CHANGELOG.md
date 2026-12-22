@@ -256,3 +256,7 @@
 - `backupPostgresStore` and `restorePostgresStore` copy every storage family of a schema to a JSON-lines file and back, refusing a non-empty target (`PostgresTargetNotEmptyError`) or a damaged file (`PostgresBackupFormatError`).
 - `importSqliteSessions` copies a `SqliteSessionStore` file into `PostgresSessionStore`, and `importMarkdownMemory` copies the SDK's markdown memory into `PostgresMemory`.
 - `PostgresSessionStore` keeps agent sessions in PostgreSQL (`local.sessionStore`), with versioned migrations, `PostgresSchemaTooNewError` on a newer schema, `PostgresSchemaDriftError` on a renamed migration, and a single-writer lease on an advisory lock.
+
+### Fixed
+
+- `PostgresVectorStore` refuses a zero vector with `ConfigurationError` on `upsert` and `query`. ([#207](https://github.com/getloopscale/loopzero-sdk/issues/207))

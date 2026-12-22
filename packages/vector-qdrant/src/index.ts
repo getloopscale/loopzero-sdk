@@ -17,8 +17,14 @@ import {
   type VectorRecord,
   type VectorStore,
   vectorFilterPairs,
+  vectorIndexName,
   vectorMetadataPairs,
+  vectorStoreCall,
 } from "loopzero-sdk";
+
+/** What Qdrant takes in a collection name: no `<>:"/\\|?*` and no control characters. */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are what it refuses
+const COLLECTION_NAME = /^[^<>:"/\\|?*\u0000-\u001f]+$/;
 
 /** Options for {@link QdrantVectorStore}. @public */
 export interface QdrantVectorStoreOptions {
@@ -82,69 +88,81 @@ export class QdrantVectorStore implements VectorStore {
   }
 
   async upsert(index: string, records: readonly VectorRecord[]): Promise<void> {
-    const batch = lastRecordPerId(records);
-    const first = batch[0];
-    if (first === undefined) return;
-    const collection = this.collection(index);
-    const dimension = (await this.dimensionOf(collection)) ?? first.vector.length;
-    for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
-    await this.ensureCollection(collection, index, first.vector);
-    await this.client.upsert(collection, {
-      wait: true,
-      points: batch.map((record) => ({
-        id: pointId(record.id),
-        vector: [...record.vector],
-        payload: {
-          lz_id: record.id,
-          text: record.text,
-          metadata: record.metadata ?? {},
-          lz_pairs: vectorMetadataPairs(record.metadata),
-        } satisfies Payload,
-      })),
+    return vectorStoreCall("qdrant", "upsert", index, async () => {
+      const batch = lastRecordPerId(records);
+      const first = batch[0];
+      if (first === undefined) return;
+      const collection = this.collection(index);
+      const dimension = (await this.dimensionOf(collection)) ?? first.vector.length;
+      for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
+      await this.ensureCollection(collection, index, first.vector);
+      await this.client.upsert(collection, {
+        wait: true,
+        points: batch.map((record) => ({
+          id: pointId(record.id),
+          vector: [...record.vector],
+          payload: {
+            lz_id: record.id,
+            text: record.text,
+            metadata: record.metadata ?? {},
+            lz_pairs: vectorMetadataPairs(record.metadata),
+          } satisfies Payload,
+        })),
+      });
     });
   }
 
   async query(index: string, query: VectorQuery): Promise<VectorMatch[]> {
-    const conditions = vectorFilterPairs(query.filter);
-    if (conditions === undefined) return [];
-    const collection = this.collection(index);
-    const dimension = await this.dimensionOf(collection);
-    if (dimension === undefined) return [];
-    checkVectorDimension(index, dimension, query.vector);
-    const result = await this.client.query(collection, {
-      query: [...query.vector],
-      limit: query.limit ?? DEFAULT_VECTOR_QUERY_LIMIT,
-      with_payload: true,
-      ...(conditions.length === 0
-        ? {}
-        : { filter: { must: conditions.map((any) => ({ key: PAIRS_FIELD, match: { any } })) } }),
-    });
-    return result.points.map((point) => {
-      const payload = point.payload as unknown as Payload;
-      return {
-        id: payload.lz_id,
-        score: point.score,
-        text: payload.text,
-        metadata: payload.metadata,
-      };
+    return vectorStoreCall("qdrant", "query", index, async () => {
+      const conditions = vectorFilterPairs(query.filter);
+      if (conditions === undefined) return [];
+      const collection = this.collection(index);
+      const dimension = await this.dimensionOf(collection);
+      if (dimension === undefined) return [];
+      checkVectorDimension(index, dimension, query.vector);
+      const result = await this.client.query(collection, {
+        query: [...query.vector],
+        limit: query.limit ?? DEFAULT_VECTOR_QUERY_LIMIT,
+        with_payload: true,
+        ...(conditions.length === 0
+          ? {}
+          : { filter: { must: conditions.map((any) => ({ key: PAIRS_FIELD, match: { any } })) } }),
+      });
+      return result.points.map((point) => {
+        const payload = point.payload as unknown as Payload;
+        return {
+          id: payload.lz_id,
+          score: point.score,
+          text: payload.text,
+          metadata: payload.metadata,
+        };
+      });
     });
   }
 
   async delete(index: string, ids: readonly string[]): Promise<void> {
-    if (ids.length === 0) return;
-    const collection = this.collection(index);
-    if (!(await this.exists(collection))) return;
-    await this.client.delete(collection, { wait: true, points: ids.map(pointId) });
+    return vectorStoreCall("qdrant", "delete", index, async () => {
+      if (ids.length === 0) return;
+      const collection = this.collection(index);
+      if (!(await this.exists(collection))) return;
+      await this.client.delete(collection, { wait: true, points: ids.map(pointId) });
+    });
   }
 
   async deleteIndex(index: string): Promise<void> {
-    const collection = this.collection(index);
-    if (!(await this.exists(collection))) return;
-    await this.client.deleteCollection(collection);
+    return vectorStoreCall("qdrant", "deleteIndex", index, async () => {
+      const collection = this.collection(index);
+      if (!(await this.exists(collection))) return;
+      await this.client.deleteCollection(collection);
+    });
   }
 
+  /**
+   * The collection for an index. A name Qdrant takes is used as it is; any other, such as one with
+   * `/` or `:`, gets a readable part and a hash of the whole name.
+   */
   private collection(index: string): string {
-    return `${this.prefix}${index}`;
+    return vectorIndexName(index, { prefix: this.prefix, keep: COLLECTION_NAME, maxLength: 255 });
   }
 
   private async exists(collection: string): Promise<boolean> {

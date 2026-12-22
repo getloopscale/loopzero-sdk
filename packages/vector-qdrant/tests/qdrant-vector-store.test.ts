@@ -3,6 +3,9 @@
  * names one (CI starts Qdrant in a container) and skip otherwise. `LOOPZERO_CONTRACT_REQUIRED=1`
  * turns the skip into a failure.
  */
+import { createServer } from "node:net";
+
+import { VectorStoreError } from "loopzero-sdk";
 import { vectorStoreConformanceCases } from "loopzero-sdk/testing";
 import { describe, expect, it } from "vitest";
 
@@ -33,6 +36,24 @@ describe.skipIf(URL === "")("QdrantVectorStore against a Qdrant server", () => {
 });
 
 describe("QdrantVectorStore options", () => {
+  it("rejects a call to an unreachable server with a retryable VectorStoreError", async () => {
+    const store = new QdrantVectorStore({
+      clientParams: {
+        url: `http://127.0.0.1:${String(await closedPort())}`,
+        checkCompatibility: false,
+      },
+    });
+
+    const query = store.query("docs", { vector: [1, 0] });
+
+    await expect(query).rejects.toBeInstanceOf(VectorStoreError);
+    await expect(query).rejects.toMatchObject({
+      operation: "query",
+      index: "docs",
+      isRetryable: true,
+    });
+  });
+
   it("refuses a client and client parameters together", async () => {
     const { QdrantClient } = await import("@qdrant/js-client-rest");
     expect(() => new QdrantVectorStore({ client: new QdrantClient({}), clientParams: {} })).toThrow(
@@ -40,3 +61,12 @@ describe("QdrantVectorStore options", () => {
     );
   });
 });
+
+/** A local port nothing listens on: one the system gave a server, closed again. */
+async function closedPort(): Promise<number> {
+  const server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as { port: number };
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}

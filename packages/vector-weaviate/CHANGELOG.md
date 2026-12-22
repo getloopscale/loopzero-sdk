@@ -16,3 +16,11 @@
 ### Added
 
 - `WeaviateVectorStore`, a `VectorStore` whose indexes are Weaviate collections with self-provided vectors on cosine distance, with metadata filters. ([#202](https://github.com/getloopscale/loopzero-sdk/issues/202))
+
+### Changed
+
+- Engine failures are `VectorStoreError` from `loopzero-sdk`, with the engine error as `cause`, `isRetryable`, and `refusedIds` when a batch is refused in part. ([#209](https://github.com/getloopscale/loopzero-sdk/issues/209))
+
+### Fixed
+
+- A zero vector is refused with `ConfigurationError` before any request. ([#207](https://github.com/getloopscale/loopzero-sdk/issues/207))

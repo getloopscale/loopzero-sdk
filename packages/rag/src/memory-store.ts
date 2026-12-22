@@ -1,10 +1,11 @@
-import type { VectorMatch, VectorQuery, VectorRecord, VectorStore } from "loopzero-sdk";
 import {
-  checkDimension,
-  cosineSimilarity,
-  DEFAULT_LIMIT,
-  matchesFilter,
-} from "./internal/vectors.js";
+  checkVectorDimension,
+  type VectorMatch,
+  type VectorQuery,
+  type VectorRecord,
+  type VectorStore,
+} from "loopzero-sdk";
+import { cosineSimilarity, DEFAULT_LIMIT, matchesFilter } from "./internal/vectors.js";
 
 interface Index {
   readonly dimension: number;
@@ -19,14 +20,14 @@ export function createInMemoryVectorStore(): VectorStore {
       const [first] = records;
       if (first === undefined) return;
       const index = indexes.get(name) ?? { dimension: first.vector.length, records: new Map() };
-      for (const { vector } of records) checkDimension(name, index.dimension, vector);
+      for (const { vector } of records) checkVectorDimension(name, index.dimension, vector);
       for (const record of records) index.records.set(record.id, structuredClone(record));
       indexes.set(name, index);
     },
     async query(name: string, { vector, limit = DEFAULT_LIMIT, filter }: VectorQuery) {
       const index = indexes.get(name);
       if (index === undefined) return [];
-      checkDimension(name, index.dimension, vector);
+      checkVectorDimension(name, index.dimension, vector);
       return [...index.records.values()]
         .filter(({ metadata }) => matchesFilter(metadata ?? {}, filter))
         .map(

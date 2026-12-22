@@ -16,3 +16,12 @@
 ### Added
 
 - `ChromaVectorStore`, a `VectorStore` whose indexes are Chroma collections on cosine distance, with metadata filters. ([#202](https://github.com/getloopscale/loopzero-sdk/issues/202))
+
+### Changed
+
+- Engine failures are `VectorStoreError` from `loopzero-sdk`, with the engine error as `cause`, `isRetryable`, and `refusedIds` when a batch is refused in part. ([#209](https://github.com/getloopscale/loopzero-sdk/issues/209))
+
+### Fixed
+
+- A zero vector is refused with `ConfigurationError` before any request. ([#207](https://github.com/getloopscale/loopzero-sdk/issues/207))
+- Any index name works: one Chroma refuses gets an engine-safe name with a hash of the whole name, and a name it takes is used as before. ([#208](https://github.com/getloopscale/loopzero-sdk/issues/208))

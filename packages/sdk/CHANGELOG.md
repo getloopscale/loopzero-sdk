@@ -711,6 +711,8 @@
 
 ### Added
 
+- `vectorStoreConformanceCases` checks that a zero vector is refused on `upsert` and `query`, and that any string works as an index name and keeps its records apart. ([#207](https://github.com/getloopscale/loopzero-sdk/issues/207)) ([#208](https://github.com/getloopscale/loopzero-sdk/issues/208))
+- `vectorIndexName`, `VectorStoreError`, `vectorStoreCall` and `isTransientFailure`, exported from `loopzero-sdk`, so a `VectorStore` backend takes any index name and reports engine failures as one typed error with `isRetryable` and the ids of a batch refused in part. ([#208](https://github.com/getloopscale/loopzero-sdk/issues/208)) ([#209](https://github.com/getloopscale/loopzero-sdk/issues/209))
 - `vectorStoreConformanceCases` checks that a query vector of any length, filtered or not, scores by cosine. ([#205](https://github.com/getloopscale/loopzero-sdk/issues/205))
 - `ExpiringLeases` and `ExpiringLeaseBackend`, exported from `loopzero-sdk`: the single-writer lease of a `SessionStore` kept as a record with an expiry that a timer renews, for databases with no lock tied to a connection. A second holder gets `SessionBusyError`, a failed renewal is retried while the lease can still be unexpired, and `release` rejects when the lease was lost. ([#202](https://github.com/getloopscale/loopzero-sdk/issues/202))
 - Helpers for `VectorStore` backends, exported from `loopzero-sdk`: `checkVectorDimension`, `lastRecordPerId`, `vectorMetadataPairs` and `vectorFilterPairs` (metadata as typed `JSON.stringify([key, value])` pairs a search engine matches exactly), `cosineFrom` and `DEFAULT_VECTOR_QUERY_LIMIT`. ([#202](https://github.com/getloopscale/loopzero-sdk/issues/202))
@@ -746,6 +748,7 @@
 
 ### Changed
 
+- `checkVectorDimension` refuses a zero vector with `ConfigurationError` (code `vector_zero`): it has no direction, so no cosine similarity. ([#207](https://github.com/getloopscale/loopzero-sdk/issues/207))
 - The `better-sqlite3` peer range is `^12.0.0`: better-sqlite3 13 crashes the process when it opens a database on Node 22.12, the lowest Node this package supports (#17).
 - `providerFromApiKeyPrefix` attributes `sk-bf-` keys to `bifrost` instead of `openai`.
 - The package is `loopzero-sdk` and its version line restarts at `0.1.0`. Nothing answers to the previous name: update imports, the `LOOPZERO_*` environment variables and the `.loopzero/` state directory when upgrading.

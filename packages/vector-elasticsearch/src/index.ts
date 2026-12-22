@@ -15,12 +15,18 @@ import {
   type VectorQuery,
   type VectorRecord,
   type VectorStore,
+  VectorStoreError,
   vectorFilterPairs,
+  vectorIndexName,
   vectorMetadataPairs,
+  vectorStoreCall,
 } from "loopzero-sdk";
 
 /** When a write becomes visible to queries. @public */
 export type ElasticsearchRefresh = boolean | "wait_for";
+
+/** What the engine takes as an index name, among the names it allows. */
+const INDEX_NAME = /^[a-z0-9][a-z0-9._-]*$/;
 
 /** Options for {@link ElasticsearchVectorStore}. @public */
 export interface ElasticsearchVectorStoreOptions {
@@ -86,100 +92,116 @@ export class ElasticsearchVectorStore implements VectorStore {
   }
 
   async upsert(index: string, records: readonly VectorRecord[]): Promise<void> {
-    const batch = lastRecordPerId(records);
-    const first = batch[0];
-    if (first === undefined) return;
-    const name = this.name(index);
-    const existing = await this.dimensionOf(name);
-    for (const { vector } of batch) {
-      checkVectorDimension(index, existing ?? first.vector.length, vector);
-    }
-    if (existing === undefined) await this.create(name, index, first.vector);
-    const body = batch.flatMap((record) => [
-      { index: { _index: name, _id: record.id } },
-      {
-        lz_id: record.id,
-        text: record.text,
-        lz_metadata: { ...(record.metadata ?? {}) },
-        lz_pairs: vectorMetadataPairs(record.metadata),
-        vector: [...record.vector],
-      } satisfies Source,
-    ]);
-    const response = await this.client.bulk({ operations: body, refresh: this.refresh });
-    if (response.errors) {
-      const failed = response.items.flatMap((item) => {
-        const error = Object.values(item)[0]?.error;
-        return error === undefined || error === null ? [] : [error];
-      });
-      throw new Error(
-        `Elasticsearch refused ${failed.length} of ${batch.length} records in index ${index}: ${JSON.stringify(failed[0])}`,
-      );
-    }
+    return vectorStoreCall("elasticsearch", "upsert", index, async () => {
+      const batch = lastRecordPerId(records);
+      const first = batch[0];
+      if (first === undefined) return;
+      const name = this.name(index);
+      const existing = await this.dimensionOf(name);
+      for (const { vector } of batch) {
+        checkVectorDimension(index, existing ?? first.vector.length, vector);
+      }
+      if (existing === undefined) await this.create(name, index, first.vector);
+      const body = batch.flatMap((record) => [
+        { index: { _index: name, _id: record.id } },
+        {
+          lz_id: record.id,
+          text: record.text,
+          lz_metadata: { ...(record.metadata ?? {}) },
+          lz_pairs: vectorMetadataPairs(record.metadata),
+          vector: [...record.vector],
+        } satisfies Source,
+      ]);
+      const response = await this.client.bulk({ operations: body, refresh: this.refresh });
+      if (response.errors) {
+        const refused = response.items.flatMap((item) => {
+          const result = Object.values(item)[0];
+          return result?.error === undefined || result.error === null
+            ? []
+            : [{ id: String(result._id), error: result.error }];
+        });
+        throw new VectorStoreError("elasticsearch", "upsert", index, refused[0]?.error, {
+          refusedIds: refused.map(({ id }) => id),
+          detail: `Elasticsearch refused ${String(refused.length)} of ${String(batch.length)} records, and wrote the others: ${JSON.stringify(refused[0]?.error)}`,
+        });
+      }
+    });
   }
 
   async query(index: string, query: VectorQuery): Promise<VectorMatch[]> {
-    const conditions = vectorFilterPairs(query.filter);
-    if (conditions === undefined) return [];
-    const name = this.name(index);
-    const dimension = await this.dimensionOf(name);
-    if (dimension === undefined) return [];
-    checkVectorDimension(index, dimension, query.vector);
-    const limit = query.limit ?? DEFAULT_VECTOR_QUERY_LIMIT;
-    const response = await this.client.search({
-      index: name,
-      size: limit,
-      _source: ["lz_id", "text", "lz_metadata"],
-      knn: {
-        field: "vector",
-        query_vector: [...query.vector],
-        k: limit,
-        num_candidates: Math.max(limit * 10, 100),
-        ...(conditions.length === 0
-          ? {}
-          : { filter: conditions.map((any) => ({ terms: { lz_pairs: any } })) }),
-      },
-    });
-    return response.hits.hits.map((hit) => {
-      const source = hit._source as unknown as Source;
-      return {
-        id: source.lz_id,
-        score: cosineFrom.halfShifted(Number(hit._score ?? 0)),
-        text: source.text,
-        metadata: source.lz_metadata ?? {},
-      };
+    return vectorStoreCall("elasticsearch", "query", index, async () => {
+      const conditions = vectorFilterPairs(query.filter);
+      if (conditions === undefined) return [];
+      const name = this.name(index);
+      const dimension = await this.dimensionOf(name);
+      if (dimension === undefined) return [];
+      checkVectorDimension(index, dimension, query.vector);
+      const limit = query.limit ?? DEFAULT_VECTOR_QUERY_LIMIT;
+      const response = await this.client.search({
+        index: name,
+        size: limit,
+        _source: ["lz_id", "text", "lz_metadata"],
+        knn: {
+          field: "vector",
+          query_vector: [...query.vector],
+          k: limit,
+          num_candidates: Math.max(limit * 10, 100),
+          ...(conditions.length === 0
+            ? {}
+            : { filter: conditions.map((any) => ({ terms: { lz_pairs: any } })) }),
+        },
+      });
+      return response.hits.hits.map((hit) => {
+        const source = hit._source as unknown as Source;
+        return {
+          id: source.lz_id,
+          score: cosineFrom.halfShifted(Number(hit._score ?? 0)),
+          text: source.text,
+          metadata: source.lz_metadata ?? {},
+        };
+      });
     });
   }
 
   async delete(index: string, ids: readonly string[]): Promise<void> {
-    if (ids.length === 0) return;
-    const name = this.name(index);
-    if ((await this.dimensionOf(name)) === undefined) return;
-    const response = await this.client.bulk({
-      operations: ids.map((id) => ({ delete: { _index: name, _id: id } })),
-      refresh: this.refresh,
+    return vectorStoreCall("elasticsearch", "delete", index, async () => {
+      if (ids.length === 0) return;
+      const name = this.name(index);
+      if ((await this.dimensionOf(name)) === undefined) return;
+      const response = await this.client.bulk({
+        operations: ids.map((id) => ({ delete: { _index: name, _id: id } })),
+        refresh: this.refresh,
+      });
+      // A delete of an absent id reports `not_found`, which the contract ignores.
+      const failed = response.items.filter((item) => {
+        const result = item.delete;
+        return result?.error !== undefined && result.error !== null && result.status !== 404;
+      });
+      if (failed.length > 0) {
+        throw new VectorStoreError("elasticsearch", "delete", index, failed[0]?.delete?.error, {
+          refusedIds: failed.map((item) => String(item.delete?._id)),
+          detail: `Elasticsearch refused ${String(failed.length)} deletes: ${JSON.stringify(failed[0])}`,
+        });
+      }
     });
-    // A delete of an absent id reports `not_found`, which the contract ignores.
-    const failed = response.items.filter((item) => {
-      const result = item.delete;
-      return result?.error !== undefined && result.error !== null && result.status !== 404;
-    });
-    if (failed.length > 0) {
-      throw new Error(
-        `Elasticsearch refused ${failed.length} deletes in index ${index}: ${JSON.stringify(failed[0])}`,
-      );
-    }
   }
 
   async deleteIndex(index: string): Promise<void> {
-    try {
-      await this.client.indices.delete({ index: this.name(index) });
-    } catch (error) {
-      if (statusOf(error) !== 404) throw error;
-    }
+    return vectorStoreCall("elasticsearch", "deleteIndex", index, async () => {
+      try {
+        await this.client.indices.delete({ index: this.name(index) });
+      } catch (error) {
+        if (statusOf(error) !== 404) throw error;
+      }
+    });
   }
 
+  /**
+   * The engine index for an index. A name the engine takes (lower case ASCII letters, digits, `.`,
+   * `_` and `-`) is used as it is; any other gets a readable part and a hash of the whole name.
+   */
   private name(index: string): string {
-    return `${this.prefix}${index}`;
+    return vectorIndexName(index, { prefix: this.prefix, keep: INDEX_NAME, maxLength: 255 });
   }
 
   /** The `vector` field's `dims`, or `undefined` when the index does not exist. */

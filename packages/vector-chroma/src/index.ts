@@ -7,6 +7,7 @@
 import {
   ChromaClient,
   type ChromaClientArgs,
+  ChromaConnectionError,
   ChromaNotFoundError,
   type Collection,
   type Where,
@@ -22,8 +23,19 @@ import {
   type VectorRecord,
   type VectorStore,
   vectorFilterPairs,
+  vectorIndexName,
   vectorMetadataPairs,
+  vectorStoreCall,
 } from "loopzero-sdk";
+
+/** The Chroma client reports a server it cannot reach as `ChromaConnectionError`. */
+function isChromaConnectionFailure(error: unknown): boolean {
+  return error instanceof ChromaConnectionError;
+}
+
+/** What Chroma takes as a collection name, apart from the lengths. */
+const COLLECTION_NAME =
+  /^(?!.*\.\.)(?!\d+\.\d+\.\d+\.\d+$)[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
 
 /** Options for {@link ChromaVectorStore}. @public */
 export interface ChromaVectorStoreOptions {
@@ -79,74 +91,117 @@ export class ChromaVectorStore implements VectorStore {
   }
 
   async upsert(index: string, records: readonly VectorRecord[]): Promise<void> {
-    const batch = lastRecordPerId(records);
-    const first = batch[0];
-    if (first === undefined) return;
-    const existing = await this.collection(index);
-    const dimension = existing === undefined ? first.vector.length : dimensionOf(existing);
-    for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
-    const collection =
-      existing ??
-      (await this.client.getOrCreateCollection({
-        name: this.name(index),
-        configuration: { hnsw: { space: "cosine" } },
-        metadata: { [DIMENSION_FIELD]: dimension },
-        embeddingFunction: null,
-      }));
-    // A collection another store created first carries its own dimension.
-    for (const { vector } of batch) checkVectorDimension(index, dimensionOf(collection), vector);
-    await collection.upsert({
-      ids: batch.map((r) => r.id),
-      embeddings: batch.map((r) => [...r.vector]),
-      documents: batch.map((r) => r.text),
-      metadatas: batch.map((r) => ({
-        [METADATA_FIELD]: JSON.stringify(r.metadata ?? {}),
-        // Never empty: Chroma refuses an empty list as a metadata value.
-        [PAIRS_FIELD]: ["", ...vectorMetadataPairs(r.metadata)],
-      })),
-    });
+    return vectorStoreCall(
+      "chroma",
+      "upsert",
+      index,
+      async () => {
+        const batch = lastRecordPerId(records);
+        const first = batch[0];
+        if (first === undefined) return;
+        const existing = await this.collection(index);
+        const dimension = existing === undefined ? first.vector.length : dimensionOf(existing);
+        for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
+        const collection =
+          existing ??
+          (await this.client.getOrCreateCollection({
+            name: this.name(index),
+            configuration: { hnsw: { space: "cosine" } },
+            metadata: { [DIMENSION_FIELD]: dimension },
+            embeddingFunction: null,
+          }));
+        // A collection another store created first carries its own dimension.
+        for (const { vector } of batch)
+          checkVectorDimension(index, dimensionOf(collection), vector);
+        await collection.upsert({
+          ids: batch.map((r) => r.id),
+          embeddings: batch.map((r) => [...r.vector]),
+          documents: batch.map((r) => r.text),
+          metadatas: batch.map((r) => ({
+            [METADATA_FIELD]: JSON.stringify(r.metadata ?? {}),
+            // Never empty: Chroma refuses an empty list as a metadata value.
+            [PAIRS_FIELD]: ["", ...vectorMetadataPairs(r.metadata)],
+          })),
+        });
+      },
+      isChromaConnectionFailure,
+    );
   }
 
   async query(index: string, query: VectorQuery): Promise<VectorMatch[]> {
-    const conditions = vectorFilterPairs(query.filter);
-    if (conditions === undefined) return [];
-    const collection = await this.collection(index);
-    if (collection === undefined) return [];
-    checkVectorDimension(index, dimensionOf(collection), query.vector);
-    const where = whereOf(conditions);
-    const result = await collection.query({
-      queryEmbeddings: [[...query.vector]],
-      nResults: query.limit ?? DEFAULT_VECTOR_QUERY_LIMIT,
-      include: ["documents", "metadatas", "distances"],
-      ...(where === undefined ? {} : { where }),
-    });
-    const ids = result.ids[0] ?? [];
-    return ids.map((id, position) => ({
-      id,
-      score: cosineFrom.distance(result.distances[0]?.[position] ?? 1),
-      text: result.documents[0]?.[position] ?? "",
-      metadata: JSON.parse(
-        String(result.metadatas[0]?.[position]?.[METADATA_FIELD] ?? "{}"),
-      ) as RecordMetadata,
-    }));
+    return vectorStoreCall(
+      "chroma",
+      "query",
+      index,
+      async () => {
+        const conditions = vectorFilterPairs(query.filter);
+        if (conditions === undefined) return [];
+        const collection = await this.collection(index);
+        if (collection === undefined) return [];
+        checkVectorDimension(index, dimensionOf(collection), query.vector);
+        const where = whereOf(conditions);
+        const result = await collection.query({
+          queryEmbeddings: [[...query.vector]],
+          nResults: query.limit ?? DEFAULT_VECTOR_QUERY_LIMIT,
+          include: ["documents", "metadatas", "distances"],
+          ...(where === undefined ? {} : { where }),
+        });
+        const ids = result.ids[0] ?? [];
+        return ids.map((id, position) => ({
+          id,
+          score: cosineFrom.distance(result.distances[0]?.[position] ?? 1),
+          text: result.documents[0]?.[position] ?? "",
+          metadata: JSON.parse(
+            String(result.metadatas[0]?.[position]?.[METADATA_FIELD] ?? "{}"),
+          ) as RecordMetadata,
+        }));
+      },
+      isChromaConnectionFailure,
+    );
   }
 
   async delete(index: string, ids: readonly string[]): Promise<void> {
-    if (ids.length === 0) return;
-    const collection = await this.collection(index);
-    await collection?.delete({ ids: [...ids] });
+    return vectorStoreCall(
+      "chroma",
+      "delete",
+      index,
+      async () => {
+        if (ids.length === 0) return;
+        const collection = await this.collection(index);
+        await collection?.delete({ ids: [...ids] });
+      },
+      isChromaConnectionFailure,
+    );
   }
 
   async deleteIndex(index: string): Promise<void> {
-    try {
-      await this.client.deleteCollection({ name: this.name(index) });
-    } catch (error) {
-      if (!(error instanceof ChromaNotFoundError)) throw error;
-    }
+    return vectorStoreCall(
+      "chroma",
+      "deleteIndex",
+      index,
+      async () => {
+        try {
+          await this.client.deleteCollection({ name: this.name(index) });
+        } catch (error) {
+          if (!(error instanceof ChromaNotFoundError)) throw error;
+        }
+      },
+      isChromaConnectionFailure,
+    );
   }
 
+  /**
+   * The collection for an index. A name Chroma takes (3 to 512 of `A-Za-z0-9._-`, starting and ending
+   * with a letter or digit, no `..`) is used as it is; any other gets a readable part and a hash of
+   * the whole name.
+   */
   private name(index: string): string {
-    return `${this.prefix}${index}`;
+    return vectorIndexName(index, {
+      prefix: this.prefix,
+      keep: COLLECTION_NAME,
+      minLength: 3,
+      maxLength: 512,
+    });
   }
 
   /** The collection, or `undefined` when it does not exist. */

@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -30,11 +30,15 @@ describe("createLanceVectorStore", () => {
     expect(matches.map(({ id }) => id)).toEqual(["a"]);
   });
 
-  it("refuses an index name LanceDB cannot have", async () => {
-    const store = createLanceVectorStore({ uri: await tempDir() });
+  it("keeps an index named like a path inside its directory", async () => {
+    const parent = await tempDir();
+    const uri = join(parent, "store");
+    const store = createLanceVectorStore({ uri });
 
-    await expect(store.query("../up", { vector: [1] })).rejects.toMatchObject({
-      code: "invalid_vector_index_name",
-    });
+    await store.upsert("../up", [{ id: "a", vector: [1, 0], text: "a" }]);
+
+    expect(await readdir(parent)).toEqual(["store"]);
+    expect((await store.query("../up", { vector: [1, 0] })).map(({ id }) => id)).toEqual(["a"]);
+    expect(await store.query("up", { vector: [1, 0] })).toEqual([]);
   });
 });

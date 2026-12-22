@@ -3,6 +3,7 @@
  * `LOOPZERO_ELASTICSEARCH_CONTRACT_URL` names one (CI starts Elasticsearch in a container) and skip
  * otherwise. `LOOPZERO_CONTRACT_REQUIRED=1` turns the skip into a failure.
  */
+import { VectorStoreError } from "loopzero-sdk";
 import { vectorStoreConformanceCases } from "loopzero-sdk/testing";
 import { describe, expect, it } from "vitest";
 
@@ -35,6 +36,21 @@ describe.skipIf(URL === "")("ElasticsearchVectorStore against an Elasticsearch s
 });
 
 describe("ElasticsearchVectorStore options", () => {
+  it("rejects a call to an unreachable server with a retryable VectorStoreError", async () => {
+    const store = new ElasticsearchVectorStore({
+      clientOptions: { node: "http://127.0.0.1:1", maxRetries: 0 },
+    });
+
+    const query = store.query("docs", { vector: [1, 0] });
+
+    await expect(query).rejects.toBeInstanceOf(VectorStoreError);
+    await expect(query).rejects.toMatchObject({
+      operation: "query",
+      index: "docs",
+      isRetryable: true,
+    });
+  });
+
   it("refuses a client and client options together", async () => {
     const { Client } = await import("@elastic/elasticsearch");
     expect(

@@ -3,6 +3,7 @@
  * names one (CI starts Chroma in a container) and skip otherwise. `LOOPZERO_CONTRACT_REQUIRED=1`
  * turns the skip into a failure.
  */
+import { VectorStoreError } from "loopzero-sdk";
 import { vectorStoreConformanceCases } from "loopzero-sdk/testing";
 import { describe, expect, it } from "vitest";
 
@@ -40,6 +41,19 @@ describe.skipIf(URL === "")("ChromaVectorStore against a Chroma server", () => {
 });
 
 describe("ChromaVectorStore options", () => {
+  it("rejects a call to an unreachable server with a retryable VectorStoreError", async () => {
+    const store = new ChromaVectorStore({ clientArgs: { host: "127.0.0.1", port: 1, ssl: false } });
+
+    const query = store.query("docs", { vector: [1, 0] });
+
+    await expect(query).rejects.toBeInstanceOf(VectorStoreError);
+    await expect(query).rejects.toMatchObject({
+      operation: "query",
+      index: "docs",
+      isRetryable: true,
+    });
+  });
+
   it("refuses a client and client arguments together", async () => {
     const { ChromaClient } = await import("chromadb");
     expect(() => new ChromaVectorStore({ client: new ChromaClient(), clientArgs: {} })).toThrow(
