@@ -65,7 +65,7 @@ Give a `url` (and optional `clientOptions` for `createClient` from `redis`), and
 the client and closes it on `dispose`. Or give `client`, a client you created; the store connects
 it if needed and never closes it. Both stores work with RESP2 and RESP3 clients.
 
-A client the store creates retries a lost connection for about ten seconds, then fails the calls
+A client the store creates retries a lost connection 20 times over about 17 seconds, then fails the calls
 waiting on it. Pass `clientOptions.socket.reconnectStrategy` to change that.
 
 ## Testing

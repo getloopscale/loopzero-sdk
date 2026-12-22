@@ -26,7 +26,7 @@ export interface RedisConnectionOptions {
   readonly keyPrefix?: string;
 }
 
-/** Retries a lost connection for about ten seconds, then fails the calls waiting on it. */
+/** Retries a lost connection 20 times, waiting up to a second between tries (about 17 seconds), then fails the calls waiting on it. */
 function reconnectStrategy(retries: number, cause: Error): number | Error {
   return retries >= 20 ? cause : Math.min(100 * 2 ** retries, 1_000);
 }

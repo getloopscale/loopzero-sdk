@@ -24,12 +24,17 @@ const CONNECTION_ERRORS = new Set([
 ]);
 const SOCKET_CODES = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EPIPE"]);
 
-/** True for a failure where the same call can succeed once the server is reachable again. */
+/**
+ * True for a failure where the same call can succeed once the server is reachable again. The
+ * client's error classes do not set `name` (it stays `"Error"`), so the class is read from the
+ * constructor (#210).
+ */
 function isConnectionFailure(cause: unknown): boolean {
   if (typeof cause !== "object" || cause === null) return false;
   const { name, code } = cause as { name?: unknown; code?: unknown };
+  const className = (cause as { constructor?: { name?: unknown } }).constructor?.name;
   return (
-    (typeof name === "string" && CONNECTION_ERRORS.has(name)) ||
+    [name, className].some((value) => typeof value === "string" && CONNECTION_ERRORS.has(value)) ||
     (typeof code === "string" && SOCKET_CODES.has(code))
   );
 }

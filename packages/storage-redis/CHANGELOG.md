@@ -25,4 +25,6 @@
 
 ### Fixed
 
+- `RedisVectorStore` refuses a zero vector with `ConfigurationError` instead of scoring `NaN`. ([#207](https://github.com/getloopscale/loopzero-sdk/issues/207))
+- `RedisStorageError.isRetryable` is true when the connection drops or times out, not only when it is refused. ([#210](https://github.com/getloopscale/loopzero-sdk/issues/210))
 - A filtered vector query on Valkey scores by cosine similarity whatever the length of the vectors. It returned 1.5314 where the cosine was 0.8753. ([#205](https://github.com/getloopscale/loopzero-sdk/issues/205))

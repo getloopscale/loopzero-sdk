@@ -1,3 +1,5 @@
+import type { AddressInfo } from "node:net";
+import { createServer } from "node:net";
 /**
  * The Redis stores against a Redis or Valkey server. The cases run when
  * `LOOPZERO_REDIS_CONTRACT_URL` names one (CI starts Redis 8 and Valkey in containers) and skip
@@ -107,6 +109,25 @@ describe.skipIf(URL === "" || !VECTORS)("RedisVectorStore against a Redis server
 });
 
 describe("Redis store options", () => {
+  it("marks a connection the server dropped as retryable", async () => {
+    // A server that accepts the connection and closes it at once: the client sees the socket close.
+    const server = createServer((socket) => socket.destroy());
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+    const store = new RedisSessionStore({
+      url: `redis://127.0.0.1:${String(port)}`,
+      clientOptions: { socket: { reconnectStrategy: false } },
+    });
+    try {
+      const read = store.readRecords("agent");
+      await expect(read).rejects.toBeInstanceOf(RedisStorageError);
+      await expect(read).rejects.toMatchObject({ operation: "readRecords", isRetryable: true });
+    } finally {
+      await store.dispose();
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
+
   it("refuses a client together with a URL", () => {
     expect(
       () =>
