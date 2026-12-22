@@ -14,6 +14,7 @@ import { join } from "node:path";
 
 import { addMemoryFact, listMemoryFacts, Memory, removeMemoryFact } from "loopzero-sdk";
 import { IndexManager } from "loopzero-sdk/internal/memory-store";
+import { stateRoot } from "loopzero-sdk/persistence";
 import { afterAll, describe, expect, it, onTestFinished } from "vitest";
 
 import { PostgresMemoryIndexStore, PostgresStorageError } from "../src/index.js";
@@ -100,10 +101,26 @@ const QUERIES = [
   "nothing-matches-this",
 ] as const;
 
+// Memory lives under the user-level state root, keyed by the project path. A home of its own keeps
+// these files out of the real `~/.loopzero` and lets each workspace's cwd pick its own directory.
+const previousHome = process.env.LOOPZERO_HOME;
+const home = await mkdtemp(join(tmpdir(), "pg-memory-home-"));
+process.env.LOOPZERO_HOME = home;
+afterAll(async () => {
+  if (previousHome === undefined) delete process.env.LOOPZERO_HOME;
+  else process.env.LOOPZERO_HOME = previousHome;
+  await rm(home, { recursive: true, force: true });
+});
+
+/** Where the SDK reads a project's memory files: `<stateRoot(cwd)>/memory`. */
+function memoryDir(cwd: string): string {
+  return join(stateRoot(cwd), "memory");
+}
+
 async function workspace(files: Readonly<Record<string, string>> = CORPUS): Promise<string> {
   const cwd = await mkdtemp(join(tmpdir(), "pg-memory-index-"));
   onTestFinished(() => rm(cwd, { recursive: true, force: true }));
-  const root = join(cwd, ".loopzero", "memory");
+  const root = memoryDir(cwd);
   for (const [rel, text] of Object.entries(files)) {
     await mkdir(join(root, rel, ".."), { recursive: true });
     await writeFile(join(root, rel), text);
@@ -112,7 +129,7 @@ async function workspace(files: Readonly<Record<string, string>> = CORPUS): Prom
 }
 
 function sqliteIndexPath(cwd: string): string {
-  return join(cwd, ".loopzero", "memory", ".index", "memory.sqlite");
+  return join(memoryDir(cwd), ".index", "memory.sqlite");
 }
 
 type Hits = Awaited<ReturnType<IndexManager["search"]>>;
@@ -212,7 +229,7 @@ describe.skipIf(NO_PG)("PostgresMemoryIndexStore: where the index lives", () => 
 
     expect(hits[0]?.citation).toMatch(/^deploys\.md:/);
     expect(existsSync(sqliteIndexPath(cwd))).toBe(false);
-    expect(existsSync(join(cwd, ".loopzero", "memory", ".index"))).toBe(false);
+    expect(existsSync(join(memoryDir(cwd), ".index"))).toBe(false);
   });
 
   it("keeps the chunks in the store's schema", async () => {
@@ -264,8 +281,8 @@ describe.skipIf(NO_PG)("PostgresMemoryIndexStore: keeping the index current", ()
     const cwd = await workspace({ "a.md": "old fact one\n", "b.md": "goes away soon\n" });
     const index = await IndexManager.open({ cwd, store: indexStore() });
     await index.sync();
-    await writeFile(join(cwd, ".loopzero", "memory", "a.md"), "new fact two\n");
-    await rm(join(cwd, ".loopzero", "memory", "b.md"));
+    await writeFile(join(memoryDir(cwd), "a.md"), "new fact two\n");
+    await rm(join(memoryDir(cwd), "b.md"));
 
     const result = await index.sync();
 

@@ -11,6 +11,9 @@ import { randomBytes } from "node:crypto";
 import pg from "pg";
 
 export const PG_URL = (process.env.LOOPZERO_PG_CONTRACT_URL ?? "").trim();
+if (PG_URL === "" && process.env.LOOPZERO_CONTRACT_REQUIRED === "1") {
+  throw new Error("LOOPZERO_CONTRACT_REQUIRED=1 but LOOPZERO_PG_CONTRACT_URL is not set");
+}
 export const NO_PG = PG_URL === "";
 
 /** A connection string that reaches no server: port 1 on loopback refuses at once. */
