@@ -575,11 +575,27 @@ jobs:
       - name: Rebuild native bindings (better-sqlite3, read by the Postgres import tests)
         run: pnpm rebuild better-sqlite3
 
+      # vitest runs directly: turbo passes a task only the environment variables turbo.json
+      # declares, and through turbo every suite here skipped and reported green (run 51078793548).
+      # The report is then read, so a skipped or missing case fails the job whatever its cause.
       - name: Contract suite
         env:
           LOOPZERO_CONTRACT_REQUIRED: "1"
           PACKAGE: ${{ matrix.package }}
-        run: pnpm exec turbo run test --filter="$PACKAGE" --only
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/contract-report.json"
+          pnpm --filter "$PACKAGE" exec vitest run --reporter=default --reporter=json --outputFile="$report"
+          # shellcheck disable=SC2016 # the quoted text is JavaScript, whose ${} must reach node as is
+          node -e '
+            const r = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+            const skipped = r.numPendingTests + r.numTodoTests;
+            console.log(`${r.numPassedTests} passed, ${r.numFailedTests} failed, ${skipped} skipped`);
+            if (r.numTotalTests === 0 || skipped > 0) {
+              console.error("::error::a contract suite must run every case against its service");
+              process.exit(1);
+            }
+          ' "$report"
 
       - name: Service log on failure
         if: failure()
