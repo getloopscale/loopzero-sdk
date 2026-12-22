@@ -143,6 +143,50 @@ function coreCases(factory: FilesystemBackendFactory): FilesystemBackendConforma
         }),
     },
     {
+      name: "a write over a directory is FilesystemError and changes nothing",
+      run: () =>
+        withRoot(factory, async (fs) => {
+          await fs.writeFile("notes/today.md", "hello");
+          await expectRejects(
+            () => fs.writeFile("notes", "over a directory"),
+            "FilesystemError",
+            "writeFile MUST refuse a path that is a directory, as a local disk does (EISDIR)",
+          );
+          expectEqual(
+            (await fs.stat("notes")).isDirectory,
+            true,
+            "a refused write MUST leave the directory a directory",
+          );
+          expectEqual(
+            await fs.readFile("notes/today.md"),
+            "hello",
+            "a refused write MUST leave the files under the directory as they were",
+          );
+        }),
+    },
+    {
+      name: "a write under a file is FilesystemError and changes nothing",
+      run: () =>
+        withRoot(factory, async (fs) => {
+          await fs.writeFile("notes", "a file");
+          await expectRejects(
+            () => fs.writeFile("notes/today.md", "under a file"),
+            "FilesystemError",
+            "writeFile MUST refuse a path whose parent is a file, as a local disk does (ENOTDIR)",
+          );
+          expectEqual(
+            await fs.readFile("notes"),
+            "a file",
+            "a refused write MUST leave the file as it was",
+          );
+          await expectRejects(
+            () => fs.list("notes"),
+            "FilesystemError",
+            "a refused write MUST create nothing under the file, so it still lists as a file",
+          );
+        }),
+    },
+    {
       name: "list names the direct entries of a directory",
       run: () =>
         withRoot(factory, async (fs) => {
@@ -332,6 +376,25 @@ function optionalCases(factory: FilesystemBackendFactory): FilesystemBackendConf
           () => fs.rename("from.txt", "x.txt"),
           "FileNotFoundError",
           "rename of a missing source MUST raise FileNotFoundError",
+        );
+      },
+    ),
+    whenSupported(
+      "rename",
+      "rename onto a directory is FilesystemError and keeps the source",
+      async (fs) => {
+        if (!supportsFilesystemOperation(fs, "rename")) return;
+        await fs.writeFile("source.txt", "kept");
+        await fs.writeFile("target/inside.txt", "inside");
+        await expectRejects(
+          () => fs.rename("source.txt", "target"),
+          "FilesystemError",
+          "rename MUST refuse a destination that is a directory, as a local disk does",
+        );
+        expectEqual(
+          [await fs.readFile("source.txt"), await fs.readFile("target/inside.txt")],
+          ["kept", "inside"],
+          "a refused rename MUST leave the source and the directory as they were",
         );
       },
     ),
