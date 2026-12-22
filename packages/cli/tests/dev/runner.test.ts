@@ -246,11 +246,20 @@ setInterval(() => {}, 1000);
       const runs = (): string[] =>
         existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
       await vi.waitFor(() => expect(runs()).toEqual(["one"]), { timeout: 20_000, interval: 50 });
-      write("dep.ts", 'export const value: string = "two";');
-      await vi.waitFor(() => expect(runs()).toEqual(["one", "two"]), {
-        timeout: 20_000,
-        interval: 50,
-      });
+      // `node --watch` starts watching dep.ts only once the child reports it loaded, over IPC, so a
+      // write right after the first run can land before the watch exists and never restart anything
+      // (#204: 4 of 80 writes within 5 ms were lost under CPU load, 0 of 80 after 300 ms). Nothing
+      // tells the test when the watch is armed, so the write is repeated until a restart shows it.
+      await vi.waitFor(
+        () => {
+          if (!runs().includes("two")) write("dep.ts", 'export const value: string = "two";');
+          expect(runs()).toContain("two");
+        },
+        { timeout: 20_000, interval: 250 },
+      );
+      const [first, ...restarts] = runs();
+      expect(first).toBe("one");
+      expect(new Set(restarts)).toEqual(new Set(["two"]));
     } finally {
       handle.child.kill("SIGTERM");
       await handle.exited;
