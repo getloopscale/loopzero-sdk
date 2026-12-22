@@ -705,6 +705,7 @@
 
 ### Added
 
+- `vectorStoreConformanceCases` checks that a query vector of any length, filtered or not, scores by cosine. ([#205](https://github.com/getloopscale/loopzero-sdk/issues/205))
 - `ExpiringLeases` and `ExpiringLeaseBackend`, exported from `loopzero-sdk`: the single-writer lease of a `SessionStore` kept as a record with an expiry that a timer renews, for databases with no lock tied to a connection. A second holder gets `SessionBusyError`, a failed renewal is retried while the lease can still be unexpired, and `release` rejects when the lease was lost. ([#202](https://github.com/getloopscale/loopzero-sdk/issues/202))
 - Helpers for `VectorStore` backends, exported from `loopzero-sdk`: `checkVectorDimension`, `lastRecordPerId`, `vectorMetadataPairs` and `vectorFilterPairs` (metadata as typed `JSON.stringify([key, value])` pairs a search engine matches exactly), `cosineFrom` and `DEFAULT_VECTOR_QUERY_LIMIT`. ([#202](https://github.com/getloopscale/loopzero-sdk/issues/202))
 - `loopzero-sdk/filesystem` exports `ObjectStoreFilesystem`, a `FilesystemBackend` over a bucket of an object store. A backend for one store supplies an `ObjectStoreClient` of five calls (`head`, `get`, `put`, `delete`, `list`); the path rules, directories as key prefixes, the millisecond `mtimeMs` each write keeps in the object's metadata, conditional writes for `expectedMtime` and the typed errors come from the base. ([#202](https://github.com/getloopscale/loopzero-sdk/issues/202))

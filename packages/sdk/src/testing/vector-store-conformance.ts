@@ -151,6 +151,38 @@ function readCases(factory: VectorStoreFactory): VectorStoreConformanceCase[] {
         }),
     },
     {
+      name: "a query vector of any length scores by cosine",
+      run: () =>
+        withStore(factory, async (store) => {
+          const index = freshIndex(factory, "long-query");
+          await store.upsert(index, [passage("near", [1.6, 1.2, 0, 0])]);
+          const [match] = await store.query(index, { vector: [3, 0, 0, 0] });
+          expectScore(match?.score, 0.8, "score MUST NOT depend on the length of the query vector");
+        }),
+    },
+    {
+      // Unit vectors hide this: an engine can skip normalizing on its filtered search path only.
+      name: "a filtered query scores by cosine whatever the length of the vectors",
+      run: () =>
+        withStore(factory, async (store) => {
+          const index = freshIndex(factory, "long-filtered");
+          await store.upsert(index, [
+            passage("near", [1.6, 1.2, 0, 0], { lang: "en" }),
+            passage("other", [0, 3, 0, 0], { lang: "pt" }),
+          ]);
+          const matches = await store.query(index, {
+            vector: [3, 0, 0, 0],
+            filter: { lang: "en" },
+          });
+          expectEqual(ids(matches), ["near"], "the filter MUST keep only the matching record");
+          expectScore(
+            matches[0]?.score,
+            0.8,
+            "a filtered query MUST score by cosine whatever the length of the vectors",
+          );
+        }),
+    },
+    {
       name: "a record without metadata reads back with empty metadata",
       run: () =>
         withStore(factory, async (store) => {

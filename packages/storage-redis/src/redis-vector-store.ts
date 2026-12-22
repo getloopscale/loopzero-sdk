@@ -34,8 +34,15 @@ function pairTag(pair: string): string {
   return sha256(pair).slice(0, 32);
 }
 
+/**
+ * The vector at unit length, as 32-bit floats. Cosine similarity does not change, and Valkey Search
+ * needs it: on the filtered path of a KNN query it scores the vectors as given, so a longer query
+ * read as a higher similarity (#205). A zero vector has no direction and is sent as is.
+ */
 function vectorBlob(vector: readonly number[]): Buffer {
-  return Buffer.from(new Float32Array(vector).buffer);
+  const length = Math.hypot(...vector);
+  const unit = length === 0 ? vector : vector.map((value) => value / length);
+  return Buffer.from(new Float32Array(unit).buffer);
 }
 
 /** Every glob character escaped, so a key prefix matches only itself in `SCAN MATCH`. */
@@ -99,7 +106,7 @@ function searchDocuments(reply: unknown): Map<string, string>[] {
  * await store.upsert("docs", [{ id: "a", vector: [0.1, 0.9], text: "..." }]);
  * ```
  *
- * Vectors are kept as 32-bit floats. The engine reports cosine distance; the store returns
+ * Vectors are kept as 32-bit floats at unit length. The engine reports cosine distance; the store returns
  * `1 - distance`, the cosine similarity. Filters run before the nearest-neighbour search, so a
  * filtered query still returns up to `limit` matches.
  *
