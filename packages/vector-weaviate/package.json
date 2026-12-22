@@ -1,6 +1,6 @@
 {
   "name": "loopzero-vector-weaviate",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A Weaviate vector store for loopzero-sdk: retrieval indexes kept as Weaviate collections, with cosine scores and metadata filters.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",

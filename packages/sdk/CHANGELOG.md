@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.23.0
+
+### Minor Changes
+
+- [`171fbbf`](https://github.com/getloopscale/loopzero-sdk/commit/171fbbf1ce8eded9397aaf0ce92b8933bdc247f8) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `ExpiringLeases` and `ExpiringLeaseBackend`, exported from `loopzero-sdk`: the single-writer lease of a `SessionStore` kept as a record with an expiry that a timer renews, for databases with no lock tied to a connection.
+
+- [`a968f13`](https://github.com/getloopscale/loopzero-sdk/commit/a968f13a4969c4f8151ba62dcbae92b8b9636a83) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk/filesystem` exports `ObjectStoreFilesystem`, a `FilesystemBackend` over a bucket of an object store. A backend for one store supplies an `ObjectStoreClient` of five calls; the path rules, directories as key prefixes, the millisecond time each write keeps in the object's metadata, conditional writes for `expectedMtime` and the typed errors come from the base.
+
+- [`248610b`](https://github.com/getloopscale/loopzero-sdk/commit/248610b5f95826deb9f554647b6c01f562aa9ba2) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk/testing` exports `vectorStoreConformanceCases` and `filesystemBackendConformanceCases`, the cases a `VectorStore` or a `FilesystemBackend` passes, as `sessionStoreConformanceCases` already does for a `SessionStore`.
+
+- [`e571d39`](https://github.com/getloopscale/loopzero-sdk/commit/e571d39ff3263090aff4f6f6e773f84b706538c9) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Helpers for `VectorStore` backends, exported from `loopzero-sdk`: `checkVectorDimension`, `lastRecordPerId`, `vectorMetadataPairs` and `vectorFilterPairs` (metadata as typed `JSON.stringify([key, value])` pairs a search engine matches exactly), `cosineFrom` and `DEFAULT_VECTOR_QUERY_LIMIT`.
+
 ## 0.22.1
 
 ### Patch Changes

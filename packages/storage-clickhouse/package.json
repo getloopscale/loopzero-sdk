@@ -1,6 +1,6 @@
 {
   "name": "loopzero-storage-clickhouse",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ClickHouse storage for loopzero-sdk: a SessionStore that keeps agent sessions in a ClickHouse table.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
