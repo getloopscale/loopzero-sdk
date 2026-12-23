@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.3
+
+### Patch Changes
+
+- [`25add6b`](https://github.com/getloopscale/loopzero-sdk/commit/25add6bb06e24a0bc4a2e20ce65a9facf0574f0b) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk` now accepts `@lancedb/lancedb` 0.30 and later as its optional peer, in place of only 0.30.x ([#232](https://github.com/getloopscale/loopzero-sdk/issues/232)). With `^0.30.0`, `npm install loopzero-sdk @lancedb/lancedb@0.42.1` failed with ERESOLVE, and installing `@lancedb/lancedb` without a version next to the SDK picked 0.30.0.
+
 ## 0.24.2
 
 ### Patch Changes
