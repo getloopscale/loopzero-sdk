@@ -240,6 +240,7 @@ export function buildRunToolCatalogInput({
     inputSchema: tool.inputSchema,
     handler: tool.handler,
     ...(tool.endsRun === true ? { endsRun: true } : {}),
+    ...(tool.maxResultChars !== undefined ? { maxResultChars: tool.maxResultChars } : {}),
   }));
   return { customTools: merged, ...builtins };
 }

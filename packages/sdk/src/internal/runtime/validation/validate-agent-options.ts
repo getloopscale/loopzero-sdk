@@ -12,6 +12,10 @@ import { validateCurrentTime } from "../../agent-loop/current-time.js";
 import { assertValidDoomLoopWindow } from "../../agent-loop/doom-loop-tracker.js";
 import { validatePromptCache } from "../../agent-loop/prompt-cache.js";
 import { validatePruneToolResults } from "../../agent-loop/prune-tool-results.js";
+import {
+  validateOffloadTools,
+  validateToolResultOffload,
+} from "../../agent-loop/tool-result-offload.js";
 import { validateDecisionSettings } from "../../decision/decision-tool-for-agent.js";
 import { validateMcpToolFilter } from "../../mcp/tool-filter.js";
 import { resolveMaxFacts } from "../../memory/storage/fact-ceiling.js";
@@ -60,6 +64,8 @@ export function validateAgentOptions(options: AgentOptions): void {
   validateDecisionSettings(options);
   validateCredentialPoolShape(options);
   validatePruneToolResults(options.sendDefaults?.pruneToolResults);
+  validateToolResultOffload(options.toolResultOffload);
+  validateOffloadTools(options.tools, options.toolResultOffload);
   validateCurrentTime(options.sendDefaults?.currentTime);
   validatePromptCache(options.sendDefaults?.promptCache);
 }

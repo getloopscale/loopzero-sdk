@@ -6,6 +6,7 @@ import { UsageAccumulator } from "../budget/usage-accumulator.js";
 import type { LlmContentPart, LlmMessage } from "../llm/types.js";
 import { applyPersonalityFilter } from "../tool-registry/personality-filter.js";
 import { replayMessages } from "./replay-messages.js";
+import { declareReadToolResult, historyHasOffloadedResult } from "./tool-result-offload.js";
 import { applyToolSearch, calledToolNames } from "./tool-search.js";
 
 /**
@@ -137,6 +138,9 @@ export async function initLoopContext(inputs: AgentLoopInputs): Promise<LoopCont
       origin: "custom",
       customHandler: customTool.handler,
       ...(customTool.endsRun === true ? { endsRun: true } : {}),
+      ...(customTool.maxResultChars !== undefined
+        ? { maxResultChars: customTool.maxResultChars }
+        : {}),
     });
   }
   if (inputs.memoryProvider !== undefined && memoryProviderHandle !== undefined) {
@@ -175,6 +179,11 @@ export async function initLoopContext(inputs: AgentLoopInputs): Promise<LoopCont
     inputs.toolSearch,
     calledToolNames(priorMessages),
   );
+  // #233 — a later send of a session whose history holds an offloaded result keeps the reader, so
+  // the model can still read what an earlier turn saved.
+  if (inputs.toolResultOffload !== undefined && historyHasOffloadedResult(priorMessages)) {
+    declareReadToolResult(visibleTools, inputs.toolResultOffload);
+  }
   // loopzero#140 — a live log, not a plain array. Every `events.push(...)` in the loop now reports
   // as it happens; `AgentLoopOutput.events` is still an `SDKMessage[]` and every batch consumer is
   // unchanged. The subscriber is attached by the run that owns the loop.

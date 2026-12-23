@@ -4,6 +4,7 @@ import type { LlmContentPart, LlmMessage, LlmToolCallPart } from "../llm/types.j
 import { safeCall } from "../runtime/system-prompt/safe-call.js";
 import type { LoopContext } from "./loop-context-init.js";
 import { applyToolResultGuard } from "./tool-result-guard.js";
+import { declareReadToolResult, offloadLargeToolResults } from "./tool-result-offload.js";
 import type { AgentLoopInputs, ResolvedTool } from "./types.js";
 
 /**
@@ -71,15 +72,36 @@ export async function guardAndTransformToolResults(
   raw: LlmContentPart[],
   ctx: { agentId: string; runId: string },
   toolCalls: readonly LlmToolCallPart[],
+  tools: ResolvedTool[],
 ): Promise<LlmContentPart[]> {
+  const sized = await offloadOversized(inputs, raw, toolCalls, tools);
   const guarded =
-    inputs.toolResultGuard !== undefined ? applyToolResultGuard(raw, inputs.toolResultGuard) : raw;
+    inputs.toolResultGuard !== undefined
+      ? applyToolResultGuard(sized, inputs.toolResultGuard)
+      : sized;
   return inputs.pluginManager !== undefined
     ? inputs.pluginManager.runTransformToolResultHooks(guarded, {
         ...ctx,
         toolCalls: toolCalls.map((c) => ({ id: c.id, name: c.name, args: c.input })),
       })
     : guarded;
+}
+
+/**
+ * #233 — runs before the guard, so a delimited preview is framed like any other result. `tools` is
+ * the run's live list: the reader tool joins it after the first offloaded result.
+ */
+async function offloadOversized(
+  inputs: AgentLoopInputs,
+  raw: LlmContentPart[],
+  toolCalls: readonly LlmToolCallPart[],
+  tools: ResolvedTool[],
+): Promise<LlmContentPart[]> {
+  const settings = inputs.toolResultOffload;
+  if (settings === undefined) return raw;
+  const { parts, offloaded } = await offloadLargeToolResults(raw, toolCalls, tools, settings);
+  if (offloaded) declareReadToolResult(tools, settings);
+  return parts;
 }
 
 /**
@@ -108,6 +130,7 @@ export async function endRunOnDeferredCalls(args: {
     answered.map((a) => a.result),
     { agentId: inputs.agentId, runId: inputs.runId },
     answeredCalls,
+    ctx.tools,
   );
   // Every call is recorded as a `toolCall` step; only the answered ones get a `toolResult`. A
   // deferred call is recorded as the call that was DEFERRED (repaired name and input, as the gate

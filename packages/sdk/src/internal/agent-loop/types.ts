@@ -36,6 +36,8 @@ export interface CustomToolSpec {
   inputSchema: Record<string, unknown>;
   /** The first successful call ends the run (see the public `CustomTool.endsRun`). */
   endsRun?: boolean;
+  /** #233 — this tool's own offload limit (the public `CustomTool.maxResultChars`). */
+  maxResultChars?: number;
   // SE7 — a handler may return structured content blocks (text + image), not just a string.
   handler: (input: Record<string, unknown>) => ToolHandlerResult | Promise<ToolHandlerResult>;
 }
@@ -70,6 +72,8 @@ export interface ResolvedTool {
   ) => ToolHandlerResult | Promise<ToolHandlerResult>;
   /** `origin === "custom"` only: a successful call ends the run (`CustomTool.endsRun`). */
   endsRun?: boolean;
+  /** #233 — `origin === "custom"` only: the tool's own offload limit (`CustomTool.maxResultChars`). */
+  maxResultChars?: number;
 }
 
 export interface SteerQueue {
@@ -292,6 +296,8 @@ export interface AgentLoopInputs {
   builtinTools?: ReadonlyArray<"shell">;
   /** `AgentOptions.toolSearch`: defer MCP and custom tools behind `tool_search`. Absent ⇒ off. */
   toolSearch?: import("../../types/on-demand-catalog.js").ToolSearchSettings;
+  /** #233 — offload of tool results over the limit (`AgentOptions.toolResultOffload`). Absent ⇒ off. */
+  toolResultOffload?: import("./tool-result-offload.js").ToolResultOffloadSettings;
   /** Telemetry handle (D34). No-op when disabled. */
   telemetry?: import("../telemetry/tracer.js").TelemetryHandle;
   /**

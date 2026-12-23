@@ -73,6 +73,7 @@ export async function applyResume(inputs: AgentLoopInputs, ctx: LoopContext): Pr
       raw,
       { agentId: inputs.agentId, runId: inputs.runId },
       answered,
+      ctx.tools,
     );
     appendResults(ctx, results);
     await recordResultSteps(inputs, ctx, answered, results);

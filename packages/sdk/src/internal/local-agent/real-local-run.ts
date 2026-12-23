@@ -1,10 +1,14 @@
+import { join } from "node:path";
+
 import { ConfigurationError } from "../../errors.js";
+import { LocalFilesystem } from "../../filesystem/local-filesystem.js";
 import type { SDKMessage } from "../../types/messages.js";
 import type { DeferredToolCall, Run, RunOperation, RunStatus } from "../../types/run.js";
 import { validateCurrentTime } from "../agent-loop/current-time.js";
 import { type AgentLoopInputs, runAgentLoop } from "../agent-loop/loop.js";
 import { validatePromptCache } from "../agent-loop/prompt-cache.js";
 import { validatePruneToolResults } from "../agent-loop/prune-tool-results.js";
+import { DEFAULT_TOOL_RESULT_MAX_CHARS } from "../agent-loop/tool-result-offload.js";
 import { anySignal } from "../concurrency/abort-utils.js";
 import { withToolWhitelist } from "../concurrency/async-local-storage.js";
 import {
@@ -16,10 +20,12 @@ import { emitRunEvent } from "../emit-run-event.js";
 import { FallbackLlmClient } from "../llm/fallback-client.js";
 import { parseModelId } from "../llm/model-identifier.js";
 import { resolveNamedProviderChain } from "../llm/router.js";
+import { stateRoot } from "../persistence/paths.js";
 import { FixtureRunBase, prepareRunContext } from "../runtime/fixtures/fixture-run-base.js";
 import type { FixtureScript } from "../runtime/fixtures/types.js";
 import { registerRun } from "../runtime/registry/run-registry.js";
 import { createTelemetry } from "../telemetry/tracer.js";
+import { resolveCwd } from "./local-agent-bootstrap.js";
 import { buildMcpMap, runOwnsMcpClients } from "./real-local-run-mcp.js";
 
 export type { CreateRealLocalRunOptions } from "./real-local-run-options.js";
@@ -65,6 +71,26 @@ export function createRealLocalRun(options: CreateRealLocalRunOptions): Run {
   handle.bootstrap();
   registerRun(handle);
   return handle;
+}
+
+/**
+ * #233 — resolve `AgentOptions.toolResultOffload` for the loop: on unless it is `false`, with the
+ * default limit and, unless the caller passed a backend, a local one under the project's state dir.
+ * The backend touches the disk only when a result is actually offloaded.
+ */
+function toolResultOffloadInput(
+  agentOptions: CreateRealLocalRunOptions["agentOptions"],
+): Pick<AgentLoopInputs, "toolResultOffload"> {
+  const option = agentOptions.toolResultOffload;
+  if (option === false) return {};
+  const cwd = resolveCwd(agentOptions.local?.cwd);
+  return {
+    toolResultOffload: {
+      maxChars: option?.maxChars ?? DEFAULT_TOOL_RESULT_MAX_CHARS,
+      backend:
+        option?.backend ?? new LocalFilesystem({ basePath: join(stateRoot(cwd), "tool-results") }),
+    },
+  };
 }
 
 /**
@@ -232,6 +258,7 @@ function buildLoopInputs(
     ...(options.agentOptions.toolSearch !== undefined
       ? { toolSearch: options.agentOptions.toolSearch }
       : {}),
+    ...toolResultOffloadInput(options.agentOptions),
     // D318 — forward SendOptions.signal to the agent loop so streamLlmTurn
     // can attach it to the LLM `fetch({ signal })` call.
     ...(options.sendOptions.signal !== undefined ? { signal: options.sendOptions.signal } : {}),

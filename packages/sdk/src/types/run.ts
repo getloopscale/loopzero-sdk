@@ -47,6 +47,30 @@ export interface PruneToolResultsOptions {
 }
 
 /**
+ * How a tool result too large for the model is handled (`AgentOptions.toolResultOffload`). A result
+ * whose text is longer than the limit is saved whole, and the model gets its first and last
+ * characters, its length and an id instead. The model reads any part of the saved text with the
+ * `read_tool_result` tool, which the run declares from the first offloaded result on.
+ * Implemented in `internal/agent-loop/tool-result-offload.ts`.
+ *
+ * @public
+ */
+export interface ToolResultOffloadOptions {
+  /**
+   * The longest tool result, in characters, that reaches the model whole. A positive integer;
+   * default 80,000 (about 20,000 tokens). A tool's own `CustomTool.maxResultChars` wins over it.
+   */
+  maxChars?: number;
+  /**
+   * Where the full results are saved. Default: a `LocalFilesystem` rooted at `tool-results/` under
+   * the project's state directory (`~/.loopzero/projects/<cwd>/tool-results`, or
+   * `$LOOPZERO_STATE_DIR/tool-results`). Pass a shared backend (for example `loopzero-fs-s3`) when
+   * the sessions of an agent move between machines.
+   */
+  backend?: import("../filesystem/types.js").FilesystemBackend;
+}
+
+/**
  * What the model is told about the current time (`SendOptions.currentTime`). The block is
  * rendered on every LLM request and sent after the cached part of the system prompt, so a
  * changing clock does not invalidate the cached prefix. Implemented in

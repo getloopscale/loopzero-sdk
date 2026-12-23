@@ -561,6 +561,7 @@ export type {
   RequestMessagePart,
   RequestProcessorContext,
 } from "./types/processors.js";
+// #233 — offload of tool results too large for the model (AgentOptions.toolResultOffload).
 // SE3 — multi-agent provenance. Explicit re-export so rollup-dts surfaces it in
 // the bundled .d.ts (the `export type *` star does not reliably propagate — same
 // reason as `CustomTool` above).
@@ -573,6 +574,7 @@ export type {
   MessageOrigin,
   PromptCacheOptions,
   ToolCallDecision,
+  ToolResultOffloadOptions,
 } from "./types/run.js";
 export type {
   RunCompactBoundaryEvent,

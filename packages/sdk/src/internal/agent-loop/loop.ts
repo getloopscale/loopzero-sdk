@@ -476,6 +476,7 @@ export async function continueOrTerminate(
     rawResults,
     tCtx,
     llmOutput.toolCalls,
+    ctx.tools,
   );
   ctx.messages.push({ role: "user", content: toolResults });
   if (inputs.onStep !== undefined) {

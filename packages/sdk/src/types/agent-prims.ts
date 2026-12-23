@@ -167,6 +167,13 @@ export interface CustomTool {
    */
   idempotent?: boolean;
   /**
+   * The longest result of this tool, in characters, that reaches the model whole. A longer result
+   * is saved and the model gets a preview and an id to read the rest with `read_tool_result`
+   * (`AgentOptions.toolResultOffload`). A positive integer; default
+   * `AgentOptions.toolResultOffload.maxChars`. Ignored when `toolResultOffload` is `false`.
+   */
+  maxResultChars?: number;
+  /**
    * Checks the `resumeData` of a decision that resumes a call this tool suspended (`ctx.suspend`).
    * Any Standard Schema works (Zod 4, Valibot, ArkType). A value that fails it rejects the resuming
    * send with `ConfigurationError` (`tool_resume_data_invalid`) before anything is written. The

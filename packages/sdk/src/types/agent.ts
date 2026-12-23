@@ -13,7 +13,7 @@ import type { MemoryMirrorOptions, MemoryReviewOptions } from "./memory-options.
 import type { MemoryProvider } from "./memory-provider.js";
 import type { SkillSearchSettings, ToolSearchSettings } from "./on-demand-catalog.js";
 import type { PluginsSettings, ProviderRoutingSettings } from "./providers.js";
-import type { SendOptions } from "./run.js";
+import type { SendOptions, ToolResultOffloadOptions } from "./run.js";
 
 // T4.1 / D438 — primitives now live in `./agent-prims.ts` (leaf file) so
 // `./run.ts` and `./messages.ts` can reach them without cycling through
@@ -769,6 +769,16 @@ export interface AgentOptions {
    * Subagents do NOT inherit this — they use {@link AgentDefinition.prompt}.
    */
   systemPrompt?: string | SystemPromptResolver;
+  /**
+   * getloopscale/loopzero-sdk#233: what happens to a tool result too large for the model. On by
+   * default: a result longer than 80,000 characters is saved, and the model gets its head, its
+   * tail, its length and an id to read the rest with the `read_tool_result` tool. `false` sends
+   * every result whole, as versions before 0.25 did. A `maxChars` that is not a positive integer
+   * fails `Agent.create` with `ConfigurationError` code `invalid_tool_result_offload`, and while
+   * offload is on a custom tool named `read_tool_result` fails it with
+   * `tool_result_offload_name_taken`.
+   */
+  toolResultOffload?: ToolResultOffloadOptions | false;
   /**
    * Applied to every local send of this agent, including sends made by `fork()`, `generate()`,
    * `runUntil()` and the `*ToCompletion` helpers. Merged per key: a key the send passes itself
