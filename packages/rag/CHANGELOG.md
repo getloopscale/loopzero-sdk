@@ -1,5 +1,11 @@
 # loopzero-rag
 
+## 0.1.19
+
+### Patch Changes
+
+- [`4ff9770`](https://github.com/getloopscale/loopzero-sdk/commit/4ff9770ecde29e57a483a3d6eb8861e68fc7ced8) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - The LanceDB vector store now finds an index in a directory with more than 10,000 tables ([#224](https://github.com/getloopscale/loopzero-sdk/issues/224)). It read only the first 10,000 table names, so an index past them looked missing: `query` returned no matches, `upsert` failed with "Table already exists", and `delete` and `deleteIndex` did nothing. The store now opens the table directly and reads every page of the listing only when that fails.
+
 ## 0.1.18
 
 ### Patch Changes
