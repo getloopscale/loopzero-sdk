@@ -63,6 +63,20 @@ function predicateOf(filter: VectorFilter): string {
     .join(" AND ");
 }
 
+/** How many names one `tableNames` call asks for. The listing is paged, so this is not a limit. */
+const TABLE_PAGE = 10_000;
+
+/** Whether the connection has a table of that name, reading every page of the listing. */
+async function hasTable(connection: Connection, name: string): Promise<boolean> {
+  let startAfter: string | undefined;
+  for (;;) {
+    const names = await connection.tableNames({ startAfter, limit: TABLE_PAGE });
+    if (names.includes(name)) return true;
+    if (names.length < TABLE_PAGE) return false;
+    startAfter = names.at(-1);
+  }
+}
+
 async function dimensionOf(table: Table): Promise<number> {
   const schema = await table.schema();
   const type = schema.fields.find(({ name }) => name === "vector")?.type as { listSize?: number };
@@ -85,8 +99,14 @@ class LanceVectorStore implements VectorStore {
   private async table(index: string): Promise<Table | undefined> {
     const name = tableName(index);
     const connection = await this.connected();
-    const names = await connection.tableNames({ startAfter: undefined, limit: 10_000 });
-    return names.includes(name) ? connection.openTable(name) : undefined;
+    try {
+      return await connection.openTable(name);
+    } catch (error) {
+      // LanceDB reports a missing table only in the message, so the listing decides: a table that
+      // is there and still fails to open is a real failure.
+      if (await hasTable(connection, name)) throw error;
+      return undefined;
+    }
   }
 
   upsert(index: string, records: readonly VectorRecord[]): Promise<void> {
