@@ -832,9 +832,11 @@ export function subAgentToolsFromDefinitions(
   agents: Record<string, AgentDefinition>,
   parentTools: readonly CustomTool[],
 ): CustomTool[] {
-  return Object.entries(agents).map(([name, def]) =>
-    defineSubAgent(specFromDefinition(name, def, parentTools)),
-  );
+  return Object.entries(agents).map(([name, def]) => {
+    const tool = defineSubAgent(specFromDefinition(name, def, parentTools));
+    // #215: the run wraps a background subagent's tool so its call returns a job id at once.
+    return def.background === true ? { ...tool, background: true } : tool;
+  });
 }
 
 /** A definition's `tools` whitelist; absent or empty means unscoped. */

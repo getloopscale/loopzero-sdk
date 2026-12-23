@@ -174,6 +174,16 @@ export interface CustomTool {
    */
   maxResultChars?: number;
   /**
+   * getloopscale/loopzero-sdk#215: `true` runs the tool in the background. A call returns at once
+   * with a job id, so the model can answer the user while the tool works; the handler runs on its
+   * own `AbortSignal`, which a `background_job_cancel` call or `agent.dispose()` aborts. When the
+   * handler returns or throws, the agent gets a follow-up turn whose message carries the result and
+   * whose user record is stamped `origin: { kind: "task-notification", taskId }`. The agent also
+   * declares `background_jobs`, `background_job_result` and `background_job_cancel`. Cannot be
+   * combined with `endsRun` (`background_tool_ends_run`). Default `false`.
+   */
+  background?: boolean;
+  /**
    * Checks the `resumeData` of a decision that resumes a call this tool suspended (`ctx.suspend`).
    * Any Standard Schema works (Zod 4, Valibot, ArkType). A value that fails it rejects the resuming
    * send with `ConfigurationError` (`tool_resume_data_invalid`) before anything is written. The
@@ -260,4 +270,5 @@ export type RunOperation =
   | "streamToCompletion"
   | "fork"
   | "usePersonality"
-  | "workflow";
+  | "workflow"
+  | "settleBackgroundJobs";

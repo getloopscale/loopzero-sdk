@@ -18,6 +18,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
+import type { MessageOrigin } from "../../types/run.js";
 import type { SessionRecord, TranscriptBlock } from "../../types/session-record.js";
 import { diag } from "../diagnostics.js";
 import type { LlmContentPart, LlmMessage, LlmToolResultPart } from "../llm/types.js";
@@ -133,11 +134,12 @@ export class SessionTranscript {
    * reply, so stamping the record at append time would date the question after its answer.
    * Without it the record is stamped now, which is right for text written as it arrives.
    */
-  appendUserTurn(text: string, sentAt?: Date): SessionRecord {
+  appendUserTurn(text: string, sentAt?: Date, origin?: MessageOrigin): SessionRecord {
     return this.#push(
       {
         type: "user",
         message: { role: "user", content: [{ type: "text", text: red(text) }] },
+        ...(origin !== undefined ? { origin } : {}),
       },
       sentAt,
     );

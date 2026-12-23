@@ -33,6 +33,8 @@ export class TurnCheckpoint implements LoopTurnCheckpoint {
       sessionId: string;
       userText: string;
       userSentAt: Date;
+      /** `SendOptions.origin`, recorded on the user record. */
+      origin?: import("../../types/run.js").MessageOrigin | undefined;
       /** The turn answers deferred calls or continues an interrupted one: it has no user message. */
       resumed: boolean;
     },
@@ -72,6 +74,7 @@ export class TurnCheckpoint implements LoopTurnCheckpoint {
     const turn: PersistTurnInput = {
       userText: this.target.userText,
       userSentAt: this.target.userSentAt,
+      ...(this.target.origin !== undefined ? { origin: this.target.origin } : {}),
       ...(this.#userWritten ? { resumed: true } : {}),
       conversation: conversation.slice(this.#turnsWritten),
       toolUsesWritten: this.#toolUsesWritten,

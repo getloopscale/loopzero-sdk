@@ -97,6 +97,7 @@ export async function beginDurableTurn(args: {
     sessionId: args.loc.agentId,
     userText: args.userText,
     userSentAt: args.userSentAt,
+    ...(args.sendOptions.origin !== undefined ? { origin: args.sendOptions.origin } : {}),
     resumed: recovering || args.sendOptions.toolDecisions !== undefined,
   });
   const finish = async (): Promise<void> => {

@@ -198,6 +198,26 @@ export interface SDKAgent {
    */
   dispose(): Promise<void>;
   /**
+   * getloopscale/loopzero-sdk#215: settle this agent's background jobs. A job still `running` whose
+   * heartbeat is older than `backgroundJobs.staleMs` is recorded as failed
+   * (`background_job_interrupted`), and every ended job not yet delivered gets its notification
+   * turn. Opening an agent runs it once by itself; `recoverBackgroundJobs` calls it. Concurrent
+   * calls share one pass, and a job is never delivered twice.
+   */
+  settleBackgroundJobs(): Promise<import("./background-jobs.js").BackgroundJobSettlement>;
+  /**
+   * getloopscale/loopzero-sdk#215: resolves once this agent has no background job running and no
+   * notification turn pending, including jobs those turns start. A host that disposes an agent when
+   * its last request ends waits on it first, since `dispose()` cancels the jobs still running.
+   * Resolves at once for an agent that never started one.
+   */
+  backgroundJobsIdle(): Promise<void>;
+  /**
+   * getloopscale/loopzero-sdk#215: `true` while a background job runs or a notification turn is
+   * pending, so a host can decide without waiting whether disposing now would cancel work.
+   */
+  hasPendingBackgroundJobs(): boolean;
+  /**
    * `await using` support per ADR D5. Identical semantics to `dispose()` —
    * idempotent across both surfaces.
    */

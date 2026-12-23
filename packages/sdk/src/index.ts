@@ -33,6 +33,12 @@ export {
   decideApproval,
 } from "./approval-policy.js";
 export {
+  agentsWithBackgroundJobsToSettle,
+  type RecoverBackgroundJobsOptions,
+  type RecoveredBackgroundJobs,
+  recoverBackgroundJobs,
+} from "./background-job-recovery.js";
+export {
   type BlastRadiusDecision,
   type BlastRadiusInput,
   type BlastRadiusOutcome,
@@ -145,6 +151,10 @@ export {
   SqliteAgentRunLeases,
   type SqliteAgentRunLeasesOptions,
 } from "./internal/agent-run/sqlite-run-leases.js";
+export {
+  createFileBackgroundJobStore,
+  createInMemoryBackgroundJobStore,
+} from "./internal/background/job-stores.js";
 // BudgetTracker interface (SDK 2.0 Phase 2 / T2.1 foundation — ADR D1).
 // Kernel-facing contract for budget/usage tracking. Default impl lives in
 // internal/budget/ today; will move to loopzero-sdk-budget in Phase 2.
@@ -513,6 +523,13 @@ export type {
   AgentRunLeases,
   RecoveredAgentRun,
 } from "./types/agent-run-leases.js";
+export type {
+  BackgroundJobRecord,
+  BackgroundJobSettlement,
+  BackgroundJobState,
+  BackgroundJobStore,
+  BackgroundJobsOptions,
+} from "./types/background-jobs.js";
 // SE7 — structured/multimodal tool-result content blocks (explicit for rollup-dts).
 export type { ImageBlock, ToolResultContentBlock } from "./types/content-blocks.js";
 // `AgentOptions.decisions` names this type, so it stays on the root. The decision API itself

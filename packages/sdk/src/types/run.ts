@@ -195,8 +195,11 @@ export type MessageOrigin =
   | { readonly kind: "human" }
   /** Another agent (a Squad peer or an a2a sender) triggered this turn. */
   | { readonly kind: "peer"; readonly from: string }
-  /** A background task's completion re-entered the agent as a follow-up turn. */
-  | { readonly kind: "task-notification" }
+  /**
+   * A background task's completion re-entered the agent as a follow-up turn. `taskId` names the
+   * job when the SDK delivered it (`CustomTool.background`, getloopscale/loopzero-sdk#215).
+   */
+  | { readonly kind: "task-notification"; readonly taskId?: string }
   /** A delegating/handoff coordinator triggered this turn. `from` is the coordinator's
    *  id when known, omitted for an anonymous coordinator. */
   | { readonly kind: "coordinator"; readonly from?: string }
@@ -493,6 +496,13 @@ export interface SendOptions {
    *   (texts joined by a blank line). Every collecting caller resolves to that same batched `Run`.
    */
   queueMode?: QueueMode;
+  /**
+   * getloopscale/loopzero-sdk#215: `run.wait()` also waits until the agent has no background job
+   * running and no notification turn pending, including jobs those turns start, so a script or a
+   * test can read the session once everything has settled. The result is still this send's own.
+   * Default `false`.
+   */
+  untilIdle?: boolean;
   /**
    * Per-send model override. SE8 — accepts a bare-string id shorthand
    * (`"openai/gpt-4o-mini"`, normalized to `{ id }`) OR a {@link ModelSelection}

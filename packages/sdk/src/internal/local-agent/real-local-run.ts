@@ -243,6 +243,7 @@ function buildLoopInputs(
       subagents: options.subagents,
       effectiveModel: options.model,
       skillTools: options.skillTools,
+      backgroundJobs: options.backgroundJobs,
     }),
     ...(options.personalityToolWhitelist !== undefined
       ? {

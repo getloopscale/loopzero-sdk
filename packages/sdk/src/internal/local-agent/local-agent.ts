@@ -19,6 +19,9 @@ import {
   type DurableTurn,
   waitForDurableTurn,
 } from "../agent-run/durable-turn.js";
+import { createAgentBackgroundJobs, waitUntilIdle } from "../background/agent-background.js";
+import type { BackgroundJobs } from "../background/background-jobs.js";
+import { hasBackgroundWork } from "../background/background-tools.js";
 import { generateLocalAgentId } from "../ids.js";
 import type { MemoryMirror } from "../memory/mirror.js";
 import type { TurnReviewQueue } from "../memory/review/turn-review.js";
@@ -162,6 +165,8 @@ export class LocalAgent implements SDKAgent {
   readonly settingSourcesIncludeProject: boolean;
   private readonly settingSourcesIncludePlugins: boolean;
   private resolvedSubagents: Record<string, AgentDefinition> = {};
+  /** #215: built on first need, by a background tool's first call or by `settleBackgroundJobs`. */
+  #jobs: BackgroundJobs | undefined;
   private disposed = false;
   /** Set by `close()`: refuses new work but, unlike `disposed`, does not mark the teardown as done. */
   private closed = false;
@@ -344,7 +349,36 @@ export class LocalAgent implements SDKAgent {
     // summary write finishes (ADR D20).
     // The arrival time is taken before the send mutex and the model call can wait: the transcript
     // dates the user message by it, not by when the turn is written after the reply.
-    return this.enqueueSend(message, options, sendSpan, new Date());
+    const run = await this.enqueueSend(message, options, sendSpan, new Date());
+    return options.untilIdle === true ? waitUntilIdle(run, this.#backgroundJobs()) : run;
+  }
+
+  /** #215: this agent's job manager; built once, so every run and settle share its queue. */
+  #backgroundJobs(): BackgroundJobs {
+    this.#jobs ??= createAgentBackgroundJobs(this);
+    return this.#jobs;
+  }
+
+  /** The manager the run's tools use, only when a tool or subagent is `background`. */
+  #runBackgroundJobs(options: SendOptions): BackgroundJobs | undefined {
+    const agents = { ...this.options.agents, ...this.resolvedSubagents };
+    return hasBackgroundWork(options.tools ?? this.options.tools, agents)
+      ? this.#backgroundJobs()
+      : undefined;
+  }
+
+  hasPendingBackgroundJobs(): boolean {
+    return this.#jobs !== undefined && !this.#jobs.isIdle;
+  }
+
+  backgroundJobsIdle(): Promise<void> {
+    return this.#jobs?.idle() ?? Promise.resolve();
+  }
+
+  settleBackgroundJobs(): Promise<
+    import("../../types/background-jobs.js").BackgroundJobSettlement
+  > {
+    return this.#backgroundJobs().settle();
   }
 
   /** Queue one send behind the lock, or fold it into the running turn / pending batch. */
@@ -466,6 +500,7 @@ export class LocalAgent implements SDKAgent {
         run,
         userText,
         userSentAt: turn.receivedAt,
+        origin: options.origin,
         ...resumedFlag(options),
         ...(durable !== undefined ? { checkpoint: durable.checkpoint } : {}),
         agentId: this.agentId,
@@ -663,6 +698,7 @@ export class LocalAgent implements SDKAgent {
       memoryProviderOverride !== undefined && this.options.memoryProvider === undefined
         ? { ...this.options, memoryProvider: memoryProviderOverride }
         : this.options;
+    const backgroundJobs = this.#runBackgroundJobs(options);
     return dispatchLocalRun({
       inputs: {
         agentId: this.agentId,
@@ -674,6 +710,7 @@ export class LocalAgent implements SDKAgent {
         pluginManager: this.pluginManagerCode,
         resolvedSubagents: this.resolvedSubagents,
         settingSourcesIncludeProject: this.settingSourcesIncludeProject,
+        ...(backgroundJobs !== undefined ? { backgroundJobs } : {}),
       },
       message,
       sendOptions: options,
@@ -704,6 +741,8 @@ export class LocalAgent implements SDKAgent {
   async dispose(): Promise<void> {
     if (this.disposed) return;
     this.disposed = true;
+    // #215: running jobs end `cancelled` before the session closes, so their records are final.
+    await this.#jobs?.dispose();
     await disposeLocalAgentSession(this);
   }
 

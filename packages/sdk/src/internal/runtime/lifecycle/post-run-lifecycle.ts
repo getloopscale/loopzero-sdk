@@ -63,6 +63,8 @@ export interface PostRunLifecycleInputs {
   userText: string;
   /** When the send received `userText`; the transcript's user record carries this time. */
   userSentAt?: Date | undefined;
+  /** `SendOptions.origin`, recorded on the user record. */
+  origin?: import("../../../types/run.js").MessageOrigin | undefined;
   /** The send resumed deferred tool calls: no user message is written, the results are the turn. */
   resumed?: boolean;
   /** The checkpoints of a durable turn: the end-of-turn write adds only what they did not write. */
@@ -215,6 +217,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
         persistTurnToTranscript(sessionStore, transcriptLoc, agentId, {
           userText,
           userSentAt: inputs.userSentAt,
+          origin: inputs.origin,
           repliedAt,
           ...turnRest(inputs, partial),
         });
@@ -274,6 +277,7 @@ export async function runPostRunLifecycle(inputs: PostRunLifecycleInputs): Promi
     {
       userText,
       userSentAt: inputs.userSentAt,
+      origin: inputs.origin,
       repliedAt,
       ...turnRest(inputs, conversation),
       // A run that ended on deferred calls keeps them as the transcript's tail: compacting would

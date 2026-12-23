@@ -20,6 +20,8 @@ import type {
   ModelSelection,
 } from "../../types/agent.js";
 import type { CustomToolSpec } from "../agent-loop/types.js";
+import type { BackgroundJobs } from "../background/background-jobs.js";
+import { backgroundJobTools, runInBackground } from "../background/background-tools.js";
 import type { InheritedCredentials } from "../concurrency/subagent-credentials.js";
 import { decisionToolsForRun } from "../decision/decision-tool-for-agent.js";
 import { extractCodePlugins } from "../plugins/plugin-guards.js";
@@ -186,6 +188,8 @@ export interface RunToolCatalogInputs {
   readonly effectiveModel: ModelSelection | undefined;
   /** `skills.search` tools; appended unless the caller already supplies a tool of that name. */
   readonly skillTools?: ReadonlyArray<CustomTool> | undefined;
+  /** The agent's background jobs (#215); absent when no tool or subagent is `background`. */
+  readonly backgroundJobs?: BackgroundJobs | undefined;
 }
 
 export function buildRunToolCatalogInput({
@@ -195,6 +199,7 @@ export function buildRunToolCatalogInput({
   subagents,
   effectiveModel,
   skillTools,
+  backgroundJobs,
 }: RunToolCatalogInputs): {
   customTools?: ReadonlyArray<CustomToolSpec>;
   withheldBuiltinTools?: ReadonlyArray<BuiltinToolName>;
@@ -220,13 +225,19 @@ export function buildRunToolCatalogInput({
     : [];
   // `decisions` attaches `decision_evaluate`, answered by the decision model or this run's model.
   const decisionTools = decisionToolsForRun(agentOptions, effectiveModel);
+  const jobTools = backgroundJobs !== undefined ? backgroundJobTools(backgroundJobs) : [];
   const callerTools = [
     ...baseTools,
     ...subagentTools,
     ...pluginTools,
     ...reasoningTools,
     ...decisionTools,
-  ];
+    ...jobTools,
+  ].map((tool) =>
+    tool.background === true && backgroundJobs !== undefined
+      ? runInBackground(tool, backgroundJobs)
+      : tool,
+  );
   const searchTools = (skillTools ?? []).filter((t) => !callerTools.some((c) => c.name === t.name));
   if (callerTools.length === 0 && searchTools.length === 0) return builtins;
   const allTools = [...callerTools, ...searchTools];

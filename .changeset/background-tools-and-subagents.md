@@ -1,0 +1,5 @@
+---
+"loopzero-sdk": minor
+---
+
+A custom tool or a subagent marked `background: true` now runs on its own: the call returns a job id at once, and when the work ends the agent gets a follow-up turn carrying its result, stamped `origin: { kind: "task-notification", taskId }` in the session transcript. The model also gets `background_jobs`, `background_job_result` and `background_job_cancel`. Jobs are kept in a `BackgroundJobStore` (`AgentOptions.backgroundJobs`, a JSON file per job by default) with a heartbeat, so `recoverBackgroundJobs` or `agent.settleBackgroundJobs()` reports a job whose process died as failed with `background_job_interrupted` and delivers a job that ended while no process served its session, once. `SendOptions.untilIdle` makes `run.wait()` wait for the jobs and their turns, and `agent.backgroundJobsIdle()` and `agent.hasPendingBackgroundJobs()` let a host wait before it disposes an agent, since `dispose()` cancels the jobs still running. The user record of every send now keeps its `SendOptions.origin` (#215).

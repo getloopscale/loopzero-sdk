@@ -73,6 +73,8 @@ export interface CreateRealLocalRunOptions {
   resumeCalls?: ReadonlyArray<import("../../types/run.js").DeferredToolCall>;
   /** `skill_search` / `skill_read` from `skills.search`; a caller tool of the same name wins. */
   skillTools?: ReadonlyArray<import("../../types/agent.js").CustomTool> | undefined;
+  /** The agent's background jobs (#215), when it has a background tool or subagent. */
+  backgroundJobs?: import("../background/background-jobs.js").BackgroundJobs | undefined;
   /** Memory tools to register with the LLM (Phase 6 of memory-system-peer-project-parity). */
   memoryTools?: ReadonlyArray<MemoryToolSpec>;
   /**

@@ -16,6 +16,10 @@ import {
   validateOffloadTools,
   validateToolResultOffload,
 } from "../../agent-loop/tool-result-offload.js";
+import {
+  validateBackgroundJobsOptions,
+  validateBackgroundTools,
+} from "../../background/background-tools.js";
 import { validateDecisionSettings } from "../../decision/decision-tool-for-agent.js";
 import { validateMcpToolFilter } from "../../mcp/tool-filter.js";
 import { resolveMaxFacts } from "../../memory/storage/fact-ceiling.js";
@@ -66,6 +70,8 @@ export function validateAgentOptions(options: AgentOptions): void {
   validatePruneToolResults(options.sendDefaults?.pruneToolResults);
   validateToolResultOffload(options.toolResultOffload);
   validateOffloadTools(options.tools, options.toolResultOffload);
+  validateBackgroundTools(options.tools, options.agents);
+  validateBackgroundJobsOptions(options.backgroundJobs);
   validateCurrentTime(options.sendDefaults?.currentTime);
   validatePromptCache(options.sendDefaults?.promptCache);
 }

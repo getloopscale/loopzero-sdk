@@ -400,6 +400,12 @@ export interface AgentDefinition {
    */
   sandbox?: boolean;
   /**
+   * getloopscale/loopzero-sdk#215: a call to this subagent returns a job id at once and the child
+   * runs in the background, as a `CustomTool` with `background: true` does. Its reply comes back
+   * as a follow-up turn of the parent. Default `false`.
+   */
+  background?: boolean;
+  /**
    * Builtin tools this subagent removes from its catalog, UNIONED with what its parent withheld:
    * a subagent may tighten a restriction, never loosen it, so `[]` removes nothing.
    */
@@ -779,6 +785,12 @@ export interface AgentOptions {
    * `tool_result_offload_name_taken`.
    */
   toolResultOffload?: ToolResultOffloadOptions | false;
+  /**
+   * getloopscale/loopzero-sdk#215: where the jobs of `background` tools and subagents are kept,
+   * and how a dead process is detected. Only read when the agent has a background tool. See
+   * {@link import("./background-jobs.js").BackgroundJobsOptions}.
+   */
+  backgroundJobs?: import("./background-jobs.js").BackgroundJobsOptions;
   /**
    * Applied to every local send of this agent, including sends made by `fork()`, `generate()`,
    * `runUntil()` and the `*ToCompletion` helpers. Merged per key: a key the send passes itself

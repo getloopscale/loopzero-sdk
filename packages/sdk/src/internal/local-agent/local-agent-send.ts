@@ -13,6 +13,7 @@ import { validatePromptCache } from "../agent-loop/prompt-cache.js";
 import { validatePruneToolResults } from "../agent-loop/prune-tool-results.js";
 import type { MemoryToolSpec } from "../agent-loop/types.js";
 import { isRecoveringSend } from "../agent-run/durable-turn.js";
+import { validateBackgroundTools } from "../background/background-tools.js";
 import { anySignal } from "../concurrency/abort-utils.js";
 import { diagFailure } from "../diagnostics.js";
 import { emitRunEvent } from "../emit-run-event.js";
@@ -619,6 +620,7 @@ export function resolveSendOptions(
   validateCurrentTime(options.currentTime);
   validatePromptCache(options.promptCache);
   validateSendOptions(options, agentOptions.withheldBuiltinTools);
+  if (options.tools !== undefined) validateBackgroundTools(options.tools, agentOptions.agents);
   return options;
 }
 

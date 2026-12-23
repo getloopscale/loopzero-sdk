@@ -103,4 +103,9 @@ export interface SessionRecord {
    * it); it simply was not declared. It stays optional because system records carry no message.
    */
   message?: TranscriptMessage;
+  /**
+   * Who triggered the turn this user record opens (`SendOptions.origin`), when the send stamped it.
+   * A background job's notification turn carries `{ kind: "task-notification", taskId }`.
+   */
+  origin?: import("./run.js").MessageOrigin;
 }

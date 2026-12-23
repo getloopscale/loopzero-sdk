@@ -37,6 +37,8 @@ export interface DispatchInputs {
   pluginManager: PluginManager;
   resolvedSubagents: Record<string, AgentDefinition>;
   settingSourcesIncludeProject: boolean;
+  /** The agent's background jobs (#215), when it has a background tool or subagent. */
+  backgroundJobs?: import("../background/background-jobs.js").BackgroundJobs | undefined;
 }
 
 /** The steer queue and the checkpoints of the turn a run belongs to, when it has them. */
@@ -91,6 +93,9 @@ export function buildRealRunOptions(args: {
     ...(args.resumeCalls !== undefined ? { resumeCalls: args.resumeCalls } : {}),
     skillTools: args.skillTools,
     fileMcpServers: args.fileMcpServers,
+    ...(args.inputs.backgroundJobs !== undefined
+      ? { backgroundJobs: args.inputs.backgroundJobs }
+      : {}),
   };
 }
 

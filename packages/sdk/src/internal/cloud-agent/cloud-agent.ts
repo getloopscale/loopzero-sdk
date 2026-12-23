@@ -283,6 +283,23 @@ export class CloudAgent implements SDKAgent {
     return this.dispose();
   }
 
+  /** A cloud agent runs no local background job (#215), so it is always idle. */
+  backgroundJobsIdle(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  hasPendingBackgroundJobs(): boolean {
+    return false;
+  }
+
+  /** Background jobs (#215) run in the local runtime only. */
+  settleBackgroundJobs(): never {
+    throw new UnsupportedRunOperationError(
+      "Agent.settleBackgroundJobs() is not supported on cloud agents. Background tools run in the local runtime. Use a local agent.",
+      "settleBackgroundJobs",
+    );
+  }
+
   listArtifacts(): Promise<SDKArtifact[]> {
     if (!this.isFixtureMode()) {
       return Promise.reject(
