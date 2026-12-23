@@ -174,8 +174,11 @@ class LanceVectorStore implements VectorStore {
   }
 }
 
+/** The longest table name LanceDB 0.42 accepts; earlier versions took longer ones. */
+const MAX_TABLE_NAME = 128;
+
 function tableName(index: string): string {
-  return vectorIndexName(index, { keep: TABLE_NAME, maxLength: 200 });
+  return vectorIndexName(index, { keep: TABLE_NAME, maxLength: MAX_TABLE_NAME });
 }
 
 export function createLanceVectorStore({ uri }: LanceVectorStoreOptions): VectorStore {

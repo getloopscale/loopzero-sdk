@@ -51,6 +51,24 @@ describe("createLanceVectorStore", () => {
     expect(await store.query("up", { vector: [1, 0] })).toEqual([]);
   });
 
+  it("keeps an index name of up to 128 characters as its table name", async () => {
+    const dir = await tempDir();
+    const store = createLanceVectorStore({ uri: dir });
+
+    await store.upsert("i".repeat(128), [{ id: "a", vector: [1, 0], text: "a" }]);
+
+    expect(await readdir(dir)).toContain(`${"i".repeat(128)}.lance`);
+  });
+
+  it.each([129, 200, 300])("stores and finds an index named with %i characters", async (length) => {
+    const store = createLanceVectorStore({ uri: await tempDir() });
+    const index = "i".repeat(length);
+
+    await store.upsert(index, [{ id: "a", vector: [1, 0], text: "a" }]);
+
+    expect((await store.query(index, { vector: [1, 0] })).map((match) => match.id)).toEqual(["a"]);
+  });
+
   it("finds an index that sorts after the first 10,000 tables", async () => {
     // LanceDB lists an empty `.lance` directory as a table, so these stand in for 10,000 indexes
     // whose names sort before "zzz".

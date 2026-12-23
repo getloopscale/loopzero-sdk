@@ -62,7 +62,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@lancedb/lancedb": "^0.30.0",
+    "@lancedb/lancedb": "^0.42.1",
     "@types/pg": "^8.11.0",
     "loopzero-sdk": "workspace:*",
     "loopzero-storage-postgres": "workspace:*",
