@@ -1,6 +1,6 @@
 {
   "name": "loopzero-vector-chroma",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A Chroma vector store for loopzero-sdk: retrieval indexes kept as Chroma collections, with cosine scores and metadata filters.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",

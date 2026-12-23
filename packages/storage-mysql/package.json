@@ -1,6 +1,6 @@
 {
   "name": "loopzero-storage-mysql",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "MySQL storage for loopzero-sdk: a SessionStore with a single-writer lease held as a named lock.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/getloopscale/loopzero-sdk#readme",
