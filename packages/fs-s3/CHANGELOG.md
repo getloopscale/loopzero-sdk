@@ -1,5 +1,12 @@
 # loopzero-fs-s3
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`a185718`](https://github.com/getloopscale/loopzero-sdk/commit/a1857186756ae14fa854d847ac551c8ee685b859), [`8a7219b`](https://github.com/getloopscale/loopzero-sdk/commit/8a7219b3a16c1c5b52e2b988f19ed5187186dfca), [`70e56f2`](https://github.com/getloopscale/loopzero-sdk/commit/70e56f249baf47bf403f83eda512a02b0100347f)]:
+  - loopzero-sdk@0.26.0
+
 ## 0.1.2
 
 ### Patch Changes

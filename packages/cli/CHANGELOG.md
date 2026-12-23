@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+### Minor Changes
+
+- [`ef9a112`](https://github.com/getloopscale/loopzero-sdk/commit/ef9a112fe4d203836a61eda98da5f934a8e95fe2) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `loopzero-sdk bench` runs a built-in set of seven harness tasks (bug fix, implementing from a spec, a rename across files, writing a config, finding facts in notes and in a large log, and a four-step checklist) against each `--model`, `--repeats` times per task, one model at a time. The agent gets the file tools from `loopzero-sdk-tools` and no shell, and each check runs from outside its working directory. It writes a markdown report and a JSON report with the pass rate per task and per model; `--baseline <json>` compares a run with an earlier one and refuses a baseline from another task set or tool set. Every attempt is a real model run, so run it by hand or on a schedule ([#234](https://github.com/getloopscale/loopzero-sdk/issues/234)).
+
+### Patch Changes
+
+- Updated dependencies [[`a185718`](https://github.com/getloopscale/loopzero-sdk/commit/a1857186756ae14fa854d847ac551c8ee685b859), [`8a7219b`](https://github.com/getloopscale/loopzero-sdk/commit/8a7219b3a16c1c5b52e2b988f19ed5187186dfca), [`70e56f2`](https://github.com/getloopscale/loopzero-sdk/commit/70e56f249baf47bf403f83eda512a02b0100347f)]:
+  - loopzero-sdk@0.26.0
+
 ## 0.2.6
 
 ### Patch Changes

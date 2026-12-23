@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.26.0
+
+### Minor Changes
+
+- [`a185718`](https://github.com/getloopscale/loopzero-sdk/commit/a1857186756ae14fa854d847ac551c8ee685b859) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A custom tool or a subagent marked `background: true` now runs on its own: the call returns a job id at once, and when the work ends the agent gets a follow-up turn carrying its result, stamped `origin: { kind: "task-notification", taskId }` in the session transcript. The model also gets `background_jobs`, `background_job_result` and `background_job_cancel`. Jobs are kept in a `BackgroundJobStore` (`AgentOptions.backgroundJobs`, a JSON file per job by default) with a heartbeat, so `recoverBackgroundJobs` or `agent.settleBackgroundJobs()` reports a job whose process died as failed with `background_job_interrupted` and delivers a job that ended while no process served its session, once. `SendOptions.untilIdle` makes `run.wait()` wait for the jobs and their turns, and `agent.backgroundJobsIdle()` and `agent.hasPendingBackgroundJobs()` let a host wait before it disposes an agent, since `dispose()` cancels the jobs still running. The user record of every send now keeps its `SendOptions.origin` ([#215](https://github.com/getloopscale/loopzero-sdk/issues/215)).
+
+### Patch Changes
+
+- [`8a7219b`](https://github.com/getloopscale/loopzero-sdk/commit/8a7219b3a16c1c5b52e2b988f19ed5187186dfca) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - `read_tool_result` returns the slice it was asked for even when the slice is as long as the offload limit allows. Its header pushed the result past `maxChars`, so the read was offloaded again and the model got a preview in its place; with a `maxChars` under 20,000 the default read never worked. A result of text and image blocks over the limit now has its text offloaded and keeps its images, where it used to reach the model whole ([#233](https://github.com/getloopscale/loopzero-sdk/issues/233)).
+
+- [`70e56f2`](https://github.com/getloopscale/loopzero-sdk/commit/70e56f249baf47bf403f83eda512a02b0100347f) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - A local agent reopened by another process with `Agent.resume` now keeps the model `url`, `params`, `serviceTier` and `contextWindow` it was created with. The registry kept only the model id, so an agent on a self-hosted or local server sent its turns to the default provider for that id after a restart. Userinfo in the `url` is not persisted ([#236](https://github.com/getloopscale/loopzero-sdk/issues/236)).
+
 ## 0.25.0
 
 ### Minor Changes
