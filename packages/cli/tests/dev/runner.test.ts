@@ -266,3 +266,80 @@ setInterval(() => {}, 1000);
     }
   });
 });
+
+describe("startRunner on SIGINT or SIGTERM", () => {
+  // A case that times out never reaches its own `finally`, so the fixture processes are recorded
+  // here and killed after every case.
+  const spawned: number[] = [];
+  afterEach(() => {
+    for (const pid of spawned.splice(0)) if (isAlive(pid)) process.kill(pid, "SIGKILL");
+  });
+
+  /** An entry that writes its pid, then ignores SIGTERM and keeps running. */
+  const STUBBORN = `import { writeFileSync } from "node:fs";
+writeFileSync("app.pid", String(process.pid));
+process.on("SIGTERM", () => {});
+setInterval(() => {}, 1000);
+`;
+
+  function isAlive(pid: number): boolean {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function appPid(): Promise<number> {
+    const file = join(workDir, "app.pid");
+    await vi.waitFor(() => expect(existsSync(file)).toBe(true), { timeout: 20_000, interval: 50 });
+    return Number(readFileSync(file, "utf8"));
+  }
+
+  /** Signals `loopzero-sdk dev` gets on Ctrl+C reach the runner as this event. */
+  async function stopLikeCtrlC(watch: boolean): Promise<{ app: number; elapsed: number }> {
+    const entry = write("stubborn.mjs", STUBBORN);
+    const handle = startRunner({ entry, cwd: workDir, watch, stdio: "ignore" });
+    if (handle.child.pid !== undefined) spawned.push(handle.child.pid);
+    const app = await appPid();
+    spawned.push(app);
+    const started = Date.now();
+    process.emit("SIGTERM");
+    await handle.exited;
+    return { app, elapsed: Date.now() - started };
+  }
+
+  it("kills an entry that ignores SIGTERM 5 seconds later", async () => {
+    const { app, elapsed } = await stopLikeCtrlC(false);
+
+    expect(isAlive(app)).toBe(false);
+    expect(elapsed).toBeGreaterThanOrEqual(4_500);
+  }, 30_000);
+
+  it("kills the app under --watch too, not only the watch supervisor", async () => {
+    const { app } = await stopLikeCtrlC(true);
+
+    await vi.waitFor(() => expect(isAlive(app)).toBe(false), { timeout: 2_000, interval: 50 });
+  }, 30_000);
+
+  it("lets an entry that handles SIGTERM exit on its own", async () => {
+    const entry = write(
+      "graceful.mjs",
+      `import { writeFileSync } from "node:fs";
+process.on("SIGTERM", () => { writeFileSync("stopped", "yes"); process.exit(0); });
+writeFileSync("app.pid", String(process.pid));
+setInterval(() => {}, 1000);
+`,
+    );
+    const handle = startRunner({ entry, cwd: workDir, watch: false, stdio: "ignore" });
+    spawned.push(await appPid());
+    const started = Date.now();
+
+    process.emit("SIGTERM");
+
+    expect(await handle.exited).toBe(0);
+    expect(Date.now() - started).toBeLessThan(4_500);
+    expect(readFileSync(join(workDir, "stopped"), "utf8")).toBe("yes");
+  }, 30_000);
+});

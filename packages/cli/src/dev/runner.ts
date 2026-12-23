@@ -5,7 +5,7 @@
  * Internal module, not part of the public API.
  */
 
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -79,7 +79,8 @@ function resolveHooksModule(): string {
  * `stdio` per `opts.stdio` (default `"inherit"`).
  *
  * Installs `SIGINT`/`SIGTERM` listeners on the CURRENT process that forward `SIGTERM` to the child
- * and `SIGKILL` it 5s later. They are removed when the child exits, so a process that runs several
+ * and, if it is still running 5s later, `SIGKILL` it with every process under it (the app, under
+ * `--watch`). They are removed when the child exits, so a process that runs several
  * children in turn does not accumulate them.
  *
  * @throws the `runner_hooks_missing` error of {@link resolveHooksModule} — `loopzero-sdk dev` turns
@@ -108,14 +109,15 @@ export function startRunner(opts: RunnerOptions): RunnerHandle {
     });
   });
 
-  // Forward SIGINT / SIGTERM gracefully. Give child 5s to clean up, then
-  // SIGKILL.
+  // Forward SIGINT / SIGTERM gracefully. Give the child 5s to clean up, then SIGKILL the whole tree.
+  // `child.killed` only says a signal was sent, so whether the child is gone comes from its exit state.
   let killTimer: NodeJS.Timeout | undefined;
+  const running = (): boolean => child.exitCode === null && child.signalCode === null;
   const forward = (sig: NodeJS.Signals): void => {
-    if (child.killed) return;
+    if (killTimer !== undefined || !running()) return;
     child.kill(sig);
     killTimer = setTimeout(() => {
-      if (!child.killed) child.kill("SIGKILL");
+      if (running()) killTree(child);
     }, 5000);
     killTimer.unref();
   };
@@ -131,4 +133,48 @@ export function startRunner(opts: RunnerOptions): RunnerHandle {
   });
 
   return { child, exited };
+}
+
+/**
+ * SIGKILL the child and every process under it. Under `node --watch` the child is the watch
+ * supervisor and the app is its child, so killing the child alone would leave the app running
+ * (#231). The supervisor waits for an app that ignores SIGTERM, so the tree is still whole here.
+ */
+function killTree(child: ChildProcess): void {
+  const pid = child.pid;
+  if (pid === undefined) return;
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { stdio: "ignore" });
+    return;
+  }
+  for (const target of [pid, ...descendantsOf(pid)]) {
+    try {
+      process.kill(target, "SIGKILL");
+    } catch (error) {
+      // ESRCH: it exited between the listing and the kill, which is the outcome wanted.
+      if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+    }
+  }
+}
+
+/** The pids under `root`, from `ps`, children before grandchildren. */
+function descendantsOf(root: number): number[] {
+  const children = new Map<number, number[]>();
+  for (const line of execFileSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8" }).split(
+    "\n",
+  )) {
+    const [pid, ppid] = line.trim().split(/\s+/).map(Number);
+    if (pid === undefined || ppid === undefined || Number.isNaN(pid) || Number.isNaN(ppid))
+      continue;
+    children.set(ppid, [...(children.get(ppid) ?? []), pid]);
+  }
+  const found: number[] = [];
+  const queue = [root];
+  for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+    for (const pid of children.get(next) ?? []) {
+      found.push(pid);
+      queue.push(pid);
+    }
+  }
+  return found;
 }
