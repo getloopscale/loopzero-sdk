@@ -447,6 +447,24 @@ function writeCases(factory: VectorStoreFactory): VectorStoreConformanceCase[] {
         }),
     },
     {
+      name: "a zero vector of the wrong length reports the dimension mismatch",
+      run: () =>
+        withStore(factory, async (store) => {
+          const index = freshIndex(factory, "zero-wrong-length");
+          await store.upsert(index, [passage("first", axis(0))]);
+          await expectConfigurationError(
+            () => store.upsert(index, [passage("zero", [0, 0])]),
+            "upsert MUST check the index dimension before the zero vector, so every store reports the same code",
+            "vector_dimension_mismatch",
+          );
+          await expectConfigurationError(
+            () => store.query(index, { vector: [0, 0] }),
+            "query MUST check the index dimension before the zero vector, so every store reports the same code",
+            "vector_dimension_mismatch",
+          );
+        }),
+    },
+    {
       name: "a zero query vector rejects with ConfigurationError",
       run: () =>
         withStore(factory, async (store) => {
@@ -523,12 +541,19 @@ async function expectEachIndexHoldsItsOwn(
   }
 }
 
-async function expectConfigurationError(call: () => Promise<unknown>, rule: string): Promise<void> {
+async function expectConfigurationError(
+  call: () => Promise<unknown>,
+  rule: string,
+  code?: string,
+): Promise<void> {
   try {
     await call();
   } catch (error) {
     const name = error instanceof Error ? error.name : typeof error;
     if (name !== "ConfigurationError") fail(rule, `it rejected with ${name}: ${String(error)}`);
+    const actual = (error as { code?: unknown }).code;
+    if (code !== undefined && actual !== code)
+      fail(rule, `it rejected with code ${String(actual)}`);
     return;
   }
   fail(rule, "it resolved");

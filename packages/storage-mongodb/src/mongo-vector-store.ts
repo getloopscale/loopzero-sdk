@@ -60,10 +60,15 @@ export class MongoVectorStore implements VectorStore {
     const first = batch[0];
     if (first === undefined) return;
     // The whole batch is checked before the index records a dimension, so a rejected first batch
-    // leaves the index as if it never ran.
-    for (const { vector } of batch) checkVectorDimension(index, first.vector.length, vector);
+    // leaves the index as if it never ran. An index that has a dimension is checked against it
+    // first, so a zero vector of the wrong length is a dimension mismatch here as in every store.
+    const expected = (await this.dimension(index)) ?? first.vector.length;
+    for (const { vector } of batch) checkVectorDimension(index, expected, vector);
     const dimension = await this.claimDimension(index, first.vector.length);
-    for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
+    // Another writer may have recorded a different dimension between the read and the claim.
+    if (dimension !== expected) {
+      for (const { vector } of batch) checkVectorDimension(index, dimension, vector);
+    }
     await this.connection.run(
       "upsert",
       VECTORS,
