@@ -65,10 +65,7 @@ export function stripSecretsFromOptions(options: AgentOptions): SerializedAgentO
   // rehydration; custom tools must be re-passed via Agent.resume(id, { tools: [...] }).
   return assignDefined<SerializedAgentOptions>({
     name: options.name,
-    model: (() => {
-      const m = normalizeModel(options.model);
-      return m !== undefined ? { id: m.id } : undefined;
-    })(),
+    model: serializeModel(options.model),
     systemPrompt: typeof options.systemPrompt === "string" ? options.systemPrompt : undefined,
     sendDefaults: serializeSendDefaults(options.sendDefaults),
     local: serializeLocal(options.local),
@@ -86,6 +83,33 @@ export function stripSecretsFromOptions(options: AgentOptions): SerializedAgentO
 }
 
 /** Send defaults are plain data (guard flags, round count, timeout); persist a copy so resume keeps them. */
+/**
+ * The model as the agent was created with it (#236): a local resume runs on the persisted model, so
+ * dropping `url` sent a reopened agent to the default provider for its id. Userinfo is removed from
+ * the `url`, since a URL can carry a credential and the registry keeps no secret.
+ */
+function serializeModel(model: AgentOptions["model"]): SerializedAgentOptions["model"] | undefined {
+  const m = normalizeModel(model);
+  if (m === undefined) return undefined;
+  return assignDefined<NonNullable<SerializedAgentOptions["model"]>>({
+    id: m.id,
+    params: m.params,
+    serviceTier: m.serviceTier,
+    contextWindow: m.contextWindow,
+    url: m.url !== undefined ? withoutUserinfo(m.url) : undefined,
+  });
+}
+
+function withoutUserinfo(url: string): string {
+  // Not an absolute URL: there is no userinfo to remove, and the agent was created with it as is.
+  if (!URL.canParse(url)) return url;
+  const parsed = new URL(url);
+  if (parsed.username === "" && parsed.password === "") return url;
+  parsed.username = "";
+  parsed.password = "";
+  return parsed.toString();
+}
+
 function serializeSendDefaults(
   defaults: AgentOptions["sendDefaults"],
 ): SerializedAgentOptions["sendDefaults"] | undefined {
@@ -225,7 +249,7 @@ function serializeAgents(
 
 export interface SerializedAgentOptions {
   name?: string;
-  model?: { id: string };
+  model?: Pick<ModelSelection, "id" | "params" | "serviceTier" | "contextWindow" | "url">;
   systemPrompt?: string;
   sendDefaults?: AgentOptions["sendDefaults"];
   local?: {
