@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.2
+
+### Patch Changes
+
+- [`9b2e591`](https://github.com/getloopscale/loopzero-sdk/commit/9b2e591942122b8ed6d96ec1809797341955432d) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - On Redis and MongoDB, `upsert` of a zero vector whose length does not match the index now rejects with `vector_dimension_mismatch`, as on every other store, in place of `vector_zero` ([#223](https://github.com/getloopscale/loopzero-sdk/issues/223)). The batch is now checked against the dimension the index already has before the zero check runs. `vectorStoreConformanceCases` checks the code of both `upsert` and `query` for that input.
+
 ## 0.24.1
 
 ### Patch Changes
