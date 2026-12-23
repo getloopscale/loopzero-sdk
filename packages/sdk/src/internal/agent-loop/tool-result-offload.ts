@@ -109,11 +109,23 @@ function preview(id: string, text: string, maxChars: number): string {
 }
 
 /** The text of a tool result whose content is text only, or undefined when it carries other parts. */
-function textOf(part: Extract<LlmContentPart, { type: "tool_result" }>): string | undefined {
+/** The result's text: the string, or its text blocks joined. Image blocks hold no text. */
+function textOf(part: Extract<LlmContentPart, { type: "tool_result" }>): string {
   if (typeof part.content === "string") return part.content;
-  const parts = part.content as ReadonlyArray<{ type: string; text?: string }>;
-  if (!parts.every((p) => p.type === "text" && typeof p.text === "string")) return undefined;
-  return parts.map((p) => p.text).join("");
+  return part.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+}
+
+/**
+ * The result with its text replaced by `previewText`. A result of blocks keeps its image blocks, so
+ * a screenshot next to a long log still reaches the model while the log is offloaded.
+ */
+function withPreview(
+  part: Extract<LlmContentPart, { type: "tool_result" }>,
+  previewText: string,
+): LlmContentPart {
+  if (typeof part.content === "string") return { ...part, content: previewText };
+  const images = part.content.filter((block) => block.type !== "text");
+  return { ...part, content: [{ type: "text", text: previewText }, ...images] };
 }
 
 /**
@@ -137,13 +149,15 @@ export async function offloadLargeToolResults(
     const name = calls.find((call) => call.id === toolUseId)?.name;
     const limit = tools.find((tool) => tool.name === name)?.maxResultChars ?? settings.maxChars;
     const text = textOf(part);
-    if (text === undefined || text.length <= limit) {
+    // The reader's own result is a slice already capped at `maxChars` plus a header line: offloading
+    // it again would hand the model a preview of the part it asked to read.
+    if (name === READ_TOOL_RESULT_TOOL_NAME || text.length <= limit) {
       parts.push(part);
       continue;
     }
     const id = offloadId(toolUseId, text);
     await settings.backend.writeFile(fileFor(id), text);
-    parts.push({ ...part, content: preview(id, text, limit) });
+    parts.push(withPreview(part, preview(id, text, limit)));
     offloaded = true;
   }
   return { parts, offloaded };

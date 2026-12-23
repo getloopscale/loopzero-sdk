@@ -167,6 +167,60 @@ describe("a tool result over the size limit", () => {
   });
 });
 
+describe("reading an offloaded result back", () => {
+  it("returns the slice itself when the read is as long as the limit allows", async () => {
+    // A 10,000-character limit and the reader's default limit of 20,000: the slice is capped at the
+    // limit, and its header must not make the reader's own result go through offload again.
+    const text = `${"c".repeat(30_000)}${MARKER}${"c".repeat(20_000)}`;
+    const id = offloadId("c1", text);
+    const { agent, server } = await setup(
+      [
+        { toolCalls: [{ name: "big", input: {}, id: "c1" }] },
+        { toolCalls: [{ name: "read_tool_result", input: { id, offset: 25_000 }, id: "r1" }] },
+        { text: "done" },
+      ],
+      { tools: [textTool("big", text)], toolResultOffload: { maxChars: 10_000 } },
+    );
+
+    await (await agent.send("go")).wait();
+
+    const read = toolResultText(server.requests[2]!, "r1");
+    expect(read).not.toContain("[tool result offloaded:");
+    expect(read).toContain(MARKER);
+  });
+});
+
+describe("a tool result of text and image blocks over the limit", () => {
+  it("has its text offloaded and keeps its image", async () => {
+    const { offloadLargeToolResults } = await import(
+      "../src/internal/agent-loop/tool-result-offload.js"
+    );
+    const { LocalFilesystem } = await import("../src/filesystem/local-filesystem.js");
+    const image = {
+      type: "image" as const,
+      source: { type: "base64" as const, media_type: "image/png", data: "iVBORw0KGgo=" },
+    };
+    const result = await offloadLargeToolResults(
+      [{ type: "tool_result", toolUseId: "c1", content: [{ type: "text", text: BIG }, image] }],
+      [{ type: "tool_use", id: "c1", name: "shot", input: {} }],
+      [],
+      { maxChars: 80_000, backend: new LocalFilesystem({ basePath: workspace.cwd }) },
+    );
+
+    const content = (result.parts[0] as { content: unknown }).content as Array<{
+      type: string;
+      text?: string;
+    }>;
+    expect(result.offloaded).toBe(true);
+    expect(content.filter((block) => block.type === "image")).toEqual([image]);
+    const text = content
+      .flatMap((block) => (block.type === "text" ? [block.text ?? ""] : []))
+      .join("");
+    expect(text).toContain(offloadId("c1", BIG));
+    expect(text).not.toContain(MARKER);
+  });
+});
+
 describe("a tool result under the size limit", () => {
   it("reaches the model unchanged, and read_tool_result is not declared", async () => {
     const text = "c".repeat(1_000);
