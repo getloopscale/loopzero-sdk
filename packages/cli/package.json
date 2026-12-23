@@ -49,6 +49,7 @@
   "dependencies": {
     "@clack/prompts": "^0.7.0",
     "loopzero-sdk": "workspace:^",
+    "loopzero-sdk-tools": "workspace:^",
     "commander": "^12.1.0",
     "esbuild-wasm": "~0.28.2",
     "get-tsconfig": "^4.14.8",

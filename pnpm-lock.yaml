@@ -156,6 +156,9 @@ importers:
       loopzero-sdk:
         specifier: workspace:^
         version: link:../sdk
+      loopzero-sdk-tools:
+        specifier: workspace:^
+        version: link:../sdk-tools
       picocolors:
         specifier: ^1.0.0
         version: 1.1.1

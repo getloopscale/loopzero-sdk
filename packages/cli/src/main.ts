@@ -1,7 +1,7 @@
 /**
  * Top-level CLI dispatcher via commander (ADR D194).
  *
- * Subcommands: `init`, `dev`, `inspect`, `eval`, `acp`, `setup`, `db`, `tasks`.
+ * Subcommands: `init`, `dev`, `inspect`, `eval`, `bench`, `acp`, `setup`, `db`, `tasks`.
  *
  * Exit codes at this layer:
  *  - 0  → success, and also `--help` / `--version`
@@ -18,6 +18,7 @@
 import { Command } from "commander";
 
 import { type AcpOptions, runAcp } from "./commands/acp.js";
+import { type BenchOptions, runBenchCommand } from "./commands/bench.js";
 import {
   runDbCheckSchemaDrift,
   runDbExportSchema,
@@ -91,6 +92,25 @@ function registerSubcommands(program: Command, setExit: (n: number) => void): vo
     .option("-o, --output <path>", "Report output path (default: ./eval-report.md)")
     .action(async (opts: EvalOptions) => {
       setExit(await runEval(opts));
+    });
+
+  program
+    .command("bench")
+    .description(
+      "Run the harness benchmark against one or more models (real runs, real cost) and write a pass-rate report.",
+    )
+    .option("-m, --model <id...>", "Model ids to run, one after another")
+    .option("-r, --repeats <n>", "Attempts per task and model (default: 3)")
+    .option("-t, --timeout <seconds>", "Seconds before an attempt counts as failed (default: 300)")
+    .option("--tasks <ids>", "Comma-separated task ids (default: all)")
+    .option("-o, --output <path>", "Markdown report (default: ./bench-report.md)")
+    .option(
+      "--json <path>",
+      "JSON report, usable as a later baseline (default: ./bench-report.json)",
+    )
+    .option("-b, --baseline <path>", "JSON report of an earlier run to compare with")
+    .action(async (opts: BenchOptions) => {
+      setExit(await runBenchCommand(opts));
     });
 
   program
