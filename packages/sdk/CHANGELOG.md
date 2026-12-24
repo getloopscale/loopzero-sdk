@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.1
+
+### Patch Changes
+
+- [`84e183d`](https://github.com/getloopscale/loopzero-sdk/commit/84e183ddf5f5416804749050fd6bfa0141340064) Thanks [@paulohenriquevn](https://github.com/paulohenriquevn)! - Approving a tool call no longer fails the turn when an older call of the conversation was abandoned by a newer message. The resume sent that older call without a result, and the provider refused the request.
+
 ## 0.26.0
 
 ### Minor Changes
