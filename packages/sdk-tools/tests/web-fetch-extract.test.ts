@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { decodeHtmlBody } from "../src/internal/readable-content.js";
 import { createWebFetchTool, type WebFetchContentExtractor } from "../src/web-fetch.js";
@@ -74,6 +74,13 @@ interface Extracted {
 }
 
 const parse = (out: string): Extracted => JSON.parse(out) as Extracted;
+
+// The first extraction loads the parser, which can take seconds on a busy machine. No single test
+// should pay for that.
+beforeAll(async () => {
+  const { url, run } = toolForFixture("news-npr-article.html");
+  await run({ url, extract_mode: "markdown" });
+}, 60_000);
 
 describe("web_fetch markdown extraction on saved real pages", () => {
   it("returns_the_news_article_body_as_markdown_with_title_byline_site_and_date", async () => {
