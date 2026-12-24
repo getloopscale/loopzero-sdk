@@ -28,9 +28,16 @@ useTempCwd("loopzero-tool-suspend-");
 const KEY = "sk-or-stub-0000000000";
 const sse = (payload: unknown): string => `data: ${JSON.stringify(payload)}\n\n`;
 
-type Body = { messages: Array<{ role: string; content?: unknown; tool_call_id?: string }> };
+type Body = {
+  messages: Array<{
+    role: string;
+    content?: unknown;
+    tool_call_id?: string;
+    tool_calls?: Array<{ id: string }>;
+  }>;
+};
 
-function replyFrames(body: Body): string[] {
+function replyFrames(body: Body, callId: string): string[] {
   const last = body.messages[body.messages.length - 1];
   if (last?.role === "tool") {
     const content = `model saw: ${JSON.stringify(last.content)}`;
@@ -41,7 +48,7 @@ function replyFrames(body: Body): string[] {
   }
   const call = {
     index: 0,
-    id: "call_pick",
+    id: callId,
     type: "function",
     function: { name: "pick_date", arguments: JSON.stringify({ event: "launch" }) },
   };
@@ -60,6 +67,10 @@ describe("a tool that suspends its own call", () => {
     toolCallId: unknown;
     suspendedPayload?: unknown;
   }>;
+  /** Every request the model received, oldest first. */
+  let bodies: Body[];
+  /** The ids of the calls the model asks for, one per call; `call_pick` once they run out. */
+  let callIds: string[];
   let counter = 0;
   const previousHome = process.env.LOOPZERO_HOME;
 
@@ -72,7 +83,11 @@ describe("a tool that suspends its own call", () => {
       req.on("end", () => {
         res.statusCode = 200;
         res.setHeader("content-type", "text/event-stream");
-        for (const frame of replyFrames(JSON.parse(raw) as Body)) res.write(frame);
+        const body = JSON.parse(raw) as Body;
+        bodies.push(body);
+        const asksForTool = body.messages.at(-1)?.role !== "tool";
+        const callId = (asksForTool ? callIds.shift() : undefined) ?? "call_pick";
+        for (const frame of replyFrames(body, callId)) res.write(frame);
         res.end("data: [DONE]\n\n");
       });
     });
@@ -84,6 +99,8 @@ describe("a tool that suspends its own call", () => {
     home = await mkdtemp(join(tmpdir(), "loopzero-tool-suspend-home-"));
     process.env.LOOPZERO_HOME = home;
     seen = [];
+    bodies = [];
+    callIds = [];
   });
 
   afterEach(async () => {
@@ -162,6 +179,28 @@ describe("a tool that suspends its own call", () => {
       expect(seen).toEqual([
         { input: { event: "launch" }, resumeData: undefined, toolCallId: "call_pick" },
       ]);
+    } finally {
+      await agent.dispose();
+    }
+  });
+
+  it("resumes the last paused call without the one a newer message abandoned", async () => {
+    callIds = ["call_abandoned", "call_last"];
+    const agent = await create(newId());
+    try {
+      await (await agent.send("plan the launch")).wait();
+      await (await agent.send("no, start over")).wait();
+      const result = await (
+        await agent.send("", {
+          toolDecisions: [
+            { toolUseId: "call_last", behavior: "allow", resumeData: { date: "2027-01-15" } },
+          ],
+        })
+      ).wait();
+
+      expect(result.status).toBe("finished");
+      const replayed = bodies.at(-1)?.messages ?? [];
+      expect(replayed.flatMap((m) => m.tool_calls ?? []).map((c) => c.id)).toEqual(["call_last"]);
     } finally {
       await agent.dispose();
     }

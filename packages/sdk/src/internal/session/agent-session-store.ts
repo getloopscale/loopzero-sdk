@@ -219,7 +219,8 @@ export function messagesFromRecords(
   records: readonly SessionRecord[],
   options: { keepDeferred?: boolean } = {},
 ): SessionMessage[] {
-  const visible = options.keepDeferred === true ? records : withoutAbandonedCalls(records);
+  const waiting = options.keepDeferred === true ? unansweredToolUses(records)?.ids : undefined;
+  const visible = withoutAbandonedCalls(records, waiting);
   return reconstructMessages(visible).map(narrowToSessionMessage);
 }
 
@@ -235,11 +236,15 @@ function unansweredCallIds(records: readonly SessionRecord[]): Set<string> {
 /**
  * Drop the `tool_use` blocks that no `tool_result` answers: calls a deferral left for a resume that
  * never came, and calls a turn was running when its process died. A provider rejects a history
- * holding an unanswered call, so either would block the session for good; a resume reads the
- * transcript with `keepDeferred` instead.
+ * holding an unanswered call, so either would block the session for good. A resume keeps the calls
+ * it is about to answer, `waiting`, and still drops the ones a newer message abandoned.
  */
-function withoutAbandonedCalls(records: readonly SessionRecord[]): readonly SessionRecord[] {
+function withoutAbandonedCalls(
+  records: readonly SessionRecord[],
+  waiting: readonly string[] = [],
+): readonly SessionRecord[] {
   const deferred = unansweredCallIds(records);
+  for (const id of waiting) deferred.delete(id);
   if (deferred.size === 0) return records;
   return records.map((rec) => {
     const content = rec.message?.content;
