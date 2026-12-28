@@ -226,13 +226,13 @@
 
 ### Minor Changes
 
-- [#1601](https://github.com/getloopscale/loopzero-sdk/pull/1601) [`53ed7cb`](https://github.com/getloopscale/loopzero-sdk/commit/53ed7cb4528b31cad1fdf8b1481c8c29819f28a8) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `sessionSearchTool({ transcriptsDir, partition })` is exported from `loopzero-sdk-memory`: a `session_search` tool that word-matches the turns of earlier sessions and returns each with its session key and time. Only turns of the given partition are returned. To make that possible, `SessionRecord` gains an optional `memoryPartition`, which the SDK stamps from `memory.userId` on the records it writes; records written before this change carry none and are not searchable.
+- [#1601](https://github.com/getloopscale/loopzero-sdk/pull/1601) [`53ed7cb`](https://github.com/getloopscale/loopzero-sdk/commit/53ed7cb4528b31cad1fdf8b1481c8c29819f28a8) - `sessionSearchTool({ transcriptsDir, partition })` is exported from `loopzero-sdk-memory`: a `session_search` tool that word-matches the turns of earlier sessions and returns each with its session key and time. Only turns of the given partition are returned. To make that possible, `SessionRecord` gains an optional `memoryPartition`, which the SDK stamps from `memory.userId` on the records it writes; records written before this change carry none and are not searchable.
 
 ## 0.8.0
 
 ### Minor Changes
 
-- [#1584](https://github.com/getloopscale/loopzero-sdk/pull/1584) [`975b0bb`](https://github.com/getloopscale/loopzero-sdk/commit/975b0bbb3f23e69948b3b4e6e431c0a6c19605b6) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `memoryBackendFromEnv(env, { variable?, importer? })`: picks `mem0`, `honcho`, `supermemory` or `sdk-memory` from `LOOPZERO_MEMORY_BACKEND` (or another variable), checks the API key, and lazily imports the adapter in `agentOptions()`. Errors are `ConfigurationError`s naming the missing key, package or peer.
+- [#1584](https://github.com/getloopscale/loopzero-sdk/pull/1584) [`975b0bb`](https://github.com/getloopscale/loopzero-sdk/commit/975b0bbb3f23e69948b3b4e6e431c0a6c19605b6) - Add `memoryBackendFromEnv(env, { variable?, importer? })`: picks `mem0`, `honcho`, `supermemory` or `sdk-memory` from `LOOPZERO_MEMORY_BACKEND` (or another variable), checks the API key, and lazily imports the adapter in `agentOptions()`. Errors are `ConfigurationError`s naming the missing key, package or peer.
 
 ## 0.7.10
 
@@ -280,7 +280,7 @@
 
 ### Patch Changes
 
-- [#1474](https://github.com/getloopscale/loopzero-sdk/pull/1474) [`69282a9`](https://github.com/getloopscale/loopzero-sdk/commit/69282a9e4cb1e8e5869bbc1ce16ecb014dc80bde) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk-memory` now re-exports `runActiveMemory` and the `memory_search` / `memory_get` tool factories from `loopzero-sdk` instead of carrying copies, so a fix to one reaches users of the other. The SDK's recall and tool options now accept any index that has `search`.
+- [#1474](https://github.com/getloopscale/loopzero-sdk/pull/1474) [`69282a9`](https://github.com/getloopscale/loopzero-sdk/commit/69282a9e4cb1e8e5869bbc1ce16ecb014dc80bde) - `loopzero-sdk-memory` now re-exports `runActiveMemory` and the `memory_search` / `memory_get` tool factories from `loopzero-sdk` instead of carrying copies, so a fix to one reaches users of the other. The SDK's recall and tool options now accept any index that has `search`.
 
 ## 0.7.3
 
@@ -300,9 +300,9 @@
 
 ### Patch Changes
 
-- [#1412](https://github.com/getloopscale/loopzero-sdk/pull/1412) [`3365e10`](https://github.com/getloopscale/loopzero-sdk/commit/3365e10f1889a962111fb7956aed017ce5bc9a5e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `loopzero-sdk/retry` now exports `CircuitBreaker` and `CircuitBreakerOptions`; `loopzero-sdk-memory` re-exports that class instead of shipping its own copy.
+- [#1412](https://github.com/getloopscale/loopzero-sdk/pull/1412) [`3365e10`](https://github.com/getloopscale/loopzero-sdk/commit/3365e10f1889a962111fb7956aed017ce5bc9a5e) - `loopzero-sdk/retry` now exports `CircuitBreaker` and `CircuitBreakerOptions`; `loopzero-sdk-memory` re-exports that class instead of shipping its own copy.
 
-- [#1404](https://github.com/getloopscale/loopzero-sdk/pull/1404) [`70eed5a`](https://github.com/getloopscale/loopzero-sdk/commit/70eed5a1c78cfdc693e6fbd032834471efde4c38) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - The ten embedding provider adapters now live only in `loopzero-sdk`; `loopzero-sdk-memory` re-exports them from `loopzero-sdk/internal/memory-adapters`, so an adapter fix no longer has to be applied twice.
+- [#1404](https://github.com/getloopscale/loopzero-sdk/pull/1404) [`70eed5a`](https://github.com/getloopscale/loopzero-sdk/commit/70eed5a1c78cfdc693e6fbd032834471efde4c38) - The ten embedding provider adapters now live only in `loopzero-sdk`; `loopzero-sdk-memory` re-exports them from `loopzero-sdk/internal/memory-adapters`, so an adapter fix no longer has to be applied twice.
 - Updated dependencies [[`3365e10`](https://github.com/getloopscale/loopzero-sdk/commit/3365e10f1889a962111fb7956aed017ce5bc9a5e), [`3467c6c`](https://github.com/getloopscale/loopzero-sdk/commit/3467c6c4e200c79eb2d494f8e75bf6beb06b7984), [`273b354`](https://github.com/getloopscale/loopzero-sdk/commit/273b354228b661473a2b7bb3e0eb87db0c6f8505), [`70eed5a`](https://github.com/getloopscale/loopzero-sdk/commit/70eed5a1c78cfdc693e6fbd032834471efde4c38), [`9b7c142`](https://github.com/getloopscale/loopzero-sdk/commit/9b7c142637e0944e7124851b47167b2835bbe899), [`2e0b1af`](https://github.com/getloopscale/loopzero-sdk/commit/2e0b1afa300d46baa9f098a423f31e2908a0a59b), [`52ed77d`](https://github.com/getloopscale/loopzero-sdk/commit/52ed77dee461a07c94535915659c76071850f79a), [`f327fe1`](https://github.com/getloopscale/loopzero-sdk/commit/f327fe1b27f033765cfae46481d2c2a9ce6b0fcf), [`2f79474`](https://github.com/getloopscale/loopzero-sdk/commit/2f79474d61f1e5198fcfed7fe03765be5e09752d), [`422629d`](https://github.com/getloopscale/loopzero-sdk/commit/422629d43b7d261c4f8ae0ad02305af55091ee81), [`48205d6`](https://github.com/getloopscale/loopzero-sdk/commit/48205d688a87831bf6c1f16be3f03a524a1cada3), [`20bbcdb`](https://github.com/getloopscale/loopzero-sdk/commit/20bbcdb58b2f53153f484d7f0ad2f46dccb2bdb7), [`e476785`](https://github.com/getloopscale/loopzero-sdk/commit/e47678530db226342f7097827f9315bbf317965b)]:
   - loopzero-sdk@7.0.0
 
@@ -310,7 +310,7 @@
 
 ### Minor Changes
 
-- [#1360](https://github.com/getloopscale/loopzero-sdk/pull/1360) [`974277b`](https://github.com/getloopscale/loopzero-sdk/commit/974277b6b781de2b390463a05221d26d4fcb6c3a) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Breaking: removed `resetMigrationStateForTests` from the root entry. It was a test helper; `migrateLegacyJson` and `MigrationResult` are still exported.
+- [#1360](https://github.com/getloopscale/loopzero-sdk/pull/1360) [`974277b`](https://github.com/getloopscale/loopzero-sdk/commit/974277b6b781de2b390463a05221d26d4fcb6c3a) - Breaking: removed `resetMigrationStateForTests` from the root entry. It was a test helper; `migrateLegacyJson` and `MigrationResult` are still exported.
 
 ### Patch Changes
 
@@ -321,7 +321,7 @@
 
 ### Patch Changes
 
-- [#1198](https://github.com/getloopscale/loopzero-sdk/pull/1198) [`cd578d4`](https://github.com/getloopscale/loopzero-sdk/commit/cd578d43d8f59382fa888a5e50c130ac73b1ecdc) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `listMemoryFacts`, `removeMemoryFact`, `StoredMemoryFact` and `MemoryFactNotRemovableError` for the built-in memory store. The public signatures take the public `MemorySettings` (mapped internally to the internal location config, which stays unexported). An id found in more than one root rejects with `MemoryFactAmbiguousError` and removes nothing. Entries outside the write root, such as the Claude Code CLI's store, are listed with `removable: false` and refuse removal.
+- [#1198](https://github.com/getloopscale/loopzero-sdk/pull/1198) [`cd578d4`](https://github.com/getloopscale/loopzero-sdk/commit/cd578d43d8f59382fa888a5e50c130ac73b1ecdc) - Add `listMemoryFacts`, `removeMemoryFact`, `StoredMemoryFact` and `MemoryFactNotRemovableError` for the built-in memory store. The public signatures take the public `MemorySettings` (mapped internally to the internal location config, which stays unexported). An id found in more than one root rejects with `MemoryFactAmbiguousError` and removes nothing. Entries outside the write root, such as the Claude Code CLI's store, are listed with `removable: false` and refuse removal.
   
   `loopzero-sdk-memory` re-exports the two new internal store helpers (`listFactEntries`, `removeFactEntry`) to stay in step with the SDK store.
   
@@ -331,7 +331,7 @@
 
 ### Patch Changes
 
-- [#1205](https://github.com/getloopscale/loopzero-sdk/pull/1205) [`38306ab`](https://github.com/getloopscale/loopzero-sdk/commit/38306abda42569437660b91cd7d3b34d78d9fb2e) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `LanceIndex.removeFacts` now runs after any `addFacts` already in flight on the same storage path, so a concurrent sync can no longer restore a removed fact. Chunks of a split fact are linked through a new `fact_id` column (default: the row's own `id`). An older table gets the column on open; its existing rows keep `fact_id` NULL, no parent link is guessed for them, and they are removed by exact id only. The new optional second argument `{ namespace, source }` removes every row linked to the fact, limited to that namespace and source; without it, removal is the exact-id deletion it was.
+- [#1205](https://github.com/getloopscale/loopzero-sdk/pull/1205) [`38306ab`](https://github.com/getloopscale/loopzero-sdk/commit/38306abda42569437660b91cd7d3b34d78d9fb2e) - `LanceIndex.removeFacts` now runs after any `addFacts` already in flight on the same storage path, so a concurrent sync can no longer restore a removed fact. Chunks of a split fact are linked through a new `fact_id` column (default: the row's own `id`). An older table gets the column on open; its existing rows keep `fact_id` NULL, no parent link is guessed for them, and they are removed by exact id only. The new optional second argument `{ namespace, source }` removes every row linked to the fact, limited to that namespace and source; without it, removal is the exact-id deletion it was.
   
   There is still no fact-forget call site in the SDK that uses this; wiring one in is separate work.
 
@@ -339,7 +339,7 @@
 
 ### Patch Changes
 
-- [#1193](https://github.com/getloopscale/loopzero-sdk/pull/1193) [`ec1a237`](https://github.com/getloopscale/loopzero-sdk/commit/ec1a237ca284a6eb435e5e2c2704e5b864d74d66) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Test only: the `remPhase` "facts left out" tests pass a small explicit cap instead of building 501 facts, so they no longer time out on a slow machine.
+- [#1193](https://github.com/getloopscale/loopzero-sdk/pull/1193) [`ec1a237`](https://github.com/getloopscale/loopzero-sdk/commit/ec1a237ca284a6eb435e5e2c2704e5b864d74d66) - Test only: the `remPhase` "facts left out" tests pass a small explicit cap instead of building 501 facts, so they no longer time out on a slow machine.
 
 ## 0.6.2
 
@@ -358,7 +358,7 @@
 
 ### Patch Changes
 
-- [#1145](https://github.com/getloopscale/loopzero-sdk/pull/1145) [`07930dc`](https://github.com/getloopscale/loopzero-sdk/commit/07930dc7acbfbf09d2506ad6fa8e5bb98f883c65) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Re-export the index schema, database opener, sqlite-vec loader, vector index, chunker, reader and active-memory cache and types from `loopzero-sdk` instead of carrying a second copy.
+- [#1145](https://github.com/getloopscale/loopzero-sdk/pull/1145) [`07930dc`](https://github.com/getloopscale/loopzero-sdk/commit/07930dc7acbfbf09d2506ad6fa8e5bb98f883c65) - Re-export the index schema, database opener, sqlite-vec loader, vector index, chunker, reader and active-memory cache and types from `loopzero-sdk` instead of carrying a second copy.
 
 ## 0.6.0
 

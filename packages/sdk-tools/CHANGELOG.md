@@ -142,37 +142,37 @@
 
 ### Minor Changes
 
-- [#1585](https://github.com/getloopscale/loopzero-sdk/pull/1585) [`030d622`](https://github.com/getloopscale/loopzero-sdk/commit/030d6224b0c447958d4eec066910f746628020fc) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Export `readImageFile` and `ReadImageResult`: the size-capped, single-descriptor image reader behind `view_image`, so a host that attaches images outside the tool no longer writes its own. It does no path confinement; apply your own policy to untrusted paths.
+- [#1585](https://github.com/getloopscale/loopzero-sdk/pull/1585) [`030d622`](https://github.com/getloopscale/loopzero-sdk/commit/030d6224b0c447958d4eec066910f746628020fc) - Export `readImageFile` and `ReadImageResult`: the size-capped, single-descriptor image reader behind `view_image`, so a host that attaches images outside the tool no longer writes its own. It does no path confinement; apply your own policy to untrusted paths.
 
 ## 0.34.0
 
 ### Minor Changes
 
-- [#1309](https://github.com/getloopscale/loopzero-sdk/pull/1309) [`4b3208d`](https://github.com/getloopscale/loopzero-sdk/commit/4b3208d1ffdb14ce6805fbf22136c11362bdbcd7) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `createComputerTool` and `CreateComputerToolOptions`: an X11 computer-use tool (screenshot, mouse_move, left_click, type) through `xdotool`, with no shell, a minimal environment, validated text and coordinates, serialized pointer actions, and a bounded screenshot description.
+- [#1309](https://github.com/getloopscale/loopzero-sdk/pull/1309) [`4b3208d`](https://github.com/getloopscale/loopzero-sdk/commit/4b3208d1ffdb14ce6805fbf22136c11362bdbcd7) - Add `createComputerTool` and `CreateComputerToolOptions`: an X11 computer-use tool (screenshot, mouse_move, left_click, type) through `xdotool`, with no shell, a minimal environment, validated text and coordinates, serialized pointer actions, and a bounded screenshot description.
 
-- [#1322](https://github.com/getloopscale/loopzero-sdk/pull/1322) [`ba49e0e`](https://github.com/getloopscale/loopzero-sdk/commit/ba49e0e286723553342472496d61448b309d24e2) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `resolveWebSearchAdapter(env)` to pick a Brave, SearXNG, Tavily or generic HTTP web search adapter from environment variables, with the credentials to mask ([#1046](https://github.com/getloopscale/loopzero-sdk/issues/1046)).
+- [#1322](https://github.com/getloopscale/loopzero-sdk/pull/1322) [`ba49e0e`](https://github.com/getloopscale/loopzero-sdk/commit/ba49e0e286723553342472496d61448b309d24e2) - Add `resolveWebSearchAdapter(env)` to pick a Brave, SearXNG, Tavily or generic HTTP web search adapter from environment variables, with the credentials to mask ([#1046](https://github.com/getloopscale/loopzero-sdk/issues/1046)).
 
 ## 0.33.0
 
 ### Minor Changes
 
-- [#1256](https://github.com/getloopscale/loopzero-sdk/pull/1256) [`42ce590`](https://github.com/getloopscale/loopzero-sdk/commit/42ce59006344bca2506452661be593ca370f3893) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `xwdToPng` and `readXwdHeader` to decode an Xvfb framebuffer dump (X Window Dump) into a PNG with bounded allocation, plus `XwdFormatError`, `XwdNotWrittenError` and `XWD_LIMITS`.
+- [#1256](https://github.com/getloopscale/loopzero-sdk/pull/1256) [`42ce590`](https://github.com/getloopscale/loopzero-sdk/commit/42ce59006344bca2506452661be593ca370f3893) - Add `xwdToPng` and `readXwdHeader` to decode an Xvfb framebuffer dump (X Window Dump) into a PNG with bounded allocation, plus `XwdFormatError`, `XwdNotWrittenError` and `XWD_LIMITS`.
 
 ## 0.32.0
 
 ### Minor Changes
 
-- [#1163](https://github.com/getloopscale/loopzero-sdk/pull/1163) [`d477376`](https://github.com/getloopscale/loopzero-sdk/commit/d4773767e371b52a98135544fb6304f66dbb422c) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `createWriteFileTool`, `createEditFileTool` and `createApplyPatchTool` accept `baseDir`: the base for relative paths, separate from the `projectRoot` boundary. A `baseDir` outside `projectRoot` throws `BaseDirOutsideProjectRootError` at construction.
+- [#1163](https://github.com/getloopscale/loopzero-sdk/pull/1163) [`d477376`](https://github.com/getloopscale/loopzero-sdk/commit/d4773767e371b52a98135544fb6304f66dbb422c) - `createWriteFileTool`, `createEditFileTool` and `createApplyPatchTool` accept `baseDir`: the base for relative paths, separate from the `projectRoot` boundary. A `baseDir` outside `projectRoot` throws `BaseDirOutsideProjectRootError` at construction.
 
 ### Patch Changes
 
-- [#1172](https://github.com/getloopscale/loopzero-sdk/pull/1172) [`47f2b94`](https://github.com/getloopscale/loopzero-sdk/commit/47f2b94e8a8f3f4e26c19e85b83a680d09746e5c) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `createTodolistTool()` and `createPlanModeTool()` now return types assignable to `CustomTool`, so they go straight into `AgentOptions.tools` without `as unknown as CustomTool`. Types only: `inputSchema` is `Record<string, unknown>` and `handler` takes `Record<string, unknown>`; runtime behavior and results are unchanged.
+- [#1172](https://github.com/getloopscale/loopzero-sdk/pull/1172) [`47f2b94`](https://github.com/getloopscale/loopzero-sdk/commit/47f2b94e8a8f3f4e26c19e85b83a680d09746e5c) - `createTodolistTool()` and `createPlanModeTool()` now return types assignable to `CustomTool`, so they go straight into `AgentOptions.tools` without `as unknown as CustomTool`. Types only: `inputSchema` is `Record<string, unknown>` and `handler` takes `Record<string, unknown>`; runtime behavior and results are unchanged.
 
 ## 0.31.0
 
 ### Minor Changes
 
-- [#978](https://github.com/getloopscale/loopzero-sdk/pull/978) [`ae77f76`](https://github.com/getloopscale/loopzero-sdk/commit/ae77f768fbec735249422569e9cbba739b199893) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Image generation: `generateImage` (OpenAI-compatible `/images/generations` call) in `loopzero-sdk`, and the `image_generate` tool (`createImageGenerateTool`) in `loopzero-sdk-tools`, which writes the image into the workspace and returns its path for `view_image`.
+- [#978](https://github.com/getloopscale/loopzero-sdk/pull/978) [`ae77f76`](https://github.com/getloopscale/loopzero-sdk/commit/ae77f768fbec735249422569e9cbba739b199893) - Image generation: `generateImage` (OpenAI-compatible `/images/generations` call) in `loopzero-sdk`, and the `image_generate` tool (`createImageGenerateTool`) in `loopzero-sdk-tools`, which writes the image into the workspace and returns its path for `view_image`.
   
   `generateImage` also takes `route: "chatgpt"` to use the ChatGPT-subscription login through the Responses API `image_generation` tool.
 
@@ -180,7 +180,7 @@
 
 ### Minor Changes
 
-- [#880](https://github.com/getloopscale/loopzero-sdk/pull/880) [`66a88dc`](https://github.com/getloopscale/loopzero-sdk/commit/66a88dc67decaddf33e9d5eeb6b0fec4e5cb1605) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `createSecretsTool`, imported from the subpath `loopzero-sdk-tools/secrets`: lists secret names and hands a secret to another tool by reference (`{{secret:NAME}}`) without the value reaching the model.
+- [#880](https://github.com/getloopscale/loopzero-sdk/pull/880) [`66a88dc`](https://github.com/getloopscale/loopzero-sdk/commit/66a88dc67decaddf33e9d5eeb6b0fec4e5cb1605) - Add `createSecretsTool`, imported from the subpath `loopzero-sdk-tools/secrets`: lists secret names and hands a secret to another tool by reference (`{{secret:NAME}}`) without the value reaching the model.
 
 ## 0.29.0
 

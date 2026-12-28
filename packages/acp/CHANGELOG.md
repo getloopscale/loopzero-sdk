@@ -244,7 +244,7 @@
 
 ### Minor Changes
 
-- [#1471](https://github.com/getloopscale/loopzero-sdk/pull/1471) [`7884ffb`](https://github.com/getloopscale/loopzero-sdk/commit/7884ffbe11f78a09083a663ef82e0b12b18be590) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - Add `loopzero-acp/client`: `connectAcpAgent` spawns an ACP agent and drives it through the ACP SDK's `ClientSideConnection` (streamed prompt updates, permission callback, `session/cancel` on abort, process-group cleanup). Commands resolve on absolute `PATH` entries only and `process.env` is never inherited. Also exports `AcpAgentSpawnError`.
+- [#1471](https://github.com/getloopscale/loopzero-sdk/pull/1471) [`7884ffb`](https://github.com/getloopscale/loopzero-sdk/commit/7884ffbe11f78a09083a663ef82e0b12b18be590) - Add `loopzero-acp/client`: `connectAcpAgent` spawns an ACP agent and drives it through the ACP SDK's `ClientSideConnection` (streamed prompt updates, permission callback, `session/cancel` on abort, process-group cleanup). Commands resolve on absolute `PATH` entries only and `process.env` is never inherited. Also exports `AcpAgentSpawnError`.
 
 ## 4.1.3
 
@@ -271,13 +271,13 @@
 
 ### Minor Changes
 
-- [#1302](https://github.com/getloopscale/loopzero-sdk/pull/1302) [`60a12a3`](https://github.com/getloopscale/loopzero-sdk/commit/60a12a385d90455a642cc6f296700d092f758951) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - `serveAcp` now accepts any `AgentLike` (or a factory returning one) instead of requiring a full `SDKAgent`; `dispose` is optional, and `session/new` now fails closed with `permission_enforcement_unavailable` when `ask`/`deny` cannot be enforced ([#1019](https://github.com/getloopscale/loopzero-sdk/issues/1019)).
+- [#1302](https://github.com/getloopscale/loopzero-sdk/pull/1302) [`60a12a3`](https://github.com/getloopscale/loopzero-sdk/commit/60a12a385d90455a642cc6f296700d092f758951) - `serveAcp` now accepts any `AgentLike` (or a factory returning one) instead of requiring a full `SDKAgent`; `dispose` is optional, and `session/new` now fails closed with `permission_enforcement_unavailable` when `ask`/`deny` cannot be enforced ([#1019](https://github.com/getloopscale/loopzero-sdk/issues/1019)).
 
 ## 4.0.3
 
 ### Patch Changes
 
-- [#1124](https://github.com/getloopscale/loopzero-sdk/pull/1124) [`bc3f575`](https://github.com/getloopscale/loopzero-sdk/commit/bc3f575ed01dbd008c3248fdc0d4670673ad6a83) Thanks [@aifactory-paulohenriquevn](https://github.com/apps/aifactory-paulohenriquevn)! - fix(acp): a tool that failed now reaches the host as `failed` instead of `completed`, because the SDK now reports `status: "error"` for it
+- [#1124](https://github.com/getloopscale/loopzero-sdk/pull/1124) [`bc3f575`](https://github.com/getloopscale/loopzero-sdk/commit/bc3f575ed01dbd008c3248fdc0d4670673ad6a83) - fix(acp): a tool that failed now reaches the host as `failed` instead of `completed`, because the SDK now reports `status: "error"` for it
 
 ## 4.0.2
 
