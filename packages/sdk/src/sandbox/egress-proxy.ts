@@ -121,6 +121,15 @@ function splitHostPort(target: string, fallbackPort: number): { host: string; po
   return { host: m[1] ?? m[2] ?? "", port: m[3] ? Number(m[3]) : fallbackPort };
 }
 
+/** Answers a request's name lookup with the addresses already validated, so each one is tried. */
+function onlyTo(addrs: readonly string[]): net.LookupFunction {
+  const all = addrs.map((address) => ({ address, family: net.isIP(address) }));
+  return (_host, options, done) => {
+    if (options.all) done(null, all);
+    else done(null, all[0]?.address ?? "", all[0]?.family);
+  };
+}
+
 const HOP_BY_HOP = ["proxy-connection", "proxy-authorization", "connection", "keep-alive"];
 
 interface EgressStateOptions {
@@ -247,7 +256,8 @@ class EgressState {
     for (const h of HOP_BY_HOP) delete headers[h];
     const up = http.request(
       {
-        host: addr[0],
+        host: normalizeHost(url.hostname),
+        lookup: onlyTo(addr),
         port,
         method: req.method,
         path: `${url.pathname}${url.search}`,
@@ -363,7 +373,8 @@ class EgressState {
   ): void {
     const up = https.request(
       {
-        host: target.addrs[0],
+        host: target.host,
+        lookup: onlyTo(target.addrs),
         servername: net.isIP(target.host) ? undefined : target.host,
         port: target.port,
         method: req.method,
