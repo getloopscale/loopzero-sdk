@@ -5,11 +5,12 @@
  * Internal module, not part of the public API.
  */
 
-import { mkdir, readdir, readFile, rm } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { AgentRunLeaseRecord, AgentRunLeases } from "../../types/agent-run-leases.js";
 import { atomicWriteJson } from "../persistence/atomic-write.js";
 import { withFileLock } from "../persistence/file-lock.js";
+import { lockOwnerAlive } from "../persistence/lock-owner-alive.js";
 
 /** Where one store keeps its leases; the rules on top of it are the same for every store. */
 interface LeaseSlots {
@@ -104,9 +105,15 @@ function parseLease(text: string, path: string): AgentRunLeaseRecord {
   return { agentId: value.agentId, runId: value.runId, until: value.until };
 }
 
-async function readLeaseFile(path: string): Promise<AgentRunLeaseRecord | undefined> {
+async function readLeaseFile(
+  path: string,
+  singleProcess: boolean,
+): Promise<AgentRunLeaseRecord | undefined> {
   try {
-    return parseLease(await readFile(path, "utf8"), path);
+    const lease = parseLease(await readFile(path, "utf8"), path);
+    if (!singleProcess || lockOwnerAlive(process.pid, (await stat(path)).mtimeMs)) return lease;
+    // Written before this process started, by one that is gone: it ended there.
+    return { ...lease, until: 0 };
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
     throw err;
@@ -116,11 +123,20 @@ async function readLeaseFile(path: string): Promise<AgentRunLeaseRecord | undefi
 /**
  * Leases kept as one JSON file per agent in `dir`, shared by every process on this machine that
  * names the same directory. Each change holds a lock file, so two processes that find the same
- * ended lease cannot both take it over. @public
+ * ended lease cannot both take it over.
+ *
+ * With `singleProcess`, the caller says that one process at a time uses `dir`. A lease from before
+ * this process started has then ended, so a restart recovers a turn at once and not when the lease
+ * of the killed process runs out. Never set it where two processes can run together: the second one
+ * would run a turn the first is still in. @public
  */
-export function createFileAgentRunLeases(dir: string): AgentRunLeases {
+export function createFileAgentRunLeases(
+  dir: string,
+  options: { readonly singleProcess?: boolean } = {},
+): AgentRunLeases {
+  const readLease = (path: string) => readLeaseFile(path, options.singleProcess === true);
   return leasesOver({
-    read: (agentId) => readLeaseFile(leaseFile(dir, agentId)),
+    read: (agentId) => readLease(leaseFile(dir, agentId)),
     write: (lease) => atomicWriteJson(leaseFile(dir, lease.agentId), lease),
     remove: (agentId) => rm(leaseFile(dir, agentId), { force: true }),
     list: async () => {
@@ -132,7 +148,7 @@ export function createFileAgentRunLeases(dir: string): AgentRunLeases {
         throw err;
       }
       const leases = await Promise.all(
-        names.filter((n) => n.endsWith(".json")).map((n) => readLeaseFile(join(dir, n))),
+        names.filter((n) => n.endsWith(".json")).map((n) => readLease(join(dir, n))),
       );
       return leases.filter((l): l is AgentRunLeaseRecord => l !== undefined);
     },
