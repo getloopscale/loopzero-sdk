@@ -6,7 +6,7 @@
  * dispose lifecycle, and prompt composition.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { composeJudgePrompt, judgeCallImpl } from "../../../src/internal/judge/judge-call.js";
 import { parseVerdict } from "../../../src/internal/judge/parse-verdict.js";
@@ -184,5 +184,50 @@ describe("composeJudgePrompt (T2.2)", () => {
   it("falls back to (none) when subgoals is empty array", () => {
     const prompt = composeJudgePrompt({ goal: "g", lastResponse: "r", subgoals: [] });
     expect(prompt).toContain("Subgoals: (none)");
+  });
+});
+
+describe("a judge that never answers", () => {
+  function silentJudge() {
+    const cancel = vi.fn(async () => {});
+    const dispose = vi.fn();
+    const create = async (options: AgentOptions): Promise<SDKAgent> =>
+      ({
+        ...buildFakeJudgeAgent(options, "", dispose),
+        send: async () => ({ wait: () => new Promise(() => {}), cancel }),
+      }) as unknown as SDKAgent;
+    return { cancel, dispose, create };
+  }
+  const goal = { goal: "test", lastResponse: "ok" };
+
+  it("is given up on after two minutes, as a judgment that could not be read", async () => {
+    vi.useFakeTimers();
+    try {
+      const { cancel, dispose, create } = silentJudge();
+      const judged = judgeCallImpl(goal, { apiKey: "k1" }, { create });
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(await judged).toEqual({
+        verdict: "continue",
+        reason: "judge call failed: the judge did not answer in 120 s",
+        parseFailed: true,
+      });
+      expect(cancel).toHaveBeenCalledOnce();
+      expect(dispose).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops when the caller aborts", async () => {
+    const { cancel, dispose, create } = silentJudge();
+    const caller = new AbortController();
+    const judged = judgeCallImpl(goal, { apiKey: "k1", signal: caller.signal }, { create });
+    setTimeout(() => caller.abort(new Error("stopped by the owner")), 5);
+    expect(await judged).toMatchObject({
+      reason: "judge call failed: stopped by the owner",
+      parseFailed: true,
+    });
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(dispose).toHaveBeenCalledOnce();
   });
 });

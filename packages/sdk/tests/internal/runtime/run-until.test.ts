@@ -149,6 +149,27 @@ describe("runUntilImpl (T3.2)", () => {
     expect(paused).toBeDefined();
   });
 
+  it("pauses when it is aborted while the judge is thinking, whatever the judge then says", async () => {
+    const controller = new AbortController();
+    const { result } = await collect(
+      runUntilImpl(
+        buildFakeAgent(["a"]),
+        "g",
+        { signal: controller.signal, maxConsecutiveJudgeFailures: 1 },
+        {
+          judge: (_ctx, opts) =>
+            new Promise((judged) => {
+              opts?.signal?.addEventListener("abort", () =>
+                judged({ verdict: "continue", reason: "aborted", parseFailed: true }),
+              );
+              controller.abort();
+            }),
+        },
+      ),
+    );
+    expect(result.status).toBe("paused");
+  });
+
   // EC-C: pre-aborted signal yields paused only, no active.
   it("EC-C: pre-aborted signal yields paused only (no active)", async () => {
     const agent = buildFakeAgent(["x"]);

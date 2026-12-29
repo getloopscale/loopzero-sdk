@@ -20,6 +20,7 @@ import { LoopZeroAgentError } from "../../errors.js";
 
 import type { AgentOptions, SDKAgent } from "../../types/agent.js";
 import type { JudgeResult } from "../../types/goal-events.js";
+import type { Run, RunResult } from "../../types/run.js";
 import { parseVerdict } from "./parse-verdict.js";
 
 /** Inputs to the judge — pure data. */
@@ -48,6 +49,38 @@ export interface JudgeOptions {
   agentModel?: string;
   /** Override env. Default `process.env.OPENROUTER_API_KEY` (EC-A). */
   apiKey?: string;
+  /** Gives up on the judgment when it aborts. */
+  signal?: AbortSignal;
+}
+
+/**
+ * How long a judgment may take. A provider that queues the request keeps the stream alive with empty
+ * comments, so the idle limit of the stream never fires and nothing else would end the wait.
+ */
+const JUDGE_TIMEOUT_MS = 120_000;
+
+/** What `run` ends with, or a rejection as soon as the time is over or `signal` aborts. */
+async function waitForJudge(run: Run, signal: AbortSignal | undefined): Promise<RunResult> {
+  let giveUp = (_reason: unknown): void => {};
+  const onAbort = (): void => giveUp(signal?.reason);
+  const gaveUp = new Promise<never>((_, reject) => {
+    giveUp = (reason) => {
+      reject(reason);
+      void run.cancel().catch(() => undefined);
+    };
+  });
+  const timer = setTimeout(
+    () => giveUp(new Error(`the judge did not answer in ${JUDGE_TIMEOUT_MS / 1000} s`)),
+    JUDGE_TIMEOUT_MS,
+  );
+  if (signal?.aborted === true) onAbort();
+  else signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    return await Promise.race([run.wait(), gaveUp]);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  }
 }
 
 /**
@@ -137,7 +170,7 @@ export async function judgeCallImpl(
       metadata: { forkOrigin: "judge" },
     } as AgentOptions);
     const run = await auxAgent.send(prompt);
-    const result = await run.wait();
+    const result = await waitForJudge(run, options?.signal);
     return parseVerdict(result.result ?? "");
   } catch (err) {
     // M80 — 401/403/404 are credential/model errors: unrecoverable, failing fast and typed. Everything

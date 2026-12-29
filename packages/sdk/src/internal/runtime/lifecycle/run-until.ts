@@ -139,9 +139,14 @@ export async function* runUntilImpl(
     if (options?.judgeApiKey !== undefined) judgeOpts.apiKey = options.judgeApiKey;
     // M80 — forwards the driven agent's model so the judge can derive when `judgeModel` is omitted.
     if (options?.agentModel !== undefined) judgeOpts.agentModel = options.agentModel;
+    if (signal !== undefined) judgeOpts.signal = signal;
     const judgeCtx: JudgeContext = { goal, lastResponse };
     if (options?.subgoals !== undefined) judgeCtx.subgoals = options.subgoals;
     const judgment = await deps.judge(judgeCtx, judgeOpts);
+    if (isAborted()) {
+      yield pausedBy(ABORTED_MID_RUN);
+      return finish("paused");
+    }
     yield {
       type: "judge_verdict",
       turn,
