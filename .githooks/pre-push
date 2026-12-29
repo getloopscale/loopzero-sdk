@@ -85,6 +85,11 @@ echo ""
 # when you need to validate the Ollama path.
 export SKIP_OLLAMA_E2E="${SKIP_OLLAMA_E2E:-1}"
 
+# Git exports GIT_DIR to its hooks. A test that creates a repository of its own would then commit to
+# this one and rewrite its config.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+
 if ! pnpm -w run validate; then
   echo ""
   echo "✗ One or more hard gates failed. See .claude/quality-gates.md."
