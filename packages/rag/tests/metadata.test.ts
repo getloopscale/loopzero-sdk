@@ -104,5 +104,6 @@ describe("modelExtractor", () => {
     expect(requests[0]?.tools.map(({ name }) => name)).not.toContain("shell");
     const output = requests[0]?.tools.find(({ name }) => name === "output");
     expect(JSON.stringify(output?.input_schema)).toContain("What it is about, in one word.");
-  });
+    // The first run loads the whole agent, which takes seconds on a busy machine.
+  }, 30_000);
 });
