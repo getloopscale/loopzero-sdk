@@ -117,11 +117,21 @@ describe("egress proxy credential injection", () => {
   beforeEach(() => setUpstreamCaForTests(upstreamCa.certPem));
   afterEach(() => setUpstreamCaForTests(undefined));
 
-  async function httpsServer(seen: http.IncomingHttpHeaders[]): Promise<number> {
+  async function httpsServer(
+    seen: http.IncomingHttpHeaders[],
+    bodies: string[] = [],
+  ): Promise<number> {
     const leaf = upstreamCa.issue("127.0.0.1");
     const server = https.createServer({ key: leaf.key, cert: leaf.cert }, (req, res) => {
       seen.push(req.headers);
-      res.end("secure-hello");
+      let body = "";
+      req.on("data", (d) => {
+        body += d;
+      });
+      req.on("end", () => {
+        bodies.push(body);
+        res.end("secure-hello");
+      });
     });
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
     cleanups.push(() => new Promise<void>((r) => server.close(() => r())));
@@ -154,6 +164,7 @@ describe("egress proxy credential injection", () => {
     host: string,
     port: number,
     headers: Record<string, string>,
+    sent: { path?: string; body?: string; signal?: AbortSignal } = {},
   ): Promise<{ status: number; body: string }> {
     return new Promise((resolve, reject) => {
       const s = net.connect(p.socketPath);
@@ -173,7 +184,9 @@ describe("egress proxy credential injection", () => {
               }),
             host,
             port,
-            path: "/",
+            method: sent.body === undefined ? "GET" : "POST",
+            path: sent.path ?? "/",
+            signal: sent.signal,
             headers,
           },
           (res) => {
@@ -185,7 +198,7 @@ describe("egress proxy credential injection", () => {
           },
         );
         req.once("error", reject);
-        req.end();
+        req.end(sent.body);
       });
     });
   }
@@ -295,6 +308,94 @@ describe("egress proxy credential injection", () => {
     const r = await getVia(p, "127.0.0.1", port, {});
     expect(r.status).toBe(502);
     expect(r.body).not.toContain("real-secret");
+    expect(seen).toHaveLength(0);
+  });
+
+  it("a_rule_sees_the_request_and_decides_before_the_credential_is_read", async () => {
+    const seen: http.IncomingHttpHeaders[] = [];
+    const bodies: string[] = [];
+    const port = await httpsServer(seen, bodies);
+    const asked: { method: string; path: string; bodyStart: string }[] = [];
+    let reads = 0;
+    const p = await startEgressProxy({
+      allow: [{ host: "127.0.0.1", ports: [port] }],
+      credentials: [
+        {
+          host: "127.0.0.1",
+          header: "authorization",
+          value: () => {
+            reads += 1;
+            return REAL;
+          },
+          placeholder: PLACEHOLDER,
+          permit: async ({ method, path, bodyStart }) => {
+            asked.push({ method, path, bodyStart: bodyStart.subarray(0, 5).toString() });
+            if (path === "/broken") throw new Error("no answer");
+            return path === "/mine";
+          },
+        },
+      ],
+    });
+    cleanups.push(() => p.close());
+    const headers = { authorization: `Bearer ${PLACEHOLDER}` };
+    const long = `push:${"x".repeat(200_000)}`;
+
+    const other = await getVia(p, "127.0.0.1", port, headers, { path: "/other", body: "push:a" });
+    const broken = await getVia(p, "127.0.0.1", port, headers, { path: "/broken" });
+    expect([other.status, broken.status]).toEqual([403, 403]);
+    expect(p.denied.map((one) => one.reason)).toEqual([
+      "credential_not_permitted",
+      "credential_not_permitted",
+    ]);
+    expect(reads).toBe(0);
+    expect(seen).toHaveLength(0);
+
+    for (const body of ["push:b", long]) {
+      expect((await getVia(p, "127.0.0.1", port, headers, { path: "/mine", body })).status).toBe(
+        200,
+      );
+    }
+    expect((await getVia(p, "127.0.0.1", port, headers, { path: "/mine" })).status).toBe(200);
+    expect(bodies).toEqual(["push:b", long, ""]);
+    expect(seen.map((one) => one.authorization)).toEqual(Array(3).fill(`Bearer ${REAL}`));
+    expect(asked[0]).toEqual({ method: "POST", path: "/other", bodyStart: "push:" });
+    expect(asked.at(-1)).toEqual({ method: "GET", path: "/mine", bodyStart: "" });
+  });
+
+  it("a_yes_after_the_sandbox_left_sends_nothing", async () => {
+    const seen: http.IncomingHttpHeaders[] = [];
+    const port = await httpsServer(seen);
+    let answer: (yes: boolean) => void = () => undefined;
+    let wasAsked: () => void = () => undefined;
+    const asked = new Promise<void>((resolve) => {
+      wasAsked = resolve;
+    });
+    const p = await startEgressProxy({
+      allow: [{ host: "127.0.0.1", ports: [port] }],
+      credentials: [
+        {
+          host: "127.0.0.1",
+          header: "authorization",
+          value: () => REAL,
+          placeholder: PLACEHOLDER,
+          permit: () => {
+            wasAsked();
+            return new Promise((resolve) => {
+              answer = resolve;
+            });
+          },
+        },
+      ],
+    });
+    cleanups.push(() => p.close());
+    const left = new AbortController();
+    const request = getVia(p, "127.0.0.1", port, {}, { signal: left.signal });
+    await asked;
+    left.abort();
+    await expect(request).rejects.toThrow();
+    await new Promise((r) => setTimeout(r, 50));
+    answer(true);
+    await expect.poll(() => p.denied.length).toBe(1);
     expect(seen).toHaveLength(0);
   });
 });

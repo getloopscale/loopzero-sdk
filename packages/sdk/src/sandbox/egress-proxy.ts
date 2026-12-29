@@ -28,7 +28,7 @@ import {
   validateCredentialRules,
 } from "./egress-credential-rules.js";
 
-export type { CredentialRule, EgressRule } from "./egress-credential-rules.js";
+export type { CredentialRequest, CredentialRule, EgressRule } from "./egress-credential-rules.js";
 export { validateCredentialRules } from "./egress-credential-rules.js";
 
 /** A running egress proxy. */
@@ -299,6 +299,12 @@ class EgressState {
       res.writeHead(403).end("egress denied");
       return;
     }
+    const start = await this.permittedStart(req, target);
+    if (start === null) {
+      this.deny(target.host, target.port, "credential_not_permitted");
+      res.writeHead(403, { connection: "close" }).end("egress denied");
+      return;
+    }
     let headers: http.OutgoingHttpHeaders;
     try {
       headers = await this.withCredentials(req, target);
@@ -306,7 +312,31 @@ class EgressState {
       res.writeHead(502).end("credential unavailable"); // never echo the cause: it may hold the value
       return;
     }
-    this.forwardTls(req, res, target, headers);
+    this.forwardTls(req, res, target, headers, start);
+  }
+
+  /** What was read of the body to ask the host's rules, or `null` when one of them refuses. */
+  private async permittedStart(
+    req: http.IncomingMessage,
+    target: Intercept,
+  ): Promise<Buffer | null> {
+    const rules = this.credentialRulesFor(target.host).filter((c) => c.permit !== undefined);
+    if (rules.length === 0) return Buffer.alloc(0);
+    try {
+      const start = await readStart(req);
+      const request = {
+        method: req.method ?? "",
+        path: req.url ?? "",
+        bodyStart: start.subarray(0, BODY_START_BYTES),
+      };
+      for (const rule of rules) {
+        if ((await rule.permit?.(request)) !== true) return null;
+      }
+      // A yes that comes after the sandbox gave up is not for a request that is still there.
+      return req.socket.destroyed ? null : start;
+    } catch {
+      return null; // a rule that cannot answer has not said yes
+    }
   }
 
   /** Request headers with each matching rule's placeholder swapped for its value (or the header set). */
@@ -329,6 +359,7 @@ class EgressState {
     res: http.ServerResponse,
     target: Intercept,
     headers: http.OutgoingHttpHeaders,
+    start: Buffer,
   ): void {
     const up = https.request(
       {
@@ -343,8 +374,23 @@ class EgressState {
       },
       (r) => relayResponse(r, res),
     );
+    if (start.length > 0) up.write(start);
     relayRequest(req, res, up);
   }
+}
+
+const BODY_START_BYTES = 64 * 1024;
+
+/** Takes the first bytes of the body off `req`, which stays readable for the rest. */
+async function readStart(req: http.IncomingMessage): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    chunks.push(chunk as Buffer);
+    size += (chunk as Buffer).length;
+    if (size >= BODY_START_BYTES) break;
+  }
+  return Buffer.concat(chunks);
 }
 
 function relayResponse(r: http.IncomingMessage, res: http.ServerResponse): void {
@@ -358,7 +404,8 @@ function relayRequest(
   up: http.ClientRequest,
 ): void {
   up.once("error", () => (res.headersSent ? res.destroy() : res.writeHead(502).end()));
-  req.pipe(up);
+  if (req.readableEnded) up.end();
+  else req.pipe(up);
 }
 
 /** `current` with `placeholder` replaced by `value`, or `value` alone when the header was absent. */

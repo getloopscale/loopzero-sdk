@@ -10,6 +10,15 @@ export interface EgressRule {
   readonly ports?: readonly number[];
 }
 
+/** A request about to be sent with a credential, as `CredentialRule.permit` sees it. */
+export interface CredentialRequest {
+  readonly method: string;
+  /** Path and query, exactly as they go upstream: not decoded, and `..` not resolved. */
+  readonly path: string;
+  /** The first 64 KiB of the body, still encoded as the sandbox sent it. All of a shorter body. */
+  readonly bodyStart: Buffer;
+}
+
 /** A credential the proxy adds to requests for one host, so the sandbox only holds `placeholder`. */
 export interface CredentialRule {
   /** Host the credential is for; must also be allowed by an `EgressRule`. */
@@ -22,6 +31,12 @@ export interface CredentialRule {
   readonly placeholder: string;
   /** Environment variable set to `placeholder` inside the sandbox. */
   readonly envVar?: string;
+  /**
+   * Decides whether a request may use the credential. It runs before `value`, and can take as long
+   * as a person needs to answer. `false` or an error refuses the request with `403` and a `denied`
+   * entry whose `reason` is `"credential_not_permitted"`. Default: every request to `host` may.
+   */
+  readonly permit?: (request: CredentialRequest) => boolean | Promise<boolean>;
 }
 
 export const BAD_HEADER_VALUE = /[\r\n\0]/;

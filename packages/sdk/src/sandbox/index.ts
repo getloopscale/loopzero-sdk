@@ -40,6 +40,7 @@ export {
   type E2BSandboxHandle,
 } from "./e2b-sandbox.js";
 export {
+  type CredentialRequest,
   type CredentialRule,
   type EgressProxy,
   type EgressRule,
