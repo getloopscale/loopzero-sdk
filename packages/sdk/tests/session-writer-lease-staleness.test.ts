@@ -128,9 +128,10 @@ describe("M95 — a LIVE owner never loses the lease to age", () => {
     // process exists or it does not. Age adds no information, only a way to fail.
     const p = newPath();
     lockOwnedBy(p, {
-      pid: process.ppid,
+      // An owner older than its lock: on Linux the first process, elsewhere no start time is read.
+      pid: process.platform === "linux" ? 1 : process.ppid,
       hostname: hostname(),
-      mtime: Date.now() - HEARTBEAT_WINDOW_MS * 10,
+      mtime: Date.now() - HEARTBEAT_WINDOW_MS * 2,
     });
     await expect(acquireSessionWriter(p)).rejects.toBeInstanceOf(SessionBusyError);
   });

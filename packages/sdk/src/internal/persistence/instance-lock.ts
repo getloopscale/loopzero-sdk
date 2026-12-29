@@ -21,18 +21,19 @@
  *
  * ## Limit
  *
- * Liveness is `kill(pid, 0)`, so every process contending for a lock must share one pid namespace
+ * Liveness is the pid and its start time (`lock-owner-alive.ts`), so every process contending for a lock must share one pid namespace
  * (not across containers or hosts sharing a volume). A filesystem without hard links is refused.
  *
  * Internal module, not part of the public API.
  */
 
 import { createHash, randomBytes } from "node:crypto";
-import { link, readFile, rename, unlink } from "node:fs/promises";
+import { link, readFile, rename, stat, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import { LoopZeroAgentError } from "../../errors-base.js";
 import { createExclusive } from "./exclusive-create.js";
+import { lockOwnerAlive } from "./lock-owner-alive.js";
 
 /** A held instance lock. */
 export interface InstanceLock {
@@ -81,12 +82,14 @@ interface Taker {
 
 const TAKEOVER_ATTEMPTS = 3;
 
-function isAlive(pid: number): boolean {
+/** Whether the process `pid`, named in the lock or guard at `path`, still runs. */
+async function holderAlive(path: string, pid: number): Promise<boolean> {
   try {
-    process.kill(pid, 0);
-    return true;
+    return lockOwnerAlive(pid, (await stat(path)).mtimeMs);
   } catch (e) {
-    return (e as NodeJS.ErrnoException).code !== "ESRCH";
+    // Gone meanwhile: the caller reads the path again.
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw e;
   }
 }
 
@@ -134,7 +137,7 @@ async function unlinkQuiet(path: string): Promise<void> {
  * Rejects with {@link InstanceLockedError} when a live process holds it (`holderPid` names it), or
  * when the filesystem has no hard links. A lock left by a pid that is not running is taken over.
  *
- * Liveness is `kill(pid, 0)`: every process contending for the lock must share one pid namespace.
+ * Liveness is the pid and its start time: every process contending for the lock must share one pid namespace.
  */
 export function acquireInstanceLock(
   dir: string,
@@ -219,7 +222,8 @@ async function takeLock(t: Taker): Promise<void> {
     const raw = await readLock(lockPath);
     if (raw === undefined) continue; // released meanwhile
     const { pid } = parseHolder(raw);
-    if (pid !== undefined && isAlive(pid)) throw new InstanceLockedError(lockPath, pid);
+    if (pid !== undefined && (await holderAlive(lockPath, pid)))
+      throw new InstanceLockedError(lockPath, pid);
     await hooks.afterStaleRead?.();
     if (takeovers++ >= TAKEOVER_ATTEMPTS) throw new InstanceLockedError(lockPath, pid);
     if (await takeOver(t, raw)) return;
@@ -232,7 +236,7 @@ async function guardOwner(guard: string): Promise<"dead" | "live" | "gone"> {
     const body = await readLock(guard);
     if (body === undefined) return "gone";
     const { pid } = parseHolder(body);
-    if (pid !== undefined) return isAlive(pid) ? "live" : "dead";
+    if (pid !== undefined) return (await holderAlive(guard, pid)) ? "live" : "dead";
     await new Promise((r) => setTimeout(r, 10)); // its owner may still be writing it
   }
   return "live"; // unreadable owner: never treat it as dead
@@ -266,7 +270,7 @@ async function takeOver(t: Taker, raw: string): Promise<boolean> {
   const again = await readLock(lockPath);
   if (again !== raw) return false;
   const pid = parseHolder(again).pid;
-  if (pid !== undefined && isAlive(pid)) return false;
+  if (pid !== undefined && (await holderAlive(lockPath, pid))) return false;
   // Atomic replace: the lock is never absent, so no plain `link` can slip in between.
   await rename(claimPath, lockPath);
   return true;

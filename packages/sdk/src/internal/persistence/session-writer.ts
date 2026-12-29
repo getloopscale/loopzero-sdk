@@ -41,6 +41,7 @@ import {
 import { hostname } from "node:os";
 
 import { LoopZeroAgentError } from "../../errors.js";
+import { lockOwnerAlive } from "./lock-owner-alive.js";
 
 /**
  * M81 — another process already holds the writer lease for this session.
@@ -180,17 +181,6 @@ function readOwner(lockPath: string): LockOwner | undefined {
   }
 }
 
-/** Does the process exist? `signal 0` sends nothing — it only queries permission/existence. */
-function processAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    // EPERM means it EXISTS and belongs to another user.
-    return (err as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
-
 /**
  * Can the lock be taken from whoever holds it?
  *
@@ -198,13 +188,14 @@ function processAlive(pid: number): boolean {
  * number exists on another host, pointing at an unrelated process. So:
  *
  * - **same host:** the `pid` is authoritative, and it **alone**. Dead process => reclaimable at
- *   once; live process => never, however old the lock is.
+ *   once; live process => never, however old the lock is. A process that started after the lock was
+ *   written is not its owner: the number was given out again (`lock-owner-alive.ts`).
  * - **other host:** the `pid` says nothing here. Only the heartbeat window counts, because it is
  *   the one signal that does not lie across machines.
  *
  * ## Why age does NOT count on the same host
  *
- * The first version did `stale || !processAlive(pid)`, and that was a serious defect: `mtime` is
+ * The first version did `stale || !alive(pid)`, and that was a serious defect: `mtime` is
  * written at **acquisition** and is not touched on each append, so any session lasting longer than
  * the window — that is, **every real session** — became stealable by another process. Two writers
  * on the same transcript is exactly what the lease exists to prevent.
@@ -218,7 +209,7 @@ function reclaimable(owner: LockOwner | undefined): boolean {
   if (owner.hostname !== hostname()) {
     return Date.now() - owner.mtime > HEARTBEAT_WINDOW_MS;
   }
-  return !processAlive(owner.pid);
+  return !lockOwnerAlive(owner.pid, owner.mtime);
 }
 
 /**
