@@ -59,6 +59,48 @@ function textChunk(text: string): acp.ContentBlock {
 interface SafeSendState {
   consecutiveFailures: number;
   bailed: boolean;
+  /** The tool calls the host knows. A `tool_call_update` for any other means nothing to it. */
+  readonly announced: Set<string>;
+}
+
+/** The arguments that say what a call is about, the most telling first. */
+const TELLING_ARGS = ["command", "path", "file_path", "pattern", "query", "url"];
+const MAX_TITLE = 120;
+
+/** What a call is doing, for a person: the tool, and the first line of its main argument. */
+function toolTitle(name: string, args: unknown): string {
+  if (typeof args !== "object" || args === null) return name;
+  const known = args as Record<string, unknown>;
+  const telling = TELLING_ARGS.map((key) => known[key]).find(
+    (value): value is string => typeof value === "string" && value.trim() !== "",
+  );
+  if (telling === undefined) return name;
+  return `${name}: ${telling.trim().split("\n", 1)[0]}`.slice(0, MAX_TITLE);
+}
+
+/** Tell the host a call started, unless it heard so before. */
+async function announceTool(
+  call: { id: string; name: string; input: unknown },
+  args: TranslateStreamArgs,
+  state: SafeSendState,
+): Promise<boolean> {
+  if (state.announced.has(call.id)) return false;
+  state.announced.add(call.id);
+  await safeNotify(
+    args.conn,
+    args.sessionId,
+    {
+      sessionUpdate: "tool_call",
+      toolCallId: call.id,
+      title: toolTitle(call.name, call.input),
+      kind: toolKind(call.name),
+      status: "in_progress",
+      ...(call.input === undefined ? {} : { rawInput: call.input }),
+    },
+    state,
+    args.log,
+  );
+  return true;
 }
 
 async function safeNotify(
@@ -100,19 +142,7 @@ async function handleAssistant(
         args.log,
       );
     } else if (content.type === "tool_use") {
-      await safeNotify(
-        args.conn,
-        args.sessionId,
-        {
-          sessionUpdate: "tool_call",
-          toolCallId: content.id,
-          title: content.name,
-          kind: toolKind(content.name),
-          status: "in_progress",
-        },
-        state,
-        args.log,
-      );
+      await announceTool(content, args, state);
     }
   }
 }
@@ -122,6 +152,9 @@ async function handleToolCall(
   args: TranslateStreamArgs,
   state: SafeSendState,
 ): Promise<void> {
+  const call = { id: msg.call_id, name: msg.name, input: msg.args };
+  const isNew = await announceTool(call, args, state);
+  if (isNew && msg.status === "running") return;
   const content: acp.ToolCallContent[] = [];
   if (msg.result !== undefined && msg.result !== null) {
     const text = typeof msg.result === "string" ? msg.result : JSON.stringify(msg.result);
@@ -168,7 +201,11 @@ async function handleThinking(
  * from producing them.
  */
 export async function translateStream(args: TranslateStreamArgs): Promise<void> {
-  const state: SafeSendState = { consecutiveFailures: 0, bailed: false };
+  const state: SafeSendState = {
+    consecutiveFailures: 0,
+    bailed: false,
+    announced: new Set(),
+  };
   for await (const msg of args.messages) {
     if (args.signal.aborted) break;
     if (state.bailed) break;

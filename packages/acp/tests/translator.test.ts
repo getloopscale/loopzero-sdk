@@ -132,11 +132,59 @@ describe("translateStream", () => {
       log: vi.fn(),
     });
     expect(updates).toHaveLength(2);
-    expect(updates[0]?.update.sessionUpdate).toBe("tool_call_update");
+    expect(updates[0]?.update.sessionUpdate).toBe("tool_call");
     expect(updates[1]?.update.sessionUpdate).toBe("tool_call_update");
     if (updates[1]?.update.sessionUpdate === "tool_call_update") {
       expect(updates[1].update.status).toBe("completed");
     }
+  });
+
+  it("announces a tool call the stream reports only by its lifecycle, once and with what it runs", async () => {
+    const call = { type: "tool_call", agent_id: "a-1", run_id: "r-1", call_id: "t-1" } as const;
+    const args = { timeout_ms: 5, command: "npm test\nnpm run lint" };
+    const { conn, updates } = makeConn();
+    await translateStream({
+      messages: fromArray<SDKMessage>([
+        { ...call, name: "run_command", status: "running", args },
+        { ...call, name: "run_command", status: "completed", args, result: "ok" },
+      ]),
+      conn,
+      sessionId: "s-1",
+      signal: new AbortController().signal,
+      log: vi.fn(),
+    });
+    expect(updates.map((one) => one.update)).toEqual([
+      {
+        sessionUpdate: "tool_call",
+        toolCallId: "t-1",
+        title: "run_command: npm test",
+        kind: "execute",
+        status: "in_progress",
+        rawInput: args,
+      },
+      expect.objectContaining({ sessionUpdate: "tool_call_update", status: "completed" }),
+    ]);
+  });
+
+  it("announces a call without arguments by its name", async () => {
+    const { conn, updates } = makeConn();
+    await translateStream({
+      messages: fromArray<SDKMessage>([
+        {
+          type: "tool_call",
+          agent_id: "a-1",
+          run_id: "r-1",
+          call_id: "t-1",
+          name: "git_status",
+          status: "running",
+        },
+      ]),
+      conn,
+      sessionId: "s-1",
+      signal: new AbortController().signal,
+      log: vi.fn(),
+    });
+    expect(updates[0]?.update).toMatchObject({ sessionUpdate: "tool_call", title: "git_status" });
   });
 
   it("translate_failed_tool_call_emits_failed_status", async () => {
@@ -159,10 +207,10 @@ describe("translateStream", () => {
       signal: new AbortController().signal,
       log: vi.fn(),
     });
-    expect(updates).toHaveLength(1);
-    expect(updates[0]?.update.sessionUpdate).toBe("tool_call_update");
-    if (updates[0]?.update.sessionUpdate === "tool_call_update") {
-      expect(updates[0].update.status).toBe("failed");
+    expect(updates).toHaveLength(2);
+    expect(updates[1]?.update.sessionUpdate).toBe("tool_call_update");
+    if (updates[1]?.update.sessionUpdate === "tool_call_update") {
+      expect(updates[1].update.status).toBe("failed");
     }
   });
 
