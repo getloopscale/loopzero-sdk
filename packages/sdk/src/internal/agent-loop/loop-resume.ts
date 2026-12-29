@@ -26,6 +26,7 @@ import type { AgentLoopInputs, ResumingCall } from "./types.js";
 export async function applyResume(inputs: AgentLoopInputs, ctx: LoopContext): Promise<boolean> {
   const resume = inputs.resume;
   if (resume === undefined) return false;
+  await inputs.turnCheckpoint?.decided(resume.decisions);
   const decisions = new Map(resume.decisions.map((d) => [d.toolUseId, d]));
   for (const call of resume.calls) {
     emitRunEvent(inputs.runEventSink, {

@@ -191,7 +191,8 @@ export const INTERRUPTED_CALL_MESSAGE = "interrupted by a restart";
 
 /**
  * The send that continues an interrupted turn answers the calls the turn was running by itself: an
- * idempotent tool runs again, any other gets {@link INTERRUPTED_CALL_MESSAGE}. A turn that had ended
+ * idempotent tool runs again, any other gets {@link INTERRUPTED_CALL_MESSAGE}. A call that had been
+ * denied stays denied, and an approved one runs again with the same decision. A turn that had ended
  * on deferred calls was not interrupted, and is refused (`agent_run_deferred`) so its calls wait for
  * their decisions.
  */
@@ -205,7 +206,10 @@ async function withRecoveryDecisions(
       code: "agent_run_not_interrupted",
     });
   }
-  const { calls, deferred } = await readInterruptedToolCalls(inputs.sessionStore, inputs.agentId);
+  const { calls, decided, deferred } = await readInterruptedToolCalls(
+    inputs.sessionStore,
+    inputs.agentId,
+  );
   if (deferred) {
     throw new ConfigurationError(
       `agent "${inputs.agentId}" ended its turn on deferred tool calls; they wait for their decisions.`,
@@ -217,11 +221,13 @@ async function withRecoveryDecisions(
   );
   return {
     ...options,
-    toolDecisions: calls.map((c) =>
-      idempotent.has(c.toolName)
-        ? { toolUseId: c.toolUseId, behavior: "allow" as const }
-        : { toolUseId: c.toolUseId, behavior: "deny" as const, message: INTERRUPTED_CALL_MESSAGE },
-    ),
+    toolDecisions: calls.map((c) => {
+      const decision = decided.get(c.toolUseId);
+      if (decision?.behavior === "deny") return decision;
+      return idempotent.has(c.toolName)
+        ? (decision ?? { toolUseId: c.toolUseId, behavior: "allow" })
+        : { toolUseId: c.toolUseId, behavior: "deny", message: INTERRUPTED_CALL_MESSAGE };
+    }),
   };
 }
 

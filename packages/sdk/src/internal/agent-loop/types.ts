@@ -401,6 +401,8 @@ export interface ResumingCall {
 export interface LoopTurnCheckpoint {
   /** When the run starts: writes the user message of a turn that has one. */
   start(): Promise<void>;
+  /** Before the calls a resume answers run: what was decided about them. */
+  decided(decisions: readonly import("../../types/run.js").ToolCallDecision[]): Promise<void>;
   /** Before the tools of a round run: on disk before any of them starts. */
   toolsStarting(
     conversation: readonly import("../../types/conversation.js").ConversationTurn[],

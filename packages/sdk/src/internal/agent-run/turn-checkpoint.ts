@@ -6,6 +6,7 @@
  */
 
 import type { ConversationTurn } from "../../types/conversation.js";
+import type { ToolCallDecision } from "../../types/run.js";
 import type { SessionStore } from "../../types/session-store.js";
 import type { LoopTurnCheckpoint } from "../agent-loop/types.js";
 import { diag } from "../diagnostics.js";
@@ -47,6 +48,10 @@ export class TurnCheckpoint implements LoopTurnCheckpoint {
     return this.#write([], []);
   }
 
+  decided(toolDecisions: readonly ToolCallDecision[]): Promise<void> {
+    return toolDecisions.length === 0 ? Promise.resolve() : this.#write([], [], toolDecisions);
+  }
+
   toolsStarting(
     conversation: readonly ConversationTurn[],
     calls: readonly LlmToolCallPart[],
@@ -69,6 +74,7 @@ export class TurnCheckpoint implements LoopTurnCheckpoint {
   async #write(
     conversation: readonly ConversationTurn[],
     calls: readonly LlmToolCallPart[],
+    toolDecisions: readonly ToolCallDecision[] = [],
   ): Promise<void> {
     const turnsWritten = conversation.length;
     const turn: PersistTurnInput = {
@@ -78,6 +84,7 @@ export class TurnCheckpoint implements LoopTurnCheckpoint {
       ...(this.#userWritten ? { resumed: true } : {}),
       conversation: conversation.slice(this.#turnsWritten),
       toolUsesWritten: this.#toolUsesWritten,
+      toolDecisions,
       startingToolCalls: calls.map((c) => ({ id: c.id, name: c.name, input: c.input })),
     };
     try {

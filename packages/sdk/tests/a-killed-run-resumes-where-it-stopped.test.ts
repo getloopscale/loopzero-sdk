@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { Agent } from "../src/index.js";
+import { Agent, createFileAgentRunLeases, recoverAgentRuns } from "../src/index.js";
 import {
   blockStop,
   messageStart,
@@ -150,7 +150,10 @@ function agentSource(options: { idempotent: boolean; blockAtStep?: number }): st
 }
 
 /** Start the turn in a child process; resolves with the agent id once the child has it. */
-function startTurn(agentFile: string): Promise<{ child: ChildProcess; agentId: string }> {
+function startTurn(
+  agentFile: string,
+  { afterTurn = "" } = {},
+): Promise<{ child: ChildProcess; agentId: string }> {
   const script = join(cwd, "turn.mts");
   writeFileSync(
     script,
@@ -161,6 +164,7 @@ function startTurn(agentFile: string): Promise<{ child: ChildProcess; agentId: s
       const run = await agent.send("count to three");
       const result = await run.wait();
       process.stdout.write("finished " + result.status + " " + JSON.stringify(result.error ?? null) + "\\n");
+      ${afterTurn}
     `,
   );
   const child = spawn(process.execPath, ["--import", tsxLoader, script], {
@@ -347,5 +351,62 @@ describe("a run killed in the middle of a turn", () => {
     const first = JSON.stringify(requests[0]?.messages ?? []);
     expect(first).toContain("tu-1");
     expect(first).not.toContain("tu-2");
+  });
+
+  /** A turn that stops at an approval, is approved, and dies while the approved call runs. */
+  async function killAfterApproval(idempotent: boolean) {
+    const agentFile = join(cwd, "agent.mts");
+    const gated = (block: boolean) =>
+      agentSource({ idempotent, blockAtStep: block ? 1 : 0 }).replace(
+        "tools: [{",
+        `plugins: [sdk.PermissionPlugin.create(new sdk.PermissionEngine([]), {
+          canUseTool: (_tool, input) =>
+            input.n === 1 ? { behavior: "defer", reason: "ask the owner" } : { behavior: "allow" },
+        })],
+        tools: [{`,
+      );
+    writeFileSync(agentFile, gated(true));
+    const { child, agentId } = await startTurn(agentFile, {
+      afterTurn: `await (await agent.send("", { toolDecisions: [{ toolUseId: "tu-1", behavior: "allow" }] })).wait();`,
+    });
+    let output = "";
+    await new Promise<void>((r) => {
+      child.stdout?.on("data", (chunk: Buffer) => {
+        output += chunk.toString("utf8");
+        if (output.includes("in-flight")) r();
+      });
+    });
+    await killNow(child);
+    writeFileSync(agentFile, gated(false));
+
+    const { openAgent } = (await import(`${agentFile}?approved-${idempotent}`)) as {
+      openAgent: (id: string) => Promise<Awaited<ReturnType<typeof Agent.create>>>;
+    };
+    await new Promise((r) => setTimeout(r, 1100));
+    const recovered = await recoverAgentRuns({
+      leases: createFileAgentRunLeases(join(home, "leases")),
+      open: (run) => openAgent(run.agentId),
+    });
+    return {
+      statuses: recovered.map((one) => one.status),
+      ran: readFileSync(join(cwd, "ran.log"), "utf8"),
+      deferred: output.includes("finished deferred"),
+      results: toolResultsOf(await Agent.transcript(agentId)).join("\n"),
+    };
+  }
+
+  it("runs an idempotent call again that was approved before the process died", async () => {
+    const { deferred, statuses, ran } = await killAfterApproval(true);
+    expect(deferred).toBe(true);
+    expect(statuses).toEqual(["finished"]);
+    expect(ran).toBe("ran 1\nran 1\nran 2\nran 3\n");
+  });
+
+  it("does not run any other approved call twice, and tells the model it was cut", async () => {
+    const { deferred, statuses, ran, results } = await killAfterApproval(false);
+    expect(deferred).toBe(true);
+    expect(statuses).toEqual(["finished"]);
+    expect(ran).toBe("ran 1\nran 2\nran 3\n");
+    expect(results).toContain("interrupted by a restart");
   });
 });

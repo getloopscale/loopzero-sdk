@@ -15,7 +15,7 @@
 import { ConfigurationError } from "../../errors.js";
 import type { ToolResultContentBlock } from "../../types/content-blocks.js";
 import type { ConversationStep, ConversationTurn } from "../../types/conversation.js";
-import type { DeferredToolCall } from "../../types/run.js";
+import type { DeferredToolCall, ToolCallDecision } from "../../types/run.js";
 import type { SessionStore } from "../../types/session-store.js";
 import {
   type AssistantTurn,
@@ -58,6 +58,8 @@ export interface PersistTurnInput {
   resumed?: boolean;
   /** The turn ended on these unanswered tool calls; they are marked so a later send can resume them. */
   deferredToolCalls?: readonly DeferredToolCall[];
+  /** What was decided about the calls a resume answers, written before any of them runs. */
+  toolDecisions?: readonly ToolCallDecision[];
   conversation: readonly ConversationTurn[];
   /**
    * Tool calls whose `tool_use` record a checkpoint already wrote, before their tools ran: the
@@ -357,6 +359,9 @@ export async function persistTurn(
     ...(loc.memoryPartition !== undefined ? { memoryPartition: loc.memoryPartition } : {}),
   });
   if (turn.resumed !== true) transcript.appendUserTurn(turn.userText, turn.userSentAt, turn.origin);
+  if (turn.toolDecisions !== undefined && turn.toolDecisions.length > 0) {
+    transcript.appendToolDecisions(turn.toolDecisions);
+  }
   appendConversation(transcript, turn.conversation, turn.repliedAt, turn.toolUsesWritten);
   if (turn.startingToolCalls !== undefined && turn.startingToolCalls.length > 0) {
     transcript.appendAssistantTurn({ toolCalls: [...turn.startingToolCalls] }, turn.repliedAt);
@@ -483,17 +488,38 @@ export async function readPendingToolCalls(
 }
 
 /**
- * What a turn whose process died left at the tail of the transcript: the calls it was running, and
- * whether any of them was deferred instead (the turn had ended, waiting for a decision).
+ * The last decision recorded about each call, by `toolUseId`. A call deferred again after its
+ * decision, such as one that suspended twice, waits for a new one and is left out.
+ */
+function standingDecisions(records: readonly SessionRecord[]): Map<string, ToolCallDecision> {
+  const standing = new Map<string, ToolCallDecision>();
+  for (const rec of records) {
+    for (const d of rec.toolDecisions ?? []) standing.set(d.toolUseId, d);
+    for (const c of rec.deferredToolCalls ?? []) standing.delete(c.toolUseId);
+  }
+  return standing;
+}
+
+/**
+ * What a turn whose process died left at the tail of the transcript: the calls it was running, what
+ * had been decided about them, and whether any of them still waits for a decision (the turn had
+ * ended).
  */
 export async function readInterruptedToolCalls(
   store: SessionStore,
   agentId: string,
-): Promise<{ calls: DeferredToolCall[]; deferred: boolean }> {
+): Promise<{
+  calls: DeferredToolCall[];
+  decided: ReadonlyMap<string, ToolCallDecision>;
+  deferred: boolean;
+}> {
   const calls = await readPendingToolCalls(store, agentId);
-  if (calls.length === 0) return { calls, deferred: false };
-  const stored = storedDeferredCalls(await store.readRecords(agentId));
-  return { calls, deferred: calls.some((c) => stored.has(c.toolUseId)) };
+  if (calls.length === 0) return { calls, decided: new Map(), deferred: false };
+  const records = await store.readRecords(agentId);
+  const stored = storedDeferredCalls(records);
+  const decided = standingDecisions(records);
+  const waits = (id: string) => stored.has(id) && !decided.has(id);
+  return { calls, decided, deferred: calls.some((c) => waits(c.toolUseId)) };
 }
 
 /**

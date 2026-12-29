@@ -18,7 +18,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-import type { MessageOrigin } from "../../types/run.js";
+import type { MessageOrigin, ToolCallDecision } from "../../types/run.js";
 import type { SessionRecord, TranscriptBlock } from "../../types/session-record.js";
 import { diag } from "../diagnostics.js";
 import type { LlmContentPart, LlmMessage, LlmToolResultPart } from "../llm/types.js";
@@ -220,6 +220,15 @@ export class SessionTranscript {
       // redacting would rewrite ids and state that only look like secrets. `ctx.suspend` asks
       // tools not to put secrets in it, and the subagent tool redacts the child inputs it lists.
       deferredToolCalls: calls.map((c) => ({ ...c })),
+    });
+  }
+
+  /** Records what was decided about deferred calls. `resumeData` is stored as given, as a payload is. */
+  appendToolDecisions(decisions: readonly ToolCallDecision[]): void {
+    this.#push({
+      type: "system",
+      subtype: "tool_decisions",
+      toolDecisions: decisions.map((d) => ({ ...d })),
     });
   }
 

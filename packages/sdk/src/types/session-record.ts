@@ -96,6 +96,11 @@ export interface SessionRecord {
     suspended?: { payload: unknown };
   }>;
   /**
+   * On a `tool_decisions` system record: what was decided about those calls, written before any of
+   * them runs. A durable turn whose process dies meanwhile is recovered with the same decisions.
+   */
+  toolDecisions?: import("./run.js").ToolCallDecision[];
+  /**
    * The message body, in the shape the transcript writer actually writes.
    *
    * M94 — it was `Record<string, unknown>`, and the consumer recovered the type with a cast on every read.
