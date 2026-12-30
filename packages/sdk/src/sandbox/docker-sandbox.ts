@@ -52,6 +52,10 @@ export interface DockerSandboxConfig extends SandboxConfig {
   runner?: DockerRunner;
   /** `uid:gid` the container runs as. Default: the host user. */
   user?: string;
+  /** The most memory a command may use, swap included. Default: no limit. */
+  memoryMb?: number;
+  /** The most processors a command may use, such as `1.5`. Default: no limit. */
+  cpus?: number;
   /** Mount the workspace read-only (`:ro`). Default `false`. `uploadFile` then fails. */
   readOnlyWorkspace?: boolean;
   /** Labels added to every container this sandbox starts (`--label k=v`). */
@@ -82,6 +86,23 @@ function validateLabels(labels: Readonly<Record<string, string>> | undefined): [
     out.push([key, value]);
   }
   return out;
+}
+
+/** The `docker run` flags for the limits. Docker reads 0 as no limit, so 0 is refused. */
+function limitArgs({ memoryMb, cpus }: DockerSandboxConfig): string[] {
+  for (const [name, value] of Object.entries({ memoryMb, cpus })) {
+    if (value !== undefined && !(Number.isFinite(value) && value > 0)) {
+      throw new ConfigurationError(`${name} must be a number above 0`, {
+        code: "invalid_docker_limit",
+      });
+    }
+  }
+  return [
+    ...(memoryMb === undefined
+      ? []
+      : ["--memory", `${memoryMb}m`, "--memory-swap", `${memoryMb}m`]),
+    ...(cpus === undefined ? [] : ["--cpus", String(cpus)]),
+  ];
 }
 
 /** Validates `keepLast`, appends its reserved label to `labels` and returns the key. */
@@ -116,6 +137,7 @@ export class DockerSandbox extends SandboxBackend {
   private readonly readOnlyWorkspace: boolean;
   private readonly labels: readonly [string, string][];
   private readonly keepKey: string | undefined;
+  private readonly limits: readonly string[];
   /** Opens a TTY exec in a dedicated container; see `openContainerTerminal`. */
   override openTerminal?: (
     command: string,
@@ -131,6 +153,7 @@ export class DockerSandbox extends SandboxBackend {
     const labels = validateLabels(config.labels);
     this.keepKey = applyKeepLast(config.keepLast, labels);
     this.labels = labels;
+    this.limits = limitArgs(config);
     this.readOnlyWorkspace = config.readOnlyWorkspace ?? false;
     this.image = config.image ?? "alpine:3";
     this.network = config.network ?? false;
@@ -172,6 +195,7 @@ export class DockerSandbox extends SandboxBackend {
       "no-new-privileges",
       "--pids-limit",
       "512",
+      ...this.limits,
       "--network",
       this.network ? "bridge" : "none",
       ...(this.user ? ["--user", this.user] : []),

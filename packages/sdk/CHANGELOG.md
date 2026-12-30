@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.7
+
+### Patch Changes
+
+- `DockerSandbox` takes `memoryMb` and `cpus`, the most a command may use. Without them one command could take all the memory of the host, which stays the default.
+- `McpTool` declares the `annotations` a server sends with a tool, such as `readOnlyHint`. They already arrived, without a type.
+
 ## 0.27.6
 
 ### Patch Changes

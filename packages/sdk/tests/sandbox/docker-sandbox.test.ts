@@ -32,6 +32,21 @@ describe("DockerSandbox (fake docker)", () => {
     expect(sb.networkPolicy.mode).toBe("none");
   });
 
+  it("caps the memory and the processors of a command when asked, and not otherwise", async () => {
+    const { calls, runner } = recorder();
+    await new DockerSandbox({ runner, memoryMb: 512, cpus: 1.5 }).execute("true");
+    await new DockerSandbox({ runner }).execute("true");
+    // Without the second flag Docker lets the command use as much swap again.
+    expect(calls[0]?.args.join(" ")).toContain("--memory 512m --memory-swap 512m --cpus 1.5");
+    expect(calls[1]?.args.join(" ")).not.toMatch(/--memory|--cpus/);
+  });
+
+  it("refuses a limit Docker would read as no limit", () => {
+    for (const limit of [{ memoryMb: 0 }, { memoryMb: Number.NaN }, { cpus: 0 }, { cpus: -1 }]) {
+      expect(() => new DockerSandbox(limit)).toThrow(ConfigurationError);
+    }
+  });
+
   it("maps non-zero exit to 1 and timeout to 124, removing the container", async () => {
     expect((await new DockerSandbox({ runner: recorder(3).runner }).execute("x")).exitCode).toBe(1);
     const t = recorder(null as unknown as number, true);
