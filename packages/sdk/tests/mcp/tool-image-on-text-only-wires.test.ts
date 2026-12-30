@@ -58,7 +58,7 @@ async function ollamaBody(request: LlmRequest): Promise<unknown> {
 
 const wires: [string, (request: LlmRequest) => Promise<unknown>][] = [
   ["chat completions", async (request) => buildOpenAIBody(request)],
-  ["responses", async (request) => buildResponsesBody(request)],
+  ["responses", async (request) => buildResponsesBody({ ...request, model: "gpt-oss-120b" })],
   ["ollama", ollamaBody],
 ];
 

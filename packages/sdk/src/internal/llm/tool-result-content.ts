@@ -4,6 +4,7 @@
  *
  * - `toBlockToolResultContent` — for a wire that ACCEPTS content blocks.
  * - `toStringToolResultContent` — for a string-only wire (fail-fast on an image).
+ * - `resultImagesAsUserParts` — for a string-only wire and a model that takes images.
  * - `describeMcpResultImages` — for a string-only wire, before the above: an MCP image becomes text.
  * - `renderToolResultContentText` — map the text parts through a fn (for the guard).
  *
@@ -100,6 +101,33 @@ function describeImage(block: ToolResultContentBlock): ToolResultContentBlock {
     type: "text",
     text: `[image result (${block.source.media_type}) not forwarded to the model]`,
   };
+}
+
+/** The URL form both OpenAI wires take an inline image in. */
+export function imageDataUrl(block: Extract<ToolResultContentBlock, { type: "image" }>): string {
+  return `data:${block.source.media_type};base64,${block.source.data}`;
+}
+
+/**
+ * For a string-only wire and a model that takes images: the messages with every image of a tool
+ * result moved to the user message that follows the results, and its place in the result numbered.
+ */
+export function resultImagesAsUserParts(messages: readonly LlmMessage[]): readonly LlmMessage[] {
+  return messages.map((message) => {
+    const images: LlmContentPart[] = [];
+    const content = message.content.map((part): LlmContentPart => {
+      if (part.type !== "tool_result" || typeof part.content === "string") return part;
+      const blocks = part.content.map((block): ToolResultContentBlock => {
+        if (block.type !== "image") return block;
+        images.push({ type: "image", source: block.source });
+        return { type: "text", text: `[image ${images.length}, shown after the tool results]` };
+      });
+      return { ...part, content: blocks };
+    });
+    if (images.length === 0) return message;
+    const label = { type: "text" as const, text: "Images from the tool results above, in order:" };
+    return { ...message, content: [...content, label, ...images] };
+  });
 }
 
 /**

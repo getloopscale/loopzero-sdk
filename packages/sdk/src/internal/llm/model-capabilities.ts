@@ -67,19 +67,35 @@ function capsFromCatalog(m: CatalogModel): ModelCapabilities {
  * @public
  */
 export function resolveModelCapabilities(modelId: string): ModelCapabilities {
+  const known = catalogModelOf(modelId);
+  return known === undefined ? CONSERVATIVE_DEFAULTS : capsFromCatalog(known);
+}
+
+/** OpenAI models that take text only and that the catalog does not carry. */
+const TEXT_ONLY_MODELS = /(^|\/)(gpt-3\.5|gpt-oss|o1-mini|o3-mini|gpt-[\d.]+-codex-spark)/;
+
+/**
+ * Whether a model takes images. `undefined` when nobody said: the catalog is older than most new
+ * models, and {@link resolveModelCapabilities} answers `false` for those.
+ *
+ * @internal
+ */
+export function modelTakesImages(modelId: string): boolean | undefined {
+  if (TEXT_ONLY_MODELS.test(modelId)) return false;
+  const known = catalogModelOf(modelId);
+  return known?.modalities?.input?.includes("image") ?? known?.attachment;
+}
+
+function catalogModelOf(modelId: string): CatalogModel | undefined {
   const bare = stripVariantSuffix(stripRoutingPrefix(modelId));
   // M44 — the catalog model-info index replaced the hand-curated EXACT map (single source of truth; the
   // vendored provider-catalog.json carries the migrated data — parity-tested against the old map snapshot).
   const fromIndex = getCatalogModelInfo(bare);
-  if (fromIndex !== undefined) return capsFromCatalog(fromIndex);
+  if (fromIndex !== undefined) return fromIndex;
   // Routing-prefixed models (vertex/claude-3-5-sonnet) strip to bare
   // model name without vendor. Try inferring the vendor from the name.
   const withVendor = inferVendorPrefix(bare);
-  if (withVendor !== bare) {
-    const vendored = getCatalogModelInfo(withVendor);
-    if (vendored !== undefined) return capsFromCatalog(vendored);
-  }
-  return CONSERVATIVE_DEFAULTS;
+  return withVendor === bare ? undefined : getCatalogModelInfo(withVendor);
 }
 
 /**

@@ -21,6 +21,7 @@ import { netOfCache } from "../budget/normalize-usage.js";
 import { mapOpenAICompatibleError } from "../error-mappers/openai-compatible.js";
 import { boundFetch } from "../runtime-fetch.js";
 import { collapseSystemText, makeLlmFinish, parseToolArguments } from "./finish.js";
+import { modelTakesImages } from "./model-capabilities.js";
 import { EffortSubstitutes, readErrorBody } from "./responses-effort.js";
 import {
   type ResponsesErrorFields,
@@ -30,7 +31,11 @@ import {
 } from "./responses-stream-failure.js";
 import { refuseUnsupportedServiceTier } from "./service-tier.js";
 import { parseSseStream, withResponseHeadersTimeout } from "./sse.js";
-import { describeMcpResultImages, toStringToolResultContent } from "./tool-result-content.js";
+import {
+  describeMcpResultImages,
+  imageDataUrl,
+  toStringToolResultContent,
+} from "./tool-result-content.js";
 import { wrapTransportError } from "./transport-error.js";
 import type {
   LlmClient,
@@ -40,6 +45,7 @@ import type {
   LlmRequest,
   LlmStopReason,
   LlmToolCallPart,
+  LlmToolResultPart,
 } from "./types.js";
 
 export interface ResponsesApiClientOptions {
@@ -121,6 +127,19 @@ export interface ResponsesBodyOptions {
   reasoningSummaries?: boolean;
 }
 
+/** The `output` of a tool call: text, or a list of parts when an image goes with it. */
+function resultOutput(part: LlmToolResultPart, takesImages: boolean): unknown {
+  const { content, toolUseId } = part;
+  if (!takesImages || typeof content === "string" || content.every((one) => one.type === "text")) {
+    return toStringToolResultContent(content, "openai-responses", toolUseId);
+  }
+  return content.map((block) =>
+    block.type === "image"
+      ? { type: "input_image", image_url: imageDataUrl(block) }
+      : { type: "input_text", text: block.text },
+  );
+}
+
 /** Translate an `LlmMessage` into the Responses-API `input[]` items it contributes. */
 // PRE-EXISTING debt, exposed when M75 fixed the Biome config that used to abort before
 // sweeping these files (a nested root under refactor/). It is not new code and was not touched
@@ -129,6 +148,7 @@ export interface ResponsesBodyOptions {
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: see the reason just above
 function messageToInputItems(
   message: LlmMessage,
+  takesImages: boolean,
   reasoningByCallId?: ReadonlyMap<string, readonly ResponsesReasoningItem[]>,
 ): unknown[] {
   const items: unknown[] = [];
@@ -147,7 +167,7 @@ function messageToInputItems(
         items.push({
           type: "function_call_output",
           call_id: part.toolUseId,
-          output: toStringToolResultContent(part.content, "openai-responses", part.toolUseId),
+          output: resultOutput(part, takesImages),
         });
       }
     }
@@ -198,8 +218,11 @@ export function buildResponsesBody(
   options: ResponsesBodyOptions = {},
 ): Record<string, unknown> {
   const input: unknown[] = [];
-  for (const message of describeMcpResultImages(request.messages)) {
-    for (const item of messageToInputItems(message, options.reasoningByCallId)) input.push(item);
+  // Almost every model behind this API takes images, so only one known not to goes without.
+  const takesImages = modelTakesImages(request.model) !== false;
+  const messages = takesImages ? request.messages : describeMcpResultImages(request.messages);
+  for (const message of messages) {
+    input.push(...messageToInputItems(message, takesImages, options.reasoningByCallId));
   }
   // The Responses API wants the BARE model id (`gpt-5.4`), never a `provider/model` id. The router
   // normally strips the provider prefix before the transport; strip here too as defense-in-depth so an

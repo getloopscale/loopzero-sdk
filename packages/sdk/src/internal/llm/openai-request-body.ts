@@ -6,12 +6,13 @@
  */
 
 import { collapseSystemText } from "./finish.js";
+import { modelTakesImages } from "./model-capabilities.js";
 import { applyLogprobsRequest } from "./openai-logprobs.js";
 import { type OpenAIMessageEncoding, toOpenAIMessages } from "./openai-messages.js";
 import { encodeOpenRouterSystemContent } from "./openrouter-system.js";
 import { chatCompletionsServiceTier } from "./service-tier.js";
-import { describeMcpResultImages } from "./tool-result-content.js";
-import type { LlmRequest } from "./types.js";
+import { describeMcpResultImages, resultImagesAsUserParts } from "./tool-result-content.js";
+import type { LlmMessage, LlmRequest } from "./types.js";
 
 /**
  * issue #47 / F-domain-1: encode the reasoning request in the shape the target provider accepts.
@@ -47,6 +48,13 @@ function applyToolsRequest(body: Record<string, unknown>, request: LlmRequest): 
   if (request.toolChoice !== undefined) body.tool_choice = request.toolChoice;
 }
 
+/** A provider refuses the whole request over an image its model cannot take, so an unknown one gets none. */
+function withReadableImages({ model, messages }: LlmRequest): readonly LlmMessage[] {
+  return modelTakesImages(model) === true
+    ? resultImagesAsUserParts(messages)
+    : describeMcpResultImages(messages);
+}
+
 export function buildOpenAIBody(
   request: LlmRequest,
   providerName?: string,
@@ -58,7 +66,7 @@ export function buildOpenAIBody(
   const systemText = openAISystemText(request.system);
   if (systemParts !== undefined) messages.push({ role: "system", content: systemParts });
   else if (systemText.length > 0) messages.push({ role: "system", content: systemText });
-  for (const message of describeMcpResultImages(request.messages)) {
+  for (const message of withReadableImages(request)) {
     for (const out of toOpenAIMessages(message, encoding)) messages.push(out);
   }
   const body: Record<string, unknown> = {
