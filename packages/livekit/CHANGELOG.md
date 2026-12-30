@@ -1,5 +1,11 @@
 # loopzero-livekit
 
+## 0.1.7
+
+### Patch Changes
+
+- The peer range of `loopzero-sdk-tools` takes every 0.x version from 0.10.
+
 ## 0.1.6
 
 ### Patch Changes
