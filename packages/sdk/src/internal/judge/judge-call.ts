@@ -199,6 +199,10 @@ export async function judgeCallImpl(
 /**
  * Build the strict-format prompt the judge expects.
  *
+ * The judge has no tools and sees only the answer. Told to doubt, it sent right answers back over facts
+ * it could not check: gpt-6-luna accepted 14 of 24 on 2026-12-30, and 24 of 24 with these words. It
+ * refused all 30 incomplete ones both times.
+ *
  * @internal
  */
 export function composeJudgePrompt(ctx: JudgeContext): string {
@@ -216,5 +220,6 @@ Respond with EXACTLY one of:
 - BLOCKED: <why the goal cannot be reached>
 - SKIPPED: <why not applicable>
 
-Be strict. If unclear, prefer CONTINUE.`;
+Be strict about whether the response holds everything the goal asks for, in the form it asks for. If a part is missing, or only promised, answer CONTINUE.
+You see the response, not the pages, files or tool results behind it. A fact you cannot check from here, or remember differently, is not a reason for CONTINUE.`;
 }
