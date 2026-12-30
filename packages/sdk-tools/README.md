@@ -292,6 +292,25 @@ Precedence (blank values count as unset):
 
 With none set, `adapter` is undefined and `offReason` names the variables that would turn search on. A half-configured generic pair, an explicit choice missing its key, an invalid `searxng:` URL or an unknown `LOOPZERO_SEARCH` value throws `ConfigurationError` naming the variable, never its value.
 
+## Web search with OpenAI or a ChatGPT plan
+
+`createOpenAIWebSearchAdapter` searches with the web search of OpenAI. A small model lists what it found, and an address the search did not report as a source is dropped. On a ChatGPT plan signed in through the SDK it needs no key:
+
+```typescript
+import { createWebSearchTool } from "loopzero-sdk-tools";
+import { createOpenAIWebSearchAdapter } from "loopzero-sdk-tools/web-search-adapters";
+import { CHATGPT_CODEX_BASE_URL, codexFetch } from "loopzero-sdk/auth";
+
+const search = createOpenAIWebSearchAdapter({
+  model: "gpt-6-luna",
+  baseUrl: CHATGPT_CODEX_BASE_URL,
+  fetchImpl: codexFetch(),
+});
+const tool = createWebSearchTool({ search });
+```
+
+With an API key, leave out `baseUrl` and `fetchImpl` and set `OPENAI_API_KEY` or pass `apiKey`. A search takes several seconds, longer than with a search API.
+
 ## Firecrawl
 
 [Firecrawl](https://firecrawl.dev) searches the web, reads a page as markdown after rendering its JavaScript, and crawls a site. All three read the key from `FIRECRAWL_API_KEY` unless you pass `apiKey`, and take `baseUrl` for a self-hosted Firecrawl (default `https://api.firecrawl.dev/v2`).
