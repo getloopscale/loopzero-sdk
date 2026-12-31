@@ -104,6 +104,15 @@ function createProxy(path: string): SessionWriterLease {
 }
 
 /**
+ * The lock around one append, which takes milliseconds.
+ *
+ * A process killed inside it leaves the lock behind. The retries wait longer than `stale`, about
+ * 11 s in all, so the next append takes the lock over. With the defaults they end after 1.3 s of
+ * the 30 s, and every turn of that time was lost: a failed append is only a warning.
+ */
+const APPEND_LOCK = { stale: 5_000, retries: 10 } as const;
+
+/**
  * The default `SessionStore` — reads/append-writes the native `.jsonl` transcript.
  */
 export class FsSessionStore implements SessionStore {
@@ -161,34 +170,38 @@ export class FsSessionStore implements SessionStore {
     // mkdir BEFORE the lock: withFileLock's companion `<path>.lock` needs the parent dir.
     await mkdir(dirname(path), { recursive: true });
 
-    await withFileLock(path, async () => {
-      // M93 — appends the DELTA instead of rewriting the whole file.
-      //
-      // Before: `readTranscript` + `writeTranscript` of everything, per turn. O(n) of I/O **and** of
-      // parsing on every turn, O(n^2) per session — the consumer note in
-      // `agents/lib/session/backtrack.ts` records 1.4 MB / 3000 lines over 200 turns.
-      //
-      // Correct because the format **is already append-only**: the `parentUuid` DAG does not depend
-      // on line order, and every record carries its own parent. `appendJsonl` **already existed in
-      // the package** and had a single caller (`eval/runner.ts`) — the primitive was there, it was
-      // the store that ignored it (rung 4).
-      //
-      // `withFileLock` stays — but the earlier claim that "it is what serializes two concurrent
-      // `appendRecords`" was too strong, and M93's adversarial review measured it: removing it fails
-      // no test. The reason is the paragraph above — the `parentUuid` DAG does not depend on line
-      // order, so two interleaved batches reconstruct identically. The work the lock was doing
-      // (protecting a read-modify-write) disappeared along with the rewrite.
-      //
-      // What it still covers is the TOCTOU window in `needsLineBreakBefore` (read the last byte,
-      // then write): without it, two processes can both conclude "a \n is missing" and produce a
-      // blank line — which the reader discards, i.e. benign. It stays as a **declared, not
-      // mechanized** defense (the discipline in `error-handling.md` § 4: enumerate the residue
-      // rather than let a missing test pass for coverage).
-      //
-      // `writeTranscript` still exists for **compaction**, the one operation that legitimately
-      // rewrites the file.
-      for (const record of records) appendJsonl(path, record);
-    });
+    await withFileLock(
+      path,
+      async () => {
+        // M93 — appends the DELTA instead of rewriting the whole file.
+        //
+        // Before: `readTranscript` + `writeTranscript` of everything, per turn. O(n) of I/O **and** of
+        // parsing on every turn, O(n^2) per session — the consumer note in
+        // `agents/lib/session/backtrack.ts` records 1.4 MB / 3000 lines over 200 turns.
+        //
+        // Correct because the format **is already append-only**: the `parentUuid` DAG does not depend
+        // on line order, and every record carries its own parent. `appendJsonl` **already existed in
+        // the package** and had a single caller (`eval/runner.ts`) — the primitive was there, it was
+        // the store that ignored it (rung 4).
+        //
+        // `withFileLock` stays — but the earlier claim that "it is what serializes two concurrent
+        // `appendRecords`" was too strong, and M93's adversarial review measured it: removing it fails
+        // no test. The reason is the paragraph above — the `parentUuid` DAG does not depend on line
+        // order, so two interleaved batches reconstruct identically. The work the lock was doing
+        // (protecting a read-modify-write) disappeared along with the rewrite.
+        //
+        // What it still covers is the TOCTOU window in `needsLineBreakBefore` (read the last byte,
+        // then write): without it, two processes can both conclude "a \n is missing" and produce a
+        // blank line — which the reader discards, i.e. benign. It stays as a **declared, not
+        // mechanized** defense (the discipline in `error-handling.md` § 4: enumerate the residue
+        // rather than let a missing test pass for coverage).
+        //
+        // `writeTranscript` still exists for **compaction**, the one operation that legitimately
+        // rewrites the file.
+        for (const record of records) appendJsonl(path, record);
+      },
+      APPEND_LOCK,
+    );
   }
 
   /** The owner file sits beside the transcript: `<transcript>.owner`, holding the owner id. */
