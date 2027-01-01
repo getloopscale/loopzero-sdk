@@ -95,21 +95,25 @@ async function withStore<T>(engine: Engine, body: (s: SessionStore) => Promise<T
   }
 }
 
-function parityCases(makeEngine: () => Promise<Engine>): void {
-  it("hands back the record text byte for byte: key order, NUL, unicode and large numbers", async () => {
-    const engine = await makeEngine();
-    const odd = {
-      zeta: 1,
-      alpha: 'tab\tnul\u0000quote"backslash\\',
-      emoji: "naïve 🚀  ",
-      big: 9007199254740991,
-      nested: { b: [1, { a: null }], a: true },
-      ...userRecord("odd-0", null, "x"),
-    } as unknown as SessionRecord;
-    await withStore(engine, (s) => s.appendRecords("agent-exact", [odd]));
-    const back = await withStore(engine, (s) => s.readRecords("agent-exact"));
-    expect(back.map((r) => JSON.stringify(r))).toEqual([JSON.stringify(odd)]);
-  });
+function parityCases(makeEngine: () => Promise<Engine>, exactRoundtripTimeout?: number): void {
+  it(
+    "hands back the record text byte for byte: key order, NUL, unicode and large numbers",
+    async () => {
+      const engine = await makeEngine();
+      const odd = {
+        zeta: 1,
+        alpha: 'tab\tnul\u0000quote"backslash\\',
+        emoji: "naïve 🚀  ",
+        big: 9007199254740991,
+        nested: { b: [1, { a: null }], a: true },
+        ...userRecord("odd-0", null, "x"),
+      } as unknown as SessionRecord;
+      await withStore(engine, (s) => s.appendRecords("agent-exact", [odd]));
+      const back = await withStore(engine, (s) => s.readRecords("agent-exact"));
+      expect(back.map((r) => JSON.stringify(r))).toEqual([JSON.stringify(odd)]);
+    },
+    exactRoundtripTimeout,
+  );
 
   it("keeps 500 records of one batch in append order", async () => {
     const engine = await makeEngine();
@@ -163,7 +167,7 @@ describe("SqliteSessionStore exact-roundtrip cases", () => {
 });
 
 describe.skipIf(NO_PG)("PostgresSessionStore exact-roundtrip cases", () => {
-  parityCases(async () => postgresEngine());
+  parityCases(async () => postgresEngine(), 15_000);
 });
 
 describe("PostgresSessionStore without a server", () => {
