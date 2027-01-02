@@ -73,4 +73,56 @@ describe("wrapTransportError", () => {
     expect(wrapped).toBeInstanceOf(NetworkError);
     expect(wrapped.message).toContain("socket hang up");
   });
+
+  it("masks URL userinfo and known secrets in transport failure messages", () => {
+    const user = "alice";
+    const secret = "s3cr3tPass";
+    const token = "s3cr3tToken";
+    const cases = [
+      {
+        raw: `Request cannot be constructed from a URL that includes credentials: http://${user}:${secret}@127.0.0.1:1234/v1/chat/completions`,
+        expectedHost: "://***@127.0.0.1:1234/v1/chat/completions",
+      },
+      {
+        raw: `connect ECONNREFUSED http://${token}@127.0.0.1:1234/v1/chat/completions`,
+        expectedHost: "http://***@127.0.0.1:1234/v1/chat/completions",
+      },
+      {
+        raw: `connect ECONNREFUSED http://:${secret}@127.0.0.1:1234/v1/chat/completions`,
+        expectedHost: "http://***@127.0.0.1:1234/v1/chat/completions",
+      },
+    ];
+
+    for (const { raw, expectedHost } of cases) {
+      const wrapped = wrapTransportError(new TypeError(raw), {
+        providerId: "lmstudio",
+        endpoint: "/v1/chat/completions",
+      }) as NetworkError;
+
+      expect(wrapped).toBeInstanceOf(NetworkError);
+      expect(wrapped.code).toBe("transport_failure");
+      expect(wrapped.message).not.toContain("s3cr3t");
+      expect(wrapped.message).not.toContain(user);
+      expect(wrapped.message).toContain(expectedHost);
+    }
+
+    const fakeKey = `sk-test${"0".repeat(32)}`;
+    const withKey = wrapTransportError(
+      new Error(`upstream rejected token ${fakeKey}`),
+      CTX,
+    ) as NetworkError;
+
+    expect(withKey.message).not.toContain(fakeKey);
+  });
+
+  it("leaves non-userinfo @ signs in transport failure messages untouched", () => {
+    const err = new Error(
+      "failed reaching https://example.com/v1/@org/models for user@example.com",
+    );
+
+    const wrapped = wrapTransportError(err, CTX) as NetworkError;
+
+    expect(wrapped.message).toContain("https://example.com/v1/@org/models");
+    expect(wrapped.message).toContain("user@example.com");
+  });
 });
