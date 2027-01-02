@@ -19,6 +19,7 @@ export function normalizeModel(m: string | ModelSelection | undefined): ModelSel
   if (typeof m !== "string") {
     refuseEmptyThinkingParam(m);
     refuseUnknownServiceTier(m);
+    refuseUrlCredentials(m);
     return m;
   }
   const id = m.trim();
@@ -65,4 +66,22 @@ function refuseEmptyThinkingParam(selection: ModelSelection): void {
       );
     }
   }
+}
+
+/**
+ * Node's `fetch` rejects URLs containing userinfo (username or password before `@`) before any
+ * request leaves the process, and the registry strips userinfo on persist (#236). Refusing
+ * credentials at the selection boundary lets `Agent.create`, `Agent.resume` and `send` fail fast
+ * with a typed error without repeating the secret (#237).
+ */
+function refuseUrlCredentials(selection: ModelSelection): void {
+  const url: unknown = selection.url;
+  if (typeof url !== "string" || !URL.canParse(url)) return;
+  const parsed = new URL(url);
+  if (parsed.username === "" && parsed.password === "") return;
+  throw new ConfigurationError(
+    "model.url must not include credentials (userinfo); pass credentials via `apiKey` or " +
+      "`providers.apiKeys` instead",
+    { code: "invalid_model_url" },
+  );
 }

@@ -88,6 +88,10 @@ export interface ModelSelection {
    *
    * Leaving it unset keeps the zero-config path exactly as it was — `ollama/qwen2.5:3b` still
    * resolves to `http://localhost:11434` from the profile, with no key and no setup.
+   *
+   * URLs containing credentials (userinfo before `@`) are refused with a `ConfigurationError`
+   * (code `invalid_model_url`) at `Agent.create` and at a `send` override, before any request.
+   * Pass credentials via `apiKey` or `providers.apiKeys` instead.
    */
   url?: string;
 }

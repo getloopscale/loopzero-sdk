@@ -22,12 +22,21 @@
  * Internal module, not part of the public API.
  */
 import { LoopZeroAgentError, NetworkError } from "../../errors.js";
+import { redactSecrets } from "../security/redact.js";
 
 /** Did the error come from an `abort()` rather than a network failure? */
 function isAbortError(err: unknown): boolean {
   if (typeof err !== "object" || err === null) return false;
   const name = (err as { name?: unknown }).name;
   return name === "AbortError" || name === "TimeoutError";
+}
+
+/**
+ * Masks any `scheme://userinfo@` (including `user:pass@`, `user@` and `:pass@`), then applies the
+ * SDK's secret redactor so transport errors never echo credentials (#237).
+ */
+function redactTransportText(text: string): string {
+  return redactSecrets(text.replace(/([a-z][a-z0-9+.-]*:\/\/)[^\s/?#@]+@/gi, "$1***@"));
 }
 
 /**
@@ -45,7 +54,10 @@ export function wrapTransportError(
   // `NetworkError` to the whole hierarchy when the SSE read started routing through here).
   if (err instanceof LoopZeroAgentError) return err;
   const detail = err instanceof Error ? err.message : String(err);
-  return new NetworkError(`${ctx.providerId} transport failure on ${ctx.endpoint}: ${detail}`, {
+  const message = redactTransportText(
+    `${ctx.providerId} transport failure on ${ctx.endpoint}: ${detail}`,
+  );
+  return new NetworkError(message, {
     code: "transport_failure",
     cause: err,
   });
